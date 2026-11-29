@@ -10,6 +10,7 @@ import { ArcadeLeaderboard } from "./ArcadeLeaderboard";
 import { LiveStatsStrip } from "./LiveStatsStrip";
 import { createMusic, type Music } from "@/lib/game-music";
 import { SHARE_TARGETS, absoluteUrl } from "@/lib/share";
+import { scoreSharePath, scoreShareText, xScoreShareText } from "@/lib/lowes-share";
 import rbLogo from "@/assets/games/dash/restore-britain-logo.png.asset.json";
 import boss from "@/assets/games/dash/burnham-boss.png";
 import polanski from "@/assets/games/dash/polanski.png";
@@ -489,10 +490,10 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
 
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const shareText = result
-    ? `I scored ${score(result)} in Aim High, Vote Lowe on UKStats — ${result.won ? "made it to Manchester!" : `reached ${stageAt(result.dist).name}`}. Can you beat me?`
-    : "";
-  const shareUrl = absoluteUrl("/games/aim-high-vote-lowe");
+  const shareRun = result ? { score: score(result), won: result.won, stage: stageAt(result.dist).name, festive } : null;
+  const shareText = shareRun ? scoreShareText(shareRun) : "";
+  const xShareText = shareRun ? xScoreShareText(shareRun) : "";
+  const shareUrl = absoluteUrl(scoreSharePath(festive));
   const copyScore = async () => {
     try {
       await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
@@ -542,7 +543,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
                 </div>
                 <div className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Share your score">
                   {SHARE_TARGETS.map((t) => (
-                    <a key={t.key} href={t.href(shareUrl, shareText)} target="_blank" rel="noreferrer noopener" title={`Share on ${t.label}`} aria-label={`Share on ${t.label}`} className="inline-flex items-center gap-1 rounded-md border border-night-line px-2 py-1 text-xs">
+                    <a key={t.key} href={t.href(shareUrl, t.key === "x" ? xShareText : shareText)} target="_blank" rel="noreferrer noopener" title={`Share on ${t.label}`} aria-label={`Share on ${t.label}`} className="inline-flex items-center gap-1 rounded-md border border-night-line px-2 py-1 text-xs">
                       <t.icon className="size-3.5" aria-hidden="true" />
                       {t.label}
                     </a>
