@@ -511,5 +511,10 @@ html.game-fullscreen, html.game-fullscreen body { overflow: hidden !important; o
 .games-ribbon-track { animation: games-ribbon-scroll 45s linear infinite; }
 .games-ribbon:hover .games-ribbon-track, .games-ribbon:focus-within .games-ribbon-track, .games-ribbon:active .games-ribbon-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .games-ribbon-track { animation: none; } }
+.video-ribbon { scrollbar-width: none; }
+.video-ribbon-track { animation: games-ribbon-scroll 120s linear infinite; }
+.video-ribbon-track.is-paused { animation: none; }
+.video-ribbon:hover .video-ribbon-track, .video-ribbon:focus-within .video-ribbon-track, .video-ribbon:active .video-ribbon-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .video-ribbon-track { animation: none; } }
 
 
