@@ -13,9 +13,9 @@ export function scoreShareText(s: ScoreShare): string {
   return `I scored ${s.score} in Aim High, Vote Lowe on UKStats — ${outcome(s)}. Can you beat me?`;
 }
 
-/** X wording, as the owner dictated it: the plain line, naming the Christmas Edition while that edition is on. */
+/** X wording, as the owner dictated it: the plain line plus a tag-a-friend ask, naming the Christmas Edition while that edition is on. */
 export function xScoreShareText(s: ScoreShare): string {
-  return `I scored ${s.score} in Aim High, Vote Lowe${s.festive ? " on Christmas Edition" : ""} on UKStats — ${outcome(s)}. Can you beat me?`;
+  return `I scored ${s.score} in Aim High, Vote Lowe${s.festive ? " on Christmas Edition" : ""} on UKStats — ${outcome(s)}. Can you beat me? Tag a friend who should try 👇`;
 }
 
 /** The shared link. The Christmas edition gets its own address so X builds a fresh preview card with the Christmas thumbnail rather than reusing the one it saved earlier. */
