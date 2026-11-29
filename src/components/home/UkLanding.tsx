@@ -81,7 +81,6 @@ function HomeGlobe({ search, onSearchChange }: GlobeProps) {
   return <section id="new-home-globe" aria-label="World globe" className="mt-8 scroll-mt-20">
     <a href="#new-home-services" className="mb-2 inline-flex min-h-11 items-center text-sm text-primary underline sm:hidden">Skip the globe — go to the next section</a>
     <GlobeExplorer compact state={state} onChange={(p) => { setLayers((l) => ({ ...l, ...(["layer", "gov", "age", "cmp", "feed", "fk", "fa", "fl", "fp", "mg", "nw", "eq", "st", "cam", "dn", "wx"] as const).reduce((o, k) => (k in p ? { ...o, [k]: p[k] } : o), {}), ...("riots" in p ? { riots: p.riots } : {}), ...("protests" in p ? { protests: p.protests } : {}), ...("mil" in p ? { mil: p.mil } : {}), ...("m" in p ? { m: p.m } : "c" in p ? { m: undefined } : {}) })); onSearchChange({ ...search, c: "c" in p ? p.c || undefined : search.c, ind: p.ind ? (p.ind === "none" ? undefined : p.ind) : search.ind }); }} />
-    <VideoRibbon country={state.c} />
     <GamesRibbon />
   </section>;
 }
@@ -142,6 +141,7 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
       </section>
       <p className="mt-2 font-mono text-[11px] text-muted-foreground">Red and yellow are the publisher's own warning levels.</p>
 
+      <VideoRibbon country={search.c ?? "united kingdom"} />
       <FeaturedStory />
       <IndependentWorksCta />
       <FoundingDocuments />
