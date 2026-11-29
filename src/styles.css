@@ -19,6 +19,8 @@
  */
 
 @theme inline {
+  --color-x-follow: oklch(0 0 0);
+  --color-x-follow-foreground: oklch(1 0 0);
   --color-sponsor-tag: oklch(0.78 0.15 235);
   --color-sponsor-tag-foreground: oklch(0.22 0.07 260);
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;

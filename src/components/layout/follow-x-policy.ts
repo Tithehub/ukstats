@@ -1,0 +1,11 @@
+export const FOLLOW_X_DELAY_MS = 1500;
+export const FOLLOW_X_STORAGE_KEY = "ukstats_followed_x";
+
+export function canShowFollowX(pathname: string, search: string, followed: string | null) {
+  if (followed === "true") return false;
+  const segments = pathname.toLowerCase().split("/").filter(Boolean);
+  if (segments.some((part) => ["advertise", "auth", "signin", "sign-in", "login", "signup", "sign-up", "checkout"].includes(part))) return false;
+  // These pages contain the site's checkout forms, not just payment-return links.
+  if (["/reports", "/rent/dashboard", "/sponsor-dashboard"].includes(pathname.replace(/\/$/, ""))) return false;
+  return !new URLSearchParams(search).has("checkout");
+}
