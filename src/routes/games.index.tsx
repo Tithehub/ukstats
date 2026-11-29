@@ -10,7 +10,7 @@ import britain from "@/assets/games/britain.jpg";
 import flag from "@/assets/games/flag.jpg";
 import history from "@/assets/games/english-history.jpg";
 import worldk from "@/assets/games/world-knowledge.jpg";
-import dash from "@/assets/games/aim-high-vote-lowe.jpg";
+import { useAimHighThumb } from "@/components/games/aim-high-thumb";
 
 const T = "Free stats games — Daily 5, Higher or Lower and more | UKStats";
 const D = "Free, quick statistics games built on real World Bank figures: the Daily 5 challenge, Britain by the Numbers, Higher or Lower, Guess the Number, Rank the World, Guess the Flag, English History and World Knowledge. Leaderboards and shareable scores.";
@@ -30,6 +30,7 @@ const GAMES = [
 ] as const;
 
 function Hub() {
+  const dash = useAimHighThumb();
   return (
     <GameShell back={false}>
       <h1 className="text-4xl font-semibold tracking-tight">Test your knowledge. Challenge the world.</h1>

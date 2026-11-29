@@ -8,8 +8,8 @@ const T = "Aim High, Vote Lowe — London to Manchester arcade game | UKStats";
 const D = "A free parody arcade game: fly caped RUPERT AIM HIGH VOTE LOWE from London to Manchester, enjoy three-life Easy play, rip cartoon TV licences for bonuses and defeat Andy Birdman and the MASTERMIND.";
 
 export const Route = createFileRoute("/games/aim-high-vote-lowe")({
-  head: () => ({ meta: [{ title: T }, { name: "description", content: D }, { property: "og:title", content: T }, { property: "og:description", content: D }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { property: "og:image", content: "https://ukstats.co.uk/og/games-aim-high-vote-lowe.jpg" }, { name: "twitter:image", content: "https://ukstats.co.uk/og/games-aim-high-vote-lowe.jpg" }], links: [{ rel: "canonical", href: "https://ukstats.co.uk/games/aim-high-vote-lowe" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(gameEditionQuery),
+  head: ({ loaderData }) => { const OG = `https://ukstats.co.uk/og/games-aim-high-vote-lowe${loaderData?.edition === "christmas" ? "-christmas" : ""}.jpg`; return { meta: [{ title: T }, { name: "description", content: D }, { property: "og:title", content: T }, { property: "og:description", content: D }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { property: "og:image", content: OG }, { name: "twitter:image", content: OG }], links: [{ rel: "canonical", href: "https://ukstats.co.uk/games/aim-high-vote-lowe" }] }; },
   errorComponent: () => <main className="p-8">The game is unavailable right now. Please try again.</main>,
   notFoundComponent: () => <main className="p-8">Game not found.</main>,
   component: Page,

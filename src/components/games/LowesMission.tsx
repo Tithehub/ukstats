@@ -177,11 +177,13 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
   useEffect(() => { setMusicOn(localStorage.getItem("lowe-music") === "on"); return () => music.current?.dispose(); }, []);
   useEffect(() => {
     const playing = musicOn && phase === "play";
-    if (playing) (music.current ??= createMusic()).start(); else music.current?.stop();
+    if (playing) (music.current ??= createMusic(festive)).start(); else music.current?.stop();
     const vis = () => { if (document.hidden) music.current?.stop(); else if (musicOn && phase === "play") music.current?.start(); };
     document.addEventListener("visibilitychange", vis);
     return () => document.removeEventListener("visibilitychange", vis);
-  }, [musicOn, phase]);
+  }, [musicOn, phase, festive]);
+  // A different edition has a different playlist, so the player is rebuilt.
+  useEffect(() => () => { music.current?.dispose(); music.current = null; }, [festive]);
   const toggleMusic = () => setMusicOn((v) => { localStorage.setItem("lowe-music", v ? "off" : "on"); return !v; });
 
   useEffect(() => { setBest(Number(localStorage.getItem(bestKey(level)) ?? 0) || 0); }, [level]);
