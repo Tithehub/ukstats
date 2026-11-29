@@ -64,5 +64,5 @@
 - Globe panels (country column, toolbar, colour key, news strips) fold away via ui state in localStorage "globe-ui-v1", read after hydration; broadcast mode ignores it — keeps the globe roomy without hydration mismatches.
 - Games (/games, src/lib/games.ts pure seeded engine) build every question from the cached World Bank WDI payload or, for Britain by the Numbers, the places-v1 council payload; every round is re-scored server-side from its seed (practice games keep each player's best per London day); Daily 5 entries are re-scored server-side from the same London-day seed and stored once per player in game_scores (no client insert policy) — keeps answers real and scores unforgeable.
 - Aim High, Vote Lowe (pure logic in src/lib/lowes-mission.ts) is a labelled parody arcade game; signed-in runs go to the separate arcade_scores board (per level, plausibility-capped via maxPlausibleScore, one best per level per London day, only a higher run replaces it, labelled unchecked), never game_scores or Overall — reflex scores can't be re-scored server-side.
-- Scheduled sweeps await a fresh collection (refreshUkStatsNow); page requests serve the stored snapshot — post-response background work may not finish.
-- Cron jobs are managed HTTP schedules only; one-off catch-ups use dated temporary schedules, deleted afterwards — legacy jobs sent a rejected credential.
+- Scheduled sweeps await refreshUkStatsNow; post-response background work may not finish.
+- Cron: managed HTTP schedules only; catch-ups use dated temporary ones, then deleted.
