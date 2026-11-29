@@ -28,6 +28,9 @@ describe("Lowe's Mission", () => {
       s = step({ ...s, y: by, vy: 0, boss: { hp, x: PLAYER_X, y: by, t: 3.3, cooldown: 9, invuln: 0, enter: 0, flee: 0 } }, 0.001, false);
       if (i < 2) expect(s.boss?.hp).toBe(--hp);
     }
+    expect(s.boss?.finish).toBeGreaterThan(0); // dazed: FINISH THEM
+    expect(s.bossesBeaten).toBe(0);
+    for (let i = 0; i < 100 && s.boss; i++) s = step(s, 0.05, false);
     expect(s.boss).toBeNull();
     expect(s.bossesBeaten).toBe(1);
     expect(s.runners).toHaveLength(1); // Burnham runs off for good
@@ -109,7 +112,9 @@ describe("cast", () => {
   });
   const beat = (bossIndex: number, mastermind = false) => {
     const by = H / 2 - 40 + Math.sin(3.3 * 1.6) * 120;
-    return step({ ...newGame(), y: by, bossIndex, boss: { hp: 1, x: PLAYER_X, y: by, t: 3.3, cooldown: 9, invuln: 0, enter: 0, flee: 0, mastermind } }, 0.001, false);
+    let s = step({ ...newGame(), y: by, bossIndex, boss: { hp: 1, x: PLAYER_X, y: by, t: 3.3, cooldown: 9, invuln: 0, enter: 0, flee: 0, mastermind } }, 0.001, false);
+    for (let i = 0; i < 100 && s.boss?.finish !== undefined; i++) s = step(s, 0.05, false); // let the FINISH THEM window run out
+    return s;
   };
   it("MASTERMIND appears only after Birdman's third defeat", () => {
     expect(beat(1).boss).toBeNull();
@@ -126,5 +131,58 @@ describe("arcade best per day", () => {
     expect(shouldReplace(692, 912)).toBe(true);
     expect(shouldReplace(692, 692)).toBe(false);
     expect(shouldReplace(692, 100)).toBe(false);
+  });
+});
+
+import { BONUSES, BONUS_IDS, bonusSolid, bonusY, FINISH_TAPS, FINISH_TIME, ULTRA_BONUS, GHOST_SOLID, type BonusId } from "./lowes-mission";
+describe("bonus characters", () => {
+  const at = (who: BonusId, t: number): State => ({ ...newGame(), y: bonusY(who, t), bonus: { who, x: PLAYER_X + 5, y: bonusY(who, t), t, hit: 0 } });
+  it("award 150, 250 and 500 points, once each", () => {
+    for (const [who, pts] of [["cameron", 150], ["blair", 250], ["starmer", 500]] as const) {
+      let s = step(at(who, 0), 0.001, false);
+      expect(s.bonusPoints).toBe(pts); expect(s.bonusHits).toBe(1); expect(score(s) - score({ ...s, bonusPoints: 0 })).toBe(pts);
+      s = step({ ...s, y: s.bonus!.y }, 0.001, false);
+      expect(s.bonusPoints).toBe(pts); // not counted twice
+      expect(s.over).toBe(false);
+    }
+  });
+  it("Starmer pays the most and cannot be hit while faded", () => {
+    expect(Math.max(...BONUS_IDS.map((id) => BONUSES[id].points))).toBe(BONUSES.starmer.points);
+    expect(bonusSolid({ who: "starmer", t: GHOST_SOLID + 0.1 })).toBe(false);
+    const s = step(at("starmer", GHOST_SOLID + 0.1), 0.001, false);
+    expect(s.bonusPoints).toBe(0); expect(s.over).toBe(false);
+  });
+  it("a missed bonus costs nothing and never ends the run", () => {
+    let s: State = { ...newGame(), y: 60, bonus: { who: "cameron", x: 40, y: bonusY("cameron", 0), t: 0, hit: 0 } };
+    const before = score(s);
+    for (let i = 0; i < 40; i++) s = { ...step(s, 0.03, false), y: 60, vy: 0, columns: [], riots: [], flyers: [] };
+    expect(s.bonus).toBeNull(); expect(s.over).toBe(false); expect(s.bonusPoints).toBe(0); expect(score(s)).toBeGreaterThanOrEqual(before);
+  });
+  it("the score limit still rejects impossible scores", () => {
+    expect(maxPlausibleScore("hard", 0)).toBeLessThan(2000);
+    expect(maxPlausibleScore("hard", 60)).toBeLessThan(15000);
+  });
+});
+
+describe("FINISH THEM", () => {
+  const dazed = (): State => {
+    const by = H / 2 - 40 + Math.sin(3.3 * 1.6) * 120;
+    return step({ ...newGame(), y: by, bossIndex: 1, boss: { hp: 1, x: PLAYER_X, y: by, t: 3.3, cooldown: 9, invuln: 0, enter: 0, flee: 0 } }, 0.001, false);
+  };
+  it("enough taps in the window land the ultra finisher for 200 bonus points", () => {
+    let s = dazed();
+    expect(s.boss?.finish).toBe(FINISH_TIME);
+    for (let i = 0; i < FINISH_TAPS.normal; i++) s = step(s, 0.05, true);
+    expect(s.boss?.ultra).toBeGreaterThan(0);
+    for (let i = 0; i < 60 && s.boss; i++) s = step(s, 0.05, false);
+    expect(s.boss).toBeNull(); expect(s.bossesBeaten).toBe(1); expect(s.ultras).toBe(1);
+    expect(score(s) - score({ ...s, ultras: 0 })).toBe(ULTRA_BONUS);
+    expect(s.runners[0]?.ultra).toBe(true);
+  });
+  it("too few taps still beats the boss, without the bonus, and the run never ends in the window", () => {
+    let s = dazed();
+    for (let i = 0; i < FINISH_TAPS.normal - 1; i++) s = step(s, 0.05, true);
+    for (let i = 0; i < 100 && s.boss; i++) { s = step(s, 0.05, false); expect(s.over).toBe(false); }
+    expect(s.bossesBeaten).toBe(1); expect(s.ultras).toBe(0);
   });
 });

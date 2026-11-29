@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { newGame, step, stageAt, progress, score, W, H, GROUND, PLAYER_X, COL_W, STAGES, LEVELS, DIFFICULTIES, PUNCH_COOLDOWN, type State, type Difficulty } from "@/lib/lowes-mission";
+import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, COL_W, STAGES, LEVELS, DIFFICULTIES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, type State, type Difficulty } from "@/lib/lowes-mission";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { submitArcadeScore } from "@/lib/arcade.functions";
@@ -18,6 +18,9 @@ import rayner from "@/assets/games/dash/rayner.png";
 import khan from "@/assets/games/dash/khan.png";
 import badenoch from "@/assets/games/dash/badenoch.png";
 import bgLondon from "@/assets/games/dash/bg-london.jpg";
+import starmerGhost from "@/assets/games/dash/starmer-ghost.png";
+import blairDevil from "@/assets/games/dash/blair-devil.png";
+import cameronPig from "@/assets/games/dash/cameron-pig.png";
 import bgMid from "@/assets/games/dash/bg-midlands.jpg";
 import bgMan from "@/assets/games/dash/bg-manchester.jpg";
 
@@ -110,7 +113,7 @@ export function LowesMission() {
   useEffect(() => { supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session)); }, []);
 
   useEffect(() => {
-    const imgs = { boss: load(boss), polanski: load(polanski), mastermind: load(mastermind), hero: load(hero), badenoch: load(badenoch), mahmood: load(mahmood), rayner: load(rayner), khan: load(khan), bossRun: load(bossRun), logo: load(rbLogo.url), bg: [load(bgLondon), load(bgMid), load(bgMan)] };
+    const imgs = { boss: load(boss), polanski: load(polanski), mastermind: load(mastermind), hero: load(hero), badenoch: load(badenoch), mahmood: load(mahmood), rayner: load(rayner), khan: load(khan), bossRun: load(bossRun), bonus: { starmer: load(starmerGhost), blair: load(blairDevil), cameron: load(cameronPig) }, logo: load(rbLogo.url), bg: [load(bgLondon), load(bgMid), load(bgMan)] };
     const ctx = canvas.current!.getContext("2d")!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let s = newGame(Date.now() % 100000, levelRef.current);
@@ -180,15 +183,36 @@ export function LowesMission() {
         if (f.smashed && f.smashed < 0.6) { ctx.save(); ctx.fillStyle = "#f5c518"; ctx.strokeStyle = "#c8102e"; ctx.lineWidth = 3; ctx.font = "900 26px Archivo, sans-serif"; ctx.textAlign = "center"; ctx.strokeText("SMASH!", f.x, f.y - 30); ctx.fillText("SMASH!", f.x, f.y - 30); ctx.restore(); }
       }
       for (const r of s.runners) {
-        ctx.save(); ctx.translate(r.x, r.y - Math.abs(Math.sin(r.t * 18)) * 8); ctx.scale(-1, 1);
+        ctx.save(); ctx.translate(r.x, r.y - (r.ultra ? 0 : Math.abs(Math.sin(r.t * 18)) * 8)); if (r.ultra) ctx.rotate(r.t * 14); ctx.scale(-1, 1);
         { const ri = r.mastermind ? imgs.mastermind : imgs.bossRun; if (ri.complete) ctx.drawImage(ri, -45, -70, 70, 140); } ctx.restore();
-        if (r.t < 1.5) { ctx.save(); ctx.fillStyle = "#f5c518"; ctx.strokeStyle = "#051D3F"; ctx.lineWidth = 4; ctx.font = "900 34px Archivo, sans-serif"; ctx.textAlign = "center"; { const msg = r.mastermind ? "MASTERMIND DEFEATED!" : "BIRDMAN DEFEATED!"; ctx.strokeText(msg, W / 2, H / 2 - 60); ctx.fillText(msg, W / 2, H / 2 - 60); } ctx.restore(); }
+        if (r.t < 1.5) { ctx.save(); ctx.fillStyle = "#f5c518"; ctx.strokeStyle = "#051D3F"; ctx.lineWidth = 4; ctx.font = "900 34px Archivo, sans-serif"; ctx.textAlign = "center"; { const msg = r.ultra ? `ULTRA FINISH! +${ULTRA_BONUS}` : r.mastermind ? "MASTERMIND DEFEATED!" : "BIRDMAN DEFEATED!"; ctx.strokeText(msg, W / 2, H / 2 - 60); ctx.fillText(msg, W / 2, H / 2 - 60); } ctx.restore(); }
+      }
+      if (s.bonus) {
+        const b = s.bonus, def = BONUSES[b.who], im = imgs.bonus[b.who], size = b.who === "cameron" ? 96 : 132;
+        if (im.complete && im.naturalWidth) {
+          ctx.save(); ctx.translate(b.x, b.y);
+          if (b.hit) { ctx.rotate(b.hit * 12); ctx.globalAlpha = Math.max(0, 1 - b.hit); }
+          else if (!bonusSolid(b)) ctx.globalAlpha = 0.22; // faded: can't be hit
+          else if (b.who === "starmer") ctx.globalAlpha = 0.92;
+          const w = size * (im.naturalWidth / im.naturalHeight); ctx.drawImage(im, -w / 2, -size / 2, w, size); ctx.restore();
+        }
+        ctx.save(); ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#051D3F";
+        if (b.hit) { ctx.fillStyle = "#f5c518"; ctx.font = "900 34px Archivo, sans-serif"; ctx.strokeText(`+${def.points}`, PLAYER_X + 90, s.y - 40 - b.hit * 40); ctx.fillText(`+${def.points}`, PLAYER_X + 90, s.y - 40 - b.hit * 40); }
+        else { ctx.fillStyle = "rgba(5,29,63,0.85)"; ctx.fillRect(W / 2 - 170, 70, 340, 24); ctx.fillStyle = "#f5c518"; ctx.font = "900 13px Archivo, sans-serif"; ctx.fillText(`★ BONUS! ${def.name} · ${def.points} POINTS ★`, W / 2, 87); }
+        ctx.restore();
       }
       for (const p of s.tapes) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(t * 8); ctx.fillStyle = "#c8102e"; ctx.fillRect(-12, -6, 24, 12); ctx.fillStyle = "#efe9dc"; ctx.fillRect(-12, -2, 24, 4); ctx.restore(); }
       if (s.boss) {
         const b = s.boss, bw = 110, bh = 140;
+        const finishing = b.finish !== undefined, ultraLeft = b.ultra ?? 0;
         ctx.save(); if (b.invuln > 0 && Math.floor(t * 20) % 2) ctx.globalAlpha = 0.4;
-        if (b.flee > 0) {
+        if (finishing) {
+          // dazed and wobbling; sent spinning once the ultra move lands
+          const k = ultraLeft > 0 ? 1 - ultraLeft / ULTRA_TIME : 0, hitK = Math.max(0, (k - 0.45) / 0.55);
+          ctx.translate(b.x + hitK * 260, b.y - hitK * 200); ctx.rotate(hitK > 0 ? hitK * 10 : Math.sin(t * 9) * 0.18);
+          const bi = b.mastermind ? imgs.mastermind : imgs.boss; if (bi.complete) ctx.drawImage(bi, b.mastermind ? -35 : -bw / 2, -bh / 2, b.mastermind ? 70 : bw, bh);
+          if (!hitK) { ctx.fillStyle = "#f5c518"; ctx.font = "20px sans-serif"; ctx.textAlign = "center"; for (let i = 0; i < 3; i++) ctx.fillText("★", Math.cos(t * 5 + i * 2.1) * 34, -bh / 2 - 6 + Math.sin(t * 5 + i * 2.1) * 8); }
+        } else if (b.flee > 0) {
           const bob = Math.abs(Math.sin(t * 18)) * 8;
           ctx.translate(b.x, b.y - bob); ctx.scale(-1, 1);
           const ri = b.mastermind ? imgs.mastermind : imgs.bossRun; if (ri.complete) ctx.drawImage(ri, -45, -70, b.mastermind ? 70 : 90, 140);
@@ -200,9 +224,36 @@ export function LowesMission() {
         ctx.fillStyle = "#c8102e"; ctx.fillRect(W / 2 - 150, 58, 300 * (b.hp / LEVELS[s.difficulty].bossHp), 6);
       }
       // player
-      ctx.save(); ctx.translate(PLAYER_X, s.y); ctx.rotate(Math.max(-0.4, Math.min(0.6, s.vy / 900)));
-      const lunge = s.punch > 0 ? 26 : 0;
-      if (imgs.hero.complete) ctx.drawImage(imgs.hero, -40 + lunge, -40, 80, 80); ctx.restore();
+      const fin = s.boss && s.boss.finish !== undefined ? s.boss : null;
+      const ultraK = fin && (fin.ultra ?? 0) > 0 ? 1 - (fin.ultra ?? 0) / ULTRA_TIME : 0;
+      // ultra move: wind back, then dash across to the boss
+      const dash = fin && ultraK > 0 ? (ultraK < 0.3 ? -40 * (ultraK / 0.3) : ultraK < 0.5 ? -40 + ((ultraK - 0.3) / 0.2) * (fin.x - PLAYER_X - 20) : (fin.x - PLAYER_X - 60) * Math.max(0, 1 - (ultraK - 0.5) / 0.5)) : 0;
+      const charge = fin?.charge ?? 0;
+      if (fin && charge > 0) { ctx.save(); ctx.globalAlpha = 0.35 + charge * 0.4; ctx.fillStyle = "#f5c518"; ctx.beginPath(); ctx.arc(PLAYER_X + dash, s.y, 30 + charge * 34 + Math.sin(t * 30) * 4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      ctx.save(); ctx.translate(PLAYER_X + dash, s.y); ctx.rotate(Math.max(-0.4, Math.min(0.6, s.vy / 900)));
+      const lunge = s.punch > 0 ? 26 : 0, hs = 80 * (1 + charge * 0.25);
+      if (imgs.hero.complete) ctx.drawImage(imgs.hero, -hs / 2 + lunge, -hs / 2, hs, hs); ctx.restore();
+      if (fin) {
+        ctx.save(); ctx.textAlign = "center";
+        if (ultraK > 0) {
+          if (ultraK > 0.45 && ultraK < 0.6) { ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fillRect(0, 0, W, H); }
+          ctx.fillStyle = "#f5c518"; ctx.strokeStyle = "#c8102e"; ctx.lineWidth = 6; ctx.font = "900 54px Impact, 'Arial Black', Archivo, sans-serif";
+          ctx.strokeText("ULTRA FINISH!", W / 2, 150); ctx.fillText("ULTRA FINISH!", W / 2, 150);
+        } else {
+          ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(0, 34, W, H - 34);
+          const pulse = 1 + Math.sin(t * 10) * 0.05;
+          ctx.translate(W / 2, 150); ctx.scale(pulse, pulse);
+          ctx.fillStyle = "#c8102e"; ctx.strokeStyle = "#f5c518"; ctx.lineWidth = 6; ctx.font = "900 72px Impact, 'Arial Black', Archivo, sans-serif";
+          ctx.strokeText("FINISH THEM!", 0, 0); ctx.fillText("FINISH THEM!", 0, 0);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = "#fff"; ctx.font = "900 18px Archivo, sans-serif"; ctx.fillText("TAP FAST TO POWER UP THE ULTRA MOVE", W / 2, 300);
+          ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(W / 2 - 160, 312, 320, 16);
+          ctx.fillStyle = "#f5c518"; ctx.fillRect(W / 2 - 160, 312, 320 * charge, 16);
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - 160, 312, 320, 16);
+          ctx.fillStyle = "#c8102e"; ctx.fillRect(W / 2 - 160, 334, 320 * Math.max(0, (fin.finish ?? 0) / FINISH_TIME), 4);
+        }
+        ctx.restore();
+      }
       if (s.punch > 0) { ctx.save(); ctx.fillStyle = "#f5c518"; ctx.strokeStyle = "#c8102e"; ctx.lineWidth = 3; ctx.font = "900 24px Archivo, sans-serif"; ctx.textAlign = "center"; ctx.strokeText("POW!", PLAYER_X + 70, s.y - 26); ctx.fillText("POW!", PLAYER_X + 70, s.y - 26); ctx.restore(); }
       // HUD
       ctx.fillStyle = "rgba(5,29,63,0.85)"; ctx.fillRect(0, 0, W, 34);
@@ -295,7 +346,7 @@ export function LowesMission() {
             {phase === "ready" ? (
               <>
                 <h2 className="text-2xl font-semibold">London → Manchester</h2>
-                <p className="mt-2 text-sm text-night-muted">Tap, click or press space to fly as RUPERT AIM HIGH VOTE LOWE. Collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, grab poppies for bonus points, dodge scandals and riot barricades, ram Prime Minister Andy Birdman to send him running, then take down the MASTERMIND behind it all. Double-tap for a power punch that smashes through a scandal.</p>
+                <p className="mt-2 text-sm text-night-muted">Tap, click or press space to fly as RUPERT AIM HIGH VOTE LOWE. Collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, grab poppies for bonus points, dodge scandals and riot barricades, ram Prime Minister Andy Birdman to send him running, then take down the MASTERMIND behind it all. Double-tap for a power punch that smashes through a scandal. Catch the bonus characters for big points — Little Pig Cameron (150), Tony the Devil (250) and the Ghost of Starmer (500, only while he's solid). When a boss is beaten and FINISH THEM appears, tap fast to power up an ultra finishing move for {ULTRA_BONUS} extra points.</p>
                 <div className="mt-3 flex justify-center gap-2" role="group" aria-label="Difficulty">
                   {DIFFICULTIES.map((d) => <button key={d} onClick={() => setLevel(d)} aria-pressed={level === d} className={`rounded-md px-3 py-1 text-sm ${level === d ? "bg-primary text-primary-foreground" : "border border-night-line"}`}>{LEVELS[d].label}</button>)}
                 </div>
@@ -306,7 +357,7 @@ export function LowesMission() {
                 <h2 className="text-2xl font-semibold">{result.won ? "Mission complete!" : "Mission failed"}</h2>
                 <p className="mt-1 text-sm text-night-muted">{result.cause}</p>
                 <p className="mt-3 text-3xl font-semibold">{score(result)}</p>
-                <p className="text-sm text-night-muted">{LEVELS[result.difficulty].label} · {result.votes} votes · {result.poppies} poppies · {result.smashed} MPs smashed · {result.bossesBeaten} boss wins · {Math.round(progress(result.dist) * 100)}% of the way · Best {best}</p>
+                <p className="text-sm text-night-muted">{LEVELS[result.difficulty].label} · {result.votes} votes · {result.poppies} poppies · {result.smashed} MPs smashed · {result.bossesBeaten} boss wins · {result.ultras} ultra finishes · {result.bonusHits} bonus characters ({result.bonusPoints} points) · {Math.round(progress(result.dist) * 100)}% of the way · Best {best}</p>
                 <p className="mt-2 text-xs text-night-muted">{signedIn ? saveMsg : <><a href="/auth" className="underline">Sign in</a> to save your score to the leaderboard.</>}</p>
                 <div className="mt-4 flex justify-center gap-2">
                   <button onClick={() => { setResult(null); setPhase("ready"); }} className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground">Play again</button>
