@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Maximize, Minimize, Music2, VolumeX } from "lucide-react";
 import collectorAsset from "@/assets/games/dash/licence-collector.webp.asset.json";
-import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, COL_W, STAGES, LEVELS, DIFFICULTIES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, LICENCE_RIP_TIME, LICENCE_HIT_POINTS, LICENCE_RIP_POINTS, type State, type Difficulty } from "@/lib/lowes-mission";
+import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, PLAYER_R, COL_W, STAGES, LEVELS, DIFFICULTIES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, LICENCE_RIP_TIME, LICENCE_HIT_POINTS, LICENCE_RIP_POINTS, PRESENT_POINTS, type State, type Difficulty } from "@/lib/lowes-mission";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { startArcadeRun, submitArcadeScore } from "@/lib/arcade.functions";
@@ -36,9 +36,78 @@ function drawPoppy(ctx: CanvasRenderingContext2D, x: number, y: number, t: numbe
   for (const [px, py] of [[-6, -5], [6, -5], [-5, 6], [5, 6]] as const) { ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
+const GIFT_COLOURS = [["#c8102e", "#f5c518"], ["#1f8a4c", "#ffffff"], ["#1d4ed8", "#f5c518"], ["#7c3aed", "#ffffff"]] as const;
+function drawPresent(ctx: CanvasRenderingContext2D, x: number, y: number, t: number) {
+  const [boxC, ribbon] = GIFT_COLOURS[Math.abs(Math.floor(x / 37)) % GIFT_COLOURS.length] ?? GIFT_COLOURS[0];
+  ctx.save(); ctx.translate(x, y + Math.sin(t * 4 + x / 60) * 4);
+  ctx.fillStyle = "rgba(245,197,24,0.25)"; ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = boxC; ctx.fillRect(-15, -9, 30, 24); ctx.fillRect(-17, -14, 34, 8);
+  ctx.fillStyle = ribbon; ctx.fillRect(-3, -14, 6, 29); ctx.fillRect(-15, 1, 30, 4);
+  ctx.beginPath(); ctx.ellipse(-7, -18, 7, 4, -0.5, 0, Math.PI * 2); ctx.ellipse(7, -18, 7, 4, 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#051D3F"; ctx.lineWidth = 1.5; ctx.strokeRect(-15, -9, 30, 24); ctx.strokeRect(-17, -14, 34, 8);
+  ctx.restore();
+}
+function drawTree(ctx: CanvasRenderingContext2D, x: number, base: number, h: number, t: number, seed: number) {
+  ctx.fillStyle = "#5b3a1e"; ctx.fillRect(x - 6, base - 16, 12, 16);
+  for (let k = 0; k < 3; k++) {
+    const top = base - h + k * h * 0.24, bottom = base - 14 - (2 - k) * h * 0.2, half = h * (0.2 + k * 0.09);
+    ctx.fillStyle = k % 2 ? "#17703c" : "#1f8a4c";
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + half, bottom); ctx.lineTo(x - half, bottom); ctx.closePath(); ctx.fill();
+    // snow on each tier
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + half * 0.35, top + (bottom - top) * 0.35); ctx.lineTo(x, top + (bottom - top) * 0.25); ctx.lineTo(x - half * 0.35, top + (bottom - top) * 0.35); ctx.closePath(); ctx.fill();
+  }
+  const bulbs = ["#f5c518", "#c8102e", "#38bdf8", "#ffffff", "#f472b6"];
+  for (let j = 0; j < 9; j++) {
+    const fy = 0.25 + (j / 9) * 0.65, spread = h * 0.3 * fy, bxp = x + Math.sin(j * 2.4 + seed) * spread, byp = base - h + fy * (h - 20);
+    ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 5 + j * 1.7 + seed);
+    ctx.fillStyle = bulbs[j % bulbs.length] ?? "#fff"; ctx.beginPath(); ctx.arc(bxp, byp, 3.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // star
+  ctx.fillStyle = "#f5c518"; ctx.beginPath();
+  for (let j = 0; j < 10; j++) { const a = (j / 10) * Math.PI * 2 - Math.PI / 2, rr = j % 2 ? 4 : 10; ctx.lineTo(x + Math.cos(a) * rr, base - h - 2 + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fill();
+}
+function drawSnowman(ctx: CanvasRenderingContext2D, x: number, base: number) {
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#9db4cc"; ctx.lineWidth = 1.5;
+  for (const [cy, r] of [[base - 20, 22], [base - 52, 16], [base - 76, 11]] as const) { ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = "#c8102e"; ctx.fillRect(x - 13, base - 68, 26, 6); ctx.fillRect(x + 6, base - 66, 6, 18); // scarf
+  ctx.fillStyle = "#111"; ctx.fillRect(x - 13, base - 88, 26, 4); ctx.fillRect(x - 8, base - 104, 16, 17); // top hat
+  ctx.fillStyle = "#c8102e"; ctx.fillRect(x - 8, base - 92, 16, 4);
+  ctx.fillStyle = "#111"; for (const ex of [-4, 4]) { ctx.beginPath(); ctx.arc(x + ex, base - 79, 1.6, 0, Math.PI * 2); ctx.fill(); }
+  for (const by of [base - 56, base - 47, base - 26]) { ctx.beginPath(); ctx.arc(x, by, 2, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = "#ff7a00"; ctx.beginPath(); ctx.moveTo(x, base - 77); ctx.lineTo(x + 12, base - 74); ctx.lineTo(x, base - 72); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#5b3a1e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 15, base - 54); ctx.lineTo(x - 30, base - 66); ctx.moveTo(x + 15, base - 54); ctx.lineTo(x + 30, base - 66); ctx.stroke(); ctx.lineWidth = 1;
+}
+function drawSantaHat(ctx: CanvasRenderingContext2D, x: number, y: number, k: number) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(-0.12);
+  ctx.fillStyle = "#c8102e"; ctx.beginPath(); ctx.moveTo(-15, 0); ctx.quadraticCurveTo(-6, -24, -26, -18); ctx.quadraticCurveTo(-2, -34, 15, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(-18, -3, 36, 8, 4); ctx.fill();
+  ctx.beginPath(); ctx.arc(-27, -17, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+type Art = HTMLImageElement | (HTMLCanvasElement & { complete: boolean });
+/** Christmas edition: a Grinch-green copy of a sprite, recolouring only its skin tones. */
+function grinchCopy(im: HTMLImageElement): Art {
+  try {
+    const c = Object.assign(document.createElement("canvas"), { complete: true });
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext("2d"); if (!g) return im;
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const r = p[i] ?? 0, gr = p[i + 1] ?? 0, b = p[i + 2] ?? 0;
+      // skin: warm (red above green above blue) and reasonably bright
+      if (r > 110 && r > gr * 1.12 && gr > b * 1.08 && r - b > 40) { const l = (r + gr + b) / 3; p[i] = l * 0.5; p[i + 1] = Math.min(255, l * 1.2 + 25); p[i + 2] = l * 0.3; }
+    }
+    g.putImageData(d, 0, 0);
+    return c;
+  } catch { return im; }
+}
 function load(src: string) { const i = new Image(); i.src = src; return i; }
 
-export function LowesMission() {
+export function LowesMission({ festive = false }: { festive?: boolean }) {
+  const festiveRef = useRef(festive); festiveRef.current = festive;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
   const [result, setResult] = useState<State | null>(null);
@@ -128,8 +197,15 @@ export function LowesMission() {
     const paper = tokens.getPropertyValue("--night-fg").trim() || tokens.getPropertyValue("--foreground").trim();
     const highlight = tokens.getPropertyValue("--electric").trim() || tokens.getPropertyValue("--primary").trim();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let s = newGame(Date.now() % 100000, levelRef.current);
+    let s = newGame(Date.now() % 100000, levelRef.current, festiveRef.current);
     let runT = 0;
+    const green = new Map<HTMLImageElement, Art>();
+    /** The boss sprite, turned Grinch-green in the Christmas edition. */
+    const art = (im: HTMLImageElement): Art => {
+      if (!s.festive || !im.complete || !im.naturalWidth) return im;
+      let c = green.get(im); if (!c) { c = grinchCopy(im); green.set(im, c); }
+      return c;
+    };
     let last = performance.now(), raf = 0, t = 0;
 
     const draw = () => {
@@ -154,20 +230,45 @@ export function LowesMission() {
         const hx = bx + 200;
         ctx.strokeStyle = "#cfd6e0"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx - 6, GROUND - 160); ctx.lineTo(hx + 186, GROUND - 160); ctx.stroke(); ctx.lineWidth = 1;
         ctx.fillStyle = "#fff"; ctx.fillRect(hx, GROUND - 160, 180, 34);
-        ctx.fillStyle = "#081F40"; ctx.fillRect(hx + 3, GROUND - 157, 174, 28);
-        ctx.fillStyle = "#c8102e"; ctx.fillRect(hx + 3, GROUND - 133, 174, 4);
+        ctx.fillStyle = s.festive ? "#a30d24" : "#081F40"; ctx.fillRect(hx + 3, GROUND - 157, 174, 28);
+        ctx.fillStyle = s.festive ? "#1f8a4c" : "#c8102e"; ctx.fillRect(hx + 3, GROUND - 133, 174, 4);
         ctx.fillStyle = "#fff"; ctx.font = "900 13px Georgia, 'Times New Roman', serif"; ctx.textAlign = "center";
-        ctx.fillText("AIM HIGH, VOTE LOWE", hx + 90, GROUND - 138);
+        ctx.fillText(s.festive ? "★ MERRY CHRISTMAS ★" : "AIM HIGH, VOTE LOWE", hx + 90, GROUND - 138);
+        if (s.festive) {
+          // fairy lights strung from flagpole to flagpole
+          const bulbs = ["#f5c518", "#c8102e", "#38bdf8", "#22c55e", "#f472b6"];
+          ctx.strokeStyle = "rgba(20,30,20,0.8)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx + 2, GROUND - 240); ctx.quadraticCurveTo(bx + span / 2, GROUND - 180, bx + span + 2, GROUND - 240); ctx.stroke(); ctx.lineWidth = 1;
+          for (let j = 1; j < 14; j++) {
+            const u = j / 14, lx = bx + 2 + u * span, ly = GROUND - 240 + 4 * u * (1 - u) * 30 + 4;
+            ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 6 + j * 1.3 + i); ctx.fillStyle = bulbs[j % bulbs.length] ?? "#fff";
+            ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          drawTree(ctx, bx + 162, GROUND + 2, 150, t, i);
+          drawSnowman(ctx, bx + 400, GROUND + 2);
+          drawTree(ctx, bx + 300, GROUND + 2, 84, t, i + 3);
+        }
       }
       // ground
-      ctx.fillStyle = "#3a3a3a"; ctx.fillRect(0, GROUND, W, H - GROUND);
-      ctx.fillStyle = "#f5c518"; for (let x = -(s.dist % 60); x < W; x += 60) ctx.fillRect(x, GROUND + 18, 30, 4);
+      if (s.festive) {
+        ctx.fillStyle = "#eef4fb"; ctx.fillRect(0, GROUND, W, H - GROUND);
+        ctx.fillStyle = "#fff"; for (let x = -(s.dist % 90) - 45; x < W + 45; x += 90) { ctx.beginPath(); ctx.ellipse(x + 45, GROUND + 2, 52, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = "#c9d8ea"; for (let x = -(s.dist % 60); x < W; x += 60) ctx.fillRect(x, GROUND + 22, 30, 3);
+      } else {
+        ctx.fillStyle = "#3a3a3a"; ctx.fillRect(0, GROUND, W, H - GROUND);
+        ctx.fillStyle = "#f5c518"; for (let x = -(s.dist % 60); x < W; x += 60) ctx.fillRect(x, GROUND + 18, 30, 4);
+      }
       // scandal columns
       for (const c of s.columns) {
         for (const [y, h] of [[0, c.gapY], [c.gapY + c.gap, GROUND - c.gapY - c.gap]] as const) {
           ctx.fillStyle = "#efe9dc"; ctx.fillRect(c.x, y, COL_W, h);
           ctx.strokeStyle = "#999"; for (let ly = y + 8; ly < y + h; ly += 10) { ctx.beginPath(); ctx.moveTo(c.x + 4, ly); ctx.lineTo(c.x + COL_W - 4, ly); ctx.stroke(); }
           ctx.fillStyle = "#c8102e"; ctx.fillRect(c.x - 4, y + h / 2 - 6, COL_W + 8, 12);
+        }
+        if (s.festive) {
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(c.x - 5, c.gapY + c.gap - 6, COL_W + 10, 12, 6); ctx.fill();
+          // icicles under the top piece
+          for (let k = 0; k < 5; k++) { const ix = c.x + 7 + k * 14; ctx.beginPath(); ctx.moveTo(ix - 5, c.gapY); ctx.lineTo(ix, c.gapY + 8 + (k % 2) * 6); ctx.lineTo(ix + 5, c.gapY); ctx.closePath(); ctx.fill(); }
         }
         ctx.save(); ctx.fillStyle = "#111"; ctx.font = "bold 11px Archivo, sans-serif"; ctx.textAlign = "center";
         ctx.fillRect(c.x - 6, c.gapY - 22, COL_W + 12, 18); ctx.fillStyle = "#fff"; ctx.fillText(c.headline, c.x + COL_W / 2, c.gapY - 9); ctx.restore();
@@ -181,7 +282,8 @@ export function LowesMission() {
       }
       // coins
       for (const c of s.voteList) if (!c.taken && c.poppy) drawPoppy(ctx, c.x, c.y, t);
-      for (const c of s.voteList) if (!c.taken && !c.poppy) {
+      for (const c of s.voteList) if (!c.taken && c.gift) drawPresent(ctx, c.x, c.y, t);
+      for (const c of s.voteList) if (!c.taken && !c.poppy && !c.gift) {
         ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(Math.sin(t * 3 + c.x / 40) * 0.25);
         ctx.fillStyle = "#fff"; ctx.fillRect(-14, -10, 28, 20); ctx.strokeStyle = "#051D3F"; ctx.lineWidth = 2; ctx.strokeRect(-14, -10, 28, 20);
         ctx.fillStyle = "#051D3F"; ctx.font = "bold 8px Archivo, sans-serif"; ctx.textAlign = "center"; ctx.fillText("VOTE", 0, -1);
@@ -196,7 +298,7 @@ export function LowesMission() {
       }
       for (const r of s.runners) {
         ctx.save(); ctx.translate(r.x, r.y - (r.ultra ? 0 : Math.abs(Math.sin(r.t * 18)) * 8)); if (r.ultra) ctx.rotate(r.t * 14); ctx.scale(-1, 1);
-        { const ri = r.mastermind ? imgs.mastermind : imgs.bossRun; if (ri.complete) ctx.drawImage(ri, -45, -70, 70, 140); } ctx.restore();
+        { const ri = r.mastermind ? imgs.mastermind : art(imgs.bossRun); if (ri.complete) ctx.drawImage(ri, -45, -70, 70, 140); } ctx.restore();
         if (r.t < 1.5) { ctx.save(); ctx.fillStyle = "#f5c518"; ctx.strokeStyle = "#051D3F"; ctx.lineWidth = 4; ctx.font = "900 34px Archivo, sans-serif"; ctx.textAlign = "center"; { const msg = r.ultra ? `ULTRA FINISH! +${ULTRA_BONUS}` : r.mastermind ? "MASTERMIND DEFEATED!" : "BIRDMAN DEFEATED!"; ctx.strokeText(msg, W / 2, H / 2 - 60); ctx.fillText(msg, W / 2, H / 2 - 60); } ctx.restore(); }
       }
       if (s.bonus) {
@@ -222,16 +324,16 @@ export function LowesMission() {
           // dazed and wobbling; sent spinning once the ultra move lands
           const k = ultraLeft > 0 ? 1 - ultraLeft / ULTRA_TIME : 0, hitK = Math.max(0, (k - 0.45) / 0.55);
           ctx.translate(b.x + hitK * 260, b.y - hitK * 200); ctx.rotate(hitK > 0 ? hitK * 10 : Math.sin(t * 9) * 0.18);
-          const bi = b.mastermind ? imgs.mastermind : imgs.boss; if (bi.complete) ctx.drawImage(bi, b.mastermind ? -35 : -bw / 2, -bh / 2, b.mastermind ? 70 : bw, bh);
+          const bi = b.mastermind ? imgs.mastermind : art(imgs.boss); if (bi.complete) ctx.drawImage(bi, b.mastermind ? -35 : -bw / 2, -bh / 2, b.mastermind ? 70 : bw, bh);
           if (!hitK) { ctx.fillStyle = "#f5c518"; ctx.font = "20px sans-serif"; ctx.textAlign = "center"; for (let i = 0; i < 3; i++) ctx.fillText("★", Math.cos(t * 5 + i * 2.1) * 34, -bh / 2 - 6 + Math.sin(t * 5 + i * 2.1) * 8); }
         } else if (b.flee > 0) {
           const bob = Math.abs(Math.sin(t * 18)) * 8;
           ctx.translate(b.x, b.y - bob); ctx.scale(-1, 1);
-          const ri = b.mastermind ? imgs.mastermind : imgs.bossRun; if (ri.complete) ctx.drawImage(ri, -45, -70, b.mastermind ? 70 : 90, 140);
-        } else { const bi = b.mastermind ? imgs.mastermind : imgs.boss; if (bi.complete) ctx.drawImage(bi, b.x - (b.mastermind ? 35 : bw / 2), b.y - bh / 2 + b.enter * -300, b.mastermind ? 70 : bw, bh); }
+          const ri = b.mastermind ? imgs.mastermind : art(imgs.bossRun); if (ri.complete) ctx.drawImage(ri, -45, -70, b.mastermind ? 70 : 90, 140);
+        } else { const bi = b.mastermind ? imgs.mastermind : art(imgs.boss); if (bi.complete) ctx.drawImage(bi, b.x - (b.mastermind ? 35 : bw / 2), b.y - bh / 2 + b.enter * -300, b.mastermind ? 70 : bw, bh); }
         ctx.restore();
         ctx.fillStyle = "rgba(5,29,63,0.85)"; ctx.fillRect(W / 2 - 160, 42, 320, 26);
-        ctx.fillStyle = "#fff"; ctx.font = "bold 12px Archivo, sans-serif"; ctx.textAlign = "center"; ctx.fillText(b.mastermind ? "FINAL BOSS · MASTERMIND" : "BOSS · PRIME MINISTER ANDY BIRDMAN", W / 2, 54);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 12px Archivo, sans-serif"; ctx.textAlign = "center"; ctx.fillText(b.mastermind ? "FINAL BOSS · MASTERMIND" : s.festive ? "BOSS · ANDY BIRDMAN THE GRINCH" : "BOSS · PRIME MINISTER ANDY BIRDMAN", W / 2, 54);
         ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(W / 2 - 150, 58, 300, 6);
         ctx.fillStyle = "#c8102e"; ctx.fillRect(W / 2 - 150, 58, 300 * (b.hp / LEVELS[s.difficulty].bossHp), 6);
       }
@@ -280,7 +382,8 @@ export function LowesMission() {
       if (fin && charge > 0) { ctx.save(); ctx.globalAlpha = 0.35 + charge * 0.4; ctx.fillStyle = "#f5c518"; ctx.beginPath(); ctx.arc(PLAYER_X + dash, s.y, 30 + charge * 34 + Math.sin(t * 30) * 4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
       ctx.save(); if (s.protection > 0) ctx.globalAlpha = Math.floor(t * 12) % 2 ? 0.45 : 1; ctx.translate(PLAYER_X + dash, s.y); ctx.rotate(Math.max(-0.4, Math.min(0.6, s.vy / 900)));
       const lunge = s.punch > 0 ? 26 : 0, hs = 80 * (1 + charge * 0.25);
-      if (imgs.hero.complete) ctx.drawImage(imgs.hero, -hs / 2 + lunge, -hs / 2, hs, hs); ctx.restore();
+      if (imgs.hero.complete) ctx.drawImage(imgs.hero, -hs / 2 + lunge, -hs / 2, hs, hs);
+      if (s.festive) drawSantaHat(ctx, lunge + hs * 0.16, -hs * 0.4, hs / 80); ctx.restore();
       if (fin) {
         ctx.save(); ctx.textAlign = "center";
         if (ultraK > 0) {
@@ -303,10 +406,23 @@ export function LowesMission() {
         ctx.restore();
       }
       if (s.punch > 0) { ctx.save(); ctx.fillStyle = "#f5c518"; ctx.strokeStyle = "#c8102e"; ctx.lineWidth = 3; ctx.font = "900 24px Archivo, sans-serif"; ctx.textAlign = "center"; ctx.strokeText("POW!", PLAYER_X + 70, s.y - 26); ctx.fillText("POW!", PLAYER_X + 70, s.y - 26); ctx.restore(); }
+      if (s.festive) {
+        // snowfall: in front of the scene, behind the score bar; still for visitors who prefer reduced motion
+        const ft = reduce ? 0 : t;
+        ctx.fillStyle = "#fff";
+        for (let i = 0; i < (reduce ? 45 : 90); i++) {
+          const fx = (((i * 97.3 - ft * (18 + (i % 5) * 9) - s.dist * 0.3 + Math.sin(ft * 1.3 + i) * 12) % W) + W) % W;
+          const fy = (i * 53.7 + ft * (45 + (i % 7) * 14)) % GROUND;
+          // keep the hero's flight path readable
+          ctx.globalAlpha = Math.hypot(fx - PLAYER_X, fy - s.y) < PLAYER_R + 26 ? 0.25 : 0.55 + (i % 4) * 0.12;
+          ctx.beginPath(); ctx.arc(fx, fy, 1.2 + (i % 3) * 0.9, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
       // HUD
       ctx.fillStyle = "rgba(5,29,63,0.85)"; ctx.fillRect(0, 0, W, 34);
       ctx.fillStyle = "#fff"; ctx.font = "bold 14px Archivo, sans-serif"; ctx.textAlign = "left";
-      ctx.fillText(`♥ ${s.lives}   🗳 ${s.votes}  🌺 ${s.poppies}  💥 ${s.smashed}  Score ${score(s)}`, 12, 22);
+      ctx.fillText(`♥ ${s.lives}   🗳 ${s.votes}  🌺 ${s.poppies}  💥 ${s.smashed}${s.festive ? `  🎁 ${s.presents}` : ""}  Score ${score(s)}`, 12, 22);
       // power punch meter
       const ready = 1 - s.punchCd / PUNCH_COOLDOWN;
       ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(12, 40, 80, 6);
@@ -342,8 +458,8 @@ export function LowesMission() {
           runT = 0;
           setResult(s); setPhase("over");
         }
-      } else if (phaseRef.current === "ready" && s.dist > 0) s = newGame(Date.now() % 100000, levelRef.current);
-      else if (phaseRef.current === "ready" && s.difficulty !== levelRef.current) s = newGame(Date.now() % 100000, levelRef.current);
+      } else if (phaseRef.current === "ready" && s.dist > 0) s = newGame(Date.now() % 100000, levelRef.current, festiveRef.current);
+      else if (phaseRef.current === "ready" && (s.difficulty !== levelRef.current || s.festive !== festiveRef.current)) s = newGame(Date.now() % 100000, levelRef.current, festiveRef.current);
       draw();
       raf = requestAnimationFrame(loop);
     };
@@ -403,7 +519,8 @@ export function LowesMission() {
           <div className="max-h-full max-w-sm overflow-y-auto rounded-lg bg-night-panel p-5">
             {phase === "ready" ? (
               <>
-                <h2 className="text-2xl font-semibold">London → Manchester</h2>
+                <h2 className="text-2xl font-semibold">{festive ? "🎄 Christmas edition: London → Manchester" : "London → Manchester"}</h2>
+                {festive && <p className="mt-2 text-sm font-medium">Merry Christmas! Grab the presents for {PRESENT_POINTS} extra points each — and watch out for Andy Birdman, who has gone Grinch-green.</p>}
                 <p className="mt-2 text-sm text-night-muted">Easy starts with three lives, slower flight and wider gaps. Tap, click or press space to fly as RUPERT AIM HIGH VOTE LOWE. Collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, grab poppies for bonus points, dodge scandals and riot barricades, ram Prime Minister Andy Birdman to send him running, then take down the MASTERMIND behind it all. Catch the two TV Licence men in London for 100 points each, then tap to rip their licence for 200 more. Double-tap for a power punch that smashes through a scandal. Catch the bonus characters for big points — Little Pig Cameron (150), Tony the Devil (250) and the Ghost of Starmer (500, only while he's solid). When a boss is beaten and FINISH THEM appears, tap fast to power up an ultra finishing move for {ULTRA_BONUS} extra points.</p>
                 <div className="mt-3 flex justify-center gap-2" role="group" aria-label="Difficulty">
                   {DIFFICULTIES.map((d) => <Button key={d} variant={level === d ? "default" : "ghost"} onClick={() => setLevel(d)} aria-pressed={level === d} className={`min-h-0 rounded-md px-3 py-1 text-sm ${level === d ? "bg-primary text-primary-foreground" : "border border-night-line"}`}>{LEVELS[d].label}</Button>)}
@@ -415,7 +532,7 @@ export function LowesMission() {
                 <h2 className="text-2xl font-semibold">{result.won ? "Mission complete!" : "Mission failed"}</h2>
                 <p className="mt-1 text-sm text-night-muted">{result.cause}</p>
                 <p className="mt-3 text-3xl font-semibold">{score(result)}</p>
-                <p className="text-sm text-night-muted">{LEVELS[result.difficulty].label} · {result.votes} votes · {result.poppies} poppies · {result.smashed} MPs smashed · {result.bossesBeaten} boss wins · {result.ultras} ultra finishes · {result.licenceHits} licence men · {result.licenceRips} licences ripped · {result.bonusHits} bonus characters ({result.bonusPoints} points) · {Math.round(progress(result.dist) * 100)}% of the way · Best {best}</p>
+                <p className="text-sm text-night-muted">{LEVELS[result.difficulty].label} · {result.votes} votes · {result.poppies} poppies · {result.smashed} MPs smashed · {result.bossesBeaten} boss wins · {result.ultras} ultra finishes · {result.licenceHits} licence men · {result.licenceRips} licences ripped · {result.festive ? `${result.presents} presents · ` : ""}{result.bonusHits} bonus characters ({result.bonusPoints} points) · {Math.round(progress(result.dist) * 100)}% of the way · Best {best}</p>
                 <p className="mt-2 text-xs text-night-muted">{signedIn ? saveMsg : <><a href="/auth" className="underline">Sign in</a> to save your score to the leaderboard.</>}</p>
                 <div className="mt-4 flex justify-center gap-2">
                   <Button onClick={() => { setResult(null); setPhase("ready"); }} className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground">Play again</Button>

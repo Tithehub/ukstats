@@ -285,3 +285,25 @@ describe("TV Licence collectors", () => {
     expect(scoreAllowed("hard", 100000, "2026-11-29T12:00:00Z", Date.parse("2026-11-29T12:00:05Z"))).toBe(false);
   });
 });
+
+import { PRESENT_POINTS, MIN_SPAWN_GAP } from "./lowes-mission";
+describe("Christmas edition", () => {
+  const run = (festive: boolean) => { let s = newGame(7, "easy", festive); for (let i = 0; i < 400 && !s.over; i++) s = step({ ...s, y: 200, vy: 0, protection: 1 }, 0.03, false); return s; };
+  it("presents appear only in the Christmas edition", () => {
+    expect(run(true).voteList.some((v) => v.gift) || run(true).presents > 0).toBe(true);
+    const normal = run(false);
+    expect(normal.voteList.some((v) => v.gift)).toBe(false); expect(normal.presents).toBe(0);
+  });
+  it("a present is an extra reward worth 40 points", () => {
+    expect(PRESENT_POINTS).toBe(40);
+    const s = step({ ...newGame(1, "normal", true), y: 200, voteList: [{ x: PLAYER_X, y: 200, taken: false, gift: true }] }, 0.001, false);
+    expect(s.presents).toBe(1); expect(s.votes).toBe(0);
+    expect(score(s) - score({ ...s, presents: 0 })).toBe(40);
+  });
+  it("switching back to the normal game leaves the normal score limit unchanged", () => {
+    expect(maxPlausibleScore("hard", 60)).toBe(maxPlausibleScore("hard", 60, false));
+    expect(maxPlausibleScore("hard", 60, true)).toBeGreaterThan(maxPlausibleScore("hard", 60));
+    // at most one present per column
+    expect(maxPlausibleScore("normal", 60, true) - maxPlausibleScore("normal", 60)).toBeLessThanOrEqual((Math.ceil((60 * 230 * 1.35) / MIN_SPAWN_GAP) + 2) * 40);
+  });
+});
