@@ -35,6 +35,7 @@ import { useIsAdmin } from "@/lib/useIsAdmin";
 import { Button } from '@/components/ui/button';
 import { currentBrand } from "@/lib/brand-host";
 import { SiteSearch } from "./SiteSearch";
+import { GameMascot } from "./GameMascot";
 
 interface NavItem {
   wide?: boolean;
@@ -185,6 +186,7 @@ export function SiteHeader({ status }: { status?: ReactNode }) {
               {status}
             </span>
           ) : null}
+          <GameMascot />
           <Link
             to="/live"
             className={btn("ghost", "sm", "whitespace-nowrap")}

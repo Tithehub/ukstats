@@ -516,5 +516,7 @@ html.game-fullscreen, html.game-fullscreen body { overflow: hidden !important; o
 .video-ribbon-track.is-paused { animation: none; }
 .video-ribbon:hover .video-ribbon-track, .video-ribbon:focus-within .video-ribbon-track, .video-ribbon:active .video-ribbon-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .video-ribbon-track { animation: none; } }
-
-
+@keyframes game-mascot-fly { 0%, 100% { transform: translateY(1px) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+.game-mascot-img { animation: game-mascot-fly 2.4s ease-in-out infinite; }
+.game-mascot:hover .game-mascot-img, .game-mascot:focus-visible .game-mascot-img { animation-duration: 0.7s; }
+@media (prefers-reduced-motion: reduce) { .game-mascot-img { animation: none; } }
