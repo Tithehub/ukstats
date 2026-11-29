@@ -40,7 +40,7 @@ function PageGamePrompt({ pathname, search }: { pathname: string; search: string
       <DialogContent className="w-[calc(100%-2rem)] max-w-[380px] rounded-lg text-center sm:rounded-lg">
         <img src={thumb} alt="Aim High, Vote Lowe — Christmas Edition" width={1200} height={800} className="mt-4 aspect-[3/2] w-full rounded-md border border-border object-cover" />
         <DialogTitle className="text-2xl leading-tight tracking-normal">Play the Christmas edition</DialogTitle>
-        <DialogDescription className="leading-relaxed">Aim High, Vote Lowe now has snow, presents for extra points and a Grinch-green boss. Free to play.</DialogDescription>
+        <DialogDescription className="leading-relaxed">Aim High, Vote Lowe now has snow, presents for extra points and a Grinch-green boss. Top the leaderboard by 25 December to win the Big Christmas Present Prize. Free to play.</DialogDescription>
         <Button asChild>
           <Link to={GAME_PATH} onClick={play}>
             <Gamepad2 aria-hidden="true" /> Play now

@@ -48,10 +48,19 @@ export function GamesAdminPanels() {
         <h2 className="flex items-center gap-2 text-xl font-semibold"><Trophy className="h-5 w-5 text-electric" aria-hidden /> Games leaderboard</h2>
         <p className="mt-1 text-[14px] text-night-muted">Top 10 nicknames since {d?.weekStart ?? "…"} (last 7 London days).</p>
         {d ? (
+          <div className="mt-3 rounded-lg border border-night-line bg-night-panel p-4 text-[14px]">
+            <p className="font-semibold">🎁 Big Christmas Present Prize — {d.prize.closed ? "winner" : "current leader"}</p>
+            {d.prize.leader ? (
+              <p className="mt-1">{d.prize.leader.player} · {d.prize.leader.score} points · set on {d.prize.leader.day} · {d.prize.leader.email ?? "no email on the account"}</p>
+            ) : <p className="mt-1 text-night-muted">No scores on the prize board yet.</p>}
+            <p className="mt-1 text-night-muted">{d.prize.closed ? "The prize closed" : "Closes"} at the end of {d.prize.end} (London). You award it by hand: the shout-out, the Christmas sponsor slot and the present. The email is shown to admins only.</p>
+          </div>
+        ) : null}
+        {d ? (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <Board title="Overall (quiz games)" rows={d.overall} />
             {d.quizBoards.map((b) => <Board key={b.game} title={nice(b.game)} rows={b.top} />)}
-            {d.arcadeBoards.map((b) => <Board key={b.difficulty} title={`Aim High, Vote Lowe — ${b.difficulty}`} note="Best run · unchecked" rows={b.top} />)}
+            {d.arcadeBoards.map((b) => <Board key={b.difficulty} title={b.difficulty === "journey" ? "Aim High, Vote Lowe — one level (prize board)" : `Aim High, Vote Lowe — earlier ${b.difficulty} level`} note="Best run · unchecked" rows={b.top} />)}
           </div>
         ) : null}
       </section>

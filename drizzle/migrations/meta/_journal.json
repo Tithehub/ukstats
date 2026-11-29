@@ -253,6 +253,20 @@
       "when": 1795976984211,
       "tag": "0035_arcade_runs",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795991035485,
+      "tag": "0036_arcade_leaderboard_until",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795991541221,
+      "tag": "0037_arcade_scores_allow_single_level",
+      "breakpoints": true
     }
   ]
 }

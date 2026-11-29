@@ -210,14 +210,21 @@ export const getGamesAdminStats = createServerFn({ method: "POST" })
     const a = (arcade ?? []) as import("@/lib/games-admin").ScoreRow[];
     const games = [...new Set(q.map((r) => r.game))].sort();
     const week = q.filter((r) => r.day >= weekStart);
+    // Big Christmas Present Prize: who leads (or has won), with the account email so the owner can contact them. Admin-only.
+    const cp = await import("@/lib/christmas-prize");
+    const lead = cp.prizeLeader(a as unknown as import("@/lib/christmas-prize").PrizeRow[]);
+    let leadEmail: string | null = null;
+    if (lead) { const { data: u } = await supabaseAdmin.auth.admin.getUserById(lead.user_id); leadEmail = u?.user?.email ?? null; }
+    const prize = { end: cp.PRIZE_END, closed: cp.prizeClosed(today), leader: lead ? { player: names.get(lead.user_id) || "Anonymous player", score: lead.score, day: lead.day, email: leadEmail } : null };
     return {
       weekStart,
       stats: [
         ...games.map((g) => ({ game: g, ...ga.playStats(q.filter((r) => r.game === g), today, weekStart) })),
-        ...["easy", "normal", "hard"].map((d) => ({ game: `aim-high-vote-lowe (${d})`, ...ga.playStats(a.filter((r) => r.difficulty === d), today, weekStart) })),
+        ...["journey", "easy", "normal", "hard"].map((d) => ({ game: `aim-high-vote-lowe (${d === "journey" ? "one level" : `earlier ${d}`})`, ...ga.playStats(a.filter((r) => r.difficulty === d), today, weekStart) })),
       ],
       overall: ga.topPlayers(week, names),
       quizBoards: games.map((g) => ({ game: g, top: ga.topPlayers(week.filter((r) => r.game === g), names) })),
-      arcadeBoards: ["easy", "normal", "hard"].map((d) => ({ difficulty: d, top: ga.bestPlayers(a.filter((r) => r.difficulty === d && r.day >= weekStart), names) })),
+      arcadeBoards: ["journey", "easy", "normal", "hard"].map((d) => ({ difficulty: d, top: ga.bestPlayers(a.filter((r) => r.difficulty === d && r.day >= weekStart), names) })),
+      prize,
     };
   });

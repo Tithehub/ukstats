@@ -11,6 +11,7 @@ import flag from "@/assets/games/flag.jpg";
 import history from "@/assets/games/english-history.jpg";
 import worldk from "@/assets/games/world-knowledge.jpg";
 import { useAimHighThumb } from "@/components/games/aim-high-thumb";
+import { ChristmasPrizeNotice } from "@/components/games/ChristmasPrizeNotice";
 
 const T = "Free stats games — Daily 5, Higher or Lower and more | UKStats";
 const D = "Free, quick statistics games built on real World Bank figures: the Daily 5 challenge, Britain by the Numbers, Higher or Lower, Guess the Number, Rank the World, Guess the Flag, English History and World Knowledge. Leaderboards and shareable scores.";
@@ -58,6 +59,7 @@ function Hub() {
           <p className="font-mono text-xs uppercase tracking-wider text-electric-soft">Arcade · parody</p>
           <h2 className="mt-1 text-2xl font-semibold">Aim High, Vote Lowe</h2>
           <p className="mt-2 text-night-muted">Caped RUPERT AIM HIGH VOTE LOWE flies from 10 Downing Street to Manchester — collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, send Andy Birdman running and defeat the MASTERMIND.</p>
+          <ChristmasPrizeNotice compact />
         </div>
       </Link>
       <div className="mt-6 grid gap-4 sm:grid-cols-3">

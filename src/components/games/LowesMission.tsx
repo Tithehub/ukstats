@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Maximize, Minimize, Music2, VolumeX } from "lucide-react";
 import collectorAsset from "@/assets/games/dash/licence-collector.webp.asset.json";
-import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, PLAYER_R, COL_W, STAGES, LEVELS, DIFFICULTIES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, LICENCE_RIP_TIME, LICENCE_HIT_POINTS, LICENCE_RIP_POINTS, PRESENT_POINTS, type State, type Difficulty } from "@/lib/lowes-mission";
+import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, PLAYER_R, COL_W, STAGES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, LICENCE_RIP_TIME, LICENCE_HIT_POINTS, LICENCE_RIP_POINTS, PRESENT_POINTS, type State, type Difficulty } from "@/lib/lowes-mission";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { startArcadeRun, submitArcadeScore } from "@/lib/arcade.functions";
@@ -28,7 +28,9 @@ import cameronPig from "@/assets/games/dash/cameron-pig.png";
 import bgMid from "@/assets/games/dash/bg-midlands.jpg";
 import bgMan from "@/assets/games/dash/bg-manchester.jpg";
 
-const bestKey = (d: Difficulty) => (d === "normal" ? "lowes-mission-best" : `lowes-mission-best-${d}`);
+/** The one level every run is played on; difficulty rises with distance inside the engine. */
+const LEVEL: Difficulty = "journey";
+const BEST_KEY = "lowes-mission-best-journey";
 const DOUBLE_TAP_MS = 280;
 function drawPoppy(ctx: CanvasRenderingContext2D, x: number, y: number, t: number) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2 + x / 50) * 0.2);
@@ -113,8 +115,6 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
   const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
   const [result, setResult] = useState<State | null>(null);
   const [best, setBest] = useState(0);
-  const [level, setLevel] = useState<Difficulty>("easy");
-  const levelRef = useRef(level); levelRef.current = level;
   const [signedIn, setSignedIn] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
   const [boardTick, setBoardTick] = useState(0);
@@ -187,7 +187,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
   useEffect(() => () => { music.current?.dispose(); music.current = null; }, [festive]);
   const toggleMusic = () => setMusicOn((v) => { localStorage.setItem("lowe-music", v ? "off" : "on"); return !v; });
 
-  useEffect(() => { setBest(Number(localStorage.getItem(bestKey(level)) ?? 0) || 0); }, [level]);
+  useEffect(() => { setBest(Number(localStorage.getItem(BEST_KEY) ?? 0) || 0); }, []);
   useEffect(() => { supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session)); }, []);
 
   useEffect(() => {
@@ -200,7 +200,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     const paper = tokens.getPropertyValue("--night-fg").trim() || tokens.getPropertyValue("--foreground").trim();
     const highlight = tokens.getPropertyValue("--electric").trim() || tokens.getPropertyValue("--primary").trim();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let s = newGame(Date.now() % 100000, levelRef.current, festiveRef.current);
+    let s = newGame(Date.now() % 100000, LEVEL, festiveRef.current);
     let runT = 0;
     const green = new Map<HTMLImageElement, Art>();
     /** The boss sprite, turned Grinch-green in the Christmas edition. */
@@ -338,7 +338,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
         ctx.fillStyle = "rgba(5,29,63,0.85)"; ctx.fillRect(W / 2 - 160, 42, 320, 26);
         ctx.fillStyle = "#fff"; ctx.font = "bold 12px Archivo, sans-serif"; ctx.textAlign = "center"; ctx.fillText(b.mastermind ? "FINAL BOSS · MASTERMIND" : s.festive ? "BOSS · ANDY BIRDMAN THE GRINCH" : "BOSS · PRIME MINISTER ANDY BIRDMAN", W / 2, 54);
         ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(W / 2 - 150, 58, 300, 6);
-        ctx.fillStyle = "#c8102e"; ctx.fillRect(W / 2 - 150, 58, 300 * (b.hp / LEVELS[s.difficulty].bossHp), 6);
+        ctx.fillStyle = "#c8102e"; ctx.fillRect(W / 2 - 150, 58, 300 * (b.hp / (b.max ?? 3)), 6);
       }
       if (s.licence) {
         const c = s.licence, tearing = c.rip !== undefined;
@@ -444,7 +444,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
         runT += dt;
         s = step(s, dt, flapRef.current, punchRef.current); flapRef.current = false; punchRef.current = false;
         if (s.over) {
-          const sc = score(s), key = bestKey(s.difficulty);
+          const sc = score(s), key = BEST_KEY;
           const prev = Number(localStorage.getItem(key) ?? 0) || 0;
           if (sc > prev) { localStorage.setItem(key, String(sc)); setBest(sc); }
           setSaveMsg("");
@@ -461,8 +461,8 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
           runT = 0;
           setResult(s); setPhase("over");
         }
-      } else if (phaseRef.current === "ready" && s.dist > 0) s = newGame(Date.now() % 100000, levelRef.current, festiveRef.current);
-      else if (phaseRef.current === "ready" && (s.difficulty !== levelRef.current || s.festive !== festiveRef.current)) s = newGame(Date.now() % 100000, levelRef.current, festiveRef.current);
+      } else if (phaseRef.current === "ready" && s.dist > 0) s = newGame(Date.now() % 100000, LEVEL, festiveRef.current);
+      else if (phaseRef.current === "ready" && (s.difficulty !== LEVEL || s.festive !== festiveRef.current)) s = newGame(Date.now() % 100000, LEVEL, festiveRef.current);
       draw();
       raf = requestAnimationFrame(loop);
     };
@@ -479,7 +479,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
       if (now - lastTap.current < DOUBLE_TAP_MS) { punchRef.current = true; lastTap.current = 0; } else lastTap.current = now;
     }
     else if (phaseRef.current === "ready") {
-      runRef.current = signedRef.current ? startRun({ data: { difficulty: levelRef.current } }).then((r) => (r.ok ? r.runId : null)).catch(() => null) : null;
+      runRef.current = signedRef.current ? startRun({ data: { difficulty: LEVEL } }).then((r) => (r.ok ? r.runId : null)).catch(() => null) : null;
       setPhase("play"); flapRef.current = true;
     }
   };
@@ -524,10 +524,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
               <>
                 <h2 className="text-2xl font-semibold">{festive ? "🎄 Christmas edition: London → Manchester" : "London → Manchester"}</h2>
                 {festive && <p className="mt-2 text-sm font-medium">Merry Christmas! Grab the presents for {PRESENT_POINTS} extra points each — and watch out for Andy Birdman, who has gone Grinch-green.</p>}
-                <p className="mt-2 text-sm text-night-muted">Easy starts with three lives, slower flight and wider gaps. Tap, click or press space to fly as RUPERT AIM HIGH VOTE LOWE. Collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, grab poppies for bonus points, dodge scandals and riot barricades, ram Prime Minister Andy Birdman to send him running, then take down the MASTERMIND behind it all. Catch the two TV Licence men in London for 100 points each, then tap to rip their licence for 200 more. Double-tap for a power punch that smashes through a scandal. Catch the bonus characters for big points — Little Pig Cameron (150), Tony the Devil (250) and the Ghost of Starmer (500, only while he's solid). When a boss is beaten and FINISH THEM appears, tap fast to power up an ultra finishing move for {ULTRA_BONUS} extra points.</p>
-                <div className="mt-3 flex justify-center gap-2" role="group" aria-label="Difficulty">
-                  {DIFFICULTIES.map((d) => <Button key={d} variant={level === d ? "default" : "ghost"} onClick={() => setLevel(d)} aria-pressed={level === d} className={`min-h-0 rounded-md px-3 py-1 text-sm ${level === d ? "bg-primary text-primary-foreground" : "border border-night-line"}`}>{LEVELS[d].label}</Button>)}
-                </div>
+                <p className="mt-2 text-sm text-night-muted">One game for everyone: it starts nice and easy with three lives, then gets harder the further you fly. Tap, click or press space to fly as RUPERT AIM HIGH VOTE LOWE. Collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, grab poppies for bonus points, dodge scandals and riot barricades, ram Prime Minister Andy Birdman to send him running, then take down the MASTERMIND behind it all. Catch the two TV Licence men in London for 100 points each, then tap to rip their licence for 200 more. Double-tap for a power punch that smashes through a scandal. Catch the bonus characters for big points — Little Pig Cameron (150), Tony the Devil (250) and the Ghost of Starmer (500, only while he's solid). When a boss is beaten and FINISH THEM appears, tap fast to power up an ultra finishing move for {ULTRA_BONUS} extra points.</p>
                 <Button onClick={flap} className="mt-4 rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground">Start</Button>
               </>
             ) : result && (
@@ -535,7 +532,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
                 <h2 className="text-2xl font-semibold">{result.won ? "Mission complete!" : "Mission failed"}</h2>
                 <p className="mt-1 text-sm text-night-muted">{result.cause}</p>
                 <p className="mt-3 text-3xl font-semibold">{score(result)}</p>
-                <p className="text-sm text-night-muted">{LEVELS[result.difficulty].label} · {result.votes} votes · {result.poppies} poppies · {result.smashed} MPs smashed · {result.bossesBeaten} boss wins · {result.ultras} ultra finishes · {result.licenceHits} licence men · {result.licenceRips} licences ripped · {result.festive ? `${result.presents} presents · ` : ""}{result.bonusHits} bonus characters ({result.bonusPoints} points) · {Math.round(progress(result.dist) * 100)}% of the way · Best {best}</p>
+                <p className="text-sm text-night-muted">{result.votes} votes · {result.poppies} poppies · {result.smashed} MPs smashed · {result.bossesBeaten} boss wins · {result.ultras} ultra finishes · {result.licenceHits} licence men · {result.licenceRips} licences ripped · {result.festive ? `${result.presents} presents · ` : ""}{result.bonusHits} bonus characters ({result.bonusPoints} points) · {Math.round(progress(result.dist) * 100)}% of the way · Best {best}</p>
                 <p className="mt-2 text-xs text-night-muted">{signedIn ? saveMsg : <><a href="/auth" className="underline">Sign in</a> to save your score to the leaderboard.</>}</p>
                 <div className="mt-4 flex justify-center gap-2">
                   <Button onClick={() => { setResult(null); setPhase("ready"); }} className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground">Play again</Button>

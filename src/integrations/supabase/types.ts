@@ -1863,6 +1863,7 @@ export type Database = {
           _difficulty: string
           _game: string
           _since: string
+          _until?: string
           max_rows?: number
         }
         Returns: {

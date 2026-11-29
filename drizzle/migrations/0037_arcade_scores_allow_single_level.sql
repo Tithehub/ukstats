@@ -1,0 +1,2 @@
+ALTER TABLE public.arcade_scores DROP CONSTRAINT IF EXISTS arcade_scores_difficulty_check;
+ALTER TABLE public.arcade_scores ADD CONSTRAINT arcade_scores_difficulty_check CHECK (difficulty = ANY (ARRAY['journey'::text, 'easy'::text, 'normal'::text, 'hard'::text]));

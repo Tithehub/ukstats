@@ -1,7 +1,8 @@
 // Pure game logic for Lowe's Mission (parody arcade game). No statistics involved.
 export const W = 800, H = 450, GROUND = 410;
 export const GRAVITY = 1700, FLAP = -500, SPEED = 230, PLAYER_X = 170, PLAYER_R = 20;
-export const JOURNEY = 24000;
+/** Length of the whole flight. Lengthened for the single-level game so a full run, and its gentle opening, lasts longer. */
+export const JOURNEY = 36000;
 export const STAGES = [
   { at: 0, name: "10 Downing Street", bg: 0 },
   { at: 0.15, name: "Watford", bg: 0 },
@@ -38,6 +39,8 @@ export function bonusY(who: BonusId, t: number) {
 /** FINISH THEM: a beaten boss is dazed for a few seconds; tapping fast enough powers up an ultra finishing move. */
 export const FINISH_TIME = 4, ULTRA_TIME = 1.4, ULTRA_BONUS = 200;
 export const FINISH_TAPS: Record<"easy" | "normal" | "hard", number> = { easy: 6, normal: 8, hard: 10 };
+/** Taps needed to charge the ultra move. The single-level game asks for more at each boss. */
+export function finishTaps(d: Difficulty, bossesBeaten: number) { return d === "journey" ? ([6, 8, 10][bossesBeaten] ?? 10) : FINISH_TAPS[d]; }
 
 export const EASY_LIVES = 3, RECOVERY_TIME = 2;
 export const LICENCE_AT = [600, 1700] as const;
@@ -46,18 +49,42 @@ export const LICENCE_SPEED = 45, LICENCE_R = 30;
 export type LicenceCollector = { x: number; y: number; t: number; finish?: number; rip?: number };
 /** Earliest possible hit, using maximum London speed and full punch reach, rounded down for the server's whole-second clock. */
 export function licenceEarliestSeconds(d: Difficulty, at: number) {
-  const speed = SPEED * LEVELS[d].speed * (1 + BOSS_AT[0] * 0.35);
+  const speed = SPEED * openingSpeed(d) * (1 + BOSS_AT[0] * 0.35);
   const approach = W + 60 - PLAYER_X - PLAYER_R - PUNCH_REACH - LICENCE_R;
   return Math.floor(at / speed + approach / (speed + LICENCE_SPEED));
 }
 
-export type Difficulty = "easy" | "normal" | "hard";
-export const DIFFICULTIES: Difficulty[] = ["easy", "normal", "hard"];
-export const LEVELS: Record<Difficulty, { label: string; speed: number; gap: number; rival: number; bossHp: number; tape: number }> = {
+/** "journey" is the one game players now get: it starts very easy and hardens with distance. Easy, Normal and Hard are the earlier fixed levels, kept so their saved boards still read correctly. */
+export type Difficulty = "journey" | "easy" | "normal" | "hard";
+/** Levels a new run may be started on. */
+export const DIFFICULTIES: Difficulty[] = ["journey"];
+export const EARLIER_LEVELS = ["easy", "normal", "hard"] as const;
+export type Level = { label: string; speed: number; gap: number; rival: number; bossHp: number; tape: number };
+export const LEVELS: Record<Difficulty, Level> = {
+  // Only the label is read for "journey"; its real settings come from levelAt().
+  journey: { label: "One level", speed: 1, gap: 0, rival: 1, bossHp: 3, tape: 1 },
   easy: { label: "Easy", speed: 0.70, gap: 60, rival: 1.25, bossHp: 2, tape: 1.5 },
   normal: { label: "Normal", speed: 1, gap: 0, rival: 1, bossHp: 3, tape: 1 },
   hard: { label: "Hard", speed: 1.2, gap: -25, rival: 0.75, bossHp: 4, tape: 0.7 },
 };
+/** The single-level ramp: a long very easy opening, then a smooth climb to Normal, then to Hard. */
+export const OPENING: Level = { label: "Opening", speed: 0.6, gap: 80, rival: 1.5, bossHp: 2, tape: 1.5 };
+export const EASY_UNTIL = 0.45, MEDIUM_AT = 0.75;
+const mix = (a: Level, b: Level, k: number): Level => ({ label: b.label, speed: a.speed + (b.speed - a.speed) * k, gap: a.gap + (b.gap - a.gap) * k, rival: a.rival + (b.rival - a.rival) * k, bossHp: b.bossHp, tape: a.tape + (b.tape - a.tape) * k });
+/** Settings for the single-level game at a point (0 to 1) along the journey. */
+export function levelAt(p: number): Level {
+  const t = Math.max(0, Math.min(1, p));
+  if (t <= EASY_UNTIL) return OPENING;
+  if (t <= MEDIUM_AT) return mix(OPENING, LEVELS.normal, (t - EASY_UNTIL) / (MEDIUM_AT - EASY_UNTIL));
+  return mix(LEVELS.normal, LEVELS.hard, (t - MEDIUM_AT) / (1 - MEDIUM_AT));
+}
+export function levelFor(d: Difficulty, p: number): Level { return d === "journey" ? levelAt(p) : LEVELS[d]; }
+/** Hits each boss takes: the single-level game toughens them one by one. */
+export function bossHpFor(d: Difficulty, index: number) { return d === "journey" ? ([2, 3, 4][index] ?? 4) : LEVELS[d].bossHp; }
+/** Slowest and fastest speed settings a level can reach, for the score checks. */
+export function openingSpeed(d: Difficulty) { return d === "journey" ? OPENING.speed : LEVELS[d].speed; }
+export function topSpeed(d: Difficulty) { return d === "journey" ? LEVELS.hard.speed : LEVELS[d].speed; }
+export function livesFor(d: Difficulty) { return d === "journey" || d === "easy" ? EASY_LIVES : 1; }
 /** Christmas edition: presents are extra pick-ups that only exist while the festive edition is on. */
 export const PRESENT_POINTS = 40, PRESENT_CHANCE = 0.6;
 /** Columns are never closer together than this, and each brings at most one present. */
@@ -70,8 +97,8 @@ export function maxPlausibleScore(d: Difficulty, seconds: number, festive = fals
   const bonuses = Math.min(9, Math.floor((secs * 400) / 2600)) * BONUSES.starmer.points;
   const ultras = Math.min(4, Math.floor(secs / 15)) * ULTRA_BONUS;
   const licences = LICENCE_AT.filter((at) => secs >= licenceEarliestSeconds(d, at)).length * (LICENCE_HIT_POINTS + LICENCE_RIP_POINTS);
-  const presents = festive ? (Math.floor((secs * SPEED * LEVELS[d].speed * 1.35) / MIN_SPAWN_GAP) + 2) * PRESENT_POINTS : 0;
-  return Math.floor(secs * (70 + LEVELS[d].speed * 20)) + 4 * 300 + 500 + 200 + bonuses + ultras + licences + presents;
+  const presents = festive ? (Math.floor((secs * SPEED * topSpeed(d) * 1.35) / MIN_SPAWN_GAP) + 2) * PRESENT_POINTS : 0;
+  return Math.floor(secs * (70 + topSpeed(d) * 20)) + 4 * 300 + 500 + 200 + bonuses + ultras + licences + presents;
 }
 export type Column = { x: number; gapY: number; gap: number; headline: string };
 export type Riot = { x: number; h: number };
@@ -79,7 +106,7 @@ export type Vote = { x: number; y: number; taken: boolean; poppy?: boolean; gift
 export type Flyer = { x: number; y: number; who: Rival; vy: number; smashed: number };
 export type Tape = { x: number; y: number; vy: number };
 export const FLEE_TIME = 2.2;
-export type Boss = { hp: number; x: number; y: number; t: number; cooldown: number; invuln: number; enter: number; flee: number; mastermind?: boolean; /** Seconds left of the FINISH THEM window. */ finish?: number; /** Ultra power-up, 0 to 1. */ charge?: number; /** Seconds left of the ultra finisher animation. */ ultra?: number };
+export type Boss = { hp: number; x: number; y: number; t: number; cooldown: number; invuln: number; enter: number; flee: number; /** Hits he started with, for the health bar. */ max?: number; mastermind?: boolean; /** Seconds left of the FINISH THEM window. */ finish?: number; /** Ultra power-up, 0 to 1. */ charge?: number; /** Seconds left of the ultra finisher animation. */ ultra?: number };
 export type Runner = { x: number; y: number; t: number; mastermind?: boolean; ultra?: boolean };
 export type State = {
   y: number; vy: number; dist: number; votes: number; poppies: number; smashed: number; power: number; bossesBeaten: number;
@@ -96,7 +123,7 @@ export function rng(seed: number) { const s = (seed * 1103515245 + 12345) % 2147
 
 export function newGame(seed = 1, difficulty: Difficulty = "normal", festive = false): State {
   return { y: H / 2, vy: 0, dist: 0, votes: 0, poppies: 0, smashed: 0, power: 0, difficulty, punch: 0, punchCd: 0, bossesBeaten: 0, over: false, won: false, cause: "",
-    columns: [], riots: [], voteList: [], flyers: [], tapes: [], boss: null, runners: [], bossIndex: 0, nextSpawn: 500, nextRival: 1400, seed, bonus: null, nextBonus: 2200, bonusPoints: 0, bonusHits: 0, ultras: 0, lives: difficulty === "easy" ? EASY_LIVES : 1, protection: 0, licence: null, licenceIndex: 0, licenceHits: 0, licenceRips: 0, festive, presents: 0 };
+    columns: [], riots: [], voteList: [], flyers: [], tapes: [], boss: null, runners: [], bossIndex: 0, nextSpawn: 500, nextRival: 1400, seed, bonus: null, nextBonus: 2200, bonusPoints: 0, bonusHits: 0, ultras: 0, lives: livesFor(difficulty), protection: 0, licence: null, licenceIndex: 0, licenceHits: 0, licenceRips: 0, festive, presents: 0 };
 }
 
 export function progress(dist: number) { return Math.min(1, dist / JOURNEY); }
@@ -112,7 +139,8 @@ export function hitsBox(cx: number, cy: number, r: number, x: number, y: number,
 export const COL_W = 70;
 export function step(s: State, dt: number, flap: boolean, punch = false): State {
   if (s.over) return s;
-  const L = LEVELS[s.difficulty ?? "normal"];
+  const D = s.difficulty ?? "normal";
+  const L = levelFor(D, progress(s.dist));
   const n: State = { ...s, columns: [...s.columns], riots: [...s.riots], voteList: [...s.voteList], flyers: [...s.flyers], tapes: [...s.tapes], runners: s.runners.map((r) => ({ ...r, x: r.x + (r.ultra ? 620 : 420) * dt, y: r.y - (r.ultra ? 520 * dt : 0), t: r.t + dt })).filter((r) => r.x < W + 200), boss: s.boss ? { ...s.boss } : null, bonus: s.bonus ? { ...s.bonus } : null, licence: s.licence ? { ...s.licence } : null };
   const safeResume = () => {
     n.y = H / 2; n.vy = 0; n.protection = RECOVERY_TIME;
@@ -144,11 +172,11 @@ export function step(s: State, dt: number, flap: boolean, punch = false): State 
       n.bossesBeaten++; if (ultra) n.ultras++;
       const last = !b.mastermind && n.bossIndex === BOSS_AT.length;
       n.runners.push({ x: b.x, y: b.y, t: 0, mastermind: !!b.mastermind, ultra });
-      n.boss = last ? { hp: L.bossHp, x: BOSS_X, y: H / 2, t: 0, cooldown: 1.5, invuln: 0, enter: 1, flee: 0, mastermind: true } : null;
+      n.boss = last ? { hp: bossHpFor(D, BOSS_AT.length), max: bossHpFor(D, BOSS_AT.length), x: BOSS_X, y: H / 2, t: 0, cooldown: 1.5, invuln: 0, enter: 1, flee: 0, mastermind: true } : null;
       n.vy = FLAP * 0.8;
     };
     if ((b.ultra ?? 0) > 0) { b.ultra = (b.ultra ?? 0) - dt; if (b.ultra <= 0) done(true); return n; }
-    if (flap || punch) b.charge = Math.min(1, (b.charge ?? 0) + 1 / FINISH_TAPS[n.difficulty ?? "normal"]);
+    if (flap || punch) b.charge = Math.min(1, (b.charge ?? 0) + 1 / finishTaps(D, n.bossesBeaten));
     if ((b.charge ?? 0) >= 1) { b.ultra = ULTRA_TIME; return n; }
     b.finish = (b.finish ?? 0) - dt;
     if (b.finish <= 0) done(false);
@@ -167,7 +195,7 @@ export function step(s: State, dt: number, flap: boolean, punch = false): State 
   // boss arrival
   const nextBoss = BOSS_AT[n.bossIndex];
   if (!n.boss && nextBoss !== undefined && t >= nextBoss) {
-    n.boss = { hp: L.bossHp, x: BOSS_X, y: H / 2, t: 0, cooldown: 1.2, invuln: 0, enter: 1, flee: 0 };
+    n.boss = { hp: bossHpFor(D, n.bossIndex), max: bossHpFor(D, n.bossIndex), x: BOSS_X, y: H / 2, t: 0, cooldown: 1.2, invuln: 0, enter: 1, flee: 0 };
     n.bossIndex++;
   }
   if (n.boss) {

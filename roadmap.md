@@ -9,3 +9,4 @@
 - [x] Aim High, Vote Lowe Christmas edition (snow, trees, snowmen, decorations, presents +40, Grinch-green Birdman) with admin switch back to the normal game; 43 tests passed, played in browser as a test player.
 - [x] Aim High Christmas: 3D-style Christmas thumbnail live, hatted mascot, once-per-visit Play popup; 14 popup tests passed, desktop/phone checked.
 - [x] Aim High X share: owner-dictated wording ("...on Christmas Edition on UKStats..."), Christmas share link + refreshed share picture; tests passed.
+- [x] Aim High one-level game (very easy opening → medium → hard, longer journey, three lives) with single leaderboard and Big Christmas Present Prize (to 25 Dec, awarded by hand); 57 tests passed, played and saved as a test player, test scores removed.

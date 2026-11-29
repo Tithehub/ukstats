@@ -307,3 +307,43 @@ describe("Christmas edition", () => {
     expect(maxPlausibleScore("normal", 60, true) - maxPlausibleScore("normal", 60)).toBeLessThanOrEqual((Math.ceil((60 * 230 * 1.35) / MIN_SPAWN_GAP) + 2) * 40);
   });
 });
+
+import { DIFFICULTIES as PLAYABLE, levelAt, bossHpFor, finishTaps, OPENING, EASY_UNTIL, MEDIUM_AT, LEVELS as LV } from "./lowes-mission";
+describe("single-level game: starts very easy, then medium, then hard", () => {
+  it("offers one level only", () => expect(PLAYABLE).toEqual(["journey"]));
+  it("opens easier than the old Easy level and stays that way for the first 45% of the journey", () => {
+    expect(OPENING.speed).toBeLessThan(LV.easy.speed);
+    expect(OPENING.gap).toBeGreaterThan(LV.easy.gap);
+    expect(EASY_UNTIL).toBe(0.45);
+    for (const p of [0, 0.1, 0.3, 0.45]) expect(levelAt(p)).toEqual(OPENING);
+  });
+  it("reaches Normal at 75% and Hard at the end", () => {
+    expect(MEDIUM_AT).toBe(0.75);
+    expect(levelAt(0.75).speed).toBeCloseTo(LV.normal.speed); expect(levelAt(0.75).gap).toBeCloseTo(LV.normal.gap);
+    expect(levelAt(1).speed).toBeCloseTo(LV.hard.speed); expect(levelAt(1).gap).toBeCloseTo(LV.hard.gap);
+  });
+  it("rises smoothly, never in a sudden jump", () => {
+    let prev = levelAt(0);
+    for (let p = 0.01; p <= 1.0001; p += 0.01) {
+      const l = levelAt(p);
+      expect(l.speed).toBeGreaterThanOrEqual(prev.speed - 1e-9);
+      expect(l.speed - prev.speed).toBeLessThan(0.02);
+      expect(prev.gap - l.gap).toBeLessThan(4);
+      prev = l;
+    }
+  });
+  it("gives three lives for the whole run", () => expect(newGame(1, "journey").lives).toBe(3));
+  it("toughens the bosses one by one", () => {
+    expect([0, 1, 2, 3].map((i) => bossHpFor("journey", i))).toEqual([2, 3, 4, 4]);
+    expect([0, 1, 2].map((n) => finishTaps("journey", n))).toEqual([6, 8, 10]);
+  });
+  it("flies the opening at the gentle speed", () => {
+    const a = step({ ...newGame(1, "journey"), y: 200 }, 0.01, false), b = step({ ...newGame(1, "easy"), y: 200 }, 0.01, false);
+    expect(a.dist).toBeLessThan(b.dist);
+    expect(a.dist).toBeCloseTo(230 * 0.6 * 0.01, 3);
+  });
+  it("still rejects impossible scores on the single level", () => {
+    expect(scoreAllowed("journey", 100000, "2026-11-29T12:00:00Z", Date.parse("2026-11-29T12:00:05Z"))).toBe(false);
+    expect(scoreAllowed("journey", 1500, "2026-11-29T12:00:00Z", Date.parse("2026-11-29T12:03:00Z"))).toBe(true);
+  });
+});
