@@ -15,6 +15,7 @@ import { ImprovementPlanPanel } from "@/components/agents/ImprovementPlanPanel";
 import { LiveStreamLinkPanel } from "@/components/agents/LiveStreamLinkPanel";
 import { MorningReviewPanel } from "@/components/agents/MorningReviewPanel";
 import { GamesAdminPanels } from "@/components/agents/GamesAdminPanels";
+import { GameEditionPanel } from "@/components/agents/GameEditionPanel";
 import { SignupStatsCard } from "@/components/agents/SignupStatsCard";
 
 export const Route = createFileRoute("/agents")({
@@ -132,6 +133,7 @@ function AgentsPage() {
           </div>
         </section>
         <StreamLaunchComposer />
+        <GameEditionPanel />
         <GamesAdminPanels />
         <MarketingPanel />
         <LaunchKit />

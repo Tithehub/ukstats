@@ -19,9 +19,9 @@ export function runSeconds(startedAt: string, nowMs: number): number | null {
 }
 
 /** Whether a score fits a run of that server-measured length. */
-export function scoreAllowed(difficulty: Difficulty, score: number, startedAt: string, nowMs: number): boolean {
+export function scoreAllowed(difficulty: Difficulty, score: number, startedAt: string, nowMs: number, festive = false): boolean {
   const secs = runSeconds(startedAt, nowMs);
-  return secs !== null && Number.isInteger(score) && score >= 0 && score <= maxPlausibleScore(difficulty, secs);
+  return secs !== null && Number.isInteger(score) && score >= 0 && score <= maxPlausibleScore(difficulty, secs, festive);
 }
 
 /** Starts a server-timed run. A score can only be saved against a run started here. */
@@ -56,7 +56,10 @@ export const submitArcadeScore = createServerFn({ method: "POST" })
     if (!DIFFICULTIES.includes(difficulty)) return { ok: false as const, error: "That run couldn't be checked, so the score wasn't saved." };
     const now = Date.now();
     const seconds = runSeconds(run.started_at, now);
-    if (seconds === null || !scoreAllowed(difficulty, data.score, run.started_at, now)) return { ok: false as const, error: "That score isn't possible for this level, so it wasn't saved." };
+    // Presents only exist in the Christmas edition, so their allowance applies only while it is switched on.
+    const { readGameEdition } = await import("./game-edition.server");
+    const festive = (await readGameEdition()) === "christmas";
+    if (seconds === null || !scoreAllowed(difficulty, data.score, run.started_at, now, festive)) return { ok: false as const, error: "That score isn't possible for this level, so it wasn't saved." };
     const { londonDate } = await import("./daily");
     const day = londonDate();
     const { data: row } = await supabaseAdmin.from("arcade_scores").select("id, score").eq("user_id", context.userId).eq("game", GAME).eq("difficulty", difficulty).eq("day", day).maybeSingle();

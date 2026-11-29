@@ -58,19 +58,24 @@ export const LEVELS: Record<Difficulty, { label: string; speed: number; gap: num
   normal: { label: "Normal", speed: 1, gap: 0, rival: 1, bossHp: 3, tape: 1 },
   hard: { label: "Hard", speed: 1.2, gap: -25, rival: 0.75, bossHp: 4, tape: 0.7 },
 };
+/** Christmas edition: presents are extra pick-ups that only exist while the festive edition is on. */
+export const PRESENT_POINTS = 40, PRESENT_CHANCE = 0.6;
+/** Columns are never closer together than this, and each brings at most one present. */
+export const MIN_SPAWN_GAP = 270;
 export const PUNCH_TIME = 0.35, PUNCH_COOLDOWN = 3, PUNCH_REACH = 26;
 /** Generous upper bound for a genuine run; anything higher is rejected by the leaderboard. */
-export function maxPlausibleScore(d: Difficulty, seconds: number) {
+export function maxPlausibleScore(d: Difficulty, seconds: number, festive = false) {
   const secs = Math.max(0, Math.min(seconds, 900));
   // Bonus characters appear at most once every 2,600 of distance and ultra finishers need a boss fight, so both allowances grow with the length of the run.
   const bonuses = Math.min(9, Math.floor((secs * 400) / 2600)) * BONUSES.starmer.points;
   const ultras = Math.min(4, Math.floor(secs / 15)) * ULTRA_BONUS;
   const licences = LICENCE_AT.filter((at) => secs >= licenceEarliestSeconds(d, at)).length * (LICENCE_HIT_POINTS + LICENCE_RIP_POINTS);
-  return Math.floor(secs * (70 + LEVELS[d].speed * 20)) + 4 * 300 + 500 + 200 + bonuses + ultras + licences;
+  const presents = festive ? (Math.floor((secs * SPEED * LEVELS[d].speed * 1.35) / MIN_SPAWN_GAP) + 2) * PRESENT_POINTS : 0;
+  return Math.floor(secs * (70 + LEVELS[d].speed * 20)) + 4 * 300 + 500 + 200 + bonuses + ultras + licences + presents;
 }
 export type Column = { x: number; gapY: number; gap: number; headline: string };
 export type Riot = { x: number; h: number };
-export type Vote = { x: number; y: number; taken: boolean; poppy?: boolean };
+export type Vote = { x: number; y: number; taken: boolean; poppy?: boolean; gift?: boolean };
 export type Flyer = { x: number; y: number; who: Rival; vy: number; smashed: number };
 export type Tape = { x: number; y: number; vy: number };
 export const FLEE_TIME = 2.2;
@@ -84,19 +89,20 @@ export type State = {
   boss: Boss | null; runners: Runner[]; bossIndex: number; nextSpawn: number; nextRival: number; seed: number;
   bonus: Bonus | null; nextBonus: number; bonusPoints: number; bonusHits: number; ultras: number;
   lives: number; protection: number; licence: LicenceCollector | null; licenceIndex: number; licenceHits: number; licenceRips: number;
+  /** Christmas edition on for this run. */ festive: boolean; presents: number;
 };
 
 export function rng(seed: number) { const s = (seed * 1103515245 + 12345) % 2147483648; return [s, s / 2147483648] as const; }
 
-export function newGame(seed = 1, difficulty: Difficulty = "normal"): State {
+export function newGame(seed = 1, difficulty: Difficulty = "normal", festive = false): State {
   return { y: H / 2, vy: 0, dist: 0, votes: 0, poppies: 0, smashed: 0, power: 0, difficulty, punch: 0, punchCd: 0, bossesBeaten: 0, over: false, won: false, cause: "",
-    columns: [], riots: [], voteList: [], flyers: [], tapes: [], boss: null, runners: [], bossIndex: 0, nextSpawn: 500, nextRival: 1400, seed, bonus: null, nextBonus: 2200, bonusPoints: 0, bonusHits: 0, ultras: 0, lives: difficulty === "easy" ? EASY_LIVES : 1, protection: 0, licence: null, licenceIndex: 0, licenceHits: 0, licenceRips: 0 };
+    columns: [], riots: [], voteList: [], flyers: [], tapes: [], boss: null, runners: [], bossIndex: 0, nextSpawn: 500, nextRival: 1400, seed, bonus: null, nextBonus: 2200, bonusPoints: 0, bonusHits: 0, ultras: 0, lives: difficulty === "easy" ? EASY_LIVES : 1, protection: 0, licence: null, licenceIndex: 0, licenceHits: 0, licenceRips: 0, festive, presents: 0 };
 }
 
 export function progress(dist: number) { return Math.min(1, dist / JOURNEY); }
 export function stageAt(dist: number) { const p = progress(dist); let s: (typeof STAGES)[number] = STAGES[0]; for (const st of STAGES) if (p >= st.at) s = st; return s; }
-export function score(s: Pick<State, "votes" | "smashed" | "bossesBeaten" | "dist" | "won"> & { poppies?: number; power?: number; bonusPoints?: number; ultras?: number; licenceHits?: number; licenceRips?: number }) {
-  return s.votes * 10 + (s.poppies ?? 0) * 25 + s.smashed * 50 + (s.power ?? 0) * 50 + s.bossesBeaten * 300 + Math.floor(s.dist / 100) + (s.won ? 500 : 0) + (s.bonusPoints ?? 0) + (s.ultras ?? 0) * ULTRA_BONUS + (s.licenceHits ?? 0) * LICENCE_HIT_POINTS + (s.licenceRips ?? 0) * LICENCE_RIP_POINTS;
+export function score(s: Pick<State, "votes" | "smashed" | "bossesBeaten" | "dist" | "won"> & { poppies?: number; power?: number; bonusPoints?: number; ultras?: number; licenceHits?: number; licenceRips?: number; presents?: number }) {
+  return s.votes * 10 + (s.poppies ?? 0) * 25 + s.smashed * 50 + (s.power ?? 0) * 50 + s.bossesBeaten * 300 + Math.floor(s.dist / 100) + (s.won ? 500 : 0) + (s.bonusPoints ?? 0) + (s.ultras ?? 0) * ULTRA_BONUS + (s.licenceHits ?? 0) * LICENCE_HIT_POINTS + (s.licenceRips ?? 0) * LICENCE_RIP_POINTS + (s.presents ?? 0) * PRESENT_POINTS;
 }
 export function hitsBox(cx: number, cy: number, r: number, x: number, y: number, w: number, h: number) {
   const nx = Math.max(x, Math.min(cx, x + w)), ny = Math.max(y, Math.min(cy, y + h));
@@ -196,7 +202,12 @@ export function step(s: State, dt: number, flap: boolean, punch = false): State 
       n.voteList.push({ x: W + 20 + COL_W + 150, y: gapY + gap / 2 - 30, taken: false });
       [n.seed, r] = rng(n.seed);
       if (r < 0.4) n.voteList.push({ x: W + 20 + COL_W + 230, y: gapY + gap / 2 + 20, taken: false, poppy: true });
-      n.nextSpawn = n.dist + 330 - t * 60;
+      // Festive runs draw one extra random number per column; normal runs keep their original sequence.
+      if (n.festive) {
+        [n.seed, r] = rng(n.seed);
+        if (r < PRESENT_CHANCE) n.voteList.push({ x: W + 20 + COL_W + 190, y: Math.max(60, Math.min(GROUND - 60, gapY + gap / 2 + (r < PRESENT_CHANCE / 2 ? -70 : 70))), taken: false, gift: true });
+      }
+      n.nextSpawn = n.dist + MIN_SPAWN_GAP + 60 - t * 60;
     }
     if (!n.bonus && n.dist >= n.nextBonus) {
       [n.seed, r] = rng(n.seed);
@@ -262,6 +273,6 @@ export function step(s: State, dt: number, flap: boolean, punch = false): State 
     // beaten: he is dazed and the FINISH THEM window opens instead of running straight off
     if (n.boss.hp <= 0) { n.boss = { ...n.boss, hp: 0, x: Math.max(PLAYER_X + 230, Math.min(BOSS_X - 60, n.boss.x)), y: H / 2, t: 0, flee: 0, invuln: 0, finish: FINISH_TIME, charge: 0, ultra: 0 }; n.vy = 0; }
   }
-  n.voteList = n.voteList.map((c) => { if (!c.taken && (c.x - PLAYER_X) ** 2 + (c.y - n.y) ** 2 < (PLAYER_R + 14) ** 2) { if (c.poppy) n.poppies++; else n.votes++; return { ...c, taken: true }; } return c; });
+  n.voteList = n.voteList.map((c) => { if (!c.taken && (c.x - PLAYER_X) ** 2 + (c.y - n.y) ** 2 < (PLAYER_R + 14) ** 2) { if (c.gift) n.presents++; else if (c.poppy) n.poppies++; else n.votes++; return { ...c, taken: true }; } return c; });
   return n;
 }
