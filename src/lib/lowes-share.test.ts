@@ -10,10 +10,12 @@ describe("Aim High score sharing", () => {
     expect(t).toContain("Tag a mate");
     expect(t).toContain("#BeatMyScore");
   });
-  it("offers the festive shout-out prize only in the Christmas edition", () => {
-    expect(xScoreShareText(run)).toContain("festive shout-out from @ukstatsglobal");
+  it("offers the shout-out and sponsor-slot prize only in the Christmas edition", () => {
+    expect(xScoreShareText(run)).toContain("shout-out from @ukstatsglobal");
+    expect(xScoreShareText(run)).toContain("UKStats Christmas sponsor slot");
     const normal = xScoreShareText({ ...run, festive: false });
     expect(normal).not.toContain("shout-out");
+    expect(normal).not.toContain("sponsor");
     expect(normal).not.toContain("Christmas");
     expect(normal).toContain("Tag a mate");
   });
