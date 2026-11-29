@@ -2068,6 +2068,8 @@ let payloadCache: { at: number; data: Promise<StatsPayload> } | null = null;
 /** Last fully collected payload, served instantly while a refresh runs. */
 let lastGood: StatsPayload | null = null;
 const PAYLOAD_TTL = 5 * 60_000;
+/** How old a saved snapshot may be before a cold server starts a refresh. */
+const COLD_SNAPSHOT_MAX_AGE = 15 * 60_000;
 /** Soft deadline for one collection pass, so no page render waits on a slow publisher. */
 const COLLECT_DEADLINE = 9_000;
 
@@ -2526,6 +2528,34 @@ async function readPersistedPayload(): Promise<StatsPayload | null> {
   return null;
 }
 
+/**
+ * Collect from the publishers now and wait until the snapshot is saved.
+ * For the scheduled sweep only: a page request never waits on this.
+ * Falls back to the saved snapshot when the collection returns nothing.
+ */
+export async function refreshUkStatsNow(): Promise<StatsPayload> {
+  const prior = lastGood ?? (await readPersistedPayload());
+  try {
+    const d = await collectStats();
+    if (d.metrics.length) {
+      d.metrics = retainUnpublishedCharacteristics(d.metrics, prior?.metrics ?? []);
+      lastGood = d;
+      payloadCache = { at: Date.now(), data: Promise.resolve(d) };
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+        id: "uk-stats",
+        data: d,
+        updated_at: new Date().toISOString(),
+      });
+      return d;
+    }
+  } catch (e) {
+    console.error("UK stats scheduled refresh failed", e);
+  }
+  if (prior) return prior;
+  throw new Error("No UK statistics snapshot available");
+}
+
 export const getUkStats = createServerFn({ method: "POST" }).handler(async (): Promise<StatsPayload> => {
   const fresh = payloadCache && Date.now() - payloadCache.at < PAYLOAD_TTL;
   if (payloadCache && fresh) return lastGood ?? payloadCache.data;
@@ -2536,8 +2566,12 @@ export const getUkStats = createServerFn({ method: "POST" }).handler(async (): P
     const persisted = await readPersistedPayload();
     if (persisted) {
       lastGood = persisted;
-      payloadCache = { at: Date.now(), data: Promise.resolve(persisted) };
-      return persisted;
+      // A cold server trusts the saved snapshot only while it is recent; an
+      // older one is still served below, but a refresh starts alongside it.
+      if (Date.now() - Date.parse(persisted.fetchedAt) < COLD_SNAPSHOT_MAX_AGE) {
+        payloadCache = { at: Date.now(), data: Promise.resolve(persisted) };
+        return persisted;
+      }
     }
   }
 

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
-import { getUkStats } from "@/lib/uk-stats.functions";
+import { refreshUkStatsNow } from "@/lib/uk-stats.functions";
 import { VITAL_IDS } from "@/components/VitalSigns";
 import { composeBriefing, londonDate, londonDayBounds, type DailyFigure } from "@/lib/daily";
 
@@ -17,7 +17,8 @@ export const Route = createFileRoute("/api/public/outreach-tick")({
         if (denied) return denied;
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const stats = await getUkStats();
+        // Collect afresh: the sweep must compare today's publisher figures, not the saved snapshot.
+        const stats = await refreshUkStatsNow();
         const live = stats.metrics.filter((m) => m.status === "ok" && m.value);
         const byId = new Map(stats.metrics.map((m) => [m.id, m]));
 
