@@ -239,6 +239,13 @@
       "when": 1794515952231,
       "tag": "0033_social_accounts_last_error",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795974552068,
+      "tag": "0034_tighten_rent_channel_and_role_lookup",
+      "breakpoints": true
     }
   ]
 }

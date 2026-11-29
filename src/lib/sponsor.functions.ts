@@ -290,5 +290,21 @@ export const setSponsorApproval = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("sponsors").update({ approved: data.approved, active: data.approved }).eq("id", data.id);
+    if (!data.approved) {
+      // Links already handed out are tied to the picture's address: moving the
+      // pictures makes every earlier link stop working straight away.
+      const { data: row } = await supabaseAdmin.from("sponsors").select("banner_path,logo_path,stream_path").eq("id", data.id).maybeSingle();
+      const moved: { banner_path?: string; logo_path?: string; stream_path?: string } = {};
+      for (const col of ["banner_path", "logo_path", "stream_path"] as const) {
+        const from = row?.[col];
+        if (!from) continue;
+        const slash = from.lastIndexOf("/");
+        const ext = from.slice(from.lastIndexOf(".") + 1);
+        const to = `${from.slice(0, slash)}/${Date.now()}${Math.floor(Math.random() * 1e6)}.${ext}`;
+        const { error } = await supabaseAdmin.storage.from(BANNER_BUCKET).move(from, to);
+        if (!error) moved[col] = to;
+      }
+      if (Object.keys(moved).length) await supabaseAdmin.from("sponsors").update(moved).eq("id", data.id);
+    }
     return { ok: true };
   });

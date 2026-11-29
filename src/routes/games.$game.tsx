@@ -1,10 +1,12 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getQuizRound } from "@/lib/games.functions";
 import { GameShell } from "@/components/games/GameShell";
 import { PracticeGame } from "@/components/games/PracticeGame";
 import { worldQuery } from "@/lib/world.functions";
-import { GAME_DEFS, flagRound, makeRound, quizRound } from "@/lib/games";
+import { GAME_DEFS, flagRound, makeRound } from "@/lib/games";
 
 const META = {
   "higher-or-lower": "Two countries, one figure. Pick the higher one.",
@@ -35,8 +37,9 @@ function Page() {
 }
 
 function QuizPage({ game }: { game: "english-history" | "world-knowledge" }) {
-  const build = useCallback((seed: string) => quizRound(game, seed), [game]);
-  return <GameShell note="Free to play. Questions come from a fixed, checked list of well-documented facts, each with a reference link — nothing is generated while you play."><PracticeGame key={game} game={game} title={GAME_DEFS[game].title} blurb={`${META[game]} 10 questions`} build={build} unavailable={false} /></GameShell>;
+  const fetchRound = useServerFn(getQuizRound);
+  const load = useCallback((seed: string) => fetchRound({ data: { game, seed } }), [game, fetchRound]);
+  return <GameShell note="Free to play. Questions come from a fixed, checked list of well-documented facts, each with a reference link — nothing is generated while you play."><PracticeGame key={game} game={game} title={GAME_DEFS[game].title} blurb={`${META[game]} 10 questions`} load={load} unavailable={false} /></GameShell>;
 }
 
 function WorldPage({ game }: { game: WorldGame }) {

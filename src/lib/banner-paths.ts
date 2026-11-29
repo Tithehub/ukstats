@@ -5,7 +5,7 @@
  */
 
 export const BANNER_BUCKET = "sponsor-banners";
-export const BANNER_URL_SECONDS = 86400; // one day
+export const BANNER_URL_SECONDS = 3600; // one hour — a switched-off line stops showing within the hour
 
 const PICTURE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
 

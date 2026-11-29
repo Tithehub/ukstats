@@ -17,21 +17,6 @@ const pickEnt = (e: Partial<Entitlement> | null | undefined): Entitlement => ({
   ai_presenter: !!e?.ai_presenter, no_sponsor_box: !!e?.no_sponsor_box, expires_at: e?.expires_at ?? null,
 });
 
-function publicClient() {
-  return import("@supabase/supabase-js").then(({ createClient }) => {
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-    return createClient(process.env["SUPABASE_URL"]!, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { fetch: (input, init) => {
-        const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-        h.set("apikey", key);
-        return fetch(input, { ...init, headers: h });
-      } },
-    });
-  });
-}
-
 /** Uploaded logos are stored as "storage:<uid>/<file>" and served as a signed link. */
 async function signLogo(sb: { storage: { from: (b: string) => { createSignedUrl: (p: string, s: number) => Promise<{ data: { signedUrl: string } | null }> } } }, v: string | null): Promise<string | null> {
   if (!v?.startsWith("storage:")) return v;
@@ -100,15 +85,15 @@ export const getPublicChannel = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }): Promise<PublicChannel | null> => {
-    const sb = await publicClient();
-    const { data: rows, error } = await sb.rpc("get_public_rent_channel", { _slug: data.slug });
+    // The lookup returns live channels only and is callable by the server alone.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.rpc("get_public_rent_channel", { _slug: data.slug });
     if (error) throw new Error("Channel lookup failed");
     const r = rows?.[0];
     if (!r) return null;
     const e = pickEnt({ active: r.active, expires_at: r.expires_at, max_countries: r.max_countries, all_countries: r.ent_all_countries, ai_presenter: r.ai_presenter, no_sponsor_box: r.no_sponsor_box });
     const s = clampChannel(r as unknown as ChannelSettings, e);
     // Logos are private; sign only this channel's own logo server-side.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     return { ...s, logo_url: await signLogo(supabaseAdmin as never, s.logo_url), live: isChannelLive(e, new Date()) };
   });
 

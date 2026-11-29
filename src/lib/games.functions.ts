@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Answer } from "./games";
+import type { Answer, Question } from "./games";
 
 /** Scores a round on the server by rebuilding the same seeded questions from the published data.
  *  Daily 5: one entry per player per London day. Other games: the day's best round counts. */
@@ -19,7 +19,7 @@ export const submitScore = createServerFn({ method: "POST" })
     const day = londonDate();
     let qs: import("./games").Question[];
     if (data.game === "english-history" || data.game === "world-knowledge") {
-      qs = g.quizRound(data.game, data.seed);
+      qs = (await import("./quiz.server")).quizRound(data.game, data.seed);
     } else if (data.game === "britain-by-the-numbers") {
       const { loadPlaces } = await import("./places.server");
       const places = await loadPlaces();
@@ -49,6 +49,15 @@ export const submitScore = createServerFn({ method: "POST" })
   });
 
 /** Leaderboard name = profile display name. */
+/** One quiz round for a signed-in player. The question bank lives on the server only. */
+export const getQuizRound = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { game: string; seed: string }) => {
+    if (d?.game !== "english-history" && d?.game !== "world-knowledge") throw new Error("Unknown quiz");
+    return { game: d.game as "english-history" | "world-knowledge", seed: String(d.seed ?? "").slice(0, 40) };
+  })
+  .handler(async ({ data }): Promise<Question[]> => (await import("./quiz.server")).quizRound(data.game, data.seed));
+
 export const setPlayerName = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { name: string }) => {

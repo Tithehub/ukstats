@@ -1,14 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getRacecards } from "./racing.functions";
+import { RACING_PUBLIC } from "./visibility";
 import { predictRace } from "./predictor";
 
 export interface Reasoning { text: string | null; generatedAt: string | null }
 
 /** Short AI explanation of the scorer's ranking. The ranking itself never comes from the model. */
 export const getPredictionReasoning = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: { raceId: string; day: "today" | "tomorrow" }) => ({ raceId: String(d.raceId).slice(0, 120), day: d.day === "tomorrow" ? "tomorrow" as const : "today" as const }))
-  .handler(async ({ data }): Promise<Reasoning> => {
+  .handler(async ({ data, context }): Promise<Reasoning> => {
+    // Uses the paid AI allowance: signed-in players only, and admins only until racing launches.
+    if (!RACING_PUBLIC) {
+      const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+      if (!isAdmin) return { text: null, generatedAt: null };
+    }
     const cards = await getRacecards({ data: { day: data.day } });
     let course = "";
     const race = cards.meetings.flatMap((m) => m.races.map((r) => { if (r.id === data.raceId) course = m.course?.name ?? ""; return r; })).find((r) => r.id === data.raceId);

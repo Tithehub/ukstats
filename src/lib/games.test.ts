@@ -79,7 +79,7 @@ describe("knowledge quizzes", () => {
     expect(new Set(WORLD_KNOWLEDGE.map((r) => r[0])).size).toBe(WORLD_KNOWLEDGE.length);
   });
   it("same seed gives the same 10 unique questions, correct option scores 100", async () => {
-    const { quizRound } = await import("./games");
+    const { quizRound } = await import("./quiz.server");
     const a = quizRound("english-history", "x"), b = quizRound("english-history", "x");
     expect(a).toEqual(b); expect(a.length).toBe(10);
     const q = a[0]!; if (q.kind !== "quiz") throw new Error();

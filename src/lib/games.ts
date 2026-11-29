@@ -3,7 +3,6 @@
 // server can re-score a daily entry without trusting the browser.
 import { MAX_LAG_YEARS, fmtWorld, type WorldIndicator, type WorldPayload, WORLD_INDICATORS } from "./world";
 import type { PlacesPayload, SourceRef } from "./places";
-import { ENGLISH_HISTORY, WORLD_KNOWLEDGE } from "./quiz.data";
 
 /** What a question measures. World questions use World Bank indicators; Britain questions use council figures. */
 export interface Measure { id: string; slug: string; label: string; unit: WorldIndicator["unit"] | "gbp" | "score" }
@@ -26,7 +25,7 @@ export function rng(seed: string): () => number {
   return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 }
 const pick = <T,>(r: () => number, arr: T[]): T => arr[Math.floor(r() * arr.length)] as T;
-function sample<T>(r: () => number, arr: T[], n: number): T[] {
+export function sample<T>(r: () => number, arr: T[], n: number): T[] {
   const a = [...arr]; const out: T[] = [];
   while (out.length < n && a.length) out.push(a.splice(Math.floor(r() * a.length), 1)[0] as T);
   return out;
@@ -120,18 +119,8 @@ export function flagRound(p: WorldPayload, seed: string): Question[] {
   });
 }
 
-// ---- Knowledge quizzes: a fixed, referenced question bank (quiz.data.ts), seeded shuffle ----
+// ---- Knowledge quizzes: the question bank is server-only (quiz.server.ts), sent to signed-in players per round ----
 export type QuizGame = "english-history" | "world-knowledge";
-export function quizRound(game: QuizGame, seed: string): Question[] {
-  const bank = game === "english-history" ? ENGLISH_HISTORY : WORLD_KNOWLEDGE;
-  const r = rng(`${game}-${seed}`);
-  const ind: Measure = { id: game, slug: game, label: GAME_DEFS[game].title, unit: "score" };
-  return sample(r, bank, 10).map(([q, right, ...rest]) => {
-    const [w1, w2, w3, explain, ref] = rest;
-    const options = sample(r, [right, w1, w2, w3], 4);
-    return { kind: "quiz" as const, ind, q, options, answer: options.indexOf(right), explain, src: { name: "Encyclopaedia Britannica", url: `https://www.britannica.com/search?query=${encodeURIComponent(ref)}`, period: null } as SourceRef };
-  });
-}
 
 export const dailyRound = (p: WorldPayload, day: string) => makeRound(p, DAILY_KINDS, `daily-${day}`);
 

@@ -84,6 +84,12 @@ function redditTarget(c: Creds): string {
   return sr || `u_${(c["username"] ?? "").replace(/^\/?u\//i, "")}`;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function assertAdmin(supabase: any, userId: string) {
+  const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (!data) throw new Error("Admins only");
+}
+
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
@@ -332,6 +338,7 @@ export const checkSocialAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
     const db = await admin();
     const { data: row } = await db.from("social_accounts").select("platform, credentials").eq("id", data.id).eq("user_id", context.userId).maybeSingle();
     if (!row) throw new Error("Account not found.");
@@ -346,6 +353,8 @@ export const connectSocialAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { platform: string; credentials: Record<string, string> }) => input)
   .handler(async ({ data, context }): Promise<SocialAccount> => {
+    // Connecting makes the server contact the platform, so only admins may do it.
+    await assertAdmin(context.supabase, context.userId);
     const spec = platformSpec(data.platform);
     if (!spec) throw new Error("Unknown platform.");
     const creds = clean(data.credentials);
@@ -393,6 +402,7 @@ export const postToSocialAccounts = createServerFn({ method: "POST" })
       .select("id, platform, label, credentials")
       .eq("user_id", context.userId)
       .in("id", data.accountIds.slice(0, 10));
+    if (rows?.length) await assertAdmin(context.supabase, context.userId);
 
     const thumb = await loadThumb(link);
     const picture = Boolean(thumb);

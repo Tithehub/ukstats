@@ -4459,9 +4459,38 @@ async function pollingAverage(): Promise<PollingPayload> {
   return { polls, average, unavailable, windowDays: POLL_WINDOW_DAYS, fetchedAt, configured: true };
 }
 
+const POLL_STORE_ID = "polling-v1";
+const POLL_STORE_MAX_AGE = 6 * 3_600_000;
+
+async function readStoredPolling(): Promise<{ data: PollingPayload; at: number } | null> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await (supabaseAdmin.from as (t: string) => any)("payload_cache").select("data, updated_at").eq("id", POLL_STORE_ID).maybeSingle();
+    const payload = (data as { data?: PollingPayload } | null)?.data;
+    if (payload && Array.isArray(payload.polls)) return { data: payload, at: new Date((data as { updated_at: string }).updated_at).getTime() };
+  } catch {
+    /* no stored snapshot */
+  }
+  return null;
+}
+
+/** Collects from pollsters at most once per six hours across all servers; used by the register sweep only. */
 async function cachedPolling(): Promise<PollingPayload> {
   if (pollCache && Date.now() - pollCache.at < 3_600_000) return pollCache.data;
-  const run = pollingAverage();
+  const run = (async () => {
+    const stored = await readStoredPolling();
+    if (stored && Date.now() - stored.at < POLL_STORE_MAX_AGE) return stored.data;
+    const fresh = await pollingAverage();
+    if (fresh.configured) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({ id: POLL_STORE_ID, data: fresh, updated_at: new Date().toISOString() });
+      } catch {
+        /* memory only */
+      }
+    }
+    return fresh;
+  })();
   pollCache = { at: Date.now(), data: run };
   run.catch(() => {
     pollCache = null;
@@ -4469,7 +4498,20 @@ async function cachedPolling(): Promise<PollingPayload> {
   return run;
 }
 
-export const getPolling = createServerFn({ method: "POST" }).handler(() => cachedPolling());
+/** Visitors read the stored snapshot only — a page view never starts a paid collection. */
+export const getPolling = createServerFn({ method: "POST" }).handler(async (): Promise<PollingPayload> => {
+  const stored = await readStoredPolling();
+  if (stored) return stored.data;
+  const configured = !!process.env["FIRECRAWL_API_KEY"];
+  return {
+    polls: [],
+    average: [],
+    unavailable: POLLSTERS.map((p) => ({ pollster: p.name, url: p.url, reason: configured ? "Awaiting the next scheduled collection." : "No machine-readable feed connected." })),
+    windowDays: POLL_WINDOW_DAYS,
+    fetchedAt: new Date().toISOString(),
+    configured,
+  };
+});
 
 /** Register cards: party count and the unweighted average of pollsters' own latest releases. */
 async function politicsMetrics(): Promise<Metric[]> {

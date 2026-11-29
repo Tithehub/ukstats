@@ -11,12 +11,21 @@ import { shareBlocks, type Answer, type GameId, type Question } from "@/lib/game
 import { useAuth } from "@/lib/useAuth";
 
 /** A replayable 10-question round. Signed-in players' rounds are scored and saved automatically. */
-export function PracticeGame({ game, title, blurb, build, unavailable }: { game: GameId; title: string; blurb: string; build: (seed: string) => Question[]; unavailable: boolean }) {
+export function PracticeGame({ game, title, blurb, build, load, unavailable }: { game: GameId; title: string; blurb: string; build?: (seed: string) => Question[]; /** Rounds fetched from the server (signed-in only) instead of built in the browser. */ load?: (seed: string) => Promise<Question[]>; unavailable: boolean }) {
   const { session } = useAuth();
   const qc = useQueryClient(); const submit = useServerFn(submitScore);
   const [seed, setSeed] = useState<string | null>(null);
   useEffect(() => setSeed(String(Date.now())), []);
-  const qs = useMemo(() => (seed && !unavailable ? build(seed) : []), [seed, build, unavailable]);
+  const built = useMemo(() => (seed && !unavailable && build ? build(seed) : []), [seed, build, unavailable]);
+  const [loaded, setLoaded] = useState<{ seed: string; qs: Question[] } | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    if (!load || !seed || unavailable) return;
+    let live = true; setLoadFailed(false);
+    load(seed).then((qs) => { if (live) setLoaded({ seed, qs }); }).catch(() => { if (live) setLoadFailed(true); });
+    return () => { live = false; };
+  }, [load, seed, unavailable]);
+  const qs = load ? (loaded && loaded.seed === seed ? loaded.qs : []) : built;
   const [i, setI] = useState(0); const [pts, setPts] = useState<number[]>([]); const [answers, setAnswers] = useState<Answer[]>([]);
   const [best, setBest] = useState(0); const [saved, setSaved] = useState("");
   useEffect(() => setBest(Number(localStorage.getItem(`game-best-${game}`) ?? 0)), [game]);
@@ -41,6 +50,7 @@ export function PracticeGame({ game, title, blurb, build, unavailable }: { game:
       <p className="mt-1 text-night-muted">{blurb} · personal best {best}</p>
       <div className="mt-6">
         {unavailable ? <p>These figures are unavailable right now — please try again shortly.</p>
+          : loadFailed ? <p>Couldn't load the questions — <button className="underline" onClick={() => setSeed(String(Date.now()))}>try again</button>.</p>
           : !qs.length ? <p>Loading…</p>
           : finished ? (
             <div className="space-y-4 rounded-lg border border-night-line bg-night-panel p-6">
