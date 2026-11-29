@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, COL_W, STAGES, LEVELS, DIFFICULTIES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, type State, type Difficulty } from "@/lib/lowes-mission";
+import { Button } from "@/components/ui/button";
+import { Maximize, Minimize, Music2, VolumeX } from "lucide-react";
+import collectorAsset from "@/assets/games/dash/licence-collector.webp.asset.json";
+import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, COL_W, STAGES, LEVELS, DIFFICULTIES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, LICENCE_RIP_TIME, LICENCE_HIT_POINTS, LICENCE_RIP_POINTS, type State, type Difficulty } from "@/lib/lowes-mission";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { startArcadeRun, submitArcadeScore } from "@/lib/arcade.functions";
@@ -40,7 +43,7 @@ export function LowesMission() {
   const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
   const [result, setResult] = useState<State | null>(null);
   const [best, setBest] = useState(0);
-  const [level, setLevel] = useState<Difficulty>("normal");
+  const [level, setLevel] = useState<Difficulty>("easy");
   const levelRef = useRef(level); levelRef.current = level;
   const [signedIn, setSignedIn] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
@@ -116,8 +119,14 @@ export function LowesMission() {
   useEffect(() => { supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session)); }, []);
 
   useEffect(() => {
-    const imgs = { boss: load(boss), polanski: load(polanski), mastermind: load(mastermind), hero: load(hero), badenoch: load(badenoch), mahmood: load(mahmood), rayner: load(rayner), khan: load(khan), bossRun: load(bossRun), bonus: { starmer: load(starmerGhost), blair: load(blairDevil), cameron: load(cameronPig) }, logo: load(rbLogo.url), bg: [load(bgLondon), load(bgMid), load(bgMan)] };
-    const ctx = canvas.current!.getContext("2d")!;
+    const imgs = { collector: load(collectorAsset.url), boss: load(boss), polanski: load(polanski), mastermind: load(mastermind), hero: load(hero), badenoch: load(badenoch), mahmood: load(mahmood), rayner: load(rayner), khan: load(khan), bossRun: load(bossRun), bonus: { starmer: load(starmerGhost), blair: load(blairDevil), cameron: load(cameronPig) }, logo: load(rbLogo.url), bg: [load(bgLondon), load(bgMid), load(bgMan)] };
+    const el = canvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
+    const tokens = getComputedStyle(document.documentElement);
+    const ink = tokens.getPropertyValue("--night").trim() || tokens.getPropertyValue("--background").trim();
+    const paper = tokens.getPropertyValue("--night-fg").trim() || tokens.getPropertyValue("--foreground").trim();
+    const highlight = tokens.getPropertyValue("--electric").trim() || tokens.getPropertyValue("--primary").trim();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let s = newGame(Date.now() % 100000, levelRef.current);
     let runT = 0;
@@ -125,9 +134,9 @@ export function LowesMission() {
 
     const draw = () => {
       const st = stageAt(s.dist);
-      const bg = imgs.bg[st.bg]!;
+      const bg = imgs.bg[st.bg];
       const off = (s.dist * (reduce ? 0.05 : 0.25)) % W;
-      if (bg.complete && bg.naturalWidth) { ctx.drawImage(bg, -off, 0, W, H); ctx.drawImage(bg, W - off, 0, W, H); }
+      if (bg?.complete && bg.naturalWidth) { ctx.drawImage(bg, -off, 0, W, H); ctx.drawImage(bg, W - off, 0, W, H); }
       else { ctx.fillStyle = "#051D3F"; ctx.fillRect(0, 0, W, H); }
       ctx.fillStyle = "rgba(5,29,63,0.25)"; ctx.fillRect(0, 0, W, H);
       // Restore Britain flags and banners (slow parallax layer)
@@ -226,6 +235,42 @@ export function LowesMission() {
         ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(W / 2 - 150, 58, 300, 6);
         ctx.fillStyle = "#c8102e"; ctx.fillRect(W / 2 - 150, 58, 300 * (b.hp / LEVELS[s.difficulty].bossHp), 6);
       }
+      if (s.licence) {
+        const c = s.licence, tearing = c.rip !== undefined;
+        const k = tearing ? 1 - (c.rip ?? 0) / LICENCE_RIP_TIME : 0;
+        if (imgs.collector.complete && imgs.collector.naturalWidth) {
+          ctx.save(); ctx.translate(c.x + (tearing ? k * 450 : 0), c.y);
+          if (tearing) { ctx.rotate(k * 3); ctx.globalAlpha = 1 - k; }
+          ctx.drawImage(imgs.collector, -54, -70, 108, 140); ctx.restore();
+        }
+        ctx.save(); ctx.textAlign = "center"; ctx.strokeStyle = ink; ctx.lineWidth = 5;
+        ctx.fillStyle = highlight; ctx.font = "900 25px Archivo, sans-serif";
+        const message = c.finish !== undefined ? (tearing ? `LICENCE RIPPED! +${LICENCE_RIP_POINTS}` : `RIP THE LICENCE! +${LICENCE_HIT_POINTS}`) : "TV LICENCE BONUS";
+        ctx.strokeText(message, W / 2, 100); ctx.fillText(message, W / 2, 100);
+        if (c.finish !== undefined) {
+          const split = Math.min(1, k * 3), px = PLAYER_X + 80, py = H / 2;
+          // The hero's two hands pull the paper apart; the halves become confetti.
+          for (const side of [-1, 1]) {
+            ctx.save(); ctx.translate(px + side * split * 65, py - split * 30); ctx.rotate(side * split * 0.8);
+            ctx.fillStyle = paper; ctx.fillRect(side < 0 ? -48 : 0, -34, 48, 68);
+            ctx.fillStyle = ink; ctx.font = "900 12px Archivo, sans-serif";
+            ctx.fillText(side < 0 ? "TV" : "LICENCE", side < 0 ? -24 : 24, -10);
+            for (let j = 0; j < 4; j++) ctx.fillRect(side < 0 ? -40 : 8, j * 8, 32, 2);
+            ctx.restore();
+            ctx.save(); ctx.translate(px + side * (48 + split * 65), py - split * 30 + 15);
+            ctx.fillStyle = highlight; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-12, -12, 24, 24, 6); ctx.fill(); ctx.stroke();
+            for (let finger = 0; finger < 3; finger++) { ctx.beginPath(); ctx.moveTo(-8, -6 + finger * 6); ctx.lineTo(5, -6 + finger * 6); ctx.stroke(); }
+            ctx.restore();
+          }
+          if (tearing) for (let j = 0; j < 22; j++) {
+            ctx.fillStyle = j % 2 ? paper : highlight;
+            ctx.fillRect(px + Math.sin(j * 12.3) * k * 200, py + Math.cos(j * 5.1) * k * 130 + k * 40, 6, 4);
+          }
+          else { ctx.fillStyle = paper; ctx.font = "900 15px Archivo, sans-serif"; ctx.strokeText("TAP TO RIP!", W / 2, 300); ctx.fillText("TAP TO RIP!", W / 2, 300); }
+        }
+        ctx.restore();
+      }
       // player
       const fin = s.boss && s.boss.finish !== undefined ? s.boss : null;
       const ultraK = fin && (fin.ultra ?? 0) > 0 ? 1 - (fin.ultra ?? 0) / ULTRA_TIME : 0;
@@ -233,7 +278,7 @@ export function LowesMission() {
       const dash = fin && ultraK > 0 ? (ultraK < 0.3 ? -40 * (ultraK / 0.3) : ultraK < 0.5 ? -40 + ((ultraK - 0.3) / 0.2) * (fin.x - PLAYER_X - 20) : (fin.x - PLAYER_X - 60) * Math.max(0, 1 - (ultraK - 0.5) / 0.5)) : 0;
       const charge = fin?.charge ?? 0;
       if (fin && charge > 0) { ctx.save(); ctx.globalAlpha = 0.35 + charge * 0.4; ctx.fillStyle = "#f5c518"; ctx.beginPath(); ctx.arc(PLAYER_X + dash, s.y, 30 + charge * 34 + Math.sin(t * 30) * 4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-      ctx.save(); ctx.translate(PLAYER_X + dash, s.y); ctx.rotate(Math.max(-0.4, Math.min(0.6, s.vy / 900)));
+      ctx.save(); if (s.protection > 0) ctx.globalAlpha = Math.floor(t * 12) % 2 ? 0.45 : 1; ctx.translate(PLAYER_X + dash, s.y); ctx.rotate(Math.max(-0.4, Math.min(0.6, s.vy / 900)));
       const lunge = s.punch > 0 ? 26 : 0, hs = 80 * (1 + charge * 0.25);
       if (imgs.hero.complete) ctx.drawImage(imgs.hero, -hs / 2 + lunge, -hs / 2, hs, hs); ctx.restore();
       if (fin) {
@@ -261,14 +306,14 @@ export function LowesMission() {
       // HUD
       ctx.fillStyle = "rgba(5,29,63,0.85)"; ctx.fillRect(0, 0, W, 34);
       ctx.fillStyle = "#fff"; ctx.font = "bold 14px Archivo, sans-serif"; ctx.textAlign = "left";
-      ctx.fillText(`🗳 ${s.votes}  🌺 ${s.poppies}  💥 ${s.smashed}  Score ${score(s)}`, 12, 22);
+      ctx.fillText(`♥ ${s.lives}   🗳 ${s.votes}  🌺 ${s.poppies}  💥 ${s.smashed}  Score ${score(s)}`, 12, 22);
       // power punch meter
       const ready = 1 - s.punchCd / PUNCH_COOLDOWN;
       ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(12, 40, 80, 6);
       ctx.fillStyle = ready >= 1 ? "#f5c518" : "#9aa7b8"; ctx.fillRect(12, 40, 80 * ready, 6);
       ctx.fillStyle = "#fff"; ctx.font = "bold 10px Archivo, sans-serif"; ctx.fillText(ready >= 1 ? "👊 PUNCH READY" : "👊 charging", 12, 58);
       ctx.textAlign = "right"; ctx.fillText(st.name, W - 12, 22);
-      const p = progress(s.dist), bx = 260, bw = 330;
+      const p = progress(s.dist), bx = 350, bw = 230;
       ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(bx, 14, bw, 8);
       ctx.fillStyle = "#c8102e"; ctx.fillRect(bx, 14, bw * p, 8);
       ctx.fillStyle = "#fff"; for (const sg of STAGES) ctx.fillRect(bx + bw * sg.at, 11, 2, 14);
@@ -345,12 +390,12 @@ export function LowesMission() {
     <>
     <div ref={box} className={full ? "game-fs-layer fixed inset-0 z-[2147483000] select-none overflow-hidden bg-night touch-none" : "relative mt-4 select-none overflow-hidden rounded-lg border border-night-line"}>
     <div style={rotated ? { position: "fixed", top: 0, left: 0, width: "100dvh", height: "100dvw", transform: "rotate(90deg) translateY(-100%)", transformOrigin: "top left" } : undefined} className={full ? "relative flex h-full w-full flex-col items-center justify-center" : "relative"}>
-      <button type="button" onClick={toggleMusic} aria-pressed={musicOn} aria-label={musicOn ? "Turn music off" : "Turn music on"} className={full ? "absolute right-[calc(max(0.5rem,env(safe-area-inset-right))+4rem)] top-[max(0.5rem,env(safe-area-inset-top))] z-20 rounded-full bg-night-panel/40 px-2 py-1 text-[11px] font-medium opacity-70 backdrop-blur hover:opacity-100" : "absolute right-[7.5rem] top-2 z-20 rounded-md border border-night-line bg-night-panel/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur"}>
-        {musicOn ? "♪ Music on" : "♪ Music off"}
-      </button>
-      <button type="button" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen"} className={full ? "absolute right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,env(safe-area-inset-top))] z-20 rounded-full bg-night-panel/40 px-2 py-1 text-[11px] font-medium opacity-70 backdrop-blur hover:opacity-100" : "absolute right-2 top-2 z-20 rounded-md border border-night-line bg-night-panel/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur"}>
-        {full ? "✕ Exit" : "⛶ Full screen"}
-      </button>
+      <Button type="button" size="icon" variant="ghost" title={musicOn ? "Turn music off" : "Turn music on"} onClick={toggleMusic} aria-pressed={musicOn} aria-label={musicOn ? "Turn music off" : "Turn music on"} className="absolute right-12 top-1 z-20 size-8 min-h-0 bg-night-panel/60 text-night-fg backdrop-blur">
+        {musicOn ? <Music2 /> : <VolumeX />}
+      </Button>
+      <Button type="button" size="icon" variant="ghost" title={full ? "Exit full screen" : "Full screen"} onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen"} className="absolute right-2 top-1 z-20 size-8 min-h-0 bg-night-panel/60 text-night-fg backdrop-blur">
+        {full ? <Minimize /> : <Maximize />}
+      </Button>
       <canvas ref={canvas} width={W} height={H} onPointerDown={(e) => { e.preventDefault(); flap(); }} className={full ? "block aspect-[16/9] max-h-full max-w-full w-auto h-auto touch-none bg-night" : "block aspect-[16/9] w-full touch-none bg-night"} style={full ? { width: rotated ? "min(100dvh, calc(100dvw * 16 / 9))" : "min(100vw, calc(100dvh * 16 / 9))" } : undefined} aria-label="Aim High, Vote Lowe game area. Press space or tap to fly." />
       <LiveStatsStrip overlay interactive={phase !== "play"} />
       {phase !== "play" && (
@@ -359,22 +404,22 @@ export function LowesMission() {
             {phase === "ready" ? (
               <>
                 <h2 className="text-2xl font-semibold">London → Manchester</h2>
-                <p className="mt-2 text-sm text-night-muted">Tap, click or press space to fly as RUPERT AIM HIGH VOTE LOWE. Collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, grab poppies for bonus points, dodge scandals and riot barricades, ram Prime Minister Andy Birdman to send him running, then take down the MASTERMIND behind it all. Double-tap for a power punch that smashes through a scandal. Catch the bonus characters for big points — Little Pig Cameron (150), Tony the Devil (250) and the Ghost of Starmer (500, only while he's solid). When a boss is beaten and FINISH THEM appears, tap fast to power up an ultra finishing move for {ULTRA_BONUS} extra points.</p>
+                <p className="mt-2 text-sm text-night-muted">Easy starts with three lives, slower flight and wider gaps. Tap, click or press space to fly as RUPERT AIM HIGH VOTE LOWE. Collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, grab poppies for bonus points, dodge scandals and riot barricades, ram Prime Minister Andy Birdman to send him running, then take down the MASTERMIND behind it all. Catch the two TV Licence men in London for 100 points each, then tap to rip their licence for 200 more. Double-tap for a power punch that smashes through a scandal. Catch the bonus characters for big points — Little Pig Cameron (150), Tony the Devil (250) and the Ghost of Starmer (500, only while he's solid). When a boss is beaten and FINISH THEM appears, tap fast to power up an ultra finishing move for {ULTRA_BONUS} extra points.</p>
                 <div className="mt-3 flex justify-center gap-2" role="group" aria-label="Difficulty">
-                  {DIFFICULTIES.map((d) => <button key={d} onClick={() => setLevel(d)} aria-pressed={level === d} className={`rounded-md px-3 py-1 text-sm ${level === d ? "bg-primary text-primary-foreground" : "border border-night-line"}`}>{LEVELS[d].label}</button>)}
+                  {DIFFICULTIES.map((d) => <Button key={d} variant={level === d ? "default" : "ghost"} onClick={() => setLevel(d)} aria-pressed={level === d} className={`min-h-0 rounded-md px-3 py-1 text-sm ${level === d ? "bg-primary text-primary-foreground" : "border border-night-line"}`}>{LEVELS[d].label}</Button>)}
                 </div>
-                <button onClick={flap} className="mt-4 rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground">Start</button>
+                <Button onClick={flap} className="mt-4 rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground">Start</Button>
               </>
             ) : result && (
               <>
                 <h2 className="text-2xl font-semibold">{result.won ? "Mission complete!" : "Mission failed"}</h2>
                 <p className="mt-1 text-sm text-night-muted">{result.cause}</p>
                 <p className="mt-3 text-3xl font-semibold">{score(result)}</p>
-                <p className="text-sm text-night-muted">{LEVELS[result.difficulty].label} · {result.votes} votes · {result.poppies} poppies · {result.smashed} MPs smashed · {result.bossesBeaten} boss wins · {result.ultras} ultra finishes · {result.bonusHits} bonus characters ({result.bonusPoints} points) · {Math.round(progress(result.dist) * 100)}% of the way · Best {best}</p>
+                <p className="text-sm text-night-muted">{LEVELS[result.difficulty].label} · {result.votes} votes · {result.poppies} poppies · {result.smashed} MPs smashed · {result.bossesBeaten} boss wins · {result.ultras} ultra finishes · {result.licenceHits} licence men · {result.licenceRips} licences ripped · {result.bonusHits} bonus characters ({result.bonusPoints} points) · {Math.round(progress(result.dist) * 100)}% of the way · Best {best}</p>
                 <p className="mt-2 text-xs text-night-muted">{signedIn ? saveMsg : <><a href="/auth" className="underline">Sign in</a> to save your score to the leaderboard.</>}</p>
                 <div className="mt-4 flex justify-center gap-2">
-                  <button onClick={() => { setResult(null); setPhase("ready"); }} className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground">Play again</button>
-                  <button onClick={copyScore} className="rounded-md border border-night-line px-4 py-2">{copied ? "Copied!" : "Copy score"}</button>
+                  <Button onClick={() => { setResult(null); setPhase("ready"); }} className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground">Play again</Button>
+                  <Button variant="ghost" onClick={copyScore} className="rounded-md border border-night-line px-4 py-2">{copied ? "Copied!" : "Copy score"}</Button>
                 </div>
                 <div className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Share your score">
                   {SHARE_TARGETS.map((t) => (

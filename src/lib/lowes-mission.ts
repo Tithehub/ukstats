@@ -39,10 +39,22 @@ export function bonusY(who: BonusId, t: number) {
 export const FINISH_TIME = 4, ULTRA_TIME = 1.4, ULTRA_BONUS = 200;
 export const FINISH_TAPS: Record<"easy" | "normal" | "hard", number> = { easy: 6, normal: 8, hard: 10 };
 
+export const EASY_LIVES = 3, RECOVERY_TIME = 2;
+export const LICENCE_AT = [600, 1700] as const;
+export const LICENCE_HIT_POINTS = 100, LICENCE_RIP_POINTS = 200, LICENCE_WINDOW = 2.5, LICENCE_RIP_TIME = 1.2;
+export const LICENCE_SPEED = 45, LICENCE_R = 30;
+export type LicenceCollector = { x: number; y: number; t: number; finish?: number; rip?: number };
+/** Earliest possible hit, using maximum London speed and full punch reach, rounded down for the server's whole-second clock. */
+export function licenceEarliestSeconds(d: Difficulty, at: number) {
+  const speed = SPEED * LEVELS[d].speed * (1 + BOSS_AT[0] * 0.35);
+  const approach = W + 60 - PLAYER_X - PLAYER_R - PUNCH_REACH - LICENCE_R;
+  return Math.floor(at / speed + approach / (speed + LICENCE_SPEED));
+}
+
 export type Difficulty = "easy" | "normal" | "hard";
 export const DIFFICULTIES: Difficulty[] = ["easy", "normal", "hard"];
 export const LEVELS: Record<Difficulty, { label: string; speed: number; gap: number; rival: number; bossHp: number; tape: number }> = {
-  easy: { label: "Easy", speed: 0.82, gap: 35, rival: 1.25, bossHp: 2, tape: 1.5 },
+  easy: { label: "Easy", speed: 0.70, gap: 60, rival: 1.25, bossHp: 2, tape: 1.5 },
   normal: { label: "Normal", speed: 1, gap: 0, rival: 1, bossHp: 3, tape: 1 },
   hard: { label: "Hard", speed: 1.2, gap: -25, rival: 0.75, bossHp: 4, tape: 0.7 },
 };
@@ -53,7 +65,8 @@ export function maxPlausibleScore(d: Difficulty, seconds: number) {
   // Bonus characters appear at most once every 2,600 of distance and ultra finishers need a boss fight, so both allowances grow with the length of the run.
   const bonuses = Math.min(9, Math.floor((secs * 400) / 2600)) * BONUSES.starmer.points;
   const ultras = Math.min(4, Math.floor(secs / 15)) * ULTRA_BONUS;
-  return Math.floor(secs * (70 + LEVELS[d].speed * 20)) + 4 * 300 + 500 + 200 + bonuses + ultras;
+  const licences = LICENCE_AT.filter((at) => secs >= licenceEarliestSeconds(d, at)).length * (LICENCE_HIT_POINTS + LICENCE_RIP_POINTS);
+  return Math.floor(secs * (70 + LEVELS[d].speed * 20)) + 4 * 300 + 500 + 200 + bonuses + ultras + licences;
 }
 export type Column = { x: number; gapY: number; gap: number; headline: string };
 export type Riot = { x: number; h: number };
@@ -70,19 +83,20 @@ export type State = {
   columns: Column[]; riots: Riot[]; voteList: Vote[]; flyers: Flyer[]; tapes: Tape[];
   boss: Boss | null; runners: Runner[]; bossIndex: number; nextSpawn: number; nextRival: number; seed: number;
   bonus: Bonus | null; nextBonus: number; bonusPoints: number; bonusHits: number; ultras: number;
+  lives: number; protection: number; licence: LicenceCollector | null; licenceIndex: number; licenceHits: number; licenceRips: number;
 };
 
 export function rng(seed: number) { const s = (seed * 1103515245 + 12345) % 2147483648; return [s, s / 2147483648] as const; }
 
 export function newGame(seed = 1, difficulty: Difficulty = "normal"): State {
   return { y: H / 2, vy: 0, dist: 0, votes: 0, poppies: 0, smashed: 0, power: 0, difficulty, punch: 0, punchCd: 0, bossesBeaten: 0, over: false, won: false, cause: "",
-    columns: [], riots: [], voteList: [], flyers: [], tapes: [], boss: null, runners: [], bossIndex: 0, nextSpawn: 500, nextRival: 1400, seed, bonus: null, nextBonus: 2200, bonusPoints: 0, bonusHits: 0, ultras: 0 };
+    columns: [], riots: [], voteList: [], flyers: [], tapes: [], boss: null, runners: [], bossIndex: 0, nextSpawn: 500, nextRival: 1400, seed, bonus: null, nextBonus: 2200, bonusPoints: 0, bonusHits: 0, ultras: 0, lives: difficulty === "easy" ? EASY_LIVES : 1, protection: 0, licence: null, licenceIndex: 0, licenceHits: 0, licenceRips: 0 };
 }
 
 export function progress(dist: number) { return Math.min(1, dist / JOURNEY); }
 export function stageAt(dist: number) { const p = progress(dist); let s: (typeof STAGES)[number] = STAGES[0]; for (const st of STAGES) if (p >= st.at) s = st; return s; }
-export function score(s: Pick<State, "votes" | "smashed" | "bossesBeaten" | "dist" | "won"> & { poppies?: number; power?: number; bonusPoints?: number; ultras?: number }) {
-  return s.votes * 10 + (s.poppies ?? 0) * 25 + s.smashed * 50 + (s.power ?? 0) * 50 + s.bossesBeaten * 300 + Math.floor(s.dist / 100) + (s.won ? 500 : 0) + (s.bonusPoints ?? 0) + (s.ultras ?? 0) * ULTRA_BONUS;
+export function score(s: Pick<State, "votes" | "smashed" | "bossesBeaten" | "dist" | "won"> & { poppies?: number; power?: number; bonusPoints?: number; ultras?: number; licenceHits?: number; licenceRips?: number }) {
+  return s.votes * 10 + (s.poppies ?? 0) * 25 + s.smashed * 50 + (s.power ?? 0) * 50 + s.bossesBeaten * 300 + Math.floor(s.dist / 100) + (s.won ? 500 : 0) + (s.bonusPoints ?? 0) + (s.ultras ?? 0) * ULTRA_BONUS + (s.licenceHits ?? 0) * LICENCE_HIT_POINTS + (s.licenceRips ?? 0) * LICENCE_RIP_POINTS;
 }
 export function hitsBox(cx: number, cy: number, r: number, x: number, y: number, w: number, h: number) {
   const nx = Math.max(x, Math.min(cx, x + w)), ny = Math.max(y, Math.min(cy, y + h));
@@ -93,7 +107,29 @@ export const COL_W = 70;
 export function step(s: State, dt: number, flap: boolean, punch = false): State {
   if (s.over) return s;
   const L = LEVELS[s.difficulty ?? "normal"];
-  const n: State = { ...s, columns: [...s.columns], riots: [...s.riots], voteList: [...s.voteList], flyers: [...s.flyers], tapes: [...s.tapes], runners: s.runners.map((r) => ({ ...r, x: r.x + (r.ultra ? 620 : 420) * dt, y: r.y - (r.ultra ? 520 * dt : 0), t: r.t + dt })).filter((r) => r.x < W + 200), boss: s.boss ? { ...s.boss } : null, bonus: s.bonus ? { ...s.bonus } : null };
+  const n: State = { ...s, columns: [...s.columns], riots: [...s.riots], voteList: [...s.voteList], flyers: [...s.flyers], tapes: [...s.tapes], runners: s.runners.map((r) => ({ ...r, x: r.x + (r.ultra ? 620 : 420) * dt, y: r.y - (r.ultra ? 520 * dt : 0), t: r.t + dt })).filter((r) => r.x < W + 200), boss: s.boss ? { ...s.boss } : null, bonus: s.bonus ? { ...s.bonus } : null, licence: s.licence ? { ...s.licence } : null };
+  const safeResume = () => {
+    n.y = H / 2; n.vy = 0; n.protection = RECOVERY_TIME;
+    n.columns = n.columns.filter((c) => c.x > PLAYER_X + 240);
+    n.riots = n.riots.filter((r) => r.x > PLAYER_X + 240); n.tapes = [];
+  };
+  const damage = (cause: string) => {
+    n.lives = Math.max(0, n.lives - 1);
+    if (n.lives === 0) { n.over = true; n.cause = cause; }
+    else safeResume();
+  };
+  // A collector hit opens a protected, optional paper-ripping move. No extra reward on timeout.
+  if (n.licence && n.licence.finish !== undefined) {
+    const c = n.licence; c.t += dt; n.vy = 0;
+    n.y += (H / 2 - n.y) * Math.min(1, dt * 6);
+    if (c.rip !== undefined) {
+      c.rip = Math.max(0, c.rip - dt);
+      if (c.rip === 0) { n.licence = null; safeResume(); }
+    } else if (flap || punch) { n.licenceRips++; c.rip = LICENCE_RIP_TIME; }
+    else { c.finish = Math.max(0, (c.finish ?? 0) - dt); if (c.finish === 0) { n.licence = null; safeResume(); } }
+    return n;
+  }
+  n.protection = Math.max(0, n.protection - dt);
   // FINISH THEM: the world holds still while the hero powers up (or the window runs out).
   if (n.boss && n.boss.finish !== undefined) {
     const b = n.boss;
@@ -145,6 +181,10 @@ export function step(s: State, dt: number, flap: boolean, punch = false): State 
       b.cooldown = 0.7 * L.tape;
     }
   } else {
+    const licenceAt = LICENCE_AT[n.licenceIndex];
+    if (!n.licence && licenceAt !== undefined && n.dist >= licenceAt && t < BOSS_AT[0]) {
+      n.licence = { x: W + 60, y: H / 2, t: 0 }; n.licenceIndex++;
+    }
     if (n.dist >= n.nextSpawn) {
       [n.seed, r] = rng(n.seed);
       const gap = 175 + L.gap - t * 35, gapY = 90 + r * (GROUND - 180 - gap);
@@ -180,6 +220,10 @@ export function step(s: State, dt: number, flap: boolean, punch = false): State 
   n.flyers = n.flyers.map((f) => f.smashed ? { ...f, x: f.x + 500 * dt, y: f.y - 700 * dt, smashed: f.smashed + dt } : { ...f, x: f.x - dx - 140 * dt, y: f.y + f.vy * dt })
     .filter((f) => f.x > -80 && f.smashed < 1.2);
   n.tapes = n.tapes.map((p) => ({ ...p, x: p.x - 380 * dt, y: p.y + p.vy * dt })).filter((p) => p.x > -30);
+  if (n.licence) {
+    if (n.boss) n.licence = null;
+    else { const c = n.licence; c.t += dt; c.x -= dx + LICENCE_SPEED * dt; c.y = H / 2 + Math.sin(c.t * 1.5) * 45; if (c.x < -90) n.licence = null; }
+  }
   if (n.bonus) {
     const b = n.bonus; b.t += dt;
     if (b.hit) { b.hit += dt; b.x += 420 * dt; b.y -= 520 * dt; if (b.hit > 1) n.bonus = null; }
@@ -187,18 +231,25 @@ export function step(s: State, dt: number, flap: boolean, punch = false): State 
   }
   // collisions
   if (n.y - PLAYER_R < 0) { n.y = PLAYER_R; n.vy = 0; }
-  if (n.y + PLAYER_R >= GROUND) { n.over = true; n.cause = "Fell into the gutter press"; return n; }
+  if (n.y + PLAYER_R >= GROUND) {
+    if (n.protection > 0) { n.y = GROUND - PLAYER_R - 1; n.vy = FLAP * 0.6; }
+    else { damage("Fell into the gutter press"); return n; }
+  }
   if (n.punch > 0) {
     const i = n.columns.findIndex((c) => hitsBox(PLAYER_X + PUNCH_REACH, n.y, reach, c.x, 0, COL_W, GROUND));
     if (i >= 0) { n.columns.splice(i, 1); n.power++; n.punch = 0; }
   }
   for (const c of n.columns) {
-    if (hitsBox(PLAYER_X, n.y, PLAYER_R, c.x, 0, COL_W, c.gapY) || hitsBox(PLAYER_X, n.y, PLAYER_R, c.x, c.gapY + c.gap, COL_W, GROUND - c.gapY - c.gap)) {
-      n.over = true; n.cause = `Caught in a scandal: "${c.headline}"`; return n;
+    if (n.protection === 0 && (hitsBox(PLAYER_X, n.y, PLAYER_R, c.x, 0, COL_W, c.gapY) || hitsBox(PLAYER_X, n.y, PLAYER_R, c.x, c.gapY + c.gap, COL_W, GROUND - c.gapY - c.gap))) {
+      damage(`Caught in a scandal: "${c.headline}"`); return n;
     }
   }
-  for (const rt of n.riots) if (hitsBox(PLAYER_X, n.y, PLAYER_R, rt.x, GROUND - rt.h, 60, rt.h)) { n.over = true; n.cause = "Tripped over a riot barricade"; return n; }
-  for (const p of n.tapes) if ((p.x - PLAYER_X) ** 2 + (p.y - n.y) ** 2 < (PLAYER_R + 12) ** 2) { n.over = true; n.cause = "Tied up in MASTERMIND's red tape"; return n; }
+  for (const rt of n.riots) if (n.protection === 0 && hitsBox(PLAYER_X, n.y, PLAYER_R, rt.x, GROUND - rt.h, 60, rt.h)) { damage("Tripped over a riot barricade"); return n; }
+  for (const p of n.tapes) if (n.protection === 0 && (p.x - PLAYER_X) ** 2 + (p.y - n.y) ** 2 < (PLAYER_R + 12) ** 2) { damage("Tied up in MASTERMIND's red tape"); return n; }
+  if (n.licence && (n.licence.x - PLAYER_X) ** 2 + (n.licence.y - n.y) ** 2 < (LICENCE_R + reach) ** 2) {
+    n.licenceHits++; n.licence.finish = LICENCE_WINDOW; n.licence.x = PLAYER_X + 250; n.licence.y = H / 2;
+    n.vy = 0; n.punch = 0; return n;
+  }
   n.flyers = n.flyers.map((f) => {
     if (!f.smashed && (f.x - PLAYER_X) ** 2 + (f.y - n.y) ** 2 < (reach + 28) ** 2) { n.smashed++; if (n.punch > 0) n.power++; return { ...f, smashed: 0.001 }; }
     return f;

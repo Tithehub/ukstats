@@ -4,4 +4,5 @@
 - [x] Gold reserves leaderboard on stream, read aloud
 
 - [x] Aim High, Vote Lowe: bonus characters (Ghost of Starmer 500, Tony the Devil 250, Little Pig Cameron 150) and FINISH THEM ultra finishing move
-- [ ] Aim High, Vote Lowe London scene: the picture maker refused both the burning BBC building and the crowd tearing up a TV licence bill outside it; waits on the owner choosing a scene without the BBC building or supplying their own picture
+- [ ] Aim High, Vote Lowe intact BBC frontage: image generation refused the approved intact architecture too; needs usable original frontage artwork. London background stays unchanged.
+- [x] Aim High, Vote Lowe: gentler Easy mode with three lives and two TV Licence collector/ripping bonus encounters; 40 tests passed, signed-in desktop/phone bonuses and score read-back checked as a temporary test player, live recovery and phone full-screen checked.

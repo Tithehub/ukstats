@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { EASY_LIVES, RECOVERY_TIME, LICENCE_AT, LICENCE_HIT_POINTS, LICENCE_RIP_POINTS, LICENCE_WINDOW, LICENCE_RIP_TIME, licenceEarliestSeconds } from "./lowes-mission";
 import { newGame, step, stageAt, JOURNEY, GROUND, score, PLAYER_X, BOSS_HP, H, BOSS_AT, type State } from "./lowes-mission";
 
 const near = (s: ReturnType<typeof newGame>) => ({ ...s, y: 200 });
@@ -198,5 +199,89 @@ describe("FINISH THEM", () => {
     for (let i = 0; i < FINISH_TAPS.normal - 1; i++) s = step(s, 0.05, true);
     for (let i = 0; i < 100 && s.boss; i++) { s = step(s, 0.05, false); expect(s.over).toBe(false); }
     expect(s.bossesBeaten).toBe(1); expect(s.ultras).toBe(0);
+  });
+});
+
+describe("gentler Easy play", () => {
+  it("starts Easy with three lives and leaves Normal and Hard with one", () => {
+    expect(EASY_LIVES).toBe(3);
+    expect(newGame(1, "easy").lives).toBe(3);
+    expect(newGame(1, "normal").lives).toBe(1);
+    expect(newGame(1, "hard").lives).toBe(1);
+  });
+  it("slows Easy to 0.70 and widens the additional gap to 60", () => {
+    expect(LEVELS.easy.speed).toBe(0.70); expect(LEVELS.easy.gap).toBe(60);
+    expect([LEVELS.normal.speed, LEVELS.normal.gap, LEVELS.hard.speed, LEVELS.hard.gap]).toEqual([1, 0, 1.2, -25]);
+  });
+  it("recovers safely twice; the third collision ends Easy", () => {
+    let s = newGame(1, "easy");
+    for (const lives of [2, 1, 0]) {
+      s = step({ ...s, protection: 0, y: GROUND - 5 }, 0.001, false);
+      expect(s.lives).toBe(lives); expect(s.over).toBe(lives === 0);
+      if (lives > 0) { expect(s.y).toBe(H / 2); expect(s.vy).toBe(0); expect(s.protection).toBe(2); }
+    }
+  });
+  it("protection lasts two seconds, clears nearby hazards and ignores repeated hits", () => {
+    const column = { x: PLAYER_X, gapY: 0, gap: 10, headline: "TEST" };
+    let s = step({ ...newGame(1, "easy"), y: 200, columns: [column], riots: [{ x: PLAYER_X, h: 80 }] }, 0.001, false);
+    expect(RECOVERY_TIME).toBe(2); expect(s.columns).toHaveLength(0); expect(s.riots).toHaveLength(0);
+    s = step({ ...s, columns: [column], y: 200 }, 0.5, false);
+    expect(s.lives).toBe(2); expect(s.protection).toBe(1.5);
+    for (let i = 0; i < 150; i++) s = step({ ...s, columns: [], riots: [], y: 200, vy: 0 }, 0.01, false);
+    expect(s.protection).toBe(0); expect(s.lives).toBe(2);
+  });
+  it("Normal and Hard still end on the first collision", () => {
+    for (const d of ["normal", "hard"] as const) expect(step({ ...newGame(1, d), y: GROUND - 5 }, 0.001, false).over).toBe(true);
+  });
+});
+
+describe("TV Licence collectors", () => {
+  const contact = (): State => ({ ...newGame(), y: H / 2, licence: { x: PLAYER_X + 5, y: H / 2, t: 0 } });
+  it("spawns exactly two optional encounters at 600 and 1700 in London", () => {
+    expect(LICENCE_AT).toEqual([600, 1700]);
+    let s = step({ ...newGame(), dist: 600, y: 200 }, 0.001, false);
+    expect(s.licence).not.toBeNull(); expect(s.licenceIndex).toBe(1);
+    s = step({ ...s, dist: 1700, licence: null }, 0.001, false);
+    expect(s.licenceIndex).toBe(2); expect(s.licence).not.toBeNull();
+    s = step({ ...s, dist: 2000, licence: null }, 0.001, false);
+    expect(s.licence).toBeNull();
+  });
+  it("a hit earns 100 once and a follow-up rip earns 200 once", () => {
+    let s = step(contact(), 0.001, false);
+    expect(LICENCE_HIT_POINTS).toBe(100); expect(LICENCE_RIP_POINTS).toBe(200);
+    expect(s.licenceHits).toBe(1); expect(s.licence?.finish).toBe(LICENCE_WINDOW);
+    const dist = s.dist;
+    s = step(s, 0.05, true); expect(s.licenceRips).toBe(1); expect(s.licence?.rip).toBe(LICENCE_RIP_TIME);
+    s = step(s, 0.05, true); expect(s.licenceHits).toBe(1); expect(s.licenceRips).toBe(1); expect(s.dist).toBe(dist);
+    expect(score(s) - score({ ...s, licenceHits: 0, licenceRips: 0 })).toBe(300);
+    s = step(s, LICENCE_RIP_TIME, false); expect(s.licence).toBeNull(); expect(s.protection).toBe(2); expect(s.over).toBe(false);
+  });
+  it("an ignored rip prompt times out without the 200-point reward", () => {
+    let s = step(contact(), 0.001, false);
+    s = step(s, LICENCE_WINDOW, false);
+    expect(s.licence).toBeNull(); expect(s.licenceHits).toBe(1); expect(s.licenceRips).toBe(0); expect(s.over).toBe(false);
+  });
+  it("missing a collector costs no life or points", () => {
+    const s = step({ ...newGame(), y: 200, licence: { x: -89, y: 200, t: 0 } }, 0.01, false);
+    expect(s.licence).toBeNull(); expect(s.lives).toBe(1); expect(s.licenceHits).toBe(0); expect(s.over).toBe(false);
+  });
+  it("never overlaps a boss fight or appears outside the London opening", () => {
+    const s = step({ ...newGame(), dist: JOURNEY * BOSS_AT[0], y: 200, licence: { x: 600, y: 200, t: 0 } }, 0.001, false);
+    expect(s.boss).not.toBeNull(); expect(s.licence).toBeNull();
+    expect(step({ ...newGame(), dist: JOURNEY * 0.3, bossIndex: 2, y: 200 }, 0.001, false).licence).toBeNull();
+  });
+  it("keeps Starmer the highest single-character reward", () => {
+    expect(LICENCE_HIT_POINTS + LICENCE_RIP_POINTS).toBeLessThan(BONUSES.starmer.points);
+  });
+  it("only adds score allowance after each encounter can be reached", () => {
+    for (const d of ["easy", "normal", "hard"] as const) {
+      for (const at of LICENCE_AT) {
+        const earliest = licenceEarliestSeconds(d, at);
+        expect(earliest).toBeGreaterThan(1);
+        // The known baseline changes at most 600 in one second (bonus/ultra thresholds).
+        expect(maxPlausibleScore(d, earliest) - maxPlausibleScore(d, earliest - 1)).toBeGreaterThanOrEqual(300);
+      }
+    }
+    expect(scoreAllowed("hard", 100000, "2026-11-29T12:00:00Z", Date.parse("2026-11-29T12:00:05Z"))).toBe(false);
   });
 });
