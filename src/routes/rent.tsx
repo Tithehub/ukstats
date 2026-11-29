@@ -211,7 +211,7 @@ function RentPage() {
                   {state === "sending" ? "Sending…" : "Reserve my setup"}
                 </Button>
                 {state === "error" && <p className="text-sm text-destructive">Couldn't send — please try again.</p>}
-                <p className="text-xs text-muted-foreground">No payment is taken while payments are paused. Every customer is approved by us; banned sponsor categories apply.</p>
+                <p className="text-xs text-muted-foreground">Rent UKStats is open. This enquiry does not take payment. Every customer is approved by us; banned sponsor categories apply.</p>
               </form>
             )}
           </aside>
