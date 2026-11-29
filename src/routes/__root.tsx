@@ -1,5 +1,6 @@
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { GameMascot } from "@/components/layout/GameMascot";
+import { FollowXPopup } from "@/components/layout/FollowXPopup";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -146,6 +147,7 @@ function RootComponent() {
       <Outlet />
       <GameMascot />
       <MobileTabBar />
+      <FollowXPopup />
     </QueryClientProvider>
   );
 }
