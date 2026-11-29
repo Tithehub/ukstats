@@ -1,21 +1,27 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { gameEditionQuery } from "@/lib/game-edition.functions";
+import { gamePopupDue } from "./ChristmasGamePopup";
 import { XIcon } from "./XIcon";
 import { canShowFollowX, FOLLOW_X_DELAY_MS, FOLLOW_X_STORAGE_KEY } from "./follow-x-policy";
 
 function PageFollowPrompt({ pathname, search }: { pathname: string; search: string }) {
   const [open, setOpen] = useState(false);
+  const { data: edition, isPending } = useQuery(gameEditionQuery);
 
   useEffect(() => {
+    // Wait until the game edition is known, then stand aside while the Christmas game invitation takes this page.
+    if (isPending || gamePopupDue(pathname, search, edition?.edition)) return;
     let followed: string | null = null;
     try { followed = localStorage.getItem(FOLLOW_X_STORAGE_KEY); } catch { /* Storage may be disabled. */ }
     if (!canShowFollowX(pathname, search, followed)) return;
     const timer = window.setTimeout(() => setOpen(true), FOLLOW_X_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [pathname, search]);
+  }, [pathname, search, isPending, edition?.edition]);
 
   function follow() {
     try { localStorage.setItem(FOLLOW_X_STORAGE_KEY, "true"); } catch { /* Still allow following if storage is disabled. */ }
