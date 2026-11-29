@@ -128,6 +128,33 @@ export type Database = {
         }
         Relationships: []
       }
+      arcade_runs: {
+        Row: {
+          difficulty: string
+          game: string
+          id: string
+          started_at: string
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          difficulty: string
+          game?: string
+          id?: string
+          started_at?: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          difficulty?: string
+          game?: string
+          id?: string
+          started_at?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       arcade_scores: {
         Row: {
           created_at: string

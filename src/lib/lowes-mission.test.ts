@@ -124,7 +124,21 @@ describe("cast", () => {
   });
 });
 
-import { shouldReplace } from "./arcade.functions";
+import { shouldReplace, scoreAllowed, runSeconds, RUN_MAX_SECONDS } from "./arcade.functions";
+describe("arcade scores are tied to a server-timed run", () => {
+  const start = "2026-11-29T12:00:00.000Z", t0 = Date.parse(start);
+  it("rejects a top score claimed seconds after the run started", () => {
+    expect(scoreAllowed("hard", 100000, start, t0 + 5000)).toBe(false);
+    expect(scoreAllowed("hard", 6000, start, t0 + 2000)).toBe(false);
+  });
+  it("accepts a score that fits how long the run lasted", () => {
+    expect(scoreAllowed("hard", 1744, start, t0 + 60_000)).toBe(true);
+  });
+  it("rejects runs that are too old or start in the future", () => {
+    expect(runSeconds(start, t0 + (RUN_MAX_SECONDS + 1) * 1000)).toBeNull();
+    expect(runSeconds(start, t0 - 1000)).toBeNull();
+  });
+});
 describe("arcade best per day", () => {
   it("only a higher run replaces today's best", () => {
     expect(shouldReplace(null, 5)).toBe(true);

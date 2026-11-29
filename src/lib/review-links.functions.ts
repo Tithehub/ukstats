@@ -74,7 +74,11 @@ export const getDirectoryReviews = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Record<string, DirectoryReview[]>> => {
     if (!data.ids.length) return {};
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows } = await supabaseAdmin.from("sponsor_review_links").select("sponsor_id,platform,url").eq("status", "approved").in("sponsor_id", data.ids);
+    // Only sponsors the public can already see (live, approved and paid) may have their links returned.
+    const { data: live } = await supabaseAdmin.from("sponsors").select("id").eq("active", true).eq("approved", true).eq("paid", true).in("id", data.ids);
+    const visible = (live ?? []).map((s) => s.id);
+    if (!visible.length) return {};
+    const { data: rows } = await supabaseAdmin.from("sponsor_review_links").select("sponsor_id,platform,url").eq("status", "approved").in("sponsor_id", visible);
     const out: Record<string, DirectoryReview[]> = {};
     for (const r of rows ?? []) {
       if (!isPlatform(r.platform)) continue;

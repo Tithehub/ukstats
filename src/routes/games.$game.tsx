@@ -1,12 +1,10 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getQuizRound } from "@/lib/games.functions";
+import { getGameRound } from "@/lib/games.functions";
 import { GameShell } from "@/components/games/GameShell";
 import { PracticeGame } from "@/components/games/PracticeGame";
-import { worldQuery } from "@/lib/world.functions";
-import { GAME_DEFS, flagRound, makeRound } from "@/lib/games";
+import { GAME_DEFS } from "@/lib/games";
 
 const META = {
   "higher-or-lower": "Two countries, one figure. Pick the higher one.",
@@ -21,7 +19,7 @@ const isWorldGame = (g: string): g is WorldGame => g in META;
 const isQuiz = (g: string): g is "english-history" | "world-knowledge" => g === "english-history" || g === "world-knowledge";
 
 export const Route = createFileRoute("/games/$game")({
-  loader: ({ params, context }) => { if (!isWorldGame(params.game)) throw notFound(); return isQuiz(params.game) ? null : context.queryClient.ensureQueryData(worldQuery()); },
+  loader: ({ params }) => { if (!isWorldGame(params.game)) throw notFound(); return null; },
   head: ({ params }) => {
     const g = isWorldGame(params.game) ? params.game : null;
     const t = `${g ? GAME_DEFS[g].title : "Game"} — free stats game | UKStats`; const d = g ? META[g] : "Free statistics game.";
@@ -33,17 +31,9 @@ export const Route = createFileRoute("/games/$game")({
 
 function Page() {
   const game = Route.useParams().game as WorldGame;
-  return isQuiz(game) ? <QuizPage game={game} /> : <WorldPage game={game} />;
-}
-
-function QuizPage({ game }: { game: "english-history" | "world-knowledge" }) {
-  const fetchRound = useServerFn(getQuizRound);
+  // Rounds come from the server for signed-in players only; nothing playable is sent to visitors without an account.
+  const fetchRound = useServerFn(getGameRound);
   const load = useCallback((seed: string) => fetchRound({ data: { game, seed } }), [game, fetchRound]);
-  return <GameShell note="Free to play. Questions come from a fixed, checked list of well-documented facts, each with a reference link — nothing is generated while you play."><PracticeGame key={game} game={game} title={GAME_DEFS[game].title} blurb={`${META[game]} 10 questions`} load={load} unavailable={false} /></GameShell>;
-}
-
-function WorldPage({ game }: { game: WorldGame }) {
-  const { data } = useSuspenseQuery(worldQuery());
-  const build = useCallback((seed: string) => (data ? game === "guess-the-flag" ? flagRound(data, seed) : makeRound(data, [...GAME_DEFS[game].kinds], `${game}-${seed}`) : []), [data, game]);
-  return <GameShell><PracticeGame key={game} game={game} title={GAME_DEFS[game].title} blurb={`${META[game]} 10 questions`} build={build} unavailable={!data} /></GameShell>;
+  const note = isQuiz(game) ? "Free to play. Questions come from a fixed, checked list of well-documented facts, each with a reference link — nothing is generated while you play." : undefined;
+  return <GameShell {...(note ? { note } : {})}><PracticeGame key={game} game={game} title={GAME_DEFS[game].title} blurb={`${META[game]} 10 questions`} load={load} unavailable={false} /></GameShell>;
 }

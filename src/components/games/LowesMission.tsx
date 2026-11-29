@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, COL_W, STAGES, LEVELS, DIFFICULTIES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, type State, type Difficulty } from "@/lib/lowes-mission";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { submitArcadeScore } from "@/lib/arcade.functions";
+import { startArcadeRun, submitArcadeScore } from "@/lib/arcade.functions";
 import { ArcadeLeaderboard } from "./ArcadeLeaderboard";
 import { LiveStatsStrip } from "./LiveStatsStrip";
 import { createMusic, type Music } from "@/lib/game-music";
@@ -47,6 +47,9 @@ export function LowesMission() {
   const [boardTick, setBoardTick] = useState(0);
   const save = useServerFn(submitArcadeScore);
   const saveRef = useRef(save); saveRef.current = save;
+  const startRun = useServerFn(startArcadeRun);
+  /** The server-timed run this play belongs to; a score is only saved against it. */
+  const runRef = useRef<Promise<string | null> | null>(null);
   const signedRef = useRef(false); signedRef.current = signedIn;
   const flapRef = useRef(false);
   const punchRef = useRef(false);
@@ -281,9 +284,16 @@ export function LowesMission() {
           const prev = Number(localStorage.getItem(key) ?? 0) || 0;
           if (sc > prev) { localStorage.setItem(key, String(sc)); setBest(sc); }
           setSaveMsg("");
-          if (signedRef.current && sc > 0) saveRef.current({ data: { difficulty: s.difficulty, score: sc, seconds: Math.ceil(runT) } })
-            .then((r) => { setSaveMsg(r.ok ? (r.improved ? `New best saved: ${r.best}` : `Your best today is still ${r.best}`) : r.error); if (r.ok && r.improved) setBoardTick((n) => n + 1); })
-            .catch(() => setSaveMsg("Couldn't save your score."));
+          const run = runRef.current; runRef.current = null;
+          if (signedRef.current && sc > 0) void (async () => {
+            try {
+              const runId = run ? await run : null;
+              if (!runId) { setSaveMsg("Couldn't reach the leaderboard for this run, so the score wasn't saved."); return; }
+              const r = await saveRef.current({ data: { runId, score: sc } });
+              setSaveMsg(r.ok ? (r.improved ? `New best saved: ${r.best}` : `Your best today is still ${r.best}`) : r.error);
+              if (r.ok && r.improved) setBoardTick((n) => n + 1);
+            } catch { setSaveMsg("Couldn't save your score."); }
+          })();
           runT = 0;
           setResult(s); setPhase("over");
         }
@@ -304,7 +314,10 @@ export function LowesMission() {
       flapRef.current = true;
       if (now - lastTap.current < DOUBLE_TAP_MS) { punchRef.current = true; lastTap.current = 0; } else lastTap.current = now;
     }
-    else if (phaseRef.current === "ready") { setPhase("play"); flapRef.current = true; }
+    else if (phaseRef.current === "ready") {
+      runRef.current = signedRef.current ? startRun({ data: { difficulty: levelRef.current } }).then((r) => (r.ok ? r.runId : null)).catch(() => null) : null;
+      setPhase("play"); flapRef.current = true;
+    }
   };
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); flap(); } };

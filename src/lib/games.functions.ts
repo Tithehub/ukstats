@@ -17,20 +17,9 @@ export const submitScore = createServerFn({ method: "POST" })
     if (!g.isGameId(data.game)) return { ok: false as const, error: "Unknown game." };
     const { londonDate } = await import("./daily");
     const day = londonDate();
-    let qs: import("./games").Question[];
-    if (data.game === "english-history" || data.game === "world-knowledge") {
-      qs = (await import("./quiz.server")).quizRound(data.game, data.seed);
-    } else if (data.game === "britain-by-the-numbers") {
-      const { loadPlaces } = await import("./places.server");
-      const places = await loadPlaces();
-      if (!places?.places.length) return { ok: false as const, error: "UK figures are unavailable right now." };
-      qs = g.britainRound(places, data.seed);
-    } else {
-      const { loadWorld } = await import("./world.server");
-      const world = await loadWorld();
-      if (!world) return { ok: false as const, error: "World figures are unavailable right now." };
-      qs = data.game === "daily-5" ? g.dailyRound(world, day) : data.game === "guess-the-flag" ? g.flagRound(world, data.seed) : g.makeRound(world, [...g.GAME_DEFS[data.game as Exclude<typeof data.game, "english-history" | "world-knowledge">].kinds], `${data.game}-${data.seed}`);
-    }
+    const built = await (await import("./games-round.server")).buildRound(data.game, data.seed, day);
+    if ("error" in built) return { ok: false as const, error: built.error };
+    const qs = built.qs;
     if (qs.length !== data.answers.length) return { ok: false as const, error: "That round has changed — please play a new one." };
     const points = qs.map((q, i) => g.scoreQuestion(q, data.answers[i] ?? null));
     const score = points.reduce((a, b) => a + b, 0);
@@ -49,14 +38,18 @@ export const submitScore = createServerFn({ method: "POST" })
   });
 
 /** Leaderboard name = profile display name. */
-/** One quiz round for a signed-in player. The question bank lives on the server only. */
-export const getQuizRound = createServerFn({ method: "POST" })
+/** One round of any game, for a signed-in player only: questions are built on the server, so no one can play without an account. */
+export const getGameRound = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { game: string; seed: string }) => {
-    if (d?.game !== "english-history" && d?.game !== "world-knowledge") throw new Error("Unknown quiz");
-    return { game: d.game as "english-history" | "world-knowledge", seed: String(d.seed ?? "").slice(0, 40) };
-  })
-  .handler(async ({ data }): Promise<Question[]> => (await import("./quiz.server")).quizRound(data.game, data.seed));
+  .inputValidator((d: { game: string; seed: string }) => ({ game: String(d?.game ?? "").slice(0, 40), seed: String(d?.seed ?? "").slice(0, 40) }))
+  .handler(async ({ data }): Promise<Question[]> => {
+    const g = await import("./games");
+    if (!g.isGameId(data.game)) throw new Error("Unknown game");
+    const { londonDate } = await import("./daily");
+    const built = await (await import("./games-round.server")).buildRound(data.game, data.seed, londonDate());
+    if ("error" in built) throw new Error(built.error);
+    return built.qs;
+  });
 
 export const setPlayerName = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
