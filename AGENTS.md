@@ -66,4 +66,4 @@
 - Scheduled sweeps await refreshUkStatsNow; post-response background work may not finish.
 - Cron: managed HTTP schedules only; catch-ups use dated temporary ones, then deleted.
 - The Aim High mascot (GameMascot) is a large dismissible link fixed bottom-left, rendered in __root — the blurred header would trap fixed positioning; hidden on full-screen surfaces and the game.
-- ChristmasGamePopup (game-popup-policy.ts) shows once per visit only in the Christmas edition; FollowXPopup stands aside then — popups never stack.
+- Site popups never stack: see game-popup-policy.ts.
