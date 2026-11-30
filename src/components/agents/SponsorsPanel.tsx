@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { listSponsorsAdmin, setSponsorApproval } from "@/lib/sponsor.functions";
 import { listReviewLinksAdmin, setReviewLinkStatus } from "@/lib/review-links.functions";
 import { REVIEW_LABELS, type ReviewPlatform } from "@/lib/review-links";
+import { useState } from "react";
 
 export function SponsorsPanel() {
   const list = useServerFn(listSponsorsAdmin);
@@ -16,10 +17,12 @@ export function SponsorsPanel() {
   const setLink = useServerFn(setReviewLinkStatus);
   const links = useQuery({ queryKey: ["review-links-admin"], queryFn: () => listLinks() }).data ?? [];
   const nameOf = new Map(sponsors.map((s) => [s.id, s.name]));
+  const [approvalError, setApprovalError] = useState<string | null>(null);
   return (
     <section className="mt-8">
       <h2 className="text-xl font-semibold">Sponsors ({sponsors.length})</h2>
       <p className="mt-1 text-sm text-night-muted">Paid lines only show after you approve them. Check the name and link follow the rules.</p>
+      {approvalError && <p role="alert" className="mt-2 text-sm text-destructive">{approvalError}</p>}
       <ul className="mt-3 divide-y divide-night-line rounded-xl border border-night-line">
         {sponsors.length === 0 ? <li className="px-4 py-3 text-sm text-night-muted">No sponsors yet.</li> : null}
         {sponsors.map((s) => (
@@ -37,7 +40,16 @@ export function SponsorsPanel() {
             <button
               type="button"
               disabled={s.name === "Pending details"}
-              onClick={async () => { await approve({ data: { id: s.id, approved: !s.approved } }); qc.invalidateQueries({ queryKey: ["sponsors-admin"] }); }}
+              onClick={async () => {
+                setApprovalError(null);
+                try {
+                  const result = await approve({ data: { id: s.id, approved: !s.approved } });
+                  if ("error" in result) setApprovalError(result.error);
+                  await qc.invalidateQueries({ queryKey: ["sponsors-admin"] });
+                } catch {
+                  setApprovalError("Couldn't review that sponsor. Please try again.");
+                }
+              }}
               className="rounded-md border border-night-line px-3 py-1.5 disabled:opacity-50"
             >
               {s.approved ? "Turn off" : "Approve"}

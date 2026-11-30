@@ -8,6 +8,7 @@ import { SPONSOR_PRICE_IDS, SPONSOR_SLOT_CAPS, slotFull } from "@/lib/sponsor-pl
 import { BANNER_BUCKET, BANNER_URL_SECONDS, isOwnBannerPath } from "@/lib/banner-paths";
 import { fundingPaymentError } from "@/lib/funding-policy";
 import { assertReturnUrl } from "@/lib/safe-url";
+import { linkHostProblem } from "@/lib/banner-link";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
 
@@ -202,9 +203,10 @@ export const saveSponsorDetails = createServerFn({ method: "POST" })
 
     let banner_url: string | null = null;
     if (isSponsor && !banner_path && data.banner_url) {
-      const { checkBannerLink } = await import("@/lib/banner.server");
-      const check = await checkBannerLink(data.banner_url);
-      if (!check.ok) return { error: check.message };
+      // Store for review only. A sponsor must never choose a server fetch;
+      // the administrator checks the real bytes when approving this row.
+      const problem = linkHostProblem(data.banner_url);
+      if (problem) return { error: problem };
       banner_url = data.banner_url;
     }
 
@@ -289,7 +291,22 @@ export const setSponsorApproval = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("sponsors").update({ approved: data.approved, active: data.approved }).eq("id", data.id);
+    const { data: reviewed, error: readError } = await supabaseAdmin.from("sponsors")
+      .select("id,banner_url,banner_path").eq("id", data.id).maybeSingle();
+    if (readError || !reviewed) return { error: "Couldn't find that sponsor. Please refresh and try again." };
+    if (data.approved && !reviewed.banner_path && reviewed.banner_url) {
+      const { checkBannerLink } = await import("@/lib/banner.server");
+      const check = await checkBannerLink(reviewed.banner_url);
+      if (!check.ok) return { error: check.message };
+    }
+    let update = supabaseAdmin.from("sponsors").update({ approved: data.approved, active: data.approved }).eq("id", data.id);
+    if (data.approved) {
+      // The sponsor cannot swap the artwork while the approved link is checked.
+      update = reviewed.banner_url ? update.eq("banner_url", reviewed.banner_url) : update.is("banner_url", null);
+      update = reviewed.banner_path ? update.eq("banner_path", reviewed.banner_path) : update.is("banner_path", null);
+    }
+    const { data: changed, error: updateError } = await update.select("id").maybeSingle();
+    if (updateError || !changed) return { error: "The sponsor details changed. Please refresh and review them again." };
     if (!data.approved) {
       // Links already handed out are tied to the picture's address: moving the
       // pictures makes every earlier link stop working straight away.
