@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Button } from './ui/button';
 import { CountryCard } from './CountryCard';
+import { FigureUpdateSignup } from './FigureUpdateSignup';
 import type { Country, CountryMetric } from '@/lib/countries';
 import { downloadText, observationsCsv } from '@/lib/country-detail';
 import { ES_DEFS } from '@/lib/eurostat';
@@ -29,6 +30,6 @@ export function CountryMetricDetail({ country, metric: m, history = false }: { c
         <p className="mt-3 font-mono text-xs text-night-muted">{all.length} observations retrieved · {def ? 'Full available Eurostat series' : 'Available observations from the connected national feed; not necessarily the full archive'}</p>
         <div className="mt-6 max-h-96 overflow-auto"><table className="w-full text-left font-mono text-xs"><thead><tr className="border-b border-night-line"><th className="py-2">Period</th><th className="py-2 text-right">Published value</th></tr></thead><tbody>{[...points].reverse().map(p => <tr key={p.time} className="border-b border-night-line"><td className="py-2">{p.time}</td><td className="py-2 text-right">{p.formatted}</td></tr>)}</tbody></table></div>
       </> : <div className="space-y-7 text-sm leading-relaxed text-night-muted"><section><h3 className="mb-2 text-lg text-night-fg">What this measures</h3><p>{m.title}. {m.note ?? 'Use the publisher’s methodology for the exact statistical scope and definition.'}</p></section><section><h3 className="mb-2 text-lg text-night-fg">Who publishes it</h3><p>{m.source}. {def ? `Dataset ${def.dataset}; the selected series uses ${Object.entries(def.params).map(([k,v]) => `${k}=${v}`).join(', ') || 'the dataset’s single published series'}.` : 'This figure comes from the linked national publisher, not a UK figure transferred to another country.'}</p></section><section><h3 className="mb-2 text-lg text-night-fg">How to read it</h3><p>The reference period is {m.period ?? 'not available'}. Publication age and the period covered are different; a recent download does not make an old observation new. Blank values remain blank.</p></section><section><h3 className="mb-2 text-lg text-night-fg">Comparability and limitations</h3><p>{/irregular|asylum|border|returned|ordered/.test(m.id) ? 'Asylum claims, encounters, detected illegal presence, orders to leave and returns measure different events. None is a count of everyone living irregularly in the country; categories cannot be added together to estimate a population.' : 'Match the unit, definition, coverage and reference period before comparing countries. Official sources may revise earlier observations.'}</p></section></div>}
-    </div><CountryCard m={m} /></div>
+    </div><div className="min-w-0"><CountryCard m={m} />{!history && <FigureUpdateSignup page={`/${country.code}/explained/${m.id}`} className="mt-4" />}</div></div>
   </div>;
 }

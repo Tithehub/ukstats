@@ -67,3 +67,4 @@
 - Cron: managed HTTP schedules only; catch-ups use dated temporary ones, then deleted.
 - The Aim High mascot (GameMascot) is a large dismissible link fixed bottom-left, rendered in __root — the blurred header would trap fixed positioning; hidden on full-screen surfaces and the game.
 - Site popups never stack: see game-popup-policy.ts.
+- Sitemap lists UK explainer/history pages from fixed series ids, not only the live payload — outages must not drop pages.

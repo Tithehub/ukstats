@@ -470,6 +470,30 @@ export type Database = {
         }
         Relationships: []
       }
+      figure_update_signups: {
+        Row: {
+          email: string
+          figure_id: string
+          id: string
+          page: string
+          signed_up_at: string
+        }
+        Insert: {
+          email: string
+          figure_id: string
+          id?: string
+          page: string
+          signed_up_at?: string
+        }
+        Update: {
+          email?: string
+          figure_id?: string
+          id?: string
+          page?: string
+          signed_up_at?: string
+        }
+        Relationships: []
+      }
       game_scores: {
         Row: {
           answers: Json

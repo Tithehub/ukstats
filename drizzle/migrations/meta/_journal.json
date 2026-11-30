@@ -267,6 +267,13 @@
       "when": 1795991541221,
       "tag": "0037_arcade_scores_allow_single_level",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1795998196127,
+      "tag": "0038_figure_update_signups",
+      "breakpoints": true
     }
   ]
 }

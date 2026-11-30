@@ -2999,17 +2999,30 @@ async function sexualOffences(): Promise<Metric[]> {
  * Returns the complete published series for one ONS-backed metric, exactly as
  * the publisher releases it. Gaps in the source stay gaps: nothing is filled in.
  */
-/** Full published UK HPI monthly series (January 2005 onwards), straight from HM Land Registry. */
+/** The publisher returns at most this many months per request, whatever page size is asked for. */
+const HPI_PAGE = 200;
+
+/** Full published UK HPI monthly series (April 1968 onwards), straight from HM Land Registry. */
 async function housePriceHistory(): Promise<HistoryPayload | null> {
-  const data = await retrying(() =>
-    getJson<{
-      result: { items: { averagePrice: number; refMonth: string }[] };
-    }>(
-      "https://landregistry.data.gov.uk/data/ukhpi/region/united-kingdom/month?_sort=refMonth&_pageSize=600&_view=all",
-      45_000,
-    ),
-  );
-  const items = (data.result.items ?? []).filter((i) => typeof i.averagePrice === "number" && i.refMonth);
+  type HpiItem = { averagePrice: number; refMonth: string };
+  const page = (n: number) =>
+    retrying(() =>
+      getJson<{ result: { items?: HpiItem[] } }>(
+        `https://landregistry.data.gov.uk/data/ukhpi/region/united-kingdom/month.json?_sort=refMonth&_pageSize=${HPI_PAGE}&_page=${n}&_view=all`,
+        45_000,
+      ),
+    );
+  // Read every page until a short one; a failed page fails the series rather than showing a cut-off history.
+  const all: HpiItem[] = [];
+  for (let n = 0; n < 12; n++) {
+    const got = (await page(n)).result.items ?? [];
+    all.push(...got);
+    if (got.length < HPI_PAGE) break;
+  }
+  const seen = new Set<string>();
+  const items = all
+    .filter((i) => typeof i.averagePrice === "number" && i.refMonth && !seen.has(i.refMonth) && seen.add(i.refMonth))
+    .sort((x, y) => x.refMonth.localeCompare(y.refMonth));
   if (!items.length) return null;
   const points: HistoryPoint[] = items.map((i) => {
     const [y, m] = i.refMonth.split("-").map(Number);
@@ -3030,7 +3043,7 @@ async function housePriceHistory(): Promise<HistoryPayload | null> {
     category: "Housing",
     subcategory: null,
     sub: "All property types, UK",
-    source: "HM Land Registry · UK HPI",
+    source: "HM Land Registry / ONS · UK House Price Index",
     sourceUrl: "https://landregistry.data.gov.uk/app/ukhpi",
     seriesTitle: "UK House Price Index — average price, all property types",
     cadence: "Monthly, around the third Wednesday",

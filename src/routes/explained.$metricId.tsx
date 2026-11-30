@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ShareRow } from "@/components/ShareRow";
 import { MetricCard } from "@/components/MetricCard";
+import { FigureUpdateSignup } from "@/components/FigureUpdateSignup";
 import { explainerById, type Explainer } from "@/lib/explained";
 import { getMetricHistory, getUkStats } from "@/lib/uk-stats.functions";
 import { computeChanges } from "@/lib/changes";
@@ -190,6 +191,8 @@ function ExplainedPage() {
             </div>
           </div>
         ) : null}
+
+        <FigureUpdateSignup page={`/explained/${explainer.id}`} className="mt-6 max-w-sm" />
 
         {changes.length ? (
           <section className="mt-10">

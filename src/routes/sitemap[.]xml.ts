@@ -7,7 +7,7 @@ import type {} from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { ANSWER_TOPICS } from "@/lib/answer-topics";
-import { EXPENDITURE_CATEGORIES } from "@/lib/spending.data";
+import { COUNCILS, EXPENDITURE_CATEGORIES } from "@/lib/spending.data";
 
 
 interface SitemapEntry {
@@ -57,6 +57,7 @@ const entries: SitemapEntry[] = [
   { path: "/education/universities", changefreq: "weekly", priority: "0.6" },
   { path: "/spending", changefreq: "weekly", priority: "0.7" },
   ...EXPENDITURE_CATEGORIES.map(c => ({ path: `/spending/type/${c.slug}`, changefreq: "monthly" as const, priority: "0.5" })),
+  ...COUNCILS.map(c => ({ path: `/spending/${c.slug}`, changefreq: "monthly" as const, priority: "0.5" })),
   { path: "/live", changefreq: "hourly", priority: "0.7" },
   { path: "/reports", changefreq: "daily", priority: "0.6" },
   { path: "/rent", changefreq: "monthly", priority: "0.5" },
@@ -137,20 +138,41 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
 
         const explained: SitemapEntry[] = [];
+        const have = new Set(entries.map((e) => e.path));
+        const add = (path: string, changefreq: SitemapEntry["changefreq"], priority: string) => {
+          if (!have.has(path)) { have.add(path); explained.push({ path, ...(changefreq ? { changefreq } : {}), priority }); }
+        };
         try {
-          const { getUkStats } = await import("@/lib/uk-stats.functions");
-          const have = new Set(entries.map((e) => e.path));
+          const { getUkStats, ONS_DEFS } = await import("@/lib/uk-stats.functions");
+          // Every UK series with a history page is listed by its fixed id, so a
+          // publisher being briefly unreachable never drops its page from the sitemap.
+          for (const id of [...ONS_DEFS.map((d) => d.id), "uk-house-prices", "uk-foreign-aid", "uk-foreign-aid-gni"]) {
+            add(`/explained/${id}`, "monthly", "0.5");
+            add(`/history/${id}`, "weekly", "0.6");
+          }
           for (const m of (await getUkStats()).metrics) {
-            const path = `/explained/${m.id}`;
-            if (!have.has(path)) { have.add(path); explained.push({ path, changefreq: "monthly", priority: "0.5" }); }
+            add(`/explained/${m.id}`, "monthly", "0.5");
             // History pages carry the Dataset markup Google Dataset Search reads.
-            if (m.hasHistory) {
-              const hpath = `/history/${m.id}`;
-              if (!have.has(hpath)) { have.add(hpath); explained.push({ path: hpath, changefreq: "weekly", priority: "0.6" }); }
-            }
+            if (m.hasHistory) add(`/history/${m.id}`, "weekly", "0.6");
           }
         } catch {
           // Keep the static sitemap if figures are briefly unavailable.
+        }
+
+        // Countries on national (non-Eurostat) feeds: one explainer and one history page per figure.
+        try {
+          const { loadCountryStats } = await import("@/lib/countries.server");
+          for (const code of ["us", "ca", "au"]) {
+            for (const m of (await loadCountryStats(code))?.metrics ?? []) {
+              // "coverage-…" rows are notes about topics with no figure, not figures.
+              if (m.id.startsWith("coverage-")) continue;
+              add(`/${code}/explained/${m.id}`, "monthly", "0.5");
+              // A history page is listed only where the publisher's feed returned a figure.
+              if (m.value !== null) add(`/${code}/history/${m.id}`, "monthly", "0.5");
+            }
+          }
+        } catch {
+          // Keep the rest of the sitemap if a country snapshot is briefly unavailable.
         }
 
         const worldEntries: SitemapEntry[] = [];
