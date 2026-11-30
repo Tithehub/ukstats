@@ -1,6 +1,6 @@
 # Roadmap
 - [x] Selected security: sponsors cannot trigger external banner downloads; checks require administrator approval.
-- [ ] Selected security: quiz and arcade leaderboard exposure — awaiting approval before changing deliberately public rankings.
+- [x] Selected security: quiz and arcade leaderboards are opt-in; only players who agree are listed, and only the site can read the boards.
 - [x] Stop raw dates being spoken
 - [x] Lock voice to on-screen line timing
 - [x] Gold reserves leaderboard on stream, read aloud

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { getArcadeLeaderboard } from "@/lib/arcade.functions";
+import { LeaderboardConsent } from "./Leaderboard";
 import { EARLIER_LEVELS, LEVELS } from "@/lib/lowes-mission";
-import { PRIZE_END, PRIZE_LEVEL, PRIZE_START, prizeClosed } from "@/lib/christmas-prize";
+import { PRIZE_LEVEL, prizeClosed } from "@/lib/christmas-prize";
 import { ChristmasPrizeNotice, useFestive, useLondonDay } from "./ChristmasPrizeNotice";
 
 type Row = { player: string; best: number; runs: number };
@@ -10,34 +12,24 @@ const RANGES = [["today", "Today"], ["week", "This week"], ["all", "All time"]] 
 type Range = (typeof RANGES)[number][0];
 type Board = typeof PRIZE_LEVEL | (typeof EARLIER_LEVELS)[number];
 
-function since(r: Range) {
-  if (r === "all") return null;
-  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/London" }));
-  if (r === "week") d.setDate(d.getDate() - 6);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 export function ArcadeLeaderboard({ refresh = 0 }: { refresh?: number }) {
   const [board, setBoard] = useState<Board>(PRIZE_LEVEL);
   const [range, setRange] = useState<Range>("all");
   const [rows, setRows] = useState<Row[] | null>(null);
   /** Top of the prize board inside the prize dates: the leader now, the Christmas Champion once it has closed. */
   const [top, setTop] = useState<Row | null>(null);
+  const [tick, setTick] = useState(0);
   const festive = useFestive();
   const day = useLondonDay();
   const closed = day ? prizeClosed(day) : false;
+  const load = useServerFn(getArcadeLeaderboard);
   useEffect(() => {
     let live = true; setRows(null);
-    supabase.rpc("arcade_leaderboard", { _game: GAME, _difficulty: board, _since: since(range) as string, max_rows: 20 })
-      .then(({ data }) => { if (live) setRows((data ?? []) as Row[]); });
+    load({ data: { board, range } })
+      .then((r) => { if (live) { setRows(r.rows); setTop(r.top); } })
+      .catch(() => { if (live) setRows([]); });
     return () => { live = false; };
-  }, [board, range, refresh]);
-  useEffect(() => {
-    let live = true;
-    supabase.rpc("arcade_leaderboard", { _game: GAME, _difficulty: PRIZE_LEVEL, _since: PRIZE_START, max_rows: 1, _until: PRIZE_END })
-      .then(({ data }) => { if (live) setTop(((data ?? []) as Row[])[0] ?? null); });
-    return () => { live = false; };
-  }, [refresh]);
+  }, [board, range, refresh, tick, load]);
   const btn = (on: boolean) => `rounded-md px-3 py-1 text-sm ${on ? "bg-primary text-primary-foreground" : "border border-night-line"}`;
   const earlier = board !== PRIZE_LEVEL;
   const badge = (r: Row) => festive && !earlier && top && r.player === top.player && r.best === top.best
@@ -51,11 +43,12 @@ export function ArcadeLeaderboard({ refresh = 0 }: { refresh?: number }) {
         {RANGES.map(([k, l]) => <button key={k} className={btn(range === k)} aria-pressed={range === k} onClick={() => setRange(k)}>{l}</button>)}
       </div>
       {earlier && <p className="mt-3 text-sm font-medium">Earlier {LEVELS[board].label} level — kept for the record, not part of the prize.</p>}
-      {rows === null ? <p className="mt-3 text-sm text-night-muted">Loading…</p> : rows.length === 0 ? <p className="mt-3 text-sm text-night-muted">No scores yet — be the first.</p> : (
+      {rows === null ? <p className="mt-3 text-sm text-night-muted">Loading…</p> : rows.length === 0 ? <p className="mt-3 text-sm text-night-muted">No players on this board yet — be the first.</p> : (
         <ol className="mt-3 divide-y divide-night-line text-sm">
           {rows.map((r, i) => <li key={i} className="flex justify-between py-1.5"><span>{i + 1}. {r.player}{badge(r)}</span><span className="font-mono">{r.best}</span></li>)}
         </ol>
       )}
+      <LeaderboardConsent onChange={() => setTick((t) => t + 1)} />
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-night-line pt-3 text-xs text-night-muted">
         <span>Earlier levels:</span>
         {EARLIER_LEVELS.map((d) => <button key={d} className={btn(board === d)} aria-pressed={board === d} onClick={() => setBoard(d)}>{LEVELS[d].label}</button>)}

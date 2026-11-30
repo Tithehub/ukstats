@@ -13,6 +13,7 @@ import { setPlayerName } from "@/lib/games.functions";
 import { deleteMyAccount, myProfileStats } from "@/lib/profile.functions";
 import { AVATAR_MAX_BYTES, AVATAR_TYPES, REAL_NAME_WARNING, looksLikeRealName } from "@/lib/profile";
 import { GAME_DEFS, type GameId } from "@/lib/games";
+import { LeaderboardConsent } from "@/components/games/Leaderboard";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [{ title: "My profile | UKStats" }, { name: "description", content: "Your UKStats nickname, picture, games record and account settings." }, { property: "og:title", content: "My profile | UKStats" }, { property: "og:description", content: "Your UKStats account settings." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -60,7 +61,7 @@ function ProfileBody({ userId, email }: { userId: string; email: string }) {
 
   async function onSaveName(e: React.FormEvent) {
     e.preventDefault(); setNameMsg(null);
-    if (looksLikeRealName(name, email) && !confirmReal) { setConfirmReal(true); setNameMsg("This looks like it could be your real name. It will be public on leaderboards — press Save again to use it anyway, or pick a different nickname."); return; }
+    if (looksLikeRealName(name, email) && !confirmReal) { setConfirmReal(true); setNameMsg("This looks like it could be your real name. It is public if you appear on leaderboards — press Save again to use it anyway, or pick a different nickname."); return; }
     try { const r = await saveName({ data: { name } }); setNameMsg(r.ok ? "Nickname saved." : r.error); setConfirmReal(false); void qc.invalidateQueries(); }
     catch (err) { setNameMsg(err instanceof Error ? err.message : "Couldn't save that name."); }
   }
@@ -118,6 +119,7 @@ function ProfileBody({ userId, email }: { userId: string; email: string }) {
           <Button type="submit" className="mt-3" disabled={name.trim().length < 2}>Save nickname</Button>
           {nameMsg && <p role="status" className="mt-2 text-sm">{nameMsg}</p>}
         </form>
+        <LeaderboardConsent />
       </section>
 
       <section className={card}>

@@ -11,7 +11,7 @@ export const PRIZE_ITEMS = [
   "A mystery Christmas present from UKStats",
   "The Christmas Champion badge on the leaderboard",
 ] as const;
-export const PRIZE_RULES = "One winner: the top of the leaderboard at the end of 25 December (London time). A tie goes to the score set on the earlier day. Scores must be really played and UKStats may remove any that weren't. The winner is contacted through their UKStats account email. The sponsor slot follows the normal sponsor approval and banned categories.";
+export const PRIZE_RULES = "One winner: the top of the leaderboard at the end of 25 December (London time). Only players who have chosen to appear on the leaderboard can win. A tie goes to the score set on the earlier day. Scores must be really played and UKStats may remove any that weren't. The winner is contacted through their UKStats account email. The sponsor slot follows the normal sponsor approval and banned categories.";
 
 /** Today's date in London as YYYY-MM-DD. */
 export function londonDay(now: Date = new Date()): string {

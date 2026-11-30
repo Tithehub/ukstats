@@ -3,7 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { leaderboardQuery, myPlayer, setPlayerName } from "@/lib/games.functions";
+import { leaderboardQuery, myPlayer, setLeaderboardVisibility, setPlayerName } from "@/lib/games.functions";
+import { LEADERBOARD_CONSENT } from "@/lib/profile";
 import { GAME_DEFS, type GameId } from "@/lib/games";
 import { useAuth } from "@/lib/useAuth";
 
@@ -33,7 +34,7 @@ export function Leaderboard({ game: initial, choose = false }: { game?: GameId; 
       )}
       {isLoading ? <p className="mt-4 text-sm text-night-muted">Loading…</p>
         : data?.error ? <p className="mt-4 text-sm">{data.error}</p>
-        : !data?.rows.length ? <p className="mt-4 text-sm text-night-muted">No scores yet — be the first on the board.</p>
+        : !data?.rows.length ? <p className="mt-4 text-sm text-night-muted">No players on this board yet — be the first.</p>
         : (
           <ol className="mt-4 divide-y divide-night-line">
             <li className="flex gap-3 pb-1 font-mono text-[11px] uppercase tracking-wider text-night-muted"><span className="w-6">#</span><span className="flex-1">Player</span><span>{overall ? "Games" : daily ? "Played" : "Days"}</span><span className="w-14 text-right">Best</span><span className="w-16 text-right">Points</span></li>
@@ -48,6 +49,7 @@ export function Leaderboard({ game: initial, choose = false }: { game?: GameId; 
             ))}
           </ol>
         )}
+      <LeaderboardConsent />
       <PlayerName />
       {overall && <p className="mt-3 text-xs text-night-muted">Overall = total points across all games. Each game counts once per day (your best round).</p>}
       <p className="mt-3 text-xs text-night-muted">Real players only — scores are re-checked on our server. {daily ? "One go per day." : overall ? "Daily 5 counts once; other games count your best round each day." : "Your best round each day counts."} Days reset at midnight UK time.</p>
@@ -62,7 +64,7 @@ function PlayerName() {
   const me = useQuery({ queryKey: ["my-player", session?.user.id], queryFn: () => getMe(), enabled: !!session });
   const [name, setName] = useState(""); const [msg, setMsg] = useState("");
   useEffect(() => { if (me.data) setName(me.data.name); }, [me.data]);
-  if (!session) return <p className="mt-4 text-sm"><Link to="/auth" className="text-electric-soft underline">Sign in free</Link> to get your name on the board.</p>;
+  if (!session) return <p className="mt-4 text-sm"><Link to="/auth" className="text-electric-soft underline">Sign in free</Link> to play. You only appear on the board if you choose to.</p>;
   return (
     <form className="mt-4 flex flex-wrap items-center gap-2" onSubmit={async (e) => {
       e.preventDefault(); setMsg("");
@@ -74,5 +76,34 @@ function PlayerName() {
       <Button size="sm" type="submit" variant="outline">Save name</Button>
       {msg && <span role="status" className="text-sm text-night-muted">{msg}</span>}
     </form>
+  );
+}
+
+/** Leaderboards are opt-in: a signed-in player is listed only after ticking this, and can untick it at any time. */
+export function LeaderboardConsent({ onChange }: { onChange?: () => void }) {
+  const { session } = useAuth();
+  const qc = useQueryClient();
+  const getMe = useServerFn(myPlayer); const save = useServerFn(setLeaderboardVisibility);
+  const me = useQuery({ queryKey: ["my-player", session?.user.id], queryFn: () => getMe(), enabled: !!session });
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
+  if (!session || !me.data) return null;
+  const show = me.data.show;
+  return (
+    <div className="mt-4 rounded-md border border-night-line p-3 text-sm">
+      <label className="flex cursor-pointer items-start gap-2">
+        <input type="checkbox" className="mt-1 size-4 shrink-0" checked={show} disabled={busy} onChange={async (e) => {
+          setBusy(true); setMsg("");
+          try {
+            const r = await save({ data: { show: e.target.checked } });
+            setMsg(r.ok ? (r.show ? "You're on the leaderboards." : "You're hidden from the leaderboards.") : r.error);
+            if (r.ok) { await qc.invalidateQueries({ queryKey: ["my-player"] }); await qc.invalidateQueries({ queryKey: ["game-leaderboard"] }); onChange?.(); }
+          } catch { setMsg("Couldn't save that choice."); }
+          setBusy(false);
+        }} />
+        <span>{LEADERBOARD_CONSENT}</span>
+      </label>
+      {!show && !msg && <p className="mt-1 pl-6 text-xs text-night-muted">You're not shown on any leaderboard yet. Your scores are still saved for you.</p>}
+      {msg && <p role="status" className="mt-1 pl-6 text-xs text-night-muted">{msg}</p>}
+    </div>
   );
 }

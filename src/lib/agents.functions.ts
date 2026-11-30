@@ -203,7 +203,7 @@ export const getGamesAdminStats = createServerFn({ method: "POST" })
     const [{ data: quiz }, { data: arcade }, { data: profs }] = await Promise.all([
       supabaseAdmin.from("game_scores").select("user_id, game, score, day").limit(20000),
       supabaseAdmin.from("arcade_scores").select("user_id, game, score, day, difficulty").limit(20000),
-      supabaseAdmin.from("profiles").select("id, display_name").limit(20000),
+      supabaseAdmin.from("profiles").select("id, display_name, show_on_leaderboards").limit(20000),
     ]);
     const names = new Map((profs ?? []).map((p) => [p.id as string, (p.display_name as string) ?? ""]));
     const q = (quiz ?? []) as import("@/lib/games-admin").ScoreRow[];
@@ -212,7 +212,9 @@ export const getGamesAdminStats = createServerFn({ method: "POST" })
     const week = q.filter((r) => r.day >= weekStart);
     // Big Christmas Present Prize: who leads (or has won), with the account email so the owner can contact them. Admin-only.
     const cp = await import("@/lib/christmas-prize");
-    const lead = cp.prizeLeader(a as unknown as import("@/lib/christmas-prize").PrizeRow[]);
+    // Only players who chose to appear on the public board can win.
+    const shown = new Set((profs ?? []).filter((p) => p.show_on_leaderboards).map((p) => p.id as string));
+    const lead = cp.prizeLeader((a as unknown as import("@/lib/christmas-prize").PrizeRow[]).filter((r) => shown.has(r.user_id)));
     let leadEmail: string | null = null;
     if (lead) { const { data: u } = await supabaseAdmin.auth.admin.getUserById(lead.user_id); leadEmail = u?.user?.email ?? null; }
     const prize = { end: cp.PRIZE_END, closed: cp.prizeClosed(today), leader: lead ? { player: names.get(lead.user_id) || "Anonymous player", score: lead.score, day: lead.day, email: leadEmail } : null };

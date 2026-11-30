@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { DIFFICULTIES, maxPlausibleScore, type Difficulty } from "./lowes-mission";
+import { DIFFICULTIES, EARLIER_LEVELS, maxPlausibleScore, type Difficulty } from "./lowes-mission";
 
 const GAME = "aim-high-vote-lowe";
 /** A run's score must be claimed within this long of the run starting. */
@@ -69,4 +69,29 @@ export const submitArcadeScore = createServerFn({ method: "POST" })
       ? await supabaseAdmin.from("arcade_scores").update({ score: data.score, seconds }).eq("id", row.id)
       : await supabaseAdmin.from("arcade_scores").insert({ user_id: context.userId, game: GAME, difficulty, score: data.score, seconds, day });
     return error ? { ok: false as const, error: "Couldn't save your score." } : { ok: true as const, improved: true, best: data.score };
+  });
+
+/** Boards that can be shown: the current level and the earlier saved ones. */
+export function isBoard(b: unknown): b is string {
+  return typeof b === "string" && ([...DIFFICULTIES, ...EARLIER_LEVELS] as string[]).includes(b);
+}
+
+/** The public Aim High board: only players who chose to appear, plus the top of the prize board inside the prize dates. */
+export const getArcadeLeaderboard = createServerFn({ method: "POST" })
+  .inputValidator((d: { board: string; range: "today" | "week" | "all" }) => {
+    if (!isBoard(d?.board)) throw new Error("Bad level");
+    return { board: d.board, range: d?.range === "today" || d?.range === "week" ? d.range : "all" as const };
+  })
+  .handler(async ({ data }) => {
+    const { londonDate } = await import("./daily");
+    const { readArcadeBoard } = await import("./leaderboards.server");
+    const { PRIZE_END, PRIZE_LEVEL, PRIZE_START } = await import("./christmas-prize");
+    const today = londonDate(); const s = new Date(today + "T12:00:00Z");
+    if (data.range === "week") s.setUTCDate(s.getUTCDate() - 6);
+    const since = data.range === "all" ? null : s.toISOString().slice(0, 10);
+    const [rows, top] = await Promise.all([
+      readArcadeBoard(GAME, data.board, since, null, 20),
+      readArcadeBoard(GAME, PRIZE_LEVEL, PRIZE_START, PRIZE_END, 1),
+    ]);
+    return { rows, top: top[0] ?? null };
   });

@@ -67,8 +67,19 @@ export const setPlayerName = createServerFn({ method: "POST" })
 export const myPlayer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await context.supabase.from("profiles").select("display_name").eq("id", context.userId).maybeSingle();
-    return { name: data?.display_name ?? "" };
+    const { data } = await context.supabase.from("profiles").select("display_name, show_on_leaderboards").eq("id", context.userId).maybeSingle();
+    return { name: data?.display_name ?? "", show: data?.show_on_leaderboards ?? false };
+  });
+
+/** The player's own choice to appear on (or leave) the public leaderboards. Off until they say yes. */
+export const setLeaderboardVisibility = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { show: boolean }) => { if (typeof d?.show !== "boolean") throw new Error("Bad choice"); return { show: d.show }; })
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { consentUpdate } = await import("./profile");
+    const { error } = await supabaseAdmin.from("profiles").upsert({ id: context.userId, ...consentUpdate(data.show, new Date()) });
+    return error ? { ok: false as const, error: "Couldn't save that choice." } : { ok: true as const, show: data.show };
   });
 
 export const myDaily = createServerFn({ method: "POST" })
@@ -89,19 +100,13 @@ export const myDaily = createServerFn({ method: "POST" })
 export const getLeaderboard = createServerFn({ method: "POST" })
   .inputValidator((d: { game: string; period: "day" | "week" | "all" }) => ({ game: typeof d?.game === "string" ? d.game.slice(0, 40) : "daily-5", period: d?.period === "week" || d?.period === "all" ? d.period : "day" as const }))
   .handler(async ({ data }) => {
-    const { createClient } = await import("@supabase/supabase-js");
     const { londonDate } = await import("./daily");
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-    const sb = createClient(process.env["SUPABASE_URL"]!, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { fetch: (input, init) => { const h = new Headers(init?.headers); if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization"); h.set("apikey", key); return fetch(input, { ...init, headers: h }); } },
-    });
+    const { readQuizBoard } = await import("./leaderboards.server");
     const until = londonDate(); const s = new Date(until + "T12:00:00Z");
     if (data.period === "week") s.setUTCDate(s.getUTCDate() - 6);
     const since = data.period === "all" ? "2026-01-01" : s.toISOString().slice(0, 10);
-    const { data: rows, error } = await sb.rpc("game_leaderboard", { _game: data.game, _since: since, _until: until, max_rows: 50 });
-    if (error) return { rows: [], error: "Leaderboard unavailable right now." };
-    return { rows: ((rows ?? []) as { player: string; total: number; games: number; best: number }[]).map((r) => ({ player: r.player, total: Number(r.total), games: Number(r.games), best: r.best })), error: null };
+    const rows = await readQuizBoard(data.game, since, until);
+    return rows ? { rows, error: null } : { rows: [], error: "Leaderboard unavailable right now." };
   });
 
 export const leaderboardQuery = (game: string, period: "day" | "week" | "all") => queryOptions({ queryKey: ["game-leaderboard", game, period], queryFn: () => getLeaderboard({ data: { game, period } }), staleTime: 30_000 });

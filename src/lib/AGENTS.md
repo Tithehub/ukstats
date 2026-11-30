@@ -21,3 +21,4 @@
 - Christmas prize rules and dates live in christmas-prize.ts (prizeLeader: top journey score inside the dates, tie to the earlier day); the site only names the leader — the owner awards by hand, and the winner's email is returned only by the admin games stats function.
 - Land Registry UK HPI returns at most 200 months per request: housePriceHistory pages until a short page and fails whole on any error — never a cut-off series.
 - "Email me when this figure updates" sign-ups go through figure-alerts.functions.ts (validated by parseFigureSignup, explainer pages only) into figure_update_signups, which visitors cannot read; emails are not sent yet.
+- Leaderboards are opt-in (profiles.show_on_leaderboards, off by default): the board database functions run only for the server (leaderboards.server.ts) and list consenting players only; the Christmas prize leader is picked from them too — never expose other players' scores without their consent.
