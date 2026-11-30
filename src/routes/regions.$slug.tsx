@@ -4,15 +4,31 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ShareRow } from "@/components/ShareRow";
 import { MetricCard } from "@/components/MetricCard";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getRegionDashboard } from "@/lib/regions.functions";
+import { regionBySlug } from "@/lib/regions";
+import { PageLoadError, PageLoading } from "@/components/layout/PageFeedback";
 import { fmtDate } from "@/lib/uk-stats";
 
+/** Repeat visits reuse the saved answer for five minutes instead of asking again. */
+const regionQuery = (slug: string) => queryOptions({
+  queryKey: ["region-dashboard", slug], queryFn: () => getRegionDashboard({ data: { slug } }), staleTime: 5 * 60_000, retry: 1,
+});
+
+/** Shown when a publisher did not answer and the figures are the last ones saved. */
+function SavedNote({ at }: { at: string | null }) {
+  return at ? <p className="mt-2 font-mono text-[12px] text-ageing">Last saved figures, saved {fmtDate(at)} — the publisher did not answer just now.</p> : null;
+}
+
 export const Route = createFileRoute("/regions/$slug")({
-  loader: async ({ params }) => {
-    const dash = await getRegionDashboard({ data: { slug: params.slug } });
+  loader: async ({ params, context }) => {
+    if (!regionBySlug(params.slug)) throw notFound();
+    const dash = await context.queryClient.ensureQueryData(regionQuery(params.slug));
     if (!dash) throw notFound();
     return dash;
   },
+  pendingComponent: PageLoading,
+  errorComponent: PageLoadError,
   head: ({ loaderData, params }) => {
     const name = loaderData?.region.name ?? "Region";
     const desc =
@@ -47,7 +63,9 @@ export const Route = createFileRoute("/regions/$slug")({
 });
 
 function RegionPage() {
-  const dash = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const loaded = Route.useLoaderData();
+  const dash = useSuspenseQuery(regionQuery(slug)).data ?? loaded;
   const { region } = dash;
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
@@ -87,6 +105,7 @@ function RegionPage() {
                   {dash.housePrice.source}
                 </a>
               </p>
+              <SavedNote at={dash.housePrice.savedAt} />
             </div>
           ) : (
             <p className="mt-3 rounded-lg border border-night-line/70 bg-night-panel p-5 font-mono text-[13px] text-overdue">
@@ -153,6 +172,7 @@ function RegionPage() {
                     </a>{" "}
                     · {layer.coverage}
                   </p>
+                  <SavedNote at={layer.savedAt} />
                 </div>
               ))}
             </div>

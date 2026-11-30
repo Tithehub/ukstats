@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getMapLayers, getUkStats, type MapArea } from "@/lib/uk-stats.functions";
-import { normPfa, regionBySlug, REGIONS, type RegionDef } from "@/lib/regions";
+import { loadMapLayers, loadUkStats, type MapArea } from "@/lib/uk-stats.functions";
+import { normPfa, regionBySlug, type RegionDef } from "@/lib/regions";
 import type { Metric } from "@/lib/uk-stats";
 
 export interface RegionCrimeLayer {
@@ -13,11 +13,13 @@ export interface RegionCrimeLayer {
   asOf: string | null;
   coverage: string;
   areas: MapArea[];
+  /** Set when the publisher did not answer: the date these last saved figures were saved. */
+  savedAt: string | null;
 }
 
 export interface RegionDashboard {
   region: RegionDef;
-  housePrice: { formatted: string; period: string | null; source: string; sourceUrl: string } | null;
+  housePrice: { formatted: string; period: string | null; source: string; sourceUrl: string; savedAt: string | null } | null;
   crimeLayers: RegionCrimeLayer[];
   /** Live NHS metrics (Scotland only — England has no machine-readable feed). */
   nhs: Metric[];
@@ -26,9 +28,6 @@ export interface RegionDashboard {
   fetchedAt: string;
 }
 
-export const getRegionList = createServerFn({ method: "POST" }).handler(async () => {
-  return REGIONS.map((r) => ({ slug: r.slug, name: r.name, code: r.code, blurb: r.blurb }));
-});
 
 export const getRegionDashboard = createServerFn({ method: "POST" })
   .validator((data: { slug: string }) => ({ slug: String(data.slug).slice(0, 60) }))
@@ -36,7 +35,11 @@ export const getRegionDashboard = createServerFn({ method: "POST" })
     const region = regionBySlug(data.slug);
     if (!region) return null;
 
-    const [layers, stats] = await Promise.all([getMapLayers(), getUkStats()]);
+    // Plain server helpers, never other server functions: those go missing from the published site.
+    const [layers, stats] = await Promise.all([
+      loadMapLayers().catch(() => []),
+      region.slug === "scotland" ? loadUkStats().catch(() => null) : Promise.resolve(null),
+    ]);
 
     const hpi = layers.find((l) => l.id === "house-prices");
     const hpiArea = hpi?.areas.find((a) => a.code === region.code) ?? null;
@@ -46,6 +49,7 @@ export const getRegionDashboard = createServerFn({ method: "POST" })
           period: hpi!.period,
           source: hpi!.source,
           sourceUrl: hpi!.sourceUrl,
+          savedAt: hpi!.savedAt ?? null,
         }
       : null;
 
@@ -65,6 +69,7 @@ export const getRegionDashboard = createServerFn({ method: "POST" })
           period: l.period,
           asOf: l.asOf,
           coverage: l.coverage,
+          savedAt: l.savedAt ?? null,
           areas: l.areas.filter((a) => wanted.has(normPfa(a.name))),
         }))
         .filter((l) => l.areas.length > 0);
@@ -81,6 +86,7 @@ export const getRegionDashboard = createServerFn({ method: "POST" })
           period: l.period,
           asOf: l.asOf,
           coverage: l.coverage,
+          savedAt: l.savedAt ?? null,
           areas: l.areas,
         }));
       if (!crimeLayers.length) gaps.push("Recorded crime by council area could not be read from statistics.gov.scot for this request.");
@@ -92,12 +98,13 @@ export const getRegionDashboard = createServerFn({ method: "POST" })
 
     let nhs: Metric[] = [];
     if (region.slug === "scotland") {
-      nhs = stats.metrics.filter((m) => m.category === "NHS & doctors" && m.status === "ok");
+      nhs = (stats?.metrics ?? []).filter((m) => m.category === "NHS & doctors" && m.status === "ok");
     } else {
       gaps.push(
         "NHS performance figures for this area are published by NHS England / the devolved boards but are not served in a machine-readable form to automated clients.",
       );
     }
 
-    return { region, housePrice, crimeLayers, nhs, gaps, fetchedAt: stats.fetchedAt };
+    if (region.slug === "scotland" && !stats) gaps.push("NHS Scotland figures could not be read for this request.");
+    return { region, housePrice, crimeLayers, nhs, gaps, fetchedAt: stats?.fetchedAt ?? new Date().toISOString() };
   });

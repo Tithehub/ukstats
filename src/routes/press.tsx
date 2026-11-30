@@ -48,12 +48,12 @@ const KEY_FACTS: { label: string; value: string }[] = [
   { label: "Sources", value: `${SOURCES.length} official publishers, linked from every figure` },
   { label: "Figures", value: "79 tracked official series with full history where published" },
   { label: "Updates", value: "Checked daily; every figure shows its age and next release date" },
-  { label: "Funding", value: "Voluntary donations only — no advertising, no paywalls, no data sales" },
+  { label: "Funding", value: "Supported by small local sponsors. Sponsors never appear next to figures." },
   { label: "Independence", value: "Not affiliated with, funded by, or endorsed by any government body" },
 ];
 
 const BOILERPLATE =
-  "UKStats (ukstats.co.uk) is an independent, free register of official UK statistics. It brings figures from the ONS, Home Office, Bank of England, HM Land Registry, MI5, the Met Office and other public bodies into one place, showing every figure with its source, reference period, age and next scheduled release. UKStats never estimates or invents figures: where no official machine-readable feed exists, it says so and links to the publisher. It is funded by voluntary donations and is not affiliated with any government body.";
+  "UKStats (ukstats.co.uk) is an independent, free register of official UK statistics. It brings figures from the ONS, Home Office, Bank of England, HM Land Registry, MI5, the Met Office and other public bodies into one place, showing every figure with its source, reference period, age and next scheduled release. UKStats never estimates or invents figures: where no official machine-readable feed exists, it says so and links to the publisher. UKStats is independent and free to use, supported by small local sponsors. Sponsors never appear next to figures. It is not affiliated with any government body.";
 
 function CopyBlock({ label, text }: { label: string; text: string }) {
   const [done, setDone] = useState(false);
@@ -141,7 +141,7 @@ function PressPage() {
             <li>• Official sources, never estimated or invented — the few non-official feeds (such as weather model data) are labelled as such</li>
             <li>• Every figure shows its source, period, age and next release</li>
             <li>• "No live feed" shown plainly where a publisher offers no data</li>
-            <li>• Free to use, embed and share; funded by voluntary donations</li>
+            <li>• Free to use, embed and share; supported by small local sponsors</li>
           </ul>
         </Section>
 
@@ -177,8 +177,7 @@ function PressPage() {
             <div className="rounded-xl border border-night-line/60 bg-night-panel/40 p-4">
               <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-electric" /> Independence</p>
               <p className="mt-2 text-[14px] leading-relaxed text-night-fg/90">
-                UKStats is independent of government, political parties and campaign groups. It carries no
-                advertising and sells no data. Running costs are covered by voluntary donations.
+                UKStats is independent and free to use, supported by small local sponsors. Sponsors never appear next to figures.
               </p>
             </div>
           </div>

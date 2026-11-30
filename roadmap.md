@@ -16,3 +16,8 @@
 - [x] House-price history now runs Apr 1968 to latest (£272,642, Sept 2026) — publisher feed was cut at 200 months; checked in browser.
 - [x] Sitemap: US/Canada/Australia explainers and histories, council spending pages and every UK history page added; no existing entry removed.
 - [x] "Email me when this figure updates" box on UK and country explainer pages, saved with page, figure and date; checked in browser. Sending the emails is not built yet.
+- [x] /embed "Free UK stats widgets for your website" (inflation, unemployment, average house price) linked from the footer and the advertise page.
+- [x] Regional dashboards: figures saved per publisher, last saved figures with their date on an outage, loading state, no server-function chaining.
+- [x] Press kit funding/about wording updated to the small-local-sponsors text.
+- [x] "Release calendar" link in the site footer.
+- [ ] Scotland recorded crime: statistics.gov.scot now redirects to data.gov.scot and the old data feed no longer answers; needs a new adapter for the new site. Scotland shows "No live feed" for crime until then.

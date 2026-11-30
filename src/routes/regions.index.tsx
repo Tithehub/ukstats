@@ -3,7 +3,7 @@ import { MapPin } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ShareRow } from "@/components/ShareRow";
-import { getRegionList } from "@/lib/regions.functions";
+import { REGIONS } from "@/lib/regions";
 
 export const Route = createFileRoute("/regions/")({
   head: () => ({
@@ -25,12 +25,12 @@ export const Route = createFileRoute("/regions/")({
     ],
     links: [{ rel: "canonical", href: "https://ukstats.co.uk/regions" }],
   }),
-  loader: () => getRegionList(),
   component: RegionsPage,
 });
 
 function RegionsPage() {
-  const regions = Route.useLoaderData();
+  // The list is fixed, so it is built into the page and cannot fail to load.
+  const regions = REGIONS;
   return (
     <div className="min-h-dvh bg-night text-night-fg">
       <SiteHeader />

@@ -77,6 +77,8 @@ function AdvertisePage() {
         <SponsorPlans />
         <SponsorPreview />
 
+        <p className="mt-6 text-sm text-night-muted">Not ready to sponsor? <Link to="/embed" className="text-electric-soft underline">Put a free UK stats widget on your website</Link> — free to use, with a link back to UKStats.</p>
+
         <h2 className="mt-10 text-lg font-semibold">The rules</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-night-muted">
           {RULES.map((r) => <li key={r}>{r}</li>)}

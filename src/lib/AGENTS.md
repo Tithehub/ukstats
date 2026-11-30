@@ -22,3 +22,7 @@
 - Land Registry UK HPI returns at most 200 months per request: housePriceHistory pages until a short page and fails whole on any error — never a cut-off series.
 - "Email me when this figure updates" sign-ups go through figure-alerts.functions.ts (validated by parseFigureSignup, explainer pages only) into figure_update_signups, which visitors cannot read; emails are not sent yet.
 - Leaderboards are opt-in (profiles.show_on_leaderboards, off by default): the board database functions run only for the server (leaderboards.server.ts) and list consenting players only; the Christmas prize leader is picked from them too — never expose other players' scores without their consent.
+- Regional map layers (loadMapLayers, payload_cache "map-layers-v1", pure merge in map-layers-cache.ts) are saved per publisher group: a group saved within six hours is served without contacting its publisher, and a publisher that fails keeps its last saved figures marked savedAt — pages show the saved date instead of an error.
+- Server code calls loadUkStats / loadMapLayers directly, never the getUkStats / getMapLayers server functions — a server function called inside another's handler goes missing on the published site.
+- /embed (embed.index.tsx) lists the ready-made widgets from embed-widgets.ts; embedCode always pairs the iframe with a plain link back to UKStats.
+

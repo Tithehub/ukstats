@@ -79,6 +79,7 @@ import { Route as AnswersQuestionRouteImport } from './routes/answers.$question'
 import { Route as DailyDateRouteImport } from './routes/daily.$date'
 import { Route as EducationIndexRouteImport } from './routes/education.index'
 import { Route as EducationUniversitiesRouteImport } from './routes/education.universities'
+import { Route as EmbedIndexRouteImport } from './routes/embed.index'
 import { Route as EmbedMetricRouteImport } from './routes/embed.$metric'
 import { Route as ExplainedMetricIdRouteImport } from './routes/explained.$metricId'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
@@ -481,6 +482,11 @@ const EducationUniversitiesRoute = EducationUniversitiesRouteImport.update({
   path: '/education/universities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmbedIndexRoute = EmbedIndexRouteImport.update({
+  id: '/embed/',
+  path: '/embed/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmbedMetricRoute = EmbedMetricRouteImport.update({
   id: '/embed/$metric',
   path: '/embed/$metric',
@@ -837,6 +843,7 @@ export interface FileRoutesByFullPath {
   '/world/$iso': typeof WorldIsoRoute
   '/$country/': typeof CountryIndexRoute
   '/education/': typeof EducationIndexRoute
+  '/embed/': typeof EmbedIndexRoute
   '/games/': typeof GamesIndexRoute
   '/racing/': typeof RacingIndexRoute
   '/regions/': typeof RegionsIndexRoute
@@ -957,6 +964,7 @@ export interface FileRoutesByTo {
   '/world/$iso': typeof WorldIsoRoute
   '/$country': typeof CountryIndexRoute
   '/education': typeof EducationIndexRoute
+  '/embed': typeof EmbedIndexRoute
   '/games': typeof GamesIndexRoute
   '/racing': typeof RacingIndexRoute
   '/regions': typeof RegionsIndexRoute
@@ -1081,6 +1089,7 @@ export interface FileRoutesById {
   '/world/$iso': typeof WorldIsoRoute
   '/$country/': typeof CountryIndexRoute
   '/education/': typeof EducationIndexRoute
+  '/embed/': typeof EmbedIndexRoute
   '/games/': typeof GamesIndexRoute
   '/racing/': typeof RacingIndexRoute
   '/regions/': typeof RegionsIndexRoute
@@ -1206,6 +1215,7 @@ export interface FileRouteTypes {
     | '/world/$iso'
     | '/$country/'
     | '/education/'
+    | '/embed/'
     | '/games/'
     | '/racing/'
     | '/regions/'
@@ -1326,6 +1336,7 @@ export interface FileRouteTypes {
     | '/world/$iso'
     | '/$country'
     | '/education'
+    | '/embed'
     | '/games'
     | '/racing'
     | '/regions'
@@ -1449,6 +1460,7 @@ export interface FileRouteTypes {
     | '/world/$iso'
     | '/$country/'
     | '/education/'
+    | '/embed/'
     | '/games/'
     | '/racing/'
     | '/regions/'
@@ -1561,6 +1573,7 @@ export interface RootRouteChildren {
   SpendingCouncilRoute: typeof SpendingCouncilRoute
   WorldIsoRoute: typeof WorldIsoRoute
   EducationIndexRoute: typeof EducationIndexRoute
+  EmbedIndexRoute: typeof EmbedIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
   SpendingIndexRoute: typeof SpendingIndexRoute
   WorldIndexRoute: typeof WorldIndexRoute
@@ -2060,6 +2073,13 @@ declare module '@tanstack/react-router' {
       path: '/education/universities'
       fullPath: '/education/universities'
       preLoaderRoute: typeof EducationUniversitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/embed/': {
+      id: '/embed/'
+      path: '/embed'
+      fullPath: '/embed/'
+      preLoaderRoute: typeof EmbedIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/embed/$metric': {
@@ -2624,6 +2644,7 @@ const rootRouteChildren: RootRouteChildren = {
   SpendingCouncilRoute: SpendingCouncilRoute,
   WorldIsoRoute: WorldIsoRoute,
   EducationIndexRoute: EducationIndexRoute,
+  EmbedIndexRoute: EmbedIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
   SpendingIndexRoute: SpendingIndexRoute,
   WorldIndexRoute: WorldIndexRoute,

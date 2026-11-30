@@ -1,3 +1,4 @@
+import { groupFresh, LAYER_GROUPS, mergeLayerGroups, type LayerGroup, type SavedLayers } from "./map-layers-cache";
 import { createServerFn } from "@tanstack/react-start";
 import type { HistoryPayload, HistoryPoint, Metric, StatsPayload } from "./uk-stats";
 import { relatedSeries } from "./uk-stats";
@@ -2556,7 +2557,8 @@ export async function refreshUkStatsNow(): Promise<StatsPayload> {
   throw new Error("No UK statistics snapshot available");
 }
 
-export const getUkStats = createServerFn({ method: "POST" }).handler(async (): Promise<StatsPayload> => {
+/** The register payload. Server code calls this directly; the browser goes through getUkStats. */
+export async function loadUkStats(): Promise<StatsPayload> {
   const fresh = payloadCache && Date.now() - payloadCache.at < PAYLOAD_TTL;
   if (payloadCache && fresh) return lastGood ?? payloadCache.data;
 
@@ -2599,7 +2601,9 @@ export const getUkStats = createServerFn({ method: "POST" }).handler(async (): P
   if (lastGood) return lastGood;
   // No stored official snapshot exists; live collection remains bounded.
   return pending;
-});
+}
+
+export const getUkStats = createServerFn({ method: "POST" }).handler((): Promise<StatsPayload> => loadUkStats());
 
 
 /* ------------------ ONS / Home Office recorded crime (E&W) ------------------ */
@@ -3495,7 +3499,8 @@ export interface MapLayer {
   /** Plain-English geographic coverage of this layer, as published. */
   coverage: string;
   areas: MapArea[];
-
+  /** Set only when the publisher did not answer and these are the last saved figures: when they were saved. */
+  savedAt?: string;
 }
 
 /** Recorded crime rate per 1,000 population for every police force area, as published. */
@@ -3730,22 +3735,61 @@ SELECT ?area ?name ?crime ?count WHERE {
 }
 
 let mapCache: { at: number; data: Promise<MapLayer[]> } | null = null;
+const MAP_STORE_ID = "map-layers-v1";
 
-/** Every regional layer the map can draw, each straight from its publisher. */
-export const getMapLayers = createServerFn({ method: "POST" }).handler(async (): Promise<MapLayer[]> => {
+async function readSavedMapLayers(): Promise<SavedLayers<MapLayer> | null> {
+  try {
+    const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
+      (supabaseAdmin.from as (t: string) => any)("payload_cache").select("data").eq("id", MAP_STORE_ID).maybeSingle(),
+    );
+    const { data } = (await Promise.race([read, wait(2_500).then(() => null)])) ?? {};
+    const saved = (data as { data?: SavedLayers<MapLayer> } | null)?.data;
+    return saved && typeof saved === "object" && saved.groups ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A publisher that takes too long counts as not answering, so the page never hangs on it. */
+function within<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([p.catch(() => fallback), wait(ms).then(() => fallback)]);
+}
+
+/**
+ * Every regional layer the map and the regional dashboards can draw, each straight from its publisher.
+ * A recent saved copy is served without contacting publishers; otherwise each publisher is asked once,
+ * and one that fails keeps its last saved figures, marked with the date they were saved.
+ */
+export async function loadMapLayers(): Promise<MapLayer[]> {
   if (mapCache && Date.now() - mapCache.at < 30 * 60_000) return mapCache.data;
   const p = (async () => {
+    const saved = await readSavedMapLayers();
+    const now = Date.now();
+    const skip = LAYER_GROUPS.filter((g) => groupFresh(saved, g, now));
+    const ask = (g: LayerGroup) => !skip.includes(g);
     const [crime, scotland, houses] = await Promise.all([
-      crimeMapLayers().catch(() => [] as MapLayer[]),
-      retrying(() => scotlandCrimeLayers()).catch(() => [] as MapLayer[]),
-      housePriceMapLayer().catch(() => null),
+      ask("crime") ? within(crimeMapLayers(), 25_000, [] as MapLayer[]) : [],
+      ask("scotland") ? within(retrying(() => scotlandCrimeLayers()), 25_000, [] as MapLayer[]) : [],
+      ask("houses") ? within(housePriceMapLayer(), 25_000, null) : null,
     ]);
-    return [...crime, ...scotland, ...(houses ? [houses] : [])];
+    const { layers, store } = mergeLayerGroups<MapLayer>({ crime, scotland, houses: houses ? [houses] : [] }, saved, new Date().toISOString(), skip);
+    if (crime.length || scotland.length || houses) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({ id: MAP_STORE_ID, data: store, updated_at: new Date().toISOString() });
+      } catch { /* the figures are still served; the next request saves them */ }
+    }
+    return { layers, complete: LAYER_GROUPS.every((g) => groupFresh(store, g, Date.now())) };
   })();
-  mapCache = { at: Date.now(), data: p };
-  p.catch(() => (mapCache = null));
-  return p;
-});
+  const data = p.then((r) => r.layers);
+  const entry = { at: Date.now(), data };
+  mapCache = entry;
+  // With a source missing, ask again after two minutes rather than half an hour.
+  p.then((r) => { if (!r.complete && mapCache === entry) entry.at = Date.now() - 28 * 60_000; }).catch(() => { if (mapCache === entry) mapCache = null; });
+  return data;
+}
+
+export const getMapLayers = createServerFn({ method: "POST" }).handler((): Promise<MapLayer[]> => loadMapLayers());
 
 
 export interface StreetCrime {
