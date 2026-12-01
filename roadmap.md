@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Restore the scrolling latest-video ribbon and update the shared site slogan.
+- [x] Restore the scrolling latest-video ribbon and update the shared site slogan; real thumbnails, scrolling and pause checked on mobile and desktop.
+- [x] Improve only the homepage mascot’s Christmas hat to match its existing artwork; original face/body and other-page mascots retained.
 - [x] Selected security: sponsors cannot trigger external banner downloads; checks require administrator approval.
 - [x] Selected security: quiz and arcade leaderboards are opt-in; only players who agree are listed, and only the site can read the boards.
 - [x] Stop raw dates being spoken
