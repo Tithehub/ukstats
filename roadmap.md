@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Restore the scrolling latest-video ribbon and update the shared site slogan.
 - [x] Selected security: sponsors cannot trigger external banner downloads; checks require administrator approval.
 - [x] Selected security: quiz and arcade leaderboards are opt-in; only players who agree are listed, and only the site can read the boards.
 - [x] Stop raw dates being spoken

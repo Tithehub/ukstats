@@ -1,5 +1,5 @@
 /** The site's single official tagline — one source of truth for hero, metadata and dedication. */
-export const SLOGAN = "Built by the people, for the people — real official facts only";
+export const SLOGAN = "Built by the people, for the people — Official Stats Only";
 
 /** Restore Britain's own website. UKStats never hosts sign-up or payment for them. */
 export const RESTORE_BRITAIN_URL = "https://www.restorebritain.org.uk/";
