@@ -14,6 +14,8 @@ export interface FeaturedStory {
   /** Optional main button, e.g. a petition the story points to. */
   actionUrl?: string;
   actionLabel?: string;
+  /** Official petition snapshot, separate from the post and statistical feeds. */
+  petition?: { signatures: number; checkedAt: string; source: string; imageSource: string };
 }
 
 export const FEATURED_STORY: FeaturedStory | null = {
@@ -28,4 +30,10 @@ export const FEATURED_STORY: FeaturedStory | null = {
   sourceLabel: "View the post on X",
   actionUrl: "https://petition.parliament.uk/petitions/769762",
   actionLabel: "Sign the petition",
+  petition: {
+    signatures: 807915,
+    checkedAt: "2026-12-01T12:21:35Z",
+    source: "https://petition.parliament.uk/petitions/769762",
+    imageSource: "https://petition.parliament.uk/assets/os-social/opengraph-image-b0f8a20f.png",
+  },
 };
