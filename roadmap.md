@@ -1,6 +1,7 @@
 # Roadmap
-- [ ] API recovery: resume paused backend (awaiting owner permission), then repair Google sign-in setup and verify stored-data calls.
-- [ ] API recovery: replace unsupported social redirect options and bound external feed waits; verify current failures.
+- [ ] API recovery: owner approved resume, but workspace Cloud credits are exhausted; add credits, resume backend, configure Google sign-in and verify stored-data calls.
+- [x] API recovery: replaced unsupported social redirects with tested redirect rejection; bounded globe feed waits and added shared weather refresh/outage cooldown; 7 tests passed and homepage requests checked.
+- [ ] API recovery: external Electoral Commission feed returns 403, OpenSky times out and Open-Meteo returns 429; full source recovery cannot be guaranteed while publishers reject requests and persistent cache is paused.
 - [x] Restore the scrolling latest-video ribbon and update the shared site slogan; real thumbnails, scrolling and pause checked on mobile and desktop.
 - [x] Improve only the homepage mascot’s Christmas hat to match its existing artwork; original face/body and other-page mascots retained.
 - [x] Selected security: sponsors cannot trigger external banner downloads; checks require administrator approval.
