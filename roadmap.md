@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] API recovery: resume paused backend (awaiting owner permission), then repair Google sign-in setup and verify stored-data calls.
+- [ ] API recovery: replace unsupported social redirect options and bound external feed waits; verify current failures.
 - [x] Restore the scrolling latest-video ribbon and update the shared site slogan; real thumbnails, scrolling and pause checked on mobile and desktop.
 - [x] Improve only the homepage mascot’s Christmas hat to match its existing artwork; original face/body and other-page mascots retained.
 - [x] Selected security: sponsors cannot trigger external banner downloads; checks require administrator approval.

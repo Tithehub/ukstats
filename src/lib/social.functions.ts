@@ -4,6 +4,7 @@ import { platformSpec, type SocialPlatform } from "@/lib/social";
 import { publicHttpsUrl } from "@/lib/safe-url";
 import { oauthHeader, type XCreds } from "@/lib/x-oauth";
 import { youtubeIdFromLink, youtubeThumbnailUrls } from "@/lib/stream-launch";
+import { fetchNoRedirect } from "@/lib/fetch-no-redirect";
 
 interface Thumb { url: string; bytes: Uint8Array<ArrayBuffer>; type: string; title: string }
 
@@ -18,7 +19,7 @@ async function loadThumb(link: string): Promise<Thumb | null> {
   } catch { /* keep default title */ }
   for (const url of youtubeThumbnailUrls(id)) {
     try {
-      const r = await fetch(url, { redirect: "error" });
+      const r = await fetchNoRedirect(url);
       if (!r.ok) { await r.body?.cancel(); continue; }
       const bytes = new Uint8Array(await r.arrayBuffer());
       if (bytes.length < 2000 || bytes.length > 950_000) continue; // placeholder or too big for Bluesky
@@ -124,7 +125,7 @@ async function verify(platform: SocialPlatform, c: Creds): Promise<string> {
     }
     case "mastodon": {
       const base = mastodonBase(c);
-      const res = await fetch(`${base}/api/v1/accounts/verify_credentials`, { redirect: "error",
+      const res = await fetchNoRedirect(`${base}/api/v1/accounts/verify_credentials`, {
         headers: { authorization: `Bearer ${c["accessToken"]}` },
       });
       if (!res.ok) throw new Error(`Mastodon rejected the access token (${res.status}).`);
@@ -138,7 +139,7 @@ async function verify(platform: SocialPlatform, c: Creds): Promise<string> {
       return `@${j.result?.username ?? "bot"} → ${c["chatId"]}`;
     }
     case "discord": {
-      const res = await fetch(discordWebhook(c), { redirect: "error" });
+      const res = await fetchNoRedirect(discordWebhook(c));
       if (!res.ok) throw new Error(`Discord did not recognise that webhook (${res.status}).`);
       const j = (await res.json()) as { name?: string; channel_id?: string };
       return j.name ? `${j.name}` : `channel ${j.channel_id ?? ""}`;
@@ -258,11 +259,11 @@ async function send(platform: SocialPlatform, c: Creds, text: string, link: stri
         const fd = new FormData();
         fd.append("file", new Blob([thumb.bytes], { type: thumb.type }), "livestream.jpg");
         fd.append("description", "Livestream thumbnail");
-        const m = await fetch(`${base}/api/v2/media`, { method: "POST", redirect: "error", headers: { authorization: `Bearer ${c["accessToken"]}` }, body: fd });
+        const m = await fetchNoRedirect(`${base}/api/v2/media`, { method: "POST", headers: { authorization: `Bearer ${c["accessToken"]}` }, body: fd });
         if (!m.ok) throw new Error(`Mastodon refused the picture (${m.status}).`);
         mediaIds.push(String(((await m.json()) as { id: string }).id));
       }
-      const res = await fetch(`${base}/api/v1/statuses`, {
+      const res = await fetchNoRedirect(`${base}/api/v1/statuses`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${c["accessToken"]}` },
         body: JSON.stringify({ status: text.includes(link) ? text : `${text}\n${link}`, ...(mediaIds.length ? { media_ids: mediaIds } : {}) }),
@@ -289,7 +290,7 @@ async function send(platform: SocialPlatform, c: Creds, text: string, link: stri
       const body = text.includes(link) ? text : `${text}\n${link}`;
       const hook = platform === "discord" ? discordWebhook(c) : (c["webhookUrl"] ?? "");
       if (platform === "slack" && !/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) throw new Error("That is not a Slack incoming webhook URL.");
-      const res = await fetch(hook, { redirect: "error",
+      const res = await fetchNoRedirect(hook, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(platform === "discord"
