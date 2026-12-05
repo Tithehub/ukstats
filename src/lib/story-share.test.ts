@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { storyShareOnX, storyShareText } from "./story-share";
+import { BOOK_SHARE, INQUIRY_SHARE, storyShareOnX, storyShareText } from "./story-share";
 
 const petition = { headline: "Do not extend the BBC licence fee", publisher: "Rupert Lowe MP on X", url: "https://x.com/a/status/1", actionUrl: "https://petition.parliament.uk/petitions/769762", actionLabel: "Sign the petition" };
 const plain = { headline: "A headline", publisher: "A Paper", url: "https://example.org/story" };
@@ -19,5 +19,14 @@ describe("main story sharing", () => {
     const u = new URL(storyShareOnX(petition));
     expect(u.origin + u.pathname).toBe("https://x.com/intent/post");
     expect(u.searchParams.get("text")).toBe(storyShareText(petition));
+  });
+  it("shares the inquiry and the book with their own credit and link, within X's limit", () => {
+    const inquiry = storyShareText(INQUIRY_SHARE);
+    expect(inquiry).toContain("“The Rape Gang Inquiry” — Rupert Lowe MP and Restore Britain");
+    expect(inquiry).toContain("https://www.therapeganginquiry.org/");
+    const book = storyShareText(BOOK_SHARE);
+    expect(book).toContain("“The Grooming Gang Cover-Up” — Tommy Robinson and Peter McLoughlin");
+    expect(book).toContain("https://www.amazon.co.uk/dp/0995584982");
+    for (const t of [inquiry, book]) expect(t.length).toBeLessThanOrEqual(280);
   });
 });

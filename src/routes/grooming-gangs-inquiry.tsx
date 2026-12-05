@@ -4,6 +4,8 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { UkTopicNav } from "@/components/UkTopicNav";
 import { fmtDate } from "@/lib/uk-stats";
 import { CHECKED, FIGURES, FINDINGS, LOCAL, NOT_PUBLISHED, RECOMMENDATIONS, STATUS, SUPPORT, TIMELINE, INDEPENDENT_WORKS, INDEPENDENT_CHECKED, type Source } from "@/lib/grooming-inquiry.data";
+import { ShareOnXButtons } from "@/components/home/ShareOnXButtons";
+import { BOOK_SHARE, INQUIRY_SHARE } from "@/lib/story-share";
 import { finalReportLabel, recommendationCounts, sortedTimeline } from "@/lib/grooming-inquiry";
 
 const T = "Grooming gangs inquiry — official facts, timeline and figures | UK Stats";
@@ -134,6 +136,7 @@ function Page() {
               <div className="mt-1 text-lg font-semibold">{w.title}</div>
               <div className="text-sm text-night-muted">{w.by}</div>
               <div className="mt-3 flex flex-wrap gap-3 text-sm">{w.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold underline">{l.label}</a>)}</div>
+              {w.title === BOOK_SHARE.headline ? <ShareOnXButtons item={BOOK_SHARE} label="Share the book" className="mt-4 border-night-line" /> : w.title === INQUIRY_SHARE.headline ? <ShareOnXButtons item={INQUIRY_SHARE} label="Share the inquiry" className="mt-4 border-night-line" /> : null}
             </div>
           ))}
         </div>

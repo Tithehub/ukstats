@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
+import { ShareOnXButtons } from "@/components/home/ShareOnXButtons";
+import { BOOK_SHARE, INQUIRY_SHARE } from "@/lib/story-share";
 import cover from "@/assets/grooming-gang-cover-up-flat.png.asset.json";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -20,8 +22,10 @@ export function IndependentWorksCta() {
             <a {...ext} href="https://www.therapeganginquiry.org/" className={`${btn} bg-onair-readable text-desk-fg`}>Visit the inquiry <ExternalLink className="size-4" /></a>
             <a {...ext} href="https://restorebritain.substack.com/p/an-important-announcement-from-rupert" className={`${btn} border border-border`}>Restore Britain announcement</a>
           </div>
+          <ShareOnXButtons item={INQUIRY_SHARE} label="Share the inquiry" className="mt-4" />
         </article>
-        <article className="flex gap-4 rounded-2xl border-4 border-primary bg-card p-5">
+        <article className="flex flex-col justify-between rounded-2xl border-4 border-primary bg-card p-5">
+          <div className="flex gap-4">
           <a {...ext} href="https://www.amazon.co.uk/dp/0995584982" className="shrink-0">
             <img src={cover.url} alt="Cover of The Grooming Gang Cover-Up" width={342} height={522} loading="lazy" className="h-40 w-auto rounded sm:h-48" />
           </a>
@@ -37,6 +41,8 @@ export function IndependentWorksCta() {
               <a {...ext} href="https://groominggang.com/" className={`${btn} border border-border`}>Book website</a>
             </div>
           </div>
+          </div>
+          <ShareOnXButtons item={BOOK_SHARE} label="Share the book" className="mt-4" />
         </article>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">

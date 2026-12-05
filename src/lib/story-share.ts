@@ -12,3 +12,7 @@ export function storyShareText(s: Pick<FeaturedStory, "headline" | "publisher" |
 /** Opens X's post box already filled with the story text. */
 export const storyShareOnX = (s: Parameters<typeof storyShareText>[0]) =>
   `https://x.com/intent/post?text=${encodeURIComponent(storyShareText(s))}`;
+
+/** Share items for the independent works on the home page and inquiry page — title, credit and link only. */
+export const INQUIRY_SHARE = { headline: "The Rape Gang Inquiry", publisher: "Rupert Lowe MP and Restore Britain", url: "https://www.therapeganginquiry.org/", actionUrl: "https://www.therapeganginquiry.org/", actionLabel: "Visit the inquiry" };
+export const BOOK_SHARE = { headline: "The Grooming Gang Cover-Up", publisher: "Tommy Robinson and Peter McLoughlin", url: "https://www.amazon.co.uk/dp/0995584982", actionUrl: "https://www.amazon.co.uk/dp/0995584982", actionLabel: "Get the book on Amazon UK" };
