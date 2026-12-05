@@ -1,15 +1,19 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Newspaper } from "lucide-react";
+import { Check, Copy, ExternalLink, Newspaper } from "lucide-react";
 import { FEATURED_STORY } from "@/lib/featured-story.data";
 import { fmtDate } from "@/lib/uk-stats";
 import { fmtLondonTime } from "@/lib/petition";
+import { storyShareOnX, storyShareText } from "@/lib/story-share";
 import { petitionCountQuery } from "@/lib/petition.functions";
 import petitionThumbnail from "@/assets/parliament-petition-official.png.asset.json";
 
 /** Main story — verbatim headline/standfirst, credited to the publisher. Not an official statistic. */
 export function FeaturedStory() {
   const s = FEATURED_STORY;
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const live = useQuery({ ...petitionCountQuery(), enabled: !!s?.petition }).data;
   if (!s) return null;
   // Parliament's own count; the dated snapshot shows only until the first read arrives.
@@ -41,6 +45,31 @@ export function FeaturedStory() {
           {s.actionUrl && s.actionLabel && <a href={s.actionUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">{s.actionLabel} <ExternalLink className="size-4" /></a>}
           <a href={s.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2.5 text-sm font-bold ${s.actionUrl ? "border border-border" : "bg-primary text-primary-foreground"}`}>{s.sourceLabel} <ExternalLink className="size-4" /></a>
           <Link to="/restore-britain" search={{ kind: "all", q: "", page: 1 }} className="inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2.5 text-sm font-bold">About Restore Britain</Link>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Share this story</span>
+          <a href={storyShareOnX(s)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-ring">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+            Share on X
+          </a>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-ring"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(storyShareText(s));
+                setCopied(true);
+                setCopyError(false);
+                setTimeout(() => setCopied(false), 2000);
+              } catch {
+                setCopyError(true);
+              }
+            }}
+          >
+            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+            {copied ? "Copied — paste it into X" : "Copy post text"}
+          </button>
+          {copyError && <p role="alert" className="basis-full whitespace-pre-line break-words rounded-md border border-border p-3 text-xs text-muted-foreground">Couldn’t copy automatically. Select and copy this text:{"\n\n"}{storyShareText(s)}</p>}
         </div>
       </article>
     </section>
