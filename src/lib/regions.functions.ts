@@ -89,7 +89,7 @@ export const getRegionDashboard = createServerFn({ method: "POST" })
           savedAt: l.savedAt ?? null,
           areas: l.areas,
         }));
-      if (!crimeLayers.length) gaps.push("Recorded crime by council area could not be read from statistics.gov.scot for this request.");
+      if (!crimeLayers.length) gaps.push("Recorded crime by council area could not be read from data.gov.scot for this request.");
     } else {
       gaps.push(
         "Recorded crime in Northern Ireland is published by the PSNI in its own statistics series; no machine-readable feed is available to this site.",

@@ -8,6 +8,8 @@ const ID = "flights-v1";
 let mem: FlightsPayload | null = null;
 let inflight: Promise<FlightsPayload> | null = null;
 let areas: Area[] | null = null;
+const OPENSKY_COOLDOWN = 15 * 60_000;
+let openSkyRetryAt = 0;
 
 /** Fallback coverage: 250 nm circles over the busiest airspace (adsb.lol only answers by area). */
 const TILES: [number, number][] = [
@@ -25,10 +27,14 @@ async function get(url: string, ms: number): Promise<unknown> {
 async function collect(): Promise<FlightsPayload> {
   areas ??= buildAreas((feature(topo as any, (topo as any).objects.countries) as any).features, countryKey);
   let planes: Plane[] = [], source: FlightsPayload["source"] = null, partial = false;
-  try {
-    planes = parseOpenSky(await get("https://opensky-network.org/api/states/all", 15_000));
-    if (planes.length) source = "OpenSky Network";
-  } catch (e) { console.error("OpenSky", String(e)); }
+  // When OpenSky does not answer, skip it for a while: each failed wait delays the fallback for everyone.
+  if (Date.now() >= openSkyRetryAt) {
+    try {
+      planes = parseOpenSky(await get("https://opensky-network.org/api/states/all", 8_000));
+      if (planes.length) source = "OpenSky Network";
+      else openSkyRetryAt = Date.now() + OPENSKY_COOLDOWN;
+    } catch (e) { openSkyRetryAt = Date.now() + OPENSKY_COOLDOWN; console.error("OpenSky", String(e)); }
+  }
   if (!planes.length) {
     const urls = [...TILES.map(([a, b]) => `https://api.adsb.lol/v2/lat/${a}/lon/${b}/dist/250`)];
     let i = 0; const got: Plane[] = [];

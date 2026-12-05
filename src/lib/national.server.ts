@@ -1,7 +1,7 @@
 // Server-only fetchers for Wave 2 national publishers. Any failure → no figure, never a guess.
 import { mainEvent, parseCapFeed, worstColour } from "@/lib/alerts";
 import { countryByCode, PLACES, type CountryMetric } from "@/lib/countries";
-import { dedupeAlerts, mainWarning, noFeed, parseBls, parseEcccAlerts, parseNwsAlerts, parseSdmxCsv, parseStatCan, yoyFromIndex, type Pt } from "@/lib/national";
+import { dedupeAlerts, mainWarning, noFeed, parseBls, parseEcccAlerts, parseNwsAlerts, parseRbaCashRate, parseSdmxCsv, parseStatCan, yoyFromIndex, type Pt } from "@/lib/national";
 
 const TTL = 30 * 60_000;
 const WEATHER_TTL = 15 * 60_000;
@@ -122,6 +122,8 @@ const DEFS: Record<string, Def[]> = {
       load: async () => ({ pts: parseSdmxCsv(await (await get("https://data.api.abs.gov.au/rest/data/ABS,LF,1.0.0/M13.3.1599.20.AUS.M?startPeriod=2024-01", { headers: { accept: "application/vnd.sdmx.data+csv" } })).text()) }) },
     { id: "au-cpi", title: "Inflation (CPI, 12-month change)", cadence: "Quarterly", source: "Australian Bureau of Statistics — Consumer Price Index", sourceUrl: "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia/latest-release", next: "Per ABS release calendar", fmt: pct,
       load: async () => ({ pts: parseSdmxCsv(await (await get("https://data.api.abs.gov.au/rest/data/ABS,CPI_Q,1.0.0/3.999901.20.50.Q?lastNObservations=24", { headers: { accept: "application/vnd.sdmx.data+csv" } })).text()) }) },
+    { id: "au-rate", title: "RBA cash rate target", cadence: "Set at Reserve Bank Board meetings", source: "Reserve Bank of Australia (table F1, FIRMMCRTD)", sourceUrl: "https://www.rba.gov.au/statistics/cash-rate/", next: "Next Reserve Bank Board meeting", fmt: rate,
+      load: async () => ({ pts: parseRbaCashRate(await (await get("https://www.rba.gov.au/statistics/tables/csv/f1-data.csv")).text()).slice(-400) }) },
     { id: "au-earnings", title: "Average weekly earnings, all employees", cadence: "Half-yearly (February and August surveys)", source: "Australian Bureau of Statistics — Average Weekly Earnings", sourceUrl: "https://www.abs.gov.au/statistics/labour/earnings-and-work-hours/average-weekly-earnings-australia/latest-release", next: "Per ABS release calendar", fmt: (v) => `A$${v.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       load: async () => ({ pts: parseSdmxCsv(await (await get("https://data.api.abs.gov.au/rest/data/ABS,AWE,1.0.0/1.1.3.7.TOT.10.AUS.S?lastNObservations=12", { headers: { accept: "application/vnd.sdmx.data+csv" } })).text()) }) },
   ],
@@ -132,11 +134,9 @@ const DEFS: Record<string, Def[]> = {
 const NO_FEED: Record<string, CountryMetric[]> = {
   us: [
     noFeed("us-border", "Southwest land border encounters", "US Customs and Border Protection", "https://www.cbp.gov/newsroom/stats/southwest-land-border-encounters", "CBP publishes this as an interactive dashboard and files without a stable machine-readable feed. See the official page."),
-    noFeed("us-crime", "Reported violent crime", "FBI Crime Data Explorer", "https://cde.ucr.cjis.gov/", "The FBI's crime data API needs a registered key; figures are yearly. See the official explorer."),
   ],
   ca: [noFeed("ca-asylum", "Asylum claimants", "Immigration, Refugees and Citizenship Canada", "https://www.canada.ca/en/immigration-refugees-citizenship/services/refugees/asylum-claims/processed-claims.html", "IRCC publishes asylum claims as monthly tables, not a live feed.")],
   au: [
-    noFeed("au-rate", "RBA cash rate target", "Reserve Bank of Australia", "https://www.rba.gov.au/statistics/cash-rate/", "The RBA blocks automated download of its statistical tables. See the official page."),
     noFeed("au-boats", "Illegal maritime arrivals", "Operation Sovereign Borders (Home Affairs)", "https://www.osb.homeaffairs.gov.au/news-media/monthly-updates", "Published as monthly PDF updates only."),
   ],
   fr: [

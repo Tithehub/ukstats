@@ -43,6 +43,27 @@ export function parseSdmxCsv(csv: string): Pt[] {
     .sort((a, b) => a.time.localeCompare(b.time));
 }
 
+/** RBA table F1 (daily): the "Cash Rate Target" column, dated rows only; blank days are skipped, never filled. */
+export function parseRbaCashRate(csv: string): Pt[] {
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/);
+  const title = lines.find((l) => l.startsWith("Title,"));
+  const col = title ? title.split(",").indexOf("Cash Rate Target") : -1;
+  if (col < 1) return [];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const pts: Pt[] = [];
+  for (const line of lines) {
+    const cells = line.split(",");
+    const d = /^(\d{2})-([A-Za-z]{3})-(\d{4})$/.exec(cells[0] ?? "");
+    const raw = (cells[col] ?? "").trim();
+    if (!d || raw === "") continue;
+    const m = MONTHS.indexOf(d[2]!);
+    const value = Number(raw);
+    if (m < 0 || !Number.isFinite(value)) continue;
+    pts.push({ time: `${d[3]}-${String(m + 1).padStart(2, "0")}-${d[1]}`, value });
+  }
+  return pts.sort((a, b) => a.time.localeCompare(b.time));
+}
+
 export function noFeed(id: string, title: string, source: string, sourceUrl: string, note: string, cadence = "See publisher"): CountryMetric {
   return { id, title, value: null, period: null, asOf: null, cadence, source, sourceUrl, spark: [], history: [], status: "no-feed", calendarUrl: sourceUrl, raw: null, note, next: "See publisher's release calendar" };
 }

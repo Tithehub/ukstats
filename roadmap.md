@@ -1,7 +1,7 @@
 # Roadmap
-- [ ] API recovery: owner approved resume, but workspace Cloud credits are exhausted; add credits, resume backend, configure Google sign-in and verify stored-data calls.
+- [x] API recovery (5 Dec): backend running again; every UK, country, council, education, map, globe and report feed refreshed and today's missed nightly jobs re-run; Home Office irregular-arrival and work-visa readers updated to the new release wording; Scotland crime moved to data.gov.scot; RBA cash rate now live; outdated FBI placeholder removed; flights skip OpenSky for 15 minutes after a failure.
+- [ ] Still not answering (publisher side): NHS England and GMC pages sit behind a bot challenge (9 cards show "No live feed"); UKHSA has not refreshed its cold-health alerts since 24 Nov; OpenSky does not answer (flights use adsb.lol); The Guardian refuses its headline feed (403); ACLED account has no data access; Google sign-in still needs configuring.
 - [x] API recovery: replaced unsupported social redirects with tested redirect rejection; bounded globe feed waits and added shared weather refresh/outage cooldown; 7 tests passed and homepage requests checked.
-- [ ] API recovery: external Electoral Commission feed returns 403, OpenSky times out and Open-Meteo returns 429; full source recovery cannot be guaranteed while publishers reject requests and persistent cache is paused.
 - [x] Restore the scrolling latest-video ribbon and update the shared site slogan; real thumbnails, scrolling and pause checked on mobile and desktop.
 - [x] Improve only the homepage mascot’s Christmas hat to match its existing artwork; original face/body and other-page mascots retained.
 - [x] Selected security: sponsors cannot trigger external banner downloads; checks require administrator approval.
@@ -25,4 +25,3 @@
 - [x] Regional dashboards: figures saved per publisher, last saved figures with their date on an outage, loading state, no server-function chaining.
 - [x] Press kit funding/about wording updated to the small-local-sponsors text.
 - [x] "Release calendar" link in the site footer.
-- [ ] Scotland recorded crime: statistics.gov.scot now redirects to data.gov.scot and the old data feed no longer answers; needs a new adapter for the new site. Scotland shows "No live feed" for crime until then.

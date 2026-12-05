@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { HistoryPayload, HistoryPoint, Metric, StatsPayload } from "./uk-stats";
 import { relatedSeries } from "./uk-stats";
 import { checkVerifiedHealthAlerts } from "./health-alerts";
+import { parseScotCrime, SCOT_CRIME_CSV, SCOT_CRIME_PAGE } from "./scot-crime";
 import { retainUnpublishedCharacteristics } from "./unpublished-characteristics";
 
 const UA = { "user-agent": "uk-national-data-register/1.0 (+aggregator)" };
@@ -1091,7 +1092,9 @@ async function immigrationSystem(): Promise<Metric[]> {
     const out = [...fallback];
     if (illegal?.details?.body) {
       const text = stripTags(illegal.details.body);
-      const m = /there were ([\d,]+) detected arrivals via illegal entry routes/i.exec(text);
+      // The Home Office rewords this sentence between releases; both wordings are its own.
+      const m = /there were ([\d,]+) (?:detected arrivals|people detected arriving) via illegal entry routes/i.exec(text);
+      const boatShare = /small boats?\b[^.]{0,40}?accounted for (\d+)% of/i.exec(text);
       const pct = /([\d.]+)% (fewer|more) than in the YE/i.exec(text);
       if (m) {
         out[0] = {
@@ -1108,7 +1111,7 @@ async function immigrationSystem(): Promise<Metric[]> {
                 dir: pct[2] === "fewer" ? "down" : "up",
               }
             : null,
-          note: "Detections only; not all arrivals via illegal routes are detected. Small boats are around 88% of this total.",
+          note: `Detections only; not all arrivals via illegal routes are detected.${boatShare ? ` The Home Office reports small boats as ${boatShare[1]}% of this total.` : ""}`,
         };
       }
     }
@@ -1157,7 +1160,7 @@ async function legalImmigration(): Promise<Metric[]> {
       slug: "why-do-people-come-to-the-uk-work",
       title: "Work visas granted",
       sub: "All work categories, main applicants and dependants",
-      re: /There were ([\d,]+) visas issued \(including dependants\) in all work categories/i,
+      re: /There were ([\d,]+) (?:visas issued \(including dependants\) in all work categories|Work visas granted \(including dependants\))/i,
       note: "Lawful migration route. Visa grants are not the same as arrivals or net migration.",
     },
     {
@@ -3652,65 +3655,22 @@ async function housePriceMapLayer(): Promise<MapLayer | null> {
 }
 
 /** Council-area recorded crime published by the Scottish Government from Police Scotland returns. */
-const SCOT_CRIME_TYPES: { id: string; slug: string; title: string }[] = [
-  { id: "scotland-crime-total", slug: "all-crimes", title: "Scotland — all recorded crimes" },
-  {
-    id: "scotland-crime-violence",
-    slug: "all-group-1-non-sexual-crimes-of-violence",
-    title: "Scotland — non-sexual crimes of violence",
-  },
-  { id: "scotland-crime-sexual", slug: "all-group-2-sexual-crimes", title: "Scotland — sexual crimes" },
-  { id: "scotland-crime-dishonesty", slug: "all-group-3-crimes-of-dishonesty", title: "Scotland — crimes of dishonesty" },
+const SCOT_CRIME_TYPES: { id: string; label: string; title: string }[] = [
+  { id: "scotland-crime-total", label: "All Crimes", title: "Scotland — all recorded crimes" },
+  { id: "scotland-crime-violence", label: "All Group 1: Non-sexual crimes of violence", title: "Scotland — non-sexual crimes of violence" },
+  { id: "scotland-crime-sexual", label: "All Group 2: Sexual crimes", title: "Scotland — sexual crimes" },
+  { id: "scotland-crime-dishonesty", label: "All Group 3: Crimes of dishonesty", title: "Scotland — crimes of dishonesty" },
 ];
 
+/** data.gov.scot replaced statistics.gov.scot: the same table is now one CSV file. */
 async function scotlandCrimeLayers(): Promise<MapLayer[]> {
-  const sparql = async <T>(query: string) =>
-    getJson<T>(`https://statistics.gov.scot/sparql?query=${encodeURIComponent(query)}`, 45_000);
-
-  const periodRes = await sparql<{ results: { bindings: { p: { value: string } }[] } }>(
-    `PREFIX qb: <http://purl.org/linked-data/cube#>
-PREFIX sd: <http://purl.org/linked-data/sdmx/2009/dimension#>
-SELECT DISTINCT ?p WHERE {
-  ?s qb:dataSet <http://statistics.gov.scot/data/recorded-crime> ; sd:refPeriod ?p .
-} ORDER BY DESC(?p) LIMIT 1`,
-  );
-  const latest = periodRes.results.bindings[0]?.p.value;
-  if (!latest) return [];
-  const latestLabel = latest.replace(/.*\//, "");
-  const periodLabel = `${latestLabel.replace("-", "/")} financial year`;
-
-  const slugFilter = SCOT_CRIME_TYPES.map((t) => `"${t.slug}"`).join(", ");
-  const body = await sparql<{ results: { bindings: Record<string, { value: string }>[] } }>(
-    `PREFIX qb: <http://purl.org/linked-data/cube#>
-PREFIX sd: <http://purl.org/linked-data/sdmx/2009/dimension#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT ?area ?name ?crime ?count WHERE {
-  ?s qb:dataSet <http://statistics.gov.scot/data/recorded-crime> ;
-     sd:refPeriod <${latest}> ;
-     sd:refArea ?a ;
-     <http://statistics.gov.scot/def/dimension/crimeOrOffence> ?c ;
-     <http://statistics.gov.scot/def/measure-properties/count> ?count .
-  ?a rdfs:label ?name .
-  BIND(REPLACE(STR(?a), ".*/", "") AS ?area)
-  BIND(REPLACE(STR(?c), ".*/", "") AS ?crime)
-  FILTER(STRSTARTS(?area, "S12"))
-  FILTER(?crime IN (${slugFilter}))
-}`,
-  );
-
-  const rows = body.results.bindings.map((b) => ({
-    area: b["area"]!.value,
-    name: b["name"]!.value,
-    crime: b["crime"]!.value,
-    count: Number(b["count"]!.value),
-  }));
-  if (!rows.length) return [];
-
-
+  const parsed = parseScotCrime(await getText(SCOT_CRIME_CSV, 45_000), SCOT_CRIME_TYPES.map((t) => t.label));
+  if (!parsed) return [];
+  const periodLabel = `${parsed.period} financial year`;
 
   return SCOT_CRIME_TYPES.map((t): MapLayer | null => {
-    const areas: MapArea[] = rows
-      .filter((r) => r.crime === t.slug && Number.isFinite(r.count))
+    const areas: MapArea[] = parsed.rows
+      .filter((r) => r.label === t.label)
       .map((r) => ({
         code: r.area,
         name: r.name,
@@ -3723,7 +3683,7 @@ SELECT ?area ?name ?crime ?count WHERE {
       title: t.title,
       unit: "crimes recorded",
       source: "Recorded Crime in Scotland — Scottish Government / Police Scotland",
-      sourceUrl: "https://statistics.gov.scot/data/recorded-crime",
+      sourceUrl: SCOT_CRIME_PAGE,
       period: periodLabel,
       asOf: null,
       boundary: "scotland-council",

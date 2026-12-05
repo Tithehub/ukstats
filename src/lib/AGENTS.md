@@ -25,4 +25,6 @@
 - Regional map layers (loadMapLayers, payload_cache "map-layers-v1", pure merge in map-layers-cache.ts) are saved per publisher group: a group saved within six hours is served without contacting its publisher, and a publisher that fails keeps its last saved figures marked savedAt — pages show the saved date instead of an error.
 - Server code calls loadUkStats / loadMapLayers directly, never the getUkStats / getMapLayers server functions — a server function called inside another's handler goes missing on the published site.
 - /embed (embed.index.tsx) lists the ready-made widgets from embed-widgets.ts; embedCode always pairs the iframe with a plain link back to UKStats.
-
+- Scotland recorded crime comes from the data.gov.scot CSV (scot-crime.ts pure parser; newest year, council counts only) — statistics.gov.scot and its SPARQL endpoint were retired.
+- Home Office quarterly prose changes wording between releases: extend the matching pattern with the publisher's new sentence, never drop the old one or hard-code a share in a note.
+- flights.server.ts skips OpenSky for 15 minutes after a failed or empty answer — a dead feed must not delay the fallback on every refresh.
