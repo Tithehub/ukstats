@@ -28,3 +28,4 @@
 - Scotland recorded crime comes from the data.gov.scot CSV (scot-crime.ts pure parser; newest year, council counts only) — statistics.gov.scot and its SPARQL endpoint were retired.
 - Home Office quarterly prose changes wording between releases: extend the matching pattern with the publisher's new sentence, never drop the old one or hard-code a share in a note.
 - flights.server.ts skips OpenSky for 15 minutes after a failed or empty answer — a dead feed must not delay the fallback on every refresh.
+- The main story petition count is read from Parliament's petition JSON (petition.ts parser, petition.server.ts, payload_cache "petition-<id>", 10min TTL, awaited not backgrounded); on failure the last saved count keeps its own checked time — never a carried-forward or estimated count, and never used in reports, embeds or the stream.

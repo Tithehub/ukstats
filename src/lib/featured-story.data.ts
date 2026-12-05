@@ -14,7 +14,7 @@ export interface FeaturedStory {
   /** Optional main button, e.g. a petition the story points to. */
   actionUrl?: string;
   actionLabel?: string;
-  /** Official petition snapshot, separate from the post and statistical feeds. */
+  /** Official petition, separate from the post and statistical feeds. signatures/checkedAt are only the dated fallback shown before Parliament's feed is read (petition.server.ts). */
   petition?: { signatures: number; checkedAt: string; source: string; imageSource: string };
 }
 
