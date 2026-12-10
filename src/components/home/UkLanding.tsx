@@ -15,6 +15,7 @@ import { LiveStreamPanel } from "@/components/LiveStreamPanel";
 import { IndependentWorksCta } from "@/components/home/IndependentWorksCta";
 import { FoundingDocuments } from "@/components/home/FoundingDocuments";
 import { FeaturedStory } from "@/components/home/FeaturedStory";
+import { RestoreMerchandise } from "@/components/home/RestoreMerchandise";
 import channel from "@/assets/uk-channel.jpg.asset.json";
 import fog from "@/assets/uk-fog.jpg.asset.json";
 import westminster from "@/assets/uk-westminster.jpg.asset.json";
@@ -143,6 +144,7 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
 
       <VideoRibbon country={search.c ?? "united kingdom"} />
       <FeaturedStory />
+      <RestoreMerchandise />
       <IndependentWorksCta />
       <FoundingDocuments />
 

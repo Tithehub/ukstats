@@ -25,3 +25,5 @@
 - [x] Regional dashboards: figures saved per publisher, last saved figures with their date on an outage, loading state, no server-function chaining.
 - [x] Press kit funding/about wording updated to the small-local-sponsors text.
 - [x] "Release calendar" link in the site footer.
+
+- [x] Add visible Restore Britain merchandise homepage link with original shop thumbnail and sales disclaimer in online/downloadable terms; desktop/mobile links and PDF checked.

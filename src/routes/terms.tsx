@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import TERMS from "@/lib/terms.data";
+import termsPdf from "@/assets/ukstats-terms-v1.1.pdf.asset.json";
 
 const URL = "https://ukstats.co.uk/terms";
 const TITLE = "Terms & Conditions — UKStats";
@@ -32,7 +33,7 @@ function TermsPage() {
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-night-muted">Legal</p>
         <h1 className="mt-2 text-3xl font-bold">Terms &amp; Conditions</h1>
         <p className="mt-2 font-mono text-[12px] text-night-muted">Version {TERMS.version} · Effective {TERMS.effective}</p>
-        <a href="/legal/ukstats-terms.pdf" target="_blank" rel="noopener" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-md bg-electric px-4 text-sm font-semibold text-night hover:opacity-90">
+        <a href={termsPdf.url} target="_blank" rel="noopener" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-md bg-electric px-4 text-sm font-semibold text-night hover:opacity-90">
           <Download className="size-4" aria-hidden="true" /> Download PDF
         </a>
         <ol className="mt-8 space-y-7">
