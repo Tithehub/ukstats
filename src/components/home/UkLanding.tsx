@@ -126,6 +126,8 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
         </div>
       </section>
 
+      <RestoreBritainVideo />
+
       <section className="relative py-12 text-center sm:py-16">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">UK public sector net debt · {debt?.source ?? "ONS"} · {debt?.period ?? "Not published"}</p>
         <p className="mt-4 bg-gradient-to-b from-foreground to-primary bg-clip-text font-mono text-6xl font-semibold tracking-tighter text-transparent sm:text-8xl lg:text-9xl">{debt?.value ?? "Not published"}</p>
@@ -145,7 +147,6 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
 
       <VideoRibbon country={search.c ?? "united kingdom"} />
       <FeaturedStory />
-      <RestoreBritainVideo />
       <RestoreMerchandise />
       <IndependentWorksCta />
       <FoundingDocuments />

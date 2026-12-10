@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import video from "@/assets/restore-britain-home-video.mp4.asset.json";
-import thumbnail from "@/assets/restore-britain-video-cover.jpg.asset.json";
+import thumbnail from "@/assets/restore-britain-clean-cover.jpg.asset.json";
 
 export function RestoreBritainVideo() {
   const [started, setStarted] = useState(false);
@@ -18,10 +18,10 @@ export function RestoreBritainVideo() {
   }, [started]);
 
   return (
-    <section aria-labelledby="restore-video-title" className="mt-8 border-y border-border py-6">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="restore-video-title" className="text-2xl font-bold">Restore Britain · UKStats.co.uk</h2>
-        <span className="font-mono text-xs text-muted-foreground">Video · 5 minutes</span>
+    <section aria-labelledby="restore-video-title" className="mt-6 border-b border-border pb-6">
+      <div className="mx-auto mb-3 flex max-w-4xl flex-wrap items-center justify-between gap-2">
+        <h2 id="restore-video-title" className="text-lg font-bold sm:text-xl">Restore Britain</h2>
+        <span className="font-mono text-xs text-muted-foreground">Watch · 5 min</span>
       </div>
       <div className="relative mx-auto aspect-video w-full max-w-4xl overflow-hidden rounded-md bg-night">
         {started ? (
@@ -30,9 +30,9 @@ export function RestoreBritainVideo() {
         ) : (
           <>
             <img src={thumbnail.url} alt="Restore Britain and UKStats.co.uk above the white cliffs at sunset" width={1280} height={720} loading="lazy" className="size-full object-contain" />
-            <Button size="lg" onClick={() => setStarted(true)} aria-label="Play Restore Britain video"
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 gap-3 border border-night-fg/30 bg-night text-night-fg shadow-lg hover:bg-night/90 [&_svg]:size-6">
-              <Play aria-hidden="true" />Play video
+            <Button size="icon" onClick={() => setStarted(true)} aria-label="Play Restore Britain video" title="Play video"
+              className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-night-fg/60 bg-night/90 text-night-fg shadow-lg hover:bg-night sm:size-20 [&_svg]:size-7 sm:[&_svg]:size-8">
+              <Play aria-hidden="true" className="ml-1" />
             </Button>
           </>
         )}
