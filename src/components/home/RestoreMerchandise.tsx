@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { ExternalLink, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import cap from "@/assets/restore-britain-vintage-cap.png.asset.json";
+import { ShareOnXButtons } from "@/components/home/ShareOnXButtons";
+import { MERCHANDISE_SHARE } from "@/lib/story-share";
 
 export function RestoreMerchandise() {
   return (
@@ -16,6 +18,7 @@ export function RestoreMerchandise() {
           <p className="mt-2 text-sm text-muted-foreground">Shop caps, clothing, badges and more from the Restore Britain merchandise shop.</p>
           <Button asChild className="mt-4"><a href="https://restorebritainmerchandise.org/" target="_blank" rel="noopener noreferrer">Shop Restore Britain merchandise<ExternalLink aria-hidden="true" /></a></Button>
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">External shop. UKStats earns nothing from these sales and is not responsible for orders, delivery or returns. <Link to="/terms" className="underline">Terms &amp; Conditions</Link></p>
+          <ShareOnXButtons item={MERCHANDISE_SHARE} label="Share the merchandise" className="mt-4" />
         </div>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import type { FeaturedStory } from "./featured-story.data";
+import { RESTORE_BRITAIN_JOIN_URL } from "./brand";
 
 /** The link a shared main story points to: its petition/action when it has one, else the story itself. */
 export const storyShareLink = (s: Pick<FeaturedStory, "url" | "actionUrl">) => s.actionUrl ?? s.url;
@@ -16,3 +17,5 @@ export const storyShareOnX = (s: Parameters<typeof storyShareText>[0]) =>
 /** Share items for the independent works on the home page and inquiry page — title, credit and link only. */
 export const INQUIRY_SHARE = { headline: "The Rape Gang Inquiry", publisher: "Rupert Lowe MP and Restore Britain", url: "https://www.therapeganginquiry.org/", actionUrl: "https://www.therapeganginquiry.org/", actionLabel: "Visit the inquiry" };
 export const BOOK_SHARE = { headline: "The Grooming Gang Cover-Up", publisher: "Tommy Robinson and Peter McLoughlin", url: "https://www.amazon.co.uk/dp/0995584982", actionUrl: "https://www.amazon.co.uk/dp/0995584982", actionLabel: "Get the book on Amazon UK" };
+export const MERCHANDISE_SHARE = { headline: "Restore Britain merchandise", publisher: "Restore Britain", url: "https://restorebritainmerchandise.org/", actionUrl: "https://restorebritainmerchandise.org/", actionLabel: "Visit the merchandise shop" };
+export const JOIN_RESTORE_SHARE = { headline: "Join Restore Britain", publisher: "Restore Britain", url: RESTORE_BRITAIN_JOIN_URL, actionUrl: RESTORE_BRITAIN_JOIN_URL, actionLabel: "Join on their website" };

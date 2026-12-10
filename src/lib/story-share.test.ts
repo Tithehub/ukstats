@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { BOOK_SHARE, INQUIRY_SHARE, storyShareOnX, storyShareText } from "./story-share";
+import { BOOK_SHARE, INQUIRY_SHARE, JOIN_RESTORE_SHARE, MERCHANDISE_SHARE, storyShareOnX, storyShareText } from "./story-share";
 
 const petition = { headline: "Do not extend the BBC licence fee", publisher: "Rupert Lowe MP on X", url: "https://x.com/a/status/1", actionUrl: "https://petition.parliament.uk/petitions/769762", actionLabel: "Sign the petition" };
 const plain = { headline: "A headline", publisher: "A Paper", url: "https://example.org/story" };
 
 describe("main story sharing", () => {
+  it("shares the direct external merchandise shop", () => {
+    expect(new URL(storyShareOnX(MERCHANDISE_SHARE)).searchParams.get("text")).toContain("https://restorebritainmerchandise.org/");
+    expect(storyShareText(MERCHANDISE_SHARE).length).toBeLessThanOrEqual(280);
+  });
+  it("shares Restore Britain's own membership page", () => {
+    expect(new URL(storyShareOnX(JOIN_RESTORE_SHARE)).searchParams.get("text")).toContain("https://www.restorebritain.org.uk/join_us");
+    expect(storyShareText(JOIN_RESTORE_SHARE).length).toBeLessThanOrEqual(280);
+  });
   it("shares the headline, its credit and the petition link", () => {
     const t = storyShareText(petition);
     expect(t).toContain("“Do not extend the BBC licence fee” — Rupert Lowe MP on X");

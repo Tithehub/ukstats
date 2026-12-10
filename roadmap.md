@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Add Share on X and matching copy controls to Restore Britain merchandise and shared membership links.
 - [x] API recovery (5 Dec): backend running again; every UK, country, council, education, map, globe and report feed refreshed and today's missed nightly jobs re-run; Home Office irregular-arrival and work-visa readers updated to the new release wording; Scotland crime moved to data.gov.scot; RBA cash rate now live; outdated FBI placeholder removed; flights skip OpenSky for 15 minutes after a failure.
 - [ ] Still not answering (publisher side): NHS England and GMC pages sit behind a bot challenge (9 cards show "No live feed"); UKHSA has not refreshed its cold-health alerts since 24 Nov; OpenSky does not answer (flights use adsb.lol); The Guardian refuses its headline feed (403); ACLED account has no data access; Google sign-in still needs configuring.
 - [x] API recovery: replaced unsupported social redirects with tested redirect rejection; bounded globe feed waits and added shared weather refresh/outage cooldown; 7 tests passed and homepage requests checked.
