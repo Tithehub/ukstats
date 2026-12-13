@@ -116,6 +116,8 @@ export interface Metric {
   covers?: string | null;
   /** ISO date from which no published figure exists yet. */
   unknownFrom?: string | null;
+  /** ISO time since which the publisher has not answered and the last verified figure is being shown. */
+  heldSince?: string;
   /** Present when the figure is a status on an official published scale. */
   scale?: MetricScale | null;
   /** Published component parts behind the figure, in the publisher's own order. */

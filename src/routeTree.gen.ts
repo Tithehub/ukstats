@@ -68,6 +68,7 @@ import { Route as StatusRouteImport } from './routes/status'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TaxVsWelfareRouteImport } from './routes/tax-vs-welfare'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as V2RouteImport } from './routes/v2'
 import { Route as WidgetRouteImport } from './routes/widget'
 import { Route as WorldCompareRouteImport } from './routes/world-compare'
 import { Route as CountryIndexRouteImport } from './routes/$country.index'
@@ -429,6 +430,11 @@ const TaxVsWelfareRoute = TaxVsWelfareRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const V2Route = V2RouteImport.update({
+  id: '/v2',
+  path: '/v2',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WidgetRoute = WidgetRouteImport.update({
@@ -833,6 +839,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/tax-vs-welfare': typeof TaxVsWelfareRoute
   '/terms': typeof TermsRoute
+  '/v2': typeof V2Route
   '/widget': typeof WidgetRoute
   '/world-compare': typeof WorldCompareRoute
   '/$country/calendar': typeof CountryCalendarRoute
@@ -958,6 +965,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/tax-vs-welfare': typeof TaxVsWelfareRoute
   '/terms': typeof TermsRoute
+  '/v2': typeof V2Route
   '/widget': typeof WidgetRoute
   '/world-compare': typeof WorldCompareRoute
   '/$country/calendar': typeof CountryCalendarRoute
@@ -1087,6 +1095,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/tax-vs-welfare': typeof TaxVsWelfareRoute
   '/terms': typeof TermsRoute
+  '/v2': typeof V2Route
   '/widget': typeof WidgetRoute
   '/world-compare': typeof WorldCompareRoute
   '/$country/calendar': typeof CountryCalendarRoute
@@ -1217,6 +1226,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/tax-vs-welfare'
     | '/terms'
+    | '/v2'
     | '/widget'
     | '/world-compare'
     | '/$country/calendar'
@@ -1342,6 +1352,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/tax-vs-welfare'
     | '/terms'
+    | '/v2'
     | '/widget'
     | '/world-compare'
     | '/$country/calendar'
@@ -1470,6 +1481,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/tax-vs-welfare'
     | '/terms'
+    | '/v2'
     | '/widget'
     | '/world-compare'
     | '/$country/calendar'
@@ -1599,6 +1611,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   TaxVsWelfareRoute: typeof TaxVsWelfareRoute
   TermsRoute: typeof TermsRoute
+  V2Route: typeof V2Route
   WidgetRoute: typeof WidgetRoute
   WorldCompareRoute: typeof WorldCompareRoute
   AnswersQuestionRoute: typeof AnswersQuestionRoute
@@ -2048,6 +2061,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v2': {
+      id: '/v2'
+      path: '/v2'
+      fullPath: '/v2'
+      preLoaderRoute: typeof V2RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/widget': {
@@ -2702,6 +2722,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   TaxVsWelfareRoute: TaxVsWelfareRoute,
   TermsRoute: TermsRoute,
+  V2Route: V2Route,
   WidgetRoute: WidgetRoute,
   WorldCompareRoute: WorldCompareRoute,
   AnswersQuestionRoute: AnswersQuestionRoute,

@@ -1,0 +1,3 @@
+- V2 dashboard proposal lives here and at /v2 (noindex, unlinked) until the owner approves; "/" is untouched — the brief requires approval before the redesign.
+- The V2 menu is src/lib/v2-nav.ts; every entry must be an existing route (src/test/v2-nav.test.ts) — no empty or placeholder sections.
+- V2 tiles reuse the existing figure feed, LiveMetric and price series; a figure with no value renders a "no figure" tile, never a stand-in.

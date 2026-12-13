@@ -5,6 +5,7 @@ import { relatedSeries } from "./uk-stats";
 import { checkVerifiedHealthAlerts } from "./health-alerts";
 import { parseScotCrime, SCOT_CRIME_CSV, SCOT_CRIME_PAGE } from "./scot-crime";
 import { retainUnpublishedCharacteristics } from "./unpublished-characteristics";
+import { retainLastVerified } from "./retain-last-verified";
 
 const UA = { "user-agent": "uk-national-data-register/1.0 (+aggregator)" };
 
@@ -2543,6 +2544,7 @@ export async function refreshUkStatsNow(): Promise<StatsPayload> {
     const d = await collectStats();
     if (d.metrics.length) {
       d.metrics = retainUnpublishedCharacteristics(d.metrics, prior?.metrics ?? []);
+      d.metrics = retainLastVerified(d.metrics, prior?.metrics ?? [], d.fetchedAt);
       lastGood = d;
       payloadCache = { at: Date.now(), data: Promise.resolve(d) };
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -2588,6 +2590,7 @@ export async function loadUkStats(): Promise<StatsPayload> {
         // Keep the last good payload for instant stale-while-revalidate serving.
         if (d.metrics.length) {
           d.metrics = retainUnpublishedCharacteristics(d.metrics, lastGood?.metrics ?? []);
+          d.metrics = retainLastVerified(d.metrics, lastGood?.metrics ?? [], d.fetchedAt);
           lastGood = d;
           persistPayload(d);
         }
