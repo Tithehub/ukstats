@@ -41,7 +41,7 @@ const sevIcon = (s: string) =>
   s === "critical" ? <XCircle className="h-4 w-4 text-overdue" aria-hidden /> : s === "warning" ? <AlertTriangle className="h-4 w-4 text-ageing" aria-hidden /> : <Info className="h-4 w-4 text-electric" aria-hidden />;
 
 function AgentsPage() {
-  const { signedIn, loading } = useAuth();
+  const { signedIn, loading, user } = useAuth();
   const qc = useQueryClient();
   const fetchDash = useServerFn(getAgentDashboard);
   const run = useServerFn(runAgentsNow);
@@ -49,7 +49,7 @@ function AgentsPage() {
   const dismiss = useServerFn(dismissFinding);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const q = useQuery({ queryKey: ["agents"], queryFn: () => fetchDash(), enabled: signedIn });
+  const q = useQuery({ queryKey: ["agents", user?.id], queryFn: () => fetchDash(), enabled: signedIn });
   // Fresh list each London day.
   useEffect(() => {
     const day = () => new Date().toLocaleDateString("en-GB", { timeZone: "Europe/London" });
@@ -61,7 +61,8 @@ function AgentsPage() {
 
   let body: React.ReactNode;
   if (loading || (signedIn && q.isLoading)) body = <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading" />;
-  else if (!signedIn) body = <p>Please <Link to="/auth" className="text-electric-soft underline">sign in</Link> as an admin to see the briefing.</p>;
+  else if (!signedIn) body = <p>Please <Link to="/auth" search={{ next: "/agents" }} className="text-electric-soft underline">sign in</Link> as an admin to see the briefing.</p>;
+  else if (q.isError) body = <p role="alert" className="text-overdue">Administration could not be loaded. Please refresh or sign in again.</p>;
   else if (!q.data?.isAdmin) body = <p className="text-night-muted">This page is for site admins only.</p>;
   else {
     const { runs, findings, drafts } = q.data;
@@ -69,6 +70,10 @@ function AgentsPage() {
     const open = findings.filter((f) => f.status === "open");
     body = (
       <>
+        <nav aria-label="Administration modules" className="mb-6 grid gap-3 sm:grid-cols-2">
+          <a href="/rent/admin" className="rounded-xl border border-night-line bg-night-panel p-4 focus-visible:outline focus-visible:outline-2"><strong>Rented broadcasts</strong><span className="mt-1 block text-sm text-night-muted">Manage channels and entitlements</span></a>
+          <a href="/racing/admin" className="rounded-xl border border-night-line bg-night-panel p-4 focus-visible:outline focus-visible:outline-2"><strong>Racing data administration</strong><span className="mt-1 block text-sm text-night-muted">Provider health and audit records</span></a>
+        </nav>
         <SignupStatsCard />
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -155,8 +160,8 @@ function AgentsPage() {
     <div className="min-h-dvh bg-night text-night-fg">
       <SiteHeader />
       <main className="mx-auto max-w-[900px] px-4 py-10 sm:px-6">
-        <p className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted"><Bot className="h-4 w-4 text-electric" aria-hidden /> Overnight agent team</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Your morning briefing</h1>
+        <p className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted"><Bot className="h-4 w-4 text-electric" aria-hidden /> UKStats administration</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Founder Control Centre</h1>
         <p className="mt-2 text-night-muted">Six agents check every feed, spot publisher revisions, audit figures, inspect the live site and draft explainers each night. They never change a figure — you approve every draft.</p>
         <div className="mt-8">{body}</div>
       </main>
