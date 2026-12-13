@@ -57,3 +57,12 @@
 
 ## Presenter voice
 - [x] Each presenter line is voiced once, saved and replayed to every visitor in the same voice; home-page preview starts silent with a "Tap for sound" button; only the owner's stream and signed-in accounts make new lines. Checked in a browser as a visitor and as a temporary test account.
+- [x] Home-page preview keeps the current (Orbit) broadcast on every screen shape; the old upright layout was tried on tall windows and withdrawn at the owner's request (13 Dec)
+- [x] Home-page controls: menu, sound that says when a line has no voice, full screen, keep screen awake
+- [ ] Upright (phone) version in the current design — needs a new layout and the owner's approval before it is built
+
+## Shared presenter voice (brief uploaded 2026-12-13)
+- [x] Voice ledger, one voicing path with spend reserved before each line, daily/monthly limits, pause switch and figures on the Agents page; only the private stream link and administrators can have a line made
+- [x] Job that voices lines ahead of air time (/api/public/voice-tick) — built, NOT scheduled
+- [ ] Switch on voicing ahead (5-minute schedule, 288 runs a day; limits 40 first day / 8 a day / 150 a month) — waits on the owner's approval of the costs
+- [ ] One real voiced line through the new path has not been tested yet (costs about 0.02 credits) — do with the owner's approval

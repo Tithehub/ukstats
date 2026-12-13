@@ -2,15 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize, Minimize } from "lucide-react";
 import { V2Menu } from "@/components/v2/V2Menu";
 import { V2Sound } from "@/components/v2/V2Sound";
-import type { LayoutPref } from "@/lib/v2-layout";
 
 const round = "inline-flex size-10 items-center justify-center rounded-full border border-night-line/70 bg-night/70 text-night-fg backdrop-blur-md focus-visible:outline-2 focus-visible:outline-electric";
 const opt = "min-h-11 rounded-lg border px-3 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-electric";
-const PREFS: { id: LayoutPref; label: string }[] = [{ id: "auto", label: "Automatic" }, { id: "landscape", label: "Landscape" }, { id: "portrait", label: "Portrait" }];
 type Lock = { release(): Promise<void> };
 
-/** Home-page-only controls over the broadcast: menu, sound, full screen, and (inside the menu) layout and keep-awake. They fade back while nobody is using them and return on any touch, pointer movement, key or focus. Never rendered on broadcast addresses. */
-export function V2Controls({ pref, onPref }: { pref: LayoutPref; onPref: (p: LayoutPref) => void }) {
+/** Home-page-only controls over the broadcast: menu, sound, full screen, and (inside the menu) keep-awake. They fade back while nobody is using them and return on any touch, pointer movement, key or focus. Never rendered on broadcast addresses. */
+export function V2Controls() {
   const [idle, setIdle] = useState(false);
   const [canFs, setCanFs] = useState(false);
   const [fs, setFs] = useState(false);
@@ -56,11 +54,7 @@ export function V2Controls({ pref, onPref }: { pref: LayoutPref; onPref: (p: Lay
   const viewing = (
     <section aria-label="Viewing" className="mb-2 border-b border-night-line/50 px-2 pb-3">
       <h3 className="py-2 font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-night-fg">Viewing</h3>
-      <div role="group" aria-label="Broadcast layout" className="grid grid-cols-3 gap-1.5">
-        {PREFS.map((p) => <button key={p.id} type="button" aria-pressed={pref === p.id} onClick={() => onPref(p.id)} className={`${opt} ${pref === p.id ? on : off}`}>{p.label}</button>)}
-      </div>
-      <p className="mt-1.5 text-[12px] text-night-muted">Automatic picks the layout that fits this screen.</p>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {canFs ? <button type="button" onClick={toggleFs} className={`${opt} ${off}`}>{fs ? "Exit full screen" : "Full screen"}</button> : null}
         {canWake ? <button type="button" aria-pressed={awake} onClick={() => setAwake((a) => !a)} className={`${opt} ${awake ? on : off}`}>Keep screen awake</button> : null}
       </div>
@@ -68,7 +62,7 @@ export function V2Controls({ pref, onPref }: { pref: LayoutPref; onPref: (p: Lay
   );
   return (
     <div data-v2-controls className={`fixed left-1/2 top-[max(0.375rem,env(safe-area-inset-top))] z-40 flex -translate-x-1/2 items-center gap-1.5 transition-opacity duration-500 focus-within:opacity-100 hover:opacity-100 motion-reduce:transition-none ${idle ? "opacity-30" : "opacity-90"}`}>
-      <V2Menu className={round}>{viewing}</V2Menu>
+      <V2Menu className={round}>{canFs || canWake ? viewing : null}</V2Menu>
       <V2Sound />
       {canFs ? <button type="button" onClick={toggleFs} aria-label={fs ? "Exit full screen" : "Full screen"} className={round}>{fs ? <Minimize aria-hidden="true" className="size-5" /> : <Maximize aria-hidden="true" className="size-5" />}</button> : null}
     </div>
