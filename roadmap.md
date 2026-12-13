@@ -79,3 +79,7 @@
 - [ ] Search and personal features (saved statistics, favourite countries, natural-language search) — audited only, no change this sprint
 - [ ] Turning a phone between upright and wide restarts the presenter's current line (running order and clock carry on) — needs a change inside the approved broadcast
 - [ ] Real-device checks (phone, tablet, smart TV, console browser) — only emulated sizes were tested
+
+## Control centre (plan: .lovable/plan/ukstats-v2-interactive-control-centre-2026-12-13.md)
+- [x] Home-page menu rebuilt as a control centre over the broadcast: search, viewing controls with Now/Next and volume, six categories, crawlable link list, header Live link, use measured; checked at six emulated sizes, with scripts off and on the broadcast addresses. Waiting for the owner's review before publishing.
+- [ ] Not built (nothing exists to link): saved statistics, favourite countries, alerts page, predictions, news page by subject, methodology page; jump-to-section preview needs approval to change the broadcast.

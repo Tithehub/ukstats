@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.control_centre_opened": {
+      "event_schema_version": 1,
+      "description": "The home-page control centre was opened over the broadcast.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "project.nav_category_selected": {
+      "event_schema_version": 1,
+      "description": "A category tile was chosen in the control centre.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "type": "object"
+      }
+    },
+    "project.nav_destination_selected": {
+      "event_schema_version": 1,
+      "description": "A page was chosen from the control centre, from a category list or a search result.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "commercial": {
+            "type": "boolean"
+          },
+          "group": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "menu",
+              "search"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "via",
+          "group",
+          "commercial"
+        ],
+        "type": "object"
+      }
+    },
+    "project.nav_search_used": {
+      "event_schema_version": 1,
+      "description": "A visitor typed a search in the control centre (once per opening; the words are not recorded).",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "project.return_to_live": {
+      "event_schema_version": 1,
+      "description": "The header's Live link was used to return to the broadcast from another page.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

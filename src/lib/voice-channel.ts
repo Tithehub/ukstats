@@ -48,7 +48,7 @@ export const currentTurn = (): number => turn;
 /** Call from the visitor's tap: browsers only let a page play sound after one, and Safari ties that permission to the player that was started in the tap. Plays a moment of silence on the one shared player. */
 export function primeVoice(): void {
   if (typeof window === "undefined") return;
-  player ??= make();
+  if (!player) { player = make(); player.volume = volume; }
   if (ctx?.state === "suspended") void ctx.resume().catch(() => {});
   if (note === "blocked") setVoiceNote("idle");
   if (active) return;
@@ -71,7 +71,7 @@ export function stopVoice(): void {
 /** Play a clip for turn `t`. Resolves false (and plays nothing) if the turn has passed. */
 export async function playVoice(t: number, src: string, onDone: () => void): Promise<boolean> {
   if (t !== turn) { overlaps++; return false; }
-  player ??= make();
+  if (!player) { player = make(); player.volume = volume; }
   const p = player;
   stopVoice();
   if (ctx?.state === "suspended") { try { await ctx.resume(); } catch { /* ignore */ } }

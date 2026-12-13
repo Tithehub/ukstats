@@ -75,7 +75,7 @@ export function V2Menu({ className, children }: { className: string; children?: 
 
   const shape = side === "bottom"
     ? "inset-x-0 bottom-0 max-h-[86dvh] rounded-t-2xl border-t pb-[max(0.75rem,env(safe-area-inset-bottom))] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom"
-    : "inset-y-0 right-0 w-[24rem] max-w-[88vw] border-l pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right min-[1800px]:w-[34rem]";
+    : "inset-y-0 right-0 w-[24rem] max-w-[88vw] border-l pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right min-[1800px]:w-[34rem] min-[2800px]:[zoom:1.6]";
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpen}>

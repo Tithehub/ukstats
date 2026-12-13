@@ -20,7 +20,9 @@ export const SITE_LINKS_ID = "site-links";
 export function SiteLinks() {
   return (
     <>
-      <nav id={SITE_LINKS_ID} aria-label="Site" hidden>
+      {/* Closed like any menu; a plain rule rather than the hidden attribute, so the no-script rule below can open it. */}
+      <style dangerouslySetInnerHTML={{ __html: `#${SITE_LINKS_ID}{display:none}` }} />
+      <nav id={SITE_LINKS_ID} aria-label="Site">
         <h2>UKStats — every section</h2>
         {V2_NAV.map((g) => (
           <section key={g.id}>
@@ -29,7 +31,7 @@ export function SiteLinks() {
           </section>
         ))}
       </nav>
-      <noscript dangerouslySetInnerHTML={{ __html: `<style>#${SITE_LINKS_ID}{display:block!important;position:fixed;inset:auto 0 0 0;z-index:60;max-height:55vh;overflow:auto;padding:12px 16px;background:#051D3F;color:#fff;font:14px/1.5 system-ui,sans-serif}#${SITE_LINKS_ID} a{color:#fff;display:inline-block;padding:6px 0}#${SITE_LINKS_ID} ul{list-style:none;margin:0 0 8px;padding:0;columns:14rem}#${SITE_LINKS_ID} h2,#${SITE_LINKS_ID} h3{margin:8px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}</style>` }} />
+      <noscript dangerouslySetInnerHTML={{ __html: `<style>#${SITE_LINKS_ID}{display:block;position:fixed;inset:auto 0 0 0;z-index:60;max-height:55vh;overflow:auto;padding:12px 16px;background:#051D3F;color:#fff;font:14px/1.5 system-ui,sans-serif}#${SITE_LINKS_ID} a{color:#fff;display:inline-block;padding:6px 0}#${SITE_LINKS_ID} ul{list-style:none;margin:0 0 8px;padding:0;columns:14rem}#${SITE_LINKS_ID} h2,#${SITE_LINKS_ID} h3{margin:8px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}</style>` }} />
     </>
   );
 }

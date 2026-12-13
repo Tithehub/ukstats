@@ -163,6 +163,13 @@ export function SiteHeader({ status }: { status?: ReactNode }) {
       <div className="mx-auto flex max-w-[1280px] items-center gap-3 2xl:max-w-[1536px] px-4 py-2.5 sm:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-6 overflow-hidden">
           <Wordmark />
+          {/* Back to the broadcast from anywhere on the UK site. */}
+          {currentBrand() === "uk" ? (
+            <Link to="/" onClick={() => window.__lovableEvents?.track?.("project.return_to_live", { from: pathname })} aria-label="Return to the live broadcast"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 font-mono text-[12px] font-semibold uppercase tracking-wide text-night-fg hover:bg-night-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric">
+              <span aria-hidden="true" className="size-2 rounded-full bg-red-500" />Live
+            </Link>
+          ) : null}
           <nav aria-label="Primary" className="hidden items-center gap-1 font-mono text-[12px] xl:flex">
             {PRIMARY.map((n) => (
               <Link
