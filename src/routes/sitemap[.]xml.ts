@@ -20,6 +20,7 @@ interface SitemapEntry {
 // /p/$slug pages are private, time-limited links.
 const entries: SitemapEntry[] = [
   { path: "/", changefreq: "hourly", priority: "1.0" },
+  { path: "/home", changefreq: "hourly", priority: "0.9" },
   { path: "/register", changefreq: "hourly", priority: "0.9" },
   { path: "/daily", changefreq: "daily", priority: "0.9" },
   { path: "/maps", changefreq: "daily", priority: "0.8" },

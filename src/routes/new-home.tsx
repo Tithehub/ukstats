@@ -6,7 +6,7 @@ export const Route = createFileRoute("/new-home")({
     c: typeof s["c"] === "string" ? s["c"].slice(0, 80) : undefined,
     ind: WORLD_INDICATORS.some((i) => i.slug === s["ind"]) ? String(s["ind"]) : undefined,
   }),
-  beforeLoad: ({ search, location }) => { throw redirect({ to: "/", search, hash: location.hash, statusCode: 301 }); },
+  beforeLoad: ({ search, location }) => { throw redirect({ to: "/home", search, hash: location.hash, statusCode: 301 }); },
   head: () => ({
     meta: [
       { title: "UKStats — official statistics homepage" },
@@ -16,6 +16,6 @@ export const Route = createFileRoute("/new-home")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://ukstats.co.uk/" }],
+    links: [{ rel: "canonical", href: "https://ukstats.co.uk/home" }],
   }),
 });

@@ -4,6 +4,7 @@ import { canShowFollowX, FOLLOW_X_DELAY_MS } from "./follow-x-policy";
 describe("follow-on-X popup rules", () => {
   it("waits 1.5 seconds", () => expect(FOLLOW_X_DELAY_MS).toBe(1500));
   it("allows ordinary pages", () => expect(canShowFollowX("/games", "", null)).toBe(true));
+  it("stays off the broadcast home page and broadcast addresses", () => { for (const path of ["/", "/globe/broadcast", "/s/acme/broadcast"]) expect(canShowFollowX(path, "", null)).toBe(false); });
   it("never shows after Follow was clicked", () => expect(canShowFollowX("/games", "", "true")).toBe(false));
   it("excludes advertise", () => expect(canShowFollowX("/advertise", "", null)).toBe(false));
   it("excludes sign-in pages", () => {

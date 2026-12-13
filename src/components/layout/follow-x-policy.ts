@@ -5,7 +5,8 @@ export function canShowFollowX(pathname: string, search: string, followed: strin
   if (followed === "true") return false;
   const segments = pathname.toLowerCase().split("/").filter(Boolean);
   // Full-screen broadcast pages are captured for television and streaming: nothing may sit on top of them.
-  if (segments.includes("broadcast") || pathname.replace(/\/$/, "") === "/v2") return false;
+  // The home page is the broadcast itself, so the same rule applies there.
+  if (segments.includes("broadcast") || segments.length === 0) return false;
   if (segments.some((part) => ["advertise", "auth", "signin", "sign-in", "login", "signup", "sign-up", "checkout"].includes(part))) return false;
   // These pages contain the site's checkout forms, not just payment-return links.
   if (["/reports", "/rent/dashboard", "/sponsor-dashboard"].includes(pathname.replace(/\/$/, ""))) return false;

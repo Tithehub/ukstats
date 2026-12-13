@@ -1,52 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { BroadcastView, statsQuery } from "@/components/stream/BroadcastView";
-import { worldQuery } from "@/lib/world.functions";
-import { unrestQuery } from "@/lib/unrest.functions";
-import { useLayoutEffect, useState } from "react";
-import { chooseLayout } from "@/lib/v2-layout";
-import { V2Controls } from "@/components/v2/V2Controls";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-const TITLE = "UKStats — broadcast-first home page (preview)";
-const DESC = "Preview of the proposed UKStats home page: the existing live broadcast with a menu to every page. Not the live home page.";
-
-/** Proposed home page: the unchanged broadcast (same loader and renderer as /globe/broadcast) plus a menu kept outside it. */
+/** The approved preview became the home page; the old preview address forwards there. */
 export const Route = createFileRoute("/v2")({
-  loader: ({ context }) => Promise.all([
-    context.queryClient.ensureQueryData(worldQuery()),
-    context.queryClient.ensureQueryData(unrestQuery()),
-    context.queryClient.ensureQueryData(statsQuery).catch(() => null),
-  ]),
+  beforeLoad: () => { throw redirect({ to: "/", search: {}, statusCode: 301 }); },
   head: () => ({
     meta: [
-      { title: TITLE }, { name: "description", content: DESC }, { name: "robots", content: "noindex, nofollow" }, { name: "theme-color", content: "#051D3F" },
-      { property: "og:title", content: TITLE }, { property: "og:description", content: DESC }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+      { title: "UKStats — live broadcast home page" },
+      { name: "description", content: "The UKStats live broadcast preview is now the home page at the main address." },
+      { property: "og:title", content: "UKStats — live broadcast home page" },
+      { property: "og:description", content: "The UKStats live broadcast preview is now the home page at the main address." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
     ],
+    links: [{ rel: "canonical", href: "https://ukstats.co.uk/" }],
   }),
-  component: V2Preview,
 });
-
-/** Wrapper only: the current (Orbit) design on every screen — the landscape frame on wide windows, its upright arrangement on tall ones — shown whole at the largest size the window allows, with the page in the broadcast's navy. The older upright layout is never used here. */
-function V2Preview() {
-  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
-  // A layout effect, so the choice is applied at once: as an ordinary effect during page start-up it was treated as low priority and the broadcast's own clock kept pushing it back.
-  useLayoutEffect(() => {
-    // Follow the window itself (resize, rotation, split screen, folding, address bar), not the device name.
-    const fit = () => setBox((b) => (b && b.w === innerWidth && b.h === innerHeight ? b : { w: innerWidth, h: innerHeight }));
-    fit();
-    addEventListener("resize", fit); addEventListener("orientationchange", fit); window.visualViewport?.addEventListener("resize", fit);
-    // No white around or behind the frame: page and overscroll take the broadcast's own colour while this page is open.
-    const html = document.documentElement.style, body = document.body.style;
-    const was = { hb: html.backgroundColor, ho: html.overscrollBehavior, bb: body.backgroundColor };
-    html.backgroundColor = "var(--night)"; html.overscrollBehavior = "none"; body.backgroundColor = "var(--night)";
-    return () => {
-      removeEventListener("resize", fit); removeEventListener("orientationchange", fit); window.visualViewport?.removeEventListener("resize", fit);
-      html.backgroundColor = was.hb; html.overscrollBehavior = was.ho; body.backgroundColor = was.bb;
-    };
-  }, []);
-  return (
-    <>
-      <BroadcastView layout={box ? chooseLayout(box.w, box.h) : "landscape"} variant="orbit" />
-      <V2Controls />
-    </>
-  );
-}

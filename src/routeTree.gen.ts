@@ -37,6 +37,7 @@ import { Route as GoldRouteImport } from './routes/gold'
 import { Route as GovernmentsRouteImport } from './routes/governments'
 import { Route as GroomingGangsInquiryRouteImport } from './routes/grooming-gangs-inquiry'
 import { Route as HappiestPlacesRouteImport } from './routes/happiest-places'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as MoveCompareRouteImport } from './routes/move-compare'
 import { Route as MyPagesRouteImport } from './routes/my-pages'
@@ -277,6 +278,11 @@ const GroomingGangsInquiryRoute = GroomingGangsInquiryRouteImport.update({
 const HappiestPlacesRoute = HappiestPlacesRouteImport.update({
   id: '/happiest-places',
   path: '/happiest-places',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapsRoute = MapsRouteImport.update({
@@ -820,6 +826,7 @@ export interface FileRoutesByFullPath {
   '/governments': typeof GovernmentsRoute
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
+  '/home': typeof HomeRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -950,6 +957,7 @@ export interface FileRoutesByTo {
   '/governments': typeof GovernmentsRoute
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
+  '/home': typeof HomeRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -1080,6 +1088,7 @@ export interface FileRoutesById {
   '/governments': typeof GovernmentsRoute
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
+  '/home': typeof HomeRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -1213,6 +1222,7 @@ export interface FileRouteTypes {
     | '/governments'
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
+    | '/home'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1343,6 +1353,7 @@ export interface FileRouteTypes {
     | '/governments'
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
+    | '/home'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1472,6 +1483,7 @@ export interface FileRouteTypes {
     | '/governments'
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
+    | '/home'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1604,6 +1616,7 @@ export interface RootRouteChildren {
   GovernmentsRoute: typeof GovernmentsRoute
   GroomingGangsInquiryRoute: typeof GroomingGangsInquiryRoute
   HappiestPlacesRoute: typeof HappiestPlacesRoute
+  HomeRoute: typeof HomeRoute
   MapsRoute: typeof MapsRoute
   MoveCompareRoute: typeof MoveCompareRoute
   MyPagesRoute: typeof MyPagesRoute
@@ -1868,6 +1881,13 @@ declare module '@tanstack/react-router' {
       path: '/happiest-places'
       fullPath: '/happiest-places'
       preLoaderRoute: typeof HappiestPlacesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maps': {
@@ -2733,6 +2753,7 @@ const rootRouteChildren: RootRouteChildren = {
   GovernmentsRoute: GovernmentsRoute,
   GroomingGangsInquiryRoute: GroomingGangsInquiryRoute,
   HappiestPlacesRoute: HappiestPlacesRoute,
+  HomeRoute: HomeRoute,
   MapsRoute: MapsRoute,
   MoveCompareRoute: MoveCompareRoute,
   MyPagesRoute: MyPagesRoute,

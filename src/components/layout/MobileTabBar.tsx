@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { currentBrand } from "@/lib/brand-host";
 import { Globe2, Home, Radio, Table2, BarChart3 as Search } from "lucide-react";
 
 const TABS = [
@@ -12,7 +13,7 @@ const TABS = [
 /** Phone-only bottom bar; hidden on full-screen surfaces (broadcast, studio, embeds, globe). */
 export function MobileTabBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  if (/^\/(v2$|globe|embed|widget|s\/|p\/|\w+\/embed)/.test(path) || path.includes("/broadcast") || path.includes("/embed/")) return null;
+  if ((path === "/" && currentBrand() === "uk") || /^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(path) || path.includes("/broadcast") || path.includes("/embed/")) return null;
   return (
     <>
       <div className="h-16 md:hidden" aria-hidden="true" />

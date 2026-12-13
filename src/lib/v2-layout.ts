@@ -9,6 +9,7 @@ export function fitFrame(w: number, h: number, layout: FrameLayout): { width: nu
   return { width, height, cover: w > 0 && h > 0 ? (width * height) / (w * h) : 0 };
 }
 
-/** Upright frame only for clearly tall windows (phones and tablets held upright, tall split-screen halves); a roughly square window keeps the landscape broadcast, which reads better there. */
+/** Upright frame for phones only: a clearly tall window narrower than a tablet. Tablets (even held upright), laptops, monitors and televisions keep the landscape broadcast — the owner wants the upright version on mobile only. */
 export const TALL_RATIO = 1.2;
-export const chooseLayout = (w: number, h: number): FrameLayout => (h > w * TALL_RATIO ? "portrait" : "landscape");
+export const PHONE_MAX_WIDTH = 768;
+export const chooseLayout = (w: number, h: number): FrameLayout => (w < PHONE_MAX_WIDTH && h > w * TALL_RATIO ? "portrait" : "landscape");

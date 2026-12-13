@@ -16,7 +16,7 @@ const reg = (label: string, category: Category): V2NavItem => ({ label, to: "/re
 
 export const V2_NAV: V2NavGroup[] = [
   { id: "overview", name: "Overview", items: [
-    { label: "UK statistics home", to: "/" },
+    { label: "Statistics dashboard", to: "/home" },
     { label: "All UK statistics", to: "/register" },
     { label: "Latest releases & calendar", to: "/calendar" },
     { label: "Daily statement", to: "/daily" },

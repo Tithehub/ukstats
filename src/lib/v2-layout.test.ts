@@ -4,13 +4,13 @@ import { chooseLayout, fitFrame } from "./v2-layout";
 const MATRIX: [number, number, "landscape" | "portrait"][] = [
   [320, 568, "portrait"], [360, 800, "portrait"], [375, 667, "portrait"], [390, 844, "portrait"], [393, 852, "portrait"], [414, 896, "portrait"], [430, 932, "portrait"], [480, 854, "portrait"],
   [667, 375, "landscape"], [844, 390, "landscape"], [932, 430, "landscape"],
-  [768, 1024, "portrait"], [820, 1180, "portrait"], [1024, 1366, "portrait"],
+  [768, 1024, "landscape"], [820, 1180, "landscape"], [1024, 1366, "landscape"], // tablets held upright stay wide: upright is for phones only
   [1024, 768, "landscape"], [1180, 820, "landscape"], [1366, 1024, "landscape"],
   [1280, 720, "landscape"], [1366, 768, "landscape"], [1440, 900, "landscape"], [1920, 1080, "landscape"], [2560, 1440, "landscape"], [3840, 2160, "landscape"], [7680, 4320, "landscape"],
   [2560, 1080, "landscape"], [3440, 1440, "landscape"], [5120, 1440, "landscape"],
-  [1080, 1920, "portrait"], [2160, 3840, "portrait"],
+  [1080, 1920, "landscape"], [2160, 3840, "landscape"], // upright monitors and signage are not phones
   // Split screen and folding: the window decides, not the device.
-  [507, 1024, "portrait"], [1768, 2208, "portrait"], [2208, 1768, "landscape"],
+  [507, 1024, "portrait"], [767, 1024, "portrait"], [1768, 2208, "landscape"], [2208, 1768, "landscape"],
 ];
 
 describe("home page picks the frame from the window", () => {
