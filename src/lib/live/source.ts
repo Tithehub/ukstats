@@ -70,22 +70,20 @@ export function fmtMeasured(at: string | null | undefined, today?: string, secon
   return today && londonDay(d) === today ? t : `${DATE.format(d)}, ${t}`;
 }
 
-/** A module on the /live hub. Only `open` modules have a page; the rest show no figures. */
+/** A module on the /live hub: Energy has its own live dashboard, `section` modules are built from published register figures, and `to` modules open an existing page. */
 export interface LiveModule {
   id: string;
   name: string;
   summary: string;
-  open: boolean;
-  to?: "/live/energy";
+  /** Minute-by-minute readings (Energy) rather than dated publications. */
+  realtime?: boolean;
+  section?: string;
+  to?: "/live/energy" | "/countries" | "/world";
 }
 
 export const LIVE_MODULES: LiveModule[] = [
-  { id: "energy", name: "Energy", summary: "Great Britain's electricity: demand, generation by source, grid frequency, imports and carbon intensity.", open: true, to: "/live/energy" },
-  { id: "economy", name: "Economy", summary: "Coming soon.", open: false },
-  { id: "weather", name: "Weather", summary: "Coming soon.", open: false },
-  { id: "transport", name: "Transport", summary: "Coming soon.", open: false },
-  { id: "population", name: "Population", summary: "Coming soon.", open: false },
-  { id: "environment", name: "Environment", summary: "Coming soon.", open: false },
-  { id: "markets", name: "Markets", summary: "Coming soon.", open: false },
-  { id: "housing", name: "Housing", summary: "Coming soon.", open: false },
+  { id: "energy", name: "Energy", summary: "Great Britain's electricity: demand, generation by source, grid frequency, imports and carbon intensity.", realtime: true, to: "/live/energy" },
+  ...["economy", "population", "property", "weather", "transport", "employment", "healthcare", "environment", "government"].map((id) => ({ id, name: id[0]!.toUpperCase() + id.slice(1), summary: "", section: id })),
+  { id: "europe", name: "Europe", summary: "Official figures for over 30 European countries from Eurostat and national publishers, each with its source and date.", to: "/countries" },
+  { id: "world", name: "World", summary: "World Bank rankings for every country: economy, population, jobs, health and energy, by year.", to: "/world" },
 ];

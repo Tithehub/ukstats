@@ -49,11 +49,8 @@
 - [x] Final independence update: video thumbnail without UKStats branding, parody game promotion and inquiry/book cards moved to the dedication page, About page and footer line published
 - [ ] Merchandise section of the terms (v1.1) — flagged for the owner to review; unchanged until approved
 
-## UKStats V2 — broadcast-first home page (owner's instruction 2026-12-13; dashboard redesign cancelled)
-- [x] Keep the last verified figure when a publisher fails to answer; 5 tests pass
-- [x] /v2 preview: the unchanged broadcast plus a discreet menu to every page; sponsors stay where they are in the broadcast, sponsor pages linked from the menu
-- [ ] Owner approval of the preview — waits on the owner; "/" unchanged until then
-- [ ] After approval: broadcast becomes "/", previous home page moves to a secondary route with its search listing preserved
+## UKStats V2 — broadcast-first home page (published 13 Dec 2026)
+- [x] Broadcast is the home page with the menu; previous home page at /home; upright version on phones only; live site checked at phone, tablet and desktop sizes (emulated)
 
 ## Presenter voice
 - [x] Each presenter line is voiced once, saved and replayed to every visitor in the same voice; home-page preview starts silent with a "Tap for sound" button; only the owner's stream and signed-in accounts make new lines. Checked in a browser as a visitor and as a temporary test account.
@@ -66,3 +63,19 @@
 - [x] Job that voices lines ahead of air time (/api/public/voice-tick) — built, NOT scheduled
 - [ ] Switch on voicing ahead (5-minute schedule, 288 runs a day; limits 40 first day / 8 a day / 150 a month) — waits on the owner's approval of the costs
 - [ ] One real voiced line through the new path has not been tested yet (costs about 0.02 credits) — do with the owner's approval
+- [ ] Saved clips are uncompressed (about 0.4 MB a line; a full cycle would be roughly 350 MB) — compress before the first full fill
+
+## Post-publication sprint (brief uploaded 13 Dec 2026; full report in Files: ukstats-v2-sprint-report.md)
+- [x] Home page fitted to the window from the first moment (no oversized flash); Automatic / Wide / Upright choice in the menu and ?view= for signage; 20 screen sizes and rotation checked in an emulated browser
+- [x] Privacy policy (/privacy) and Contact (/contact, messages listed on Agents); branded share picture on the home page; sponsors removed from the dedication page and the parody game; sitemap 3,729 addresses
+- [x] Energy LIVE segment for the main broadcast, preview only (?segment=energy, silent); not in the running order
+- [x] LIVE sections Economy, Population, Property, Weather, Transport, Employment, Healthcare, Environment, Government from existing figures; Europe and World open the existing pages
+- [x] Ticker names travel advice, police notices and news; "Breaking news" only while a news headline is under two hours old; repeated headlines carried once
+- [ ] Owner decisions: who legally operates UKStats and a contact email (privacy/contact pages name neither); switch on voicing ahead; put the Energy segment into the hour (proposed 6 minutes); publish this sprint
+- [ ] Energy segment: mix, interconnectors, price history and Europe scenes; admin switch for its schedule; voiced lines from a half-hourly snapshot
+- [ ] LIVE sections: history charts and geographic comparisons inside each section; dedicated Europe and World sections; broadcast scenes and widgets per section
+- [ ] News page organised by subject and geography (today headlines live only on the globe panels and ticker); Government announcements and official release notices as their own feeds
+- [ ] Page-specific share pictures for pages that still have none (about, live sections use the branded card; most figure pages already have their own)
+- [ ] Search and personal features (saved statistics, favourite countries, natural-language search) — audited only, no change this sprint
+- [ ] Turning a phone between upright and wide restarts the presenter's current line (running order and clock carry on) — needs a change inside the approved broadcast
+- [ ] Real-device checks (phone, tablet, smart TV, console browser) — only emulated sizes were tested

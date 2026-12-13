@@ -185,7 +185,7 @@ export function OrbitLowerThird({ tag }: { tag: string }) {
 }
 
 /** Bottom bar: BREAKING NEWS tab, non-stop ticker of real items (official ones red), London clock. */
-export function OrbitTicker({ items, clock, label = "Breaking news", plain = false }: { items: { text: string; official: boolean }[]; clock: string; label?: string; /** Keep the text as written (units such as MWh), instead of capitals. */ plain?: boolean }) {
+export function OrbitTicker({ items, clock, label = "Breaking news", plain = false }: { items: { text: string; official: boolean; /** Kind of official item, shown on its chip. */ tag?: string }[]; clock: string; label?: string; /** Keep the text as written (units such as MWh), instead of capitals. */ plain?: boolean }) {
   const list = items.length ? items : [{ text: "Official UK statistics with sources and dates · ukstats.co.uk", official: false }];
   const secs = Math.max(40, list.reduce((n, x) => n + x.text.length, 0) / 9);
   return <div className="flex h-full items-stretch border-t border-night-line bg-night/95">
@@ -193,7 +193,7 @@ export function OrbitTicker({ items, clock, label = "Breaking news", plain = fal
     <div className="relative min-w-0 flex-1 overflow-hidden">
       <div className="absolute inset-y-0 flex w-max items-center whitespace-nowrap motion-safe:animate-[orbit-marquee_linear_infinite]" style={{ animationDuration: `${secs}s` }}>
         {[0, 1].map((k) => <span key={k} className="flex items-center">{list.map((x, i) => <span key={i} className={`flex items-center px-6 text-[24px] font-bold ${plain ? "" : "uppercase"}`}>
-          {x.official && <span className="mr-3 rounded bg-destructive px-2 font-mono text-[14px] text-destructive-foreground">Official</span>}{x.text}<span className="ml-12 text-stream-yellow" aria-hidden>|</span></span>)}</span>)}
+          {x.official && <span className="mr-3 rounded bg-destructive px-2 font-mono text-[14px] text-destructive-foreground">{x.tag ?? "Official"}</span>}{x.text}<span className="ml-12 text-stream-yellow" aria-hidden>|</span></span>)}</span>)}
       </div>
     </div>
     <span className="flex shrink-0 items-center bg-destructive px-6 font-mono text-[32px] font-black tabular-nums text-destructive-foreground">{clock}<span className="motion-safe:animate-pulse">&nbsp;</span></span>

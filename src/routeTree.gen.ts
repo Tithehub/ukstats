@@ -97,6 +97,7 @@ import { Route as GlobeBroadcastRouteImport } from './routes/globe_.broadcast'
 import { Route as GlobeStudioRouteImport } from './routes/globe_.studio'
 import { Route as HistoryMetricIdRouteImport } from './routes/history.$metricId'
 import { Route as LiveIndexRouteImport } from './routes/live.index'
+import { Route as LiveSectionRouteImport } from './routes/live.$section'
 import { Route as LiveEnergyRouteImport } from './routes/live.energy'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as RacingIndexRouteImport } from './routes/racing.index'
@@ -583,6 +584,11 @@ const LiveIndexRoute = LiveIndexRouteImport.update({
   path: '/live/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveSectionRoute = LiveSectionRouteImport.update({
+  id: '/live/$section',
+  path: '/live/$section',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LiveEnergyRoute = LiveEnergyRouteImport.update({
   id: '/live/energy',
   path: '/live/energy',
@@ -893,6 +899,7 @@ export interface FileRoutesByFullPath {
   '/globe/broadcast': typeof GlobeBroadcastRoute
   '/globe/studio': typeof GlobeStudioRoute
   '/history/$metricId': typeof HistoryMetricIdRoute
+  '/live/$section': typeof LiveSectionRoute
   '/live/energy': typeof LiveEnergyRoute
   '/p/$slug': typeof PSlugRoute
   '/racing/admin': typeof RacingAdminRoute
@@ -1024,6 +1031,7 @@ export interface FileRoutesByTo {
   '/globe/broadcast': typeof GlobeBroadcastRoute
   '/globe/studio': typeof GlobeStudioRoute
   '/history/$metricId': typeof HistoryMetricIdRoute
+  '/live/$section': typeof LiveSectionRoute
   '/live/energy': typeof LiveEnergyRoute
   '/p/$slug': typeof PSlugRoute
   '/racing/admin': typeof RacingAdminRoute
@@ -1159,6 +1167,7 @@ export interface FileRoutesById {
   '/globe_/broadcast': typeof GlobeBroadcastRoute
   '/globe_/studio': typeof GlobeStudioRoute
   '/history/$metricId': typeof HistoryMetricIdRoute
+  '/live/$section': typeof LiveSectionRoute
   '/live/energy': typeof LiveEnergyRoute
   '/p/$slug': typeof PSlugRoute
   '/racing/admin': typeof RacingAdminRoute
@@ -1295,6 +1304,7 @@ export interface FileRouteTypes {
     | '/globe/broadcast'
     | '/globe/studio'
     | '/history/$metricId'
+    | '/live/$section'
     | '/live/energy'
     | '/p/$slug'
     | '/racing/admin'
@@ -1426,6 +1436,7 @@ export interface FileRouteTypes {
     | '/globe/broadcast'
     | '/globe/studio'
     | '/history/$metricId'
+    | '/live/$section'
     | '/live/energy'
     | '/p/$slug'
     | '/racing/admin'
@@ -1560,6 +1571,7 @@ export interface FileRouteTypes {
     | '/globe_/broadcast'
     | '/globe_/studio'
     | '/history/$metricId'
+    | '/live/$section'
     | '/live/energy'
     | '/p/$slug'
     | '/racing/admin'
@@ -1690,6 +1702,7 @@ export interface RootRouteChildren {
   GlobeBroadcastRoute: typeof GlobeBroadcastRoute
   GlobeStudioRoute: typeof GlobeStudioRoute
   HistoryMetricIdRoute: typeof HistoryMetricIdRoute
+  LiveSectionRoute: typeof LiveSectionRoute
   LiveEnergyRoute: typeof LiveEnergyRoute
   PSlugRoute: typeof PSlugRoute
   RentAdminRoute: typeof RentAdminRoute
@@ -2329,6 +2342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LiveIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live/$section': {
+      id: '/live/$section'
+      path: '/live/$section'
+      fullPath: '/live/$section'
+      preLoaderRoute: typeof LiveSectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live/energy': {
       id: '/live/energy'
       path: '/live/energy'
@@ -2843,6 +2863,7 @@ const rootRouteChildren: RootRouteChildren = {
   GlobeBroadcastRoute: GlobeBroadcastRoute,
   GlobeStudioRoute: GlobeStudioRoute,
   HistoryMetricIdRoute: HistoryMetricIdRoute,
+  LiveSectionRoute: LiveSectionRoute,
   LiveEnergyRoute: LiveEnergyRoute,
   PSlugRoute: PSlugRoute,
   RentAdminRoute: RentAdminRoute,

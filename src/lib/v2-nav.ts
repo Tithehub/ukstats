@@ -9,6 +9,8 @@ export interface V2NavItem {
   category?: Category;
   /** Opens the published history of this figure. */
   metricId?: string;
+  /** Opens this LIVE section. */
+  section?: string;
 }
 export interface V2NavGroup { id: string; name: string; items: V2NavItem[] }
 
@@ -32,6 +34,10 @@ export const V2_NAV: V2NavGroup[] = [
     { label: "Public & council spending", to: "/spending" },
     { label: "Foreign aid", to: "/foreign-aid" },
     { label: "Gold reserves", to: "/gold" },
+  ] },
+  { id: "live", name: "LIVE sections", items: [
+    { label: "LIVE hub — all sections", to: "/live" },
+    ...["Economy", "Population", "Property", "Weather", "Transport", "Employment", "Healthcare", "Environment", "Government"].map((n) => ({ label: `${n} LIVE`, to: "/live/$section", section: n.toLowerCase() })),
   ] },
   { id: "energy", name: "Energy", items: [
     { label: "Live electricity grid", to: "/live/energy" },

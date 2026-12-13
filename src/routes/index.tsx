@@ -32,7 +32,9 @@ const TITLE = "UKStats — Live UK official statistics, sourced and dated";
 /** UK home page: the unchanged live broadcast (same loader and renderer as /globe/broadcast) plus a menu kept outside it. The statistics dashboard that used to be here is at /home; stats.solutions keeps its world home page. */
 export const Route = createFileRoute("/")({
   // Globe settings from links shared before the broadcast became the home page.
-  validateSearch: (s: Record<string, unknown>): { c?: string | undefined; ind?: string | undefined; view?: ViewChoice | undefined } => ({
+  validateSearch: (s: Record<string, unknown>): { c?: string | undefined; ind?: string | undefined; view?: ViewChoice | undefined; segment?: "energy" | undefined } => ({
+    // Preview of a segment that is not in the running order yet.
+    segment: s["segment"] === "energy" ? "energy" : undefined,
     // A screen's own choice of frame (upright signage, a tablet on a stand); absent means decide from the window.
     view: parseView(s["view"]),
     c: typeof s["c"] === "string" ? s["c"].slice(0, 80) : undefined,

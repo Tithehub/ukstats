@@ -36,6 +36,10 @@ import { Presenter } from "@/components/stream/Presenter";
 import { OrbitPresenter } from "@/components/stream/OrbitPresenter";
 import { OrbitHeroCard, OrbitLowerThird, OrbitMiniTiles, OrbitNextUp, OrbitPulse, OrbitTicker } from "@/components/stream/OrbitScene";
 import { sceneFor } from "@/lib/stream-orbit";
+import { tickerItems, tickerLabel } from "@/lib/stream-ticker";
+import { energyNowQuery } from "@/lib/live/energy/energy.functions";
+import { energySegment } from "@/lib/live/energy/broadcast-segment";
+import { energySources } from "@/lib/live/energy/sources";
 import { OrbitBackdrop } from "@/components/stream/OrbitBackdrop";
 import { OrbitStatsRail } from "@/components/stream/OrbitStatsRail";
 import { checkedLabel, keyFigures } from "@/lib/stream-extras";
@@ -132,7 +136,12 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   // Clock-driven position: 3-hour cycle — UK part 1, UK part 2 (deeper), then other countries five minutes each.
   const rawPos = now ? positionAt(now) : { mode: "uk" as const, hourIndex: 0, msIntoHour: 0 };
   // Rented channels: only their chosen countries — UK-only stays on the UK hour, no-UK stays on world rotation.
-  const pos = !hasUk ? { ...rawPos, mode: "world" as const } : WORLD.length === 0 ? { ...rawPos, mode: "uk" as const } : rawPos;
+  // Energy LIVE preview (?segment=energy, UKStats' own stream only): not in the running order until the owner approves it. One snapshot, taken when the preview opens.
+  const [enFrom, setEnFrom] = useState<number | null>(null);
+  useEffect(() => { if (!brand && new URLSearchParams(window.location.search).get("segment") === "energy") setEnFrom(Date.now()); }, [brand]);
+  const { data: energyNow } = useQuery({ ...energyNowQuery(), enabled: enFrom !== null, refetchInterval: false, staleTime: Infinity });
+  const energySeg = useMemo(() => (enFrom !== null && energyNow ? energySegment(energyNow, energySources(new Date(energyNow.generatedAt).getUTCFullYear())) : null), [enFrom, energyNow]);
+  const pos = energySeg ? { ...rawPos, mode: "uk" as const } : !hasUk ? { ...rawPos, mode: "world" as const } : WORLD.length === 0 ? { ...rawPos, mode: "uk" as const } : rawPos;
   const world = pos.mode === "world" ? worldCountryAt(WORLD.map((w) => w.key), pos) : null;
   const wc = world ? WORLD[world.index]! : null;
   const { data: countryData } = useQuery({ ...countryQuery(wc?.code ?? "fr"), enabled: !!wc });
@@ -154,6 +163,7 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
     upNext = [1, 2, 3].map((i) => ukHour[at.index + i]?.seg.title).filter((x): x is string => !!x);
     if (upNext.length < 3) upNext.push("Around the world — other countries");
   }
+  if (energySeg && enFrom !== null) { seg = energySeg; msIn = Math.max(0, (now?.getTime() ?? enFrom) - enFrom); upNext = ["Preview only — not in the running order"]; }
   // One timetable for screen and voice: each line stays up for its own speaking time, so they can't drift.
   const reads0 = readingList(seg, !wc && pos.ukPart === 2);
   const clockStep = lineAt(reads0, msIn).index;
@@ -195,7 +205,7 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   const figure = !brand && promoAt(pos.msIntoHour).active ? <PromoCard /> : <FigureCard card={card} segId={seg?.id} big={!!seg?.headline} compact />;
   const clip = <ClipBox topic={seg?.topic ?? ""} country={seg?.country} title={card?.title ?? ""} />;
   const [voice, setVoice] = useState(false);
-  useEffect(() => { setVoice(new URLSearchParams(window.location.search).get("voice") !== "off"); }, []);
+  useEffect(() => { const q = new URLSearchParams(window.location.search); setVoice(q.get("voice") !== "off" && q.get("segment") !== "energy"); }, []);
   // Reload when a new version is published, so OBS picks it up without a manual refresh.
   useEffect(() => {
     const pick = (html: string) => html.match(/\/assets\/[\w.-]+\.js/g)?.sort().join("|") ?? "";
@@ -209,7 +219,7 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   // Hourly explainer (UKStats own stream only). ?segment=explainer loops it from page load for previews/recording.
   const [exFrom, setExFrom] = useState<number | null>(null);
   useEffect(() => { if (new URLSearchParams(window.location.search).get("segment") === "explainer") setExFrom(Date.now()); }, []);
-  const exRaw = brand || variant !== "orbit" || layout !== "landscape" ? { active: false, msIn: 0 }
+  const exRaw = brand || energySeg || variant !== "orbit" || layout !== "landscape" ? { active: false, msIn: 0 }
     : exFrom !== null && now ? { active: true, msIn: Math.max(0, now.getTime() - exFrom) % EXPLAINER_MS } : explainerAt(pos.msIntoHour, EXPLAINER_MS);
   const ex0 = exRaw.active ? explainerStep(exRaw.msIn) : null;
   const tourOn = ex0?.chapter.id === "globe";
@@ -219,10 +229,10 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   const ex = ex0 && tourOn ? { ...ex0, line: tourIdx } : ex0;
   const tour = tourIdx >= 0 ? GLOBE_TOUR[tourIdx]! : null;
   const tourState = useMemo<GlobeState | null>(() => tour ? { ind: "none", official: true, acled: false, ...tour.state, c: tour.key === "cams" && liveCam ? "united states" : tour.state.c } as GlobeState : null, [tour, liveCam]);
-  const promo = brand || ex ? { active: false, msIntoPromo: 0 } : promoAt(pos.msIntoHour);
+  const promo = brand || ex || energySeg ? { active: false, msIntoPromo: 0 } : promoAt(pos.msIntoHour);
   const promoLines = scriptForPromo(sponsors.map((r) => r.name));
   const promoStep = Math.min(promoLines.length - 1, Math.floor(promo.msIntoPromo / (PROMO_MS / promoLines.length)));
-  const sb = brand ? null : sponsorBreakAt(pos.msIntoHour);
+  const sb = brand || energySeg ? null : sponsorBreakAt(pos.msIntoHour);
   const sbVoice = sb?.active ? scriptForSponsorBreak(sponsors.map(sponsorSlide), sb.msIntoBreak) : null;
   // Pointer slots read each line once and hold the last one, so short sections never loop.
   const held = seg?.pointer && reads0.length ? reads0[Math.min(step, reads0.length - 1)]! : null;
@@ -252,10 +262,9 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
       .map((x) => ({ title: x.seg.title, time: london(new Date(hourStart + x.start), { hour: "2-digit", minute: "2-digit" }) }))
     : upNext.map((t) => ({ title: t, time: null }));
   if (orbitNext.length < 3 && !wc) orbitNext.push(...upNext.slice(orbitNext.length).map((t) => ({ title: t, time: null })));
-  const orbitTicker = [
-    ...(unrest?.warnings ?? []).filter((w) => w.mentionsUnrest).slice(0, 6).map((w) => ({ text: `${w.source} · ${w.country}: ${w.text}`, official: true })),
-    ...(news?.items ?? []).slice(0, 10).map((r) => ({ text: `${r.publisher}: ${r.title}`, official: false })),
-  ];
+  // Travel advice, police notices and news are named as such; the bar says "Breaking news" only while a news headline is new.
+  const orbitTicker = tickerItems(unrest?.warnings ?? [], news?.items ?? []);
+  const orbitTickerLabel = tickerLabel(news?.items ?? [], nowMs);
   const lower = head ? <LowerThird head={head} /> : null;
   const next = upNext.length ? <UpNext items={upNext} /> : null;
   const t = now ?? new Date(0);
@@ -301,11 +310,11 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
       <div className="absolute left-[54px] top-[1221px] z-40"><OrbitLowerThird tag={promo.active ? "About UKStats" : wc ? "World" : "UK"} /></div>
       <div className="absolute left-[54px] top-[1420px] z-[15] w-[460px]"><OrbitNextUp now={sbVoice ? "Sponsor break" : promo.active ? "About UKStats" : seg?.title ?? "Official UK statistics"} items={orbitNext} /></div>
       {slides.length > 0 && <div className="absolute right-[54px] top-[1420px] z-[15] h-[300px] w-[400px]"><OrbitSponsor rows={slides} ms={pos.msIntoHour} /></div>}
-      {!brand && sponsors.length > 0 && sponsorBreakAt(pos.msIntoHour).active && <div className="absolute inset-x-0 top-0 bottom-[80px] z-[45] flex flex-col items-center justify-center gap-8 bg-night/90 backdrop-blur-md">
+      {!brand && !energySeg && sponsors.length > 0 && sponsorBreakAt(pos.msIntoHour).active && <div className="absolute inset-x-0 top-0 bottom-[80px] z-[45] flex flex-col items-center justify-center gap-8 bg-night/90 backdrop-blur-md">
         <p className="font-mono text-[28px] uppercase tracking-[0.3em] text-electric-soft">Supported by</p>
         <div className="h-[300px] w-[400px] origin-center scale-[2] my-[150px]"><OrbitSponsor rows={sponsors.map(sponsorSlide)} ms={sponsorBreakAt(pos.msIntoHour).msIntoBreak} /></div>
       </div>}
-      <div className="absolute inset-x-0 bottom-0 z-40 h-[80px]"><OrbitTicker items={orbitTicker} clock={now ? london(now, { hour: "2-digit", minute: "2-digit" }) : ""} /></div>
+      <div className="absolute inset-x-0 bottom-0 z-40 h-[80px]"><OrbitTicker items={orbitTicker} label={orbitTickerLabel} clock={now ? london(now, { hour: "2-digit", minute: "2-digit" }) : ""} /></div>
     </> : layout === "landscape" && variant === "orbit" ? <>
       {/* Globe Orbit: full-bleed globe flies to each country; scene panel changes per segment type */}
       {/* Globe Orbit v3 — laid out like the 32s reference video */}
@@ -319,7 +328,7 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
       <div className="absolute right-8 top-8 z-40 text-right font-mono text-[18px] uppercase leading-snug tracking-widest text-night-muted">{clock}<br />{wc ? "Around the world" : "UK hour"} · Official sources</div>
       <div className="orbit-tuck absolute left-[54px] top-[168px] z-[15] w-[400px]"><OrbitNextUp now={ex ? `About UKStats · ${ex.chapter.title}` : sbVoice ? "Sponsor break" : promo.active ? "About UKStats" : seg?.title ?? "Official UK statistics"} items={orbitNext} /></div>
       {slides.length > 0 && <div className="absolute bottom-[176px] left-[54px] z-[15] h-[300px] w-[400px] orbit-tilt-left orbit-tuck"><OrbitSponsor rows={slides} ms={pos.msIntoHour} /></div>}
-      {!brand && sponsors.length > 0 && sponsorBreakAt(pos.msIntoHour).active && <div className="absolute inset-x-0 top-0 bottom-[80px] z-[45] flex flex-col items-center justify-center gap-8 bg-night/90 backdrop-blur-md">
+      {!brand && !energySeg && sponsors.length > 0 && sponsorBreakAt(pos.msIntoHour).active && <div className="absolute inset-x-0 top-0 bottom-[80px] z-[45] flex flex-col items-center justify-center gap-8 bg-night/90 backdrop-blur-md">
         <p className="font-mono text-[28px] uppercase tracking-[0.3em] text-electric-soft">Supported by</p>
         <div className="h-[300px] w-[400px] origin-center scale-[2] my-[150px]"><OrbitSponsor rows={sponsors.map(sponsorSlide)} ms={sponsorBreakAt(pos.msIntoHour).msIntoBreak} /></div>
       </div>}
@@ -328,7 +337,7 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
       <div aria-hidden className="orbit-desk absolute inset-x-0 bottom-[80px] z-[21] h-[91px] border-t border-electric-soft/60"><div className="orbit-desk-reflection absolute inset-x-0 top-0 h-full" /><div className="orbit-desk-paper absolute bottom-[38px] left-[580px] h-[12px] w-[285px]" /></div>
       <div className="absolute right-[54px] top-[250px] z-30 flex w-[590px] flex-col gap-4">{walk ? null : tour ? <OrbitTourKey step={tour} camPlace={tour.key === "cams" ? liveCam?.place ?? null : null} /> : ex ? <OrbitExplainer chapter={ex.chapter} index={ex.index} line={ex.line} msInChapter={ex.msInChapter} /> : !brand && promo.active ? <PromoCard /> : seg?.scandals?.length ? <StreamScandalPanel seg={seg} lineIndex={Math.max(0, reads.indexOf(orbitLine))} /> : seg?.gold?.length ? <StreamGoldBoard seg={seg} lineIndex={ri} /> : <><OrbitHeroCard seg={seg} scene={sceneFor(seg)} step={step} place={wc ? countryName(wc.code) : "UK"} item={orbitItem} />{wc ? <OrbitMiniTiles seg={seg} step={step} /> : <OrbitStatsRail items={keyFigures(metrics)} checked={checkedLabel(stats?.fetchedAt, t)} />}</>}</div>
       <div className="absolute bottom-[136px] left-[565px] z-40"><OrbitLowerThird tag={ex || promo.active ? "About UKStats" : wc ? "World" : "UK"} /></div>
-      <div className="absolute inset-x-0 bottom-0 z-40 h-[80px]"><OrbitTicker items={orbitTicker} clock={now ? london(now, { hour: "2-digit", minute: "2-digit" }) : ""} /></div>
+      <div className="absolute inset-x-0 bottom-0 z-40 h-[80px]"><OrbitTicker items={orbitTicker} label={orbitTickerLabel} clock={now ? london(now, { hour: "2-digit", minute: "2-digit" }) : ""} /></div>
     </> : layout === "landscape" ? (variant === "classic" ? <>
       {/* Globe fills the left; YouTube's title and control zones (top 96px, bottom 120px) show only globe/background */}
       <div className="absolute inset-y-0 left-0 w-[1240px]"><GlobeExplorer state={s} onChange={onChange} broadcast /></div>

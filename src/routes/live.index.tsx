@@ -4,6 +4,7 @@ import { ArrowRight, Zap } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LIVE_MODULES } from "@/lib/live/source";
+import { liveSection } from "@/lib/live/sections";
 import { LiveStreamPanel } from "@/components/LiveStreamPanel";
 import { LIVE_STREAM_ID } from "@/lib/brand";
 import { liveStreamQuery } from "@/lib/live-stream.functions";
@@ -34,27 +35,27 @@ function LivePage() {
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="text-3xl font-black">UKStats LIVE</h1>
-        <p className="mt-2 max-w-2xl text-night-muted">Live intelligence from official publishers. Every reading shows where it came from and when it was measured.</p>
+        <p className="mt-2 max-w-2xl text-night-muted">Live readings and published statistics from official publishers. Every figure shows where it came from and when it was measured or published.</p>
 
         <section aria-labelledby="modules-h" className="mt-8">
           <h2 id="modules-h" className="text-xl font-semibold">Live modules</h2>
           <p className="mt-1 text-[14px] text-night-muted">Also in Energy: <Link to="/live/energy/prices" className="font-medium text-electric-soft underline underline-offset-2">household and business energy prices, bills and consumption by year</Link>.</p>
           <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {LIVE_MODULES.map((m) => m.open && m.to ? (
-              <li key={m.id} className="sm:col-span-2">
-                <Link to={m.to} className="flex h-full flex-col gap-2 rounded-xl border border-electric/60 bg-night-panel p-5 transition-colors hover:border-electric focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric">
-                  <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-fresh"><span aria-hidden="true" className="size-2 rounded-full bg-fresh" />Open now</span>
-                  <span className="flex items-center gap-2 text-2xl font-semibold"><Zap aria-hidden="true" className="size-6 text-electric" />{m.name} LIVE</span>
-                  <span className="text-[14px] leading-snug text-night-muted">{m.summary}</span>
-                  <span className="mt-auto inline-flex items-center gap-1 text-[14px] font-medium text-electric-soft">Open the dashboard<ArrowRight aria-hidden="true" className="size-4" /></span>
-                </Link>
-              </li>
-            ) : (
-              <li key={m.id} className="flex flex-col gap-1 rounded-xl border border-night-line bg-night-panel/60 p-5">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-night-muted">Coming soon</span>
-                <span className="text-lg font-semibold text-night-muted">{m.name} LIVE</span>
-              </li>
-            ))}
+            {LIVE_MODULES.map((m) => {
+              const sec = m.section ? liveSection(m.section) : undefined;
+              const body = <>
+                <span className={`inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider ${m.realtime ? "text-fresh" : "text-night-muted"}`}>{m.realtime ? <><span aria-hidden="true" className="size-2 rounded-full bg-fresh" />Live readings</> : "Published statistics"}</span>
+                <span className="flex items-center gap-2 text-xl font-semibold">{m.realtime ? <Zap aria-hidden="true" className="size-6 text-electric" /> : null}{m.name} LIVE</span>
+                <span className="text-[14px] leading-snug text-night-muted">{sec?.summary ?? m.summary}</span>
+                <span className="mt-auto inline-flex items-center gap-1 text-[14px] font-medium text-electric-soft">Open<ArrowRight aria-hidden="true" className="size-4" /></span>
+              </>;
+              const cls = `flex h-full flex-col gap-2 rounded-xl border bg-night-panel p-5 transition-colors hover:border-electric focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric ${m.realtime ? "border-electric/60" : "border-night-line"}`;
+              return (
+                <li key={m.id} className={m.realtime ? "sm:col-span-2" : ""}>
+                  {sec ? <Link to="/live/$section" params={{ section: sec.id }} className={cls}>{body}</Link> : m.to ? <Link to={m.to} className={cls}>{body}</Link> : null}
+                </li>
+              );
+            })}
           </ul>
         </section>
 

@@ -9,6 +9,7 @@ const itemCls = "block rounded px-2 py-2 text-[14px] leading-snug text-night-mut
 function NavLink({ item, onGo }: { item: V2NavItem; onGo: () => void }) {
   if (item.category) return <Link to="/register" search={{ category: item.category, q: undefined }} onClick={onGo} className={itemCls}>{item.label}</Link>;
   if (item.metricId) return <Link to="/history/$metricId" params={{ metricId: item.metricId }} onClick={onGo} className={itemCls}>{item.label}</Link>;
+  if (item.section) return <Link to="/live/$section" params={{ section: item.section }} onClick={onGo} className={itemCls}>{item.label}</Link>;
   return <Link to={item.to} onClick={onGo} className={itemCls}>{item.label}</Link>;
 }
 
