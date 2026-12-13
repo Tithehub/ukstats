@@ -24,3 +24,13 @@ export const energyHistoryQuery = (range: "1h" | "24h" | "7d" | "30d") => queryO
   queryKey: ["live", "energy", "history", range], queryFn: () => getEnergyHistory({ data: { range } }),
   staleTime: 2 * 60_000, refetchInterval: 5 * 60_000, refetchIntervalInBackground: true,
 });
+
+export const getEuropePrices = createServerFn({ method: "POST" }).handler(async () => {
+  const { loadEuropePrices } = await import("./europe-prices.server");
+  return loadEuropePrices();
+});
+
+/** Half-yearly figures: read once per visit, never polled. */
+export const europePricesQuery = () => queryOptions({
+  queryKey: ["live", "energy", "europe-prices"], queryFn: () => getEuropePrices(), staleTime: 60 * 60_000, retry: 1,
+});

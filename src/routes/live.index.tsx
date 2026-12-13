@@ -38,6 +38,7 @@ function LivePage() {
 
         <section aria-labelledby="modules-h" className="mt-8">
           <h2 id="modules-h" className="text-xl font-semibold">Live modules</h2>
+          <p className="mt-1 text-[14px] text-night-muted">Also in Energy: <Link to="/live/energy/prices" className="font-medium text-electric-soft underline underline-offset-2">household and business energy prices, bills and consumption by year</Link>.</p>
           <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {LIVE_MODULES.map((m) => m.open && m.to ? (
               <li key={m.id} className="sm:col-span-2">

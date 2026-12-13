@@ -33,3 +33,12 @@
 - [x] P0: LIVE hub (/live), Energy dashboard (/live/energy) and broadcast view (/live/energy/broadcast) with links and sitemap; 25 new tests pass, desktop/phone/1920×1080 checked, 5-minute broadcast run with a cut connection recovered by itself
 - [ ] P1: interconnector map, energy predictions with leaderboards, sponsor placement on predictions, admin LIVE monitoring, demand and renewable forecasts
 - [ ] P2: records, more history charts and 12-month view, regional carbon intensity, shareable figure links
+
+## Energy prices & consumption (brief uploaded 2026-12-13)
+- [x] Energy broadcast restyled to the stats broadcast look (no presenter)
+- [x] /live/energy/prices: UK household and business electricity and gas price history (DESNZ QEP), electricity consumption since 1960, comparisons, Europe price rankings (Eurostat), cost calculator; linked from menu, footer, home, hub and dashboard
+- [ ] After each DESNZ release (next: 17 Dec 2026) re-run scripts/build-energy-prices.py — waits on the release
+- [ ] Ofgem price cap history and announced changes — needs a verified reusable Ofgem data file
+- [ ] Inflation-adjusted prices, yearly % changes, regional prices, gas consumption, business consumption by sector
+- [ ] Global comparisons (EIA, World Bank, Ember) and currency conversion with dated exchange rates
+- [ ] Broadcast scenes for prices (components are ready; rotation deliberately not switched on)

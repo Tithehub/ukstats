@@ -122,6 +122,7 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
             <Button asChild variant="ghost"><Link to="/countries"><Globe2 />Explore countries</Link></Button>
             <Button asChild variant="ghost"><Link to="/live"><Tv />Watch live</Link></Button>
             <Button asChild variant="ghost"><Link to="/live/energy"><Zap />Electricity live</Link></Button>
+            <Button asChild variant="ghost"><Link to="/live/energy/prices"><Coins />Energy prices</Link></Button>
           </div>
           <p className="max-w-xl text-sm text-night-muted">Every stat you can see on UKStats stays completely free, forever. Reports are an optional download-ready PDF from 75p.</p>
         </div>

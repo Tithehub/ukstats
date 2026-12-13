@@ -51,6 +51,7 @@ export const NAV_GROUPS: { name: string; items: NavItem[] }[] = [
       { to: "/", label: "Home — live statistics & globe", icon: Home },
       { to: "/register", label: "All UK statistics", icon: Table2 },
       { to: "/live/energy", label: "LIVE — electricity demand & generation", icon: Activity },
+      { to: "/live/energy/prices", label: "Energy prices & bills history", icon: Activity },
       { to: "/small-boats", label: "Small boats since 2018", icon: Table2 },
       { to: "/safest-places", label: "City crime rankings", icon: MapIcon },
       { to: "/education", label: "Education — schools, Ofsted & universities", icon: FileText },

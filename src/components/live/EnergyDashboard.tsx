@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Gamepad2, LoaderCircle, MonitorPlay, Radio, Table2, TriangleAlert } from "lucide-react";
+import { Gamepad2, LoaderCircle, MonitorPlay, PoundSterling, Radio, Table2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareRow } from "@/components/ShareRow";
 import { energyHistoryQuery, energyNowQuery } from "@/lib/live/energy/energy.functions";
@@ -137,7 +137,8 @@ export function EnergyDashboard({ range, onRange }: { range: Range; onRange: (r:
       <section aria-labelledby="cta-h" className="mt-10 rounded-xl border border-night-line bg-night-panel p-4 sm:p-5">
         <h2 id="cta-h" className="text-xl font-semibold">More from UKStats</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button asChild><Link to="/live/energy/broadcast"><MonitorPlay />Full-screen broadcast view</Link></Button>
+          <Button asChild><Link to="/live/energy/prices"><PoundSterling />Energy prices &amp; bills history</Link></Button>
+          <Button asChild variant="outline"><Link to="/live/energy/broadcast"><MonitorPlay />Full-screen broadcast view</Link></Button>
           <Button asChild variant="outline"><Link to="/live"><Radio />All LIVE modules</Link></Button>
           <Button asChild variant="outline"><Link to="/register"><Table2 />All UK statistics</Link></Button>
           <Button asChild variant="outline"><Link to="/games"><Gamepad2 />Stats games &amp; leaderboards</Link></Button>
