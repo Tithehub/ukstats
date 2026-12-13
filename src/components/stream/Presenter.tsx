@@ -2,30 +2,11 @@ import { isTurn, nextTurn, playVoice, stopVoice } from "@/lib/voice-channel";
 import { useEffect, useRef, useState } from "react";
 import cutout from "@/assets/stream/presenter_cutout.png.asset.json";
 import talking from "@/assets/stream/presenter_cutout_talking.webm.asset.json";
-import { speakLine } from "@/lib/speech.functions";
+import { fetchVoiceLine as fetchLine, voiceUnauthorised } from "@/lib/voice-clips";
 
-import { readVoiceKey } from "@/lib/voice-key";
 
 type Status = "idle" | "preparing" | "speaking" | "blocked" | "unauthorised";
 const BRIDGE = "Full figures, sources and dates are on ukstats.co.uk.";
-const cache = new Map<string, Promise<string | null>>();
-let voiceKey: string | null | undefined;
-let unauthorised = false;
-function fetchLine(text: string) {
-  let p = cache.get(text);
-  if (!p) {
-    if (voiceKey === undefined) voiceKey = readVoiceKey();
-    const once = () => speakLine({ data: { text, voiceKey: voiceKey ?? null } }).then((r) => { unauthorised = r.error === "Not authorised"; return r.audio; }).catch(() => null);
-    // One retry so a single failed clip doesn't leave a silent gap on air.
-    p = once().then((a) => a ?? (unauthorised ? null : once()));
-    // Watchdog: a voice request that never answers must not freeze the presenter.
-    p = Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), 30_000))]);
-    p.then((a) => { if (!a) cache.delete(text); });
-    if (cache.size > 60) cache.delete(cache.keys().next().value!);
-    cache.set(text, p);
-  }
-  return p;
-}
 
 /** AI presenter box: reads the current card's line without cutting off mid-sentence; always labelled as AI. */
 export function Presenter({ line, upcoming = [], voice, onBusy }: { line: string; upcoming?: string[]; voice: boolean; onBusy?: (speaking: boolean) => void }) {
@@ -55,8 +36,8 @@ export function Presenter({ line, upcoming = [], voice, onBusy }: { line: string
       const b64 = await fetchLine(text);
       if (!isTurn(t)) return;
       if (!b64) {
-        setStatus(unauthorised ? "unauthorised" : "idle");
-        if (unauthorised) try { parent.postMessage({ type: "ukstats-voice", ok: false }, location.origin); } catch { /* ignore */ }
+        setStatus(voiceUnauthorised() ? "unauthorised" : "idle");
+        if (voiceUnauthorised()) try { parent.postMessage({ type: "ukstats-voice", ok: false }, location.origin); } catch { /* ignore */ }
         mime(text);
         return;
       }
@@ -70,7 +51,7 @@ export function Presenter({ line, upcoming = [], voice, onBusy }: { line: string
       };
       guard = window.setTimeout(() => { if (isTurn(t)) { stopVoice(); finish(); } }, Math.max(15_000, text.split(/\s+/).length * 600));
       cur.current = () => { window.clearTimeout(guard); busyCb.current?.(false); };
-      const ok = await playVoice(t, `data:audio/wav;base64,${b64}`, finish);
+      const ok = await playVoice(t, b64, finish);
       if (!isTurn(t)) { window.clearTimeout(guard); return; }
       if (ok) { setStatus("speaking"); busyCb.current?.(true); }
       else { window.clearTimeout(guard); setStatus("blocked"); mime(text); }

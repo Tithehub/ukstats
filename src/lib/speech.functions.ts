@@ -3,7 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { voiceKeyMatches } from "./voice-key";
-import { speakable } from "./stream-script";
+import { clipKey, clipText } from "./voice-clip-key";
 
 const cache = new Map<string, string>();
 
@@ -17,10 +17,15 @@ async function signedIn(): Promise<boolean> {
   return !error && !!data?.claims?.sub;
 }
 
+function toBase64(buf: Uint8Array): string {
+  let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
 /** Turns one presenter line into WAV audio (base64). Allowed for signed-in users or the private stream voice key. */
 export const speakLine = createServerFn({ method: "POST" })
   .inputValidator((d: { text: string; voiceKey?: string | null }) => {
-    const text = speakable(String(d?.text ?? "")).slice(0, 400);
+    const text = clipText(String(d?.text ?? ""));
     if (!text) throw new Error("Empty line");
     return { text, voiceKey: typeof d?.voiceKey === "string" ? d.voiceKey.slice(0, 200) : null };
   })
@@ -29,6 +34,11 @@ export const speakLine = createServerFn({ method: "POST" })
     if (!ok) return { audio: null, error: "Not authorised" };
     const hit = cache.get(data.text);
     if (hit) return { audio: hit, error: null };
+    // Saved clips are shared by everyone: a line already voiced is never made (or paid for) twice.
+    const { readClip, saveClip } = await import("./voice-clips.server");
+    const clip = await clipKey(data.text);
+    const saved = await readClip(clip).catch(() => null);
+    if (saved) { const b = toBase64(new Uint8Array(await saved.arrayBuffer())); cache.set(data.text, b); return { audio: b, error: null }; }
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { audio: null, error: "Voice not configured" };
     const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
@@ -43,8 +53,8 @@ export const speakLine = createServerFn({ method: "POST" })
     });
     if (!res.ok) { await res.body?.cancel(); return { audio: null, error: `Voice unavailable (${res.status})` }; }
     const buf = new Uint8Array(await res.arrayBuffer());
-    let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-    const b64 = btoa(bin);
+    const b64 = toBase64(buf);
+    await saveClip(clip, buf).catch(() => undefined);
     if (cache.size > 300) cache.clear();
     cache.set(data.text, b64);
     return { audio: b64, error: null };

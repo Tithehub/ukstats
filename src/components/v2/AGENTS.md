@@ -1,3 +1,4 @@
 - V2 is broadcast-first: /v2 (noindex, unlinked) renders the unchanged BroadcastView plus V2Menu; "/" is untouched until the owner approves — the dashboard redesign was cancelled.
 - Home-page additions (menu, popup rules) stay outside BroadcastView and off every */broadcast route — OBS and TV sources must not change.
 - The menu is src/lib/v2-nav.ts; every entry must be an existing route (src/test/v2-nav.test.ts) — no empty or placeholder sections.
+- Home-page sound is the page-wide gate in voice-channel.ts (setVoiceGate), switched by V2Sound outside BroadcastView: closed means no clip is fetched and the player is muted — visitors opt in to sound, broadcast URLs stay as they were.

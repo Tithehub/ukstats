@@ -54,3 +54,6 @@
 - [x] /v2 preview: the unchanged broadcast plus a discreet menu to every page; sponsors stay where they are in the broadcast, sponsor pages linked from the menu
 - [ ] Owner approval of the preview — waits on the owner; "/" unchanged until then
 - [ ] After approval: broadcast becomes "/", previous home page moves to a secondary route with its search listing preserved
+
+## Presenter voice
+- [x] Each presenter line is voiced once, saved and replayed to every visitor in the same voice; home-page preview starts silent with a "Tap for sound" button; only the owner's stream and signed-in accounts make new lines. Checked in a browser as a visitor and as a temporary test account.

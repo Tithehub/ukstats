@@ -3,6 +3,7 @@ import { BroadcastView, statsQuery } from "@/components/stream/BroadcastView";
 import { worldQuery } from "@/lib/world.functions";
 import { unrestQuery } from "@/lib/unrest.functions";
 import { V2Menu } from "@/components/v2/V2Menu";
+import { V2Sound } from "@/components/v2/V2Sound";
 
 const TITLE = "UKStats — broadcast-first home page (preview)";
 const DESC = "Preview of the proposed UKStats home page: the existing live broadcast with a menu to every page. Not the live home page.";
@@ -28,6 +29,7 @@ function V2Preview() {
     <>
       <BroadcastView layout="landscape" variant="orbit" />
       <V2Menu />
+      <V2Sound />
     </>
   );
 }

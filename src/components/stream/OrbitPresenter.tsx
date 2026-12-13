@@ -2,28 +2,9 @@ import { isTurn, nextTurn, playVoice, stopVoice, voiceAnalyser } from "@/lib/voi
 import { useEffect, useRef, useState } from "react";
 import closed from "@/assets/stream/orbit-presenter-closed-clean.png";
 import open from "@/assets/stream/orbit-presenter-open-clean.png";
-import { speakLine } from "@/lib/speech.functions";
-import { readVoiceKey } from "@/lib/voice-key";
+import { fetchVoiceLine as fetchLine, voiceUnauthorised } from "@/lib/voice-clips";
 
 const BRIDGE = "Full figures, sources and dates are on ukstats.co.uk.";
-const cache = new Map<string, Promise<string | null>>();
-let voiceKey: string | null | undefined;
-let unauthorised = false;
-function fetchLine(text: string) {
-  let p = cache.get(text);
-  if (!p) {
-    if (voiceKey === undefined) voiceKey = readVoiceKey();
-    const once = () => speakLine({ data: { text, voiceKey: voiceKey ?? null } }).then((r) => { unauthorised = r.error === "Not authorised"; return r.audio; }).catch(() => null);
-    // One retry so a single failed clip doesn't leave a silent gap on air.
-    p = once().then((a) => a ?? (unauthorised ? null : once()));
-    // Watchdog: a voice request that never answers must not freeze the presenter.
-    p = Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), 30_000))]);
-    p.then((a) => { if (!a) cache.delete(text); });
-    if (cache.size > 60) cache.delete(cache.keys().next().value!);
-    cache.set(text, p);
-  }
-  return p;
-}
 
 // Only the mouth area of the "open" portrait shows through, so the face never jumps.
 const MOUTH_MASK = "radial-gradient(ellipse 9% 5.5% at 50.2% 33.4%, #000 55%, transparent 100%)";
@@ -89,7 +70,7 @@ export function OrbitPresenter({ line, upcoming = [], voice, onSpeak, onBusy }: 
       busy.current = true; lastSpoken.current = text; recent.current = [text, ...recent.current].slice(0, 8); setStatus("preparing");
       const b64 = await fetchLine(text);
       if (!isTurn(t)) return;
-      if (!b64) { setStatus(unauthorised ? "unauthorised" : "idle"); mime(text); return; }
+      if (!b64) { setStatus(voiceUnauthorised() ? "unauthorised" : "idle"); mime(text); return; }
       // One shared page-wide player: a newer turn cancels this one, so clips can never overlap.
       let guard = 0;
       const finish = () => {
@@ -100,7 +81,7 @@ export function OrbitPresenter({ line, upcoming = [], voice, onSpeak, onBusy }: 
       };
       guard = window.setTimeout(() => { if (isTurn(t)) { stopVoice(); finish(); } }, Math.max(15_000, text.split(/\s+/).length * 600));
       cur.current = () => { window.clearTimeout(guard); busyCb.current?.(false); analyser.current = null; };
-      const ok = await playVoice(t, `data:audio/wav;base64,${b64}`, finish);
+      const ok = await playVoice(t, b64, finish);
       if (!isTurn(t)) { window.clearTimeout(guard); return; }
       if (ok) { analyser.current = voiceAnalyser(); setStatus("speaking"); busyCb.current?.(true); said.current?.(text); }
       else { window.clearTimeout(guard); setStatus("blocked"); mime(text); }

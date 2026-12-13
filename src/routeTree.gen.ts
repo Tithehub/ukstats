@@ -120,6 +120,7 @@ import { Route as ApiPublicOutreachTickRouteImport } from './routes/api/public/o
 import { Route as ApiPublicPlacesTickRouteImport } from './routes/api/public/places-tick'
 import { Route as ApiPublicReportsTickRouteImport } from './routes/api/public/reports-tick'
 import { Route as ApiPublicWorldWellbeingTickRouteImport } from './routes/api/public/world-wellbeing-tick'
+import { Route as ApiVoiceKeyRouteImport } from './routes/api/voice.$key'
 import { Route as EducationSchoolsIndexRouteImport } from './routes/education.schools.index'
 import { Route as EducationSchoolsUrnRouteImport } from './routes/education.schools.$urn'
 import { Route as LiveEnergyBroadcastRouteImport } from './routes/live.energy_.broadcast'
@@ -695,6 +696,11 @@ const ApiPublicWorldWellbeingTickRoute =
     path: '/public/world-wellbeing-tick',
     getParentRoute: () => ApiRoute,
   } as any)
+const ApiVoiceKeyRoute = ApiVoiceKeyRouteImport.update({
+  id: '/voice/$key',
+  path: '/voice/$key',
+  getParentRoute: () => ApiRoute,
+} as any)
 const EducationSchoolsIndexRoute = EducationSchoolsIndexRouteImport.update({
   id: '/education/schools/',
   path: '/education/schools/',
@@ -891,6 +897,7 @@ export interface FileRoutesByFullPath {
   '/api/public/places-tick': typeof ApiPublicPlacesTickRoute
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
+  '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
   '/live/energy/broadcast': typeof LiveEnergyBroadcastRoute
   '/live/energy/prices': typeof LiveEnergyPricesRoute
@@ -1017,6 +1024,7 @@ export interface FileRoutesByTo {
   '/api/public/places-tick': typeof ApiPublicPlacesTickRoute
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
+  '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
   '/live/energy/broadcast': typeof LiveEnergyBroadcastRoute
   '/live/energy/prices': typeof LiveEnergyPricesRoute
@@ -1147,6 +1155,7 @@ export interface FileRoutesById {
   '/api/public/places-tick': typeof ApiPublicPlacesTickRoute
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
+  '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
   '/live/energy_/broadcast': typeof LiveEnergyBroadcastRoute
   '/live/energy_/prices': typeof LiveEnergyPricesRoute
@@ -1278,6 +1287,7 @@ export interface FileRouteTypes {
     | '/api/public/places-tick'
     | '/api/public/reports-tick'
     | '/api/public/world-wellbeing-tick'
+    | '/api/voice/$key'
     | '/education/schools/$urn'
     | '/live/energy/broadcast'
     | '/live/energy/prices'
@@ -1404,6 +1414,7 @@ export interface FileRouteTypes {
     | '/api/public/places-tick'
     | '/api/public/reports-tick'
     | '/api/public/world-wellbeing-tick'
+    | '/api/voice/$key'
     | '/education/schools/$urn'
     | '/live/energy/broadcast'
     | '/live/energy/prices'
@@ -1533,6 +1544,7 @@ export interface FileRouteTypes {
     | '/api/public/places-tick'
     | '/api/public/reports-tick'
     | '/api/public/world-wellbeing-tick'
+    | '/api/voice/$key'
     | '/education/schools/$urn'
     | '/live/energy_/broadcast'
     | '/live/energy_/prices'
@@ -2427,6 +2439,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWorldWellbeingTickRouteImport
       parentRoute: typeof ApiRoute
     }
+    '/api/voice/$key': {
+      id: '/api/voice/$key'
+      path: '/voice/$key'
+      fullPath: '/api/voice/$key'
+      preLoaderRoute: typeof ApiVoiceKeyRouteImport
+      parentRoute: typeof ApiRoute
+    }
     '/education/schools/': {
       id: '/education/schools/'
       path: '/education/schools'
@@ -2574,6 +2593,7 @@ interface ApiRouteChildren {
   ApiPublicPlacesTickRoute: typeof ApiPublicPlacesTickRoute
   ApiPublicReportsTickRoute: typeof ApiPublicReportsTickRoute
   ApiPublicWorldWellbeingTickRoute: typeof ApiPublicWorldWellbeingTickRoute
+  ApiVoiceKeyRoute: typeof ApiVoiceKeyRoute
   ApiPublicOgKeyRoute: typeof ApiPublicOgKeyRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicV1GoldRoute: typeof ApiPublicV1GoldRoute
@@ -2589,6 +2609,7 @@ const ApiRouteChildren: ApiRouteChildren = {
   ApiPublicPlacesTickRoute: ApiPublicPlacesTickRoute,
   ApiPublicReportsTickRoute: ApiPublicReportsTickRoute,
   ApiPublicWorldWellbeingTickRoute: ApiPublicWorldWellbeingTickRoute,
+  ApiVoiceKeyRoute: ApiVoiceKeyRoute,
   ApiPublicOgKeyRoute: ApiPublicOgKeyRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicV1GoldRoute: ApiPublicV1GoldRoute,
