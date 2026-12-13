@@ -20,3 +20,5 @@ export const RESTORE_BRITAIN_JOIN_URL = "https://www.restorebritain.org.uk/join_
 export const LIVE_STREAM_ID = "5To5U1Ccx-8";
 export const LIVE_STREAM_URL = `https://www.youtube.com/live/${LIVE_STREAM_ID}`;
 export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@ukstatsglobal";
+/** The one public contact address the owner has given; no operator name or postal address is published. */
+export const CONTACT_EMAIL = "ukstatsglobal@gmail.com";

@@ -2,8 +2,8 @@ import { useState } from "react";
 import { BANNER_REQUIREMENTS } from "@/lib/banner-image";
 
 const EXAMPLES = {
-  local: { name: "Harbour & Hale Estate Agents", tagline: "Local property experts since 2009", reach: "United Kingdom pages only" },
-  global: { name: "Northmark Logistics", tagline: "Freight across Europe and North America", reach: "Europe + North America — 33 country pages" },
+  local: { name: "Your Business Name", tagline: "Your tagline goes here", reach: "United Kingdom pages only" },
+  global: { name: "Your Company Name", tagline: "Your tagline goes here", reach: "Europe + North America — 33 country pages" },
 };
 
 /** Static, clearly-labelled example of the footer sponsor line. Never reads real sponsors. */

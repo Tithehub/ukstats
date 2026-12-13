@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HELD_NOTE, retainLastVerified } from "./retain-last-verified";
+import { GONE_NOTE, HELD_NOTE, retainLastVerified } from "./retain-last-verified";
 import type { Metric } from "./uk-stats";
 
 const NOW = "2026-12-13T16:27:00.000Z";
@@ -50,5 +50,15 @@ describe("keeping the last verified figure", () => {
     const out = retainLastVerified([down("new"), noFeed, down("was-down")], [m("nhs"), down("was-down")], NOW);
     expect(out.map((x) => x.value)).toEqual([null, null, null]);
     expect(out[1]).toBe(noFeed);
+  });
+
+  it("keeps a known figure listed, without a value, when its collector fails outright — its page must not disappear", () => {
+    const before = [m("nhs-a", { category: "NHS & doctors" }), m("nhs-nofeed", { category: "NHS & doctors", value: null, status: "unavailable", note: "No machine-readable feed" }), m("nhs-old", { category: "NHS & doctors", heldSince: "2026-12-01T00:00:00.000Z" })];
+    const out = retainLastVerified([], before, NOW);
+    expect(out.map((x) => x.id)).toEqual(["nhs-a", "nhs-nofeed", "nhs-old"]);
+    expect(out[0]?.value).toBe("£2.9tn");
+    expect(out[1]).toMatchObject({ value: null, note: "No machine-readable feed" });
+    expect(out[2]).toMatchObject({ value: null, period: null, status: "unavailable", note: GONE_NOTE });
+    expect(out[2]?.heldSince).toBeUndefined();
   });
 });

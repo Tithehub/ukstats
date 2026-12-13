@@ -97,6 +97,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // Site-wide share picture for pages without one of their own; a page's own og:image replaces it.
+      { property: "og:image", content: "https://ukstats.co.uk/og/ukstats-live.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: "https://ukstats.co.uk/og/ukstats-live.jpg" },
     ],
     links: [
       {

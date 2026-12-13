@@ -5,7 +5,7 @@ import { SOCIAL_PROFILES } from "@/lib/social-profiles";
 import { SponsorStrip } from "@/components/SponsorStrip";
 import { SponsorBanner } from "@/components/sponsor/SponsorBanner";
 import { FOOTER_LINE } from "@/lib/brand";
-import { isPartisanPage } from "@/lib/partisan-pages";
+import { noSponsorPage } from "@/lib/partisan-pages";
 
 const PROFILE_ICONS = { x: XIcon, bluesky: AtSign, mastodon: AtSign } as const;
 
@@ -47,8 +47,8 @@ const COLUMNS = [
 
 export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // Sponsors are never shown on openly partisan pages, so none is presented as backing a party.
-  const partisan = isPartisanPage(pathname);
+  // Sponsors are never shown on partisan or political pages, so none is presented as backing a side.
+  const partisan = noSponsorPage(pathname);
   // The home page shows the banner under the hero instead, so the footer stays single-banner there.
   return (
     <footer className="border-t border-night-line/60 bg-night-panel/40">

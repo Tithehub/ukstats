@@ -1778,6 +1778,7 @@ export type Database = {
           ends_at: string | null
           environment: string | null
           id: string
+          kind: string
           logo_path: string | null
           name: string
           paid: boolean
@@ -1804,6 +1805,7 @@ export type Database = {
           ends_at?: string | null
           environment?: string | null
           id?: string
+          kind?: string
           logo_path?: string | null
           name: string
           paid?: boolean
@@ -1829,6 +1831,7 @@ export type Database = {
           ends_at?: string | null
           environment?: string | null
           id?: string
+          kind?: string
           logo_path?: string | null
           name?: string
           paid?: boolean

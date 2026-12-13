@@ -1,0 +1,2 @@
+ALTER TABLE public.sponsors DROP CONSTRAINT sponsors_kind_check;
+ALTER TABLE public.sponsors ADD CONSTRAINT sponsors_kind_check CHECK (kind IN ('paying','founder','listed','connected','internal','expired'));

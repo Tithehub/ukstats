@@ -4,6 +4,8 @@ import type { Metric } from "./uk-stats";
 export const HOLD_MAX_MS = 7 * 86_400_000;
 export const HELD_NOTE = "The publisher did not answer the latest check. This is the last verified figure with its original publication date, not a new reading.";
 
+export const GONE_NOTE = "Source unreachable: the publisher has not answered for over a week, so no figure is shown.";
+
 const unreachable = (m: Metric) => m.value == null && (m.note ?? "").startsWith("Source unreachable");
 const inCategory = (list: Metric[], category: Metric["category"]) => list.filter((m) => m.category === category).length;
 
@@ -32,7 +34,11 @@ export function retainLastVerified(current: Metric[], previous: Metric[], nowIso
   for (const p of previous) {
     if (ids.has(p.id) || inCategory(current, p.category) >= inCategory(previous, p.category)) continue;
     const kept = hold(p);
-    if (kept) out.push(kept);
+    if (kept) { out.push(kept); continue; }
+    // Never let a known figure vanish: its page and links must keep working. Without a figure we may show,
+    // it stays listed with no value (as it was, or blanked once the hold has run out) and its source link.
+    const { heldSince: _held, ...rest } = p;
+    out.push(p.value == null ? rest : { ...rest, value: null, asOf: null, period: null, change: null, spark: [], status: "unavailable", note: GONE_NOTE });
   }
   return out;
 }

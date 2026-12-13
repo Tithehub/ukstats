@@ -52,7 +52,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     "We do not sell personal details to anyone.",
   ] },
   { h: "Your choices", p: [
-    "UK data-protection law gives you the right to ask what we hold about you, to have it corrected or deleted, to object to how it is used and to receive a copy. To do any of these, or to stop figure-update emails, use the contact page and choose \"Privacy or my data\".",
+    "UK data-protection law gives you the right to ask what we hold about you, to have it corrected or deleted, to object to how it is used and to receive a copy. To do any of these, or to stop figure-update emails, use the contact page and choose \"Privacy or my data\", or email ukstatsglobal@gmail.com.",
     "If you are unhappy with how a request is handled, you can complain to the Information Commissioner's Office (ico.org.uk).",
   ] },
   { h: "Changes to this page", p: [

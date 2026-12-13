@@ -18,7 +18,7 @@ export const getSponsorBannerLinks = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows } = await supabaseAdmin
       .from("sponsors")
-      .select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,banner_path")
+      .select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,banner_path")
       .not("banner_path", "is", null)
       .limit(200);
     const visible = visibleSponsors((rows ?? []) as Row[], data.environment);
@@ -55,7 +55,7 @@ export const getSponsorBannerBoard = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows } = await supabaseAdmin
       .from("sponsors")
-      .select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,region,regions,plan,banner_url,banner_path,logo_path,stream_path,qr_url")
+      .select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,plan,banner_url,banner_path,logo_path,stream_path,qr_url")
       .limit(200);
     const visible = visibleSponsors((rows ?? []) as BoardRow[], data.environment);
     if (!visible.length) return { sponsors: [] };

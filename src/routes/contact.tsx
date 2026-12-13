@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CONTACT_TOPICS, MESSAGE_MAX, parseContactMessage } from "@/lib/contact";
 import { sendContactMessage } from "@/lib/contact.functions";
 import { SOCIAL_PROFILES } from "@/lib/social-profiles";
+import { CONTACT_EMAIL } from "@/lib/brand";
 
 const URL = "https://ukstats.co.uk/contact";
 const TITLE = "Contact UKStats";
@@ -50,6 +51,7 @@ function ContactPage() {
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-night-muted">Contact</p>
         <h1 className="mt-2 text-3xl font-bold text-balance sm:text-4xl">Contact UKStats</h1>
         <p className="mt-4 text-lg leading-relaxed">Tell us about a figure that looks wrong, ask about your data, or enquire about sponsorship, licensing or press. We read every message.</p>
+        <p className="mt-3 leading-relaxed">You can also email <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a>.</p>
         {sent ? (
           <p role="status" className="mt-8 rounded-xl border border-border p-5 text-lg">Thank you — your message has been sent. We will reply to {form.email}.</p>
         ) : (

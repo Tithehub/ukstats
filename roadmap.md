@@ -83,3 +83,17 @@
 ## Control centre (plan: .lovable/plan/ukstats-v2-interactive-control-centre-2026-12-13.md)
 - [x] Home-page menu rebuilt as a control centre over the broadcast: search, viewing controls with Now/Next and volume, six categories, crawlable link list, header Live link, use measured; checked at six emulated sizes, with scripts off and on the broadcast addresses. Waiting for the owner's review before publishing.
 - [ ] Not built (nothing exists to link): saved statistics, favourite countries, alerts page, predictions, news page by subject, methodology page; jump-to-section preview needs approval to change the broadcast.
+
+## Sprint 02 (plan: .lovable/plan/ukstats-v2-master-sprint-02-2026-12-13.md)
+- [ ] S1 explainer/sitemap address check and fallback; 15 audit addresses — waits on the owner's list
+- [ ] S1 branded share picture as site-wide fallback
+- [ ] S1 fix the 8 failing checks
+- [ ] S1 sponsor types and labels, Harbour & Hale example removed from public view, no sponsors on political pages — final wording waits on the owner
+- [ ] S1 "For Business" tile with branded products
+- [ ] S1 founder attribution: sponsor kinds Founder's venture / Connected company / Paid sponsor / UKStats promotion; RareItUp, GoPharma, XPRE, Gold.live, YachtFino as founder's ventures; SS Global kept, classification waits on the owner; Founder's Portfolio section and founder profile on About; founder ventures fill only unsold slots
+- [ ] S1 security scan and accessibility pass
+- [ ] S2 product list, /advertise sales page, product pages, prompts, test-mode checkout
+- [ ] S3 audience figures, media kit, measurement events, commercial dashboard, own promotions (off), sales sheets
+- [ ] S4 Energy scenes (previews only), history charts in LIVE sections
+- [ ] Privacy/Contact: show ukstatsglobal@gmail.com as the contact email (no operator name or address given)
+- [ ] Identify the audit's 15 broken explainer addresses independently (sitemaps, git history, saved explainers, links, live 404s); restore or 301; report any left unidentified

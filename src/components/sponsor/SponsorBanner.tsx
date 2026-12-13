@@ -4,9 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { readPaymentsEnvironment } from "@/lib/payments-env";
 import { COUNTRIES } from "@/lib/countries";
-import { fairOrder, regionFromPath, sponsorsForRegion, visibleSponsors, type SponsorBannerRow, type SponsorVisibilityRow } from "@/lib/sponsor-visibility";
+import { fairOrder, fillUnsold, regionFromPath, sponsorLabel, sponsorsForRegion, visibleSponsors, type SponsorBannerRow, type SponsorVisibilityRow } from "@/lib/sponsor-visibility";
 import { getSponsorBannerLinks } from "@/lib/banner.functions";
-import exampleBanner from "@/assets/sponsor-example-estate-agent.jpg";
 
 export const ROTATE_SECONDS = 8;
 type Row = SponsorBannerRow;
@@ -38,14 +37,14 @@ export function SponsorBanner({
     env = environment;
     supabase
       .from("sponsors")
-      .select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,region,regions,plan,banner_url,banner_path")
+      .select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,plan,banner_url,banner_path")
       .then(({ data }) => setRows(visibleSponsors((data ?? []) as Row[], env)));
     links({ data: { environment: env } })
       .then((r) => setBannerLinks(Object.fromEntries(r.links.map((l) => [l.id, l.url] as const))))
       .catch(() => {});
   }, []);
 
-  const order = fairOrder(sponsorsForRegion(rows, region), seed);
+  const order = fairOrder(fillUnsold(sponsorsForRegion(rows, region)), seed);
   useEffect(() => {
     if (paused || order.length <= 1) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -63,7 +62,7 @@ export function SponsorBanner({
   const body = (
     <>
       <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">
-        <span>Thanks to our sponsors</span>
+        <span>Sponsors and founder's ventures</span>
         <Link to="/sponsors" className="hover:text-electric-soft">All sponsors →</Link>
       </div>
       {current ? (
@@ -72,16 +71,17 @@ export function SponsorBanner({
           image={currentImage}
           name={current.name}
           tagline={current.tagline}
+          label={sponsorLabel(current)}
           cta={`Visit ${current.name}`}
           href={current.url}
           external
         />
       ) : (
         <BannerCard
-          image={exampleBanner}
-          name="Harbour & Hale Estate Agents"
-          tagline="Local property experts since 2009"
-          cta="Your business here — from £5/month"
+          image={null}
+          name="Your business here"
+          tagline="Sponsor UKStats and keep the statistics free"
+          cta="See sponsorship — from £5/month"
           href="/advertise"
           example
         />
@@ -121,13 +121,13 @@ export function SponsorBanner({
   );
 }
 
-function BannerCard(props: { image: string | null; name: string; tagline: string | null; cta: string; href: string; external?: boolean; example?: boolean }) {
+function BannerCard(props: { image: string | null; name: string; tagline: string | null; cta: string; href: string; external?: boolean; example?: boolean; label?: string }) {
   const words = (
     <>
       {props.example ? (
-        <span className="w-fit rounded-sm bg-ageing/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ageing">Example sponsor</span>
+        <span className="w-fit rounded-sm bg-ageing/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ageing">Space available</span>
       ) : (
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">Sponsor</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">{props.label ?? "Sponsor"}</span>
       )}
       <p className="text-lg font-semibold sm:text-xl">{props.name}</p>
       {props.tagline ? <p className="text-sm text-night-muted">{props.tagline}</p> : null}

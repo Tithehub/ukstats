@@ -22,7 +22,7 @@ async function plan(now: Date): Promise<{ lines: AirLine[]; cfg: Awaited<ReturnT
   const ids = ["uk-stats", "unrest-v1", "news-reports-v1", SETTINGS_ROW, STATE_ROW, ...codes.map((c) => `country-${c}`)];
   const [{ data: rows }, { data: sp }, gold] = await Promise.all([
     cacheTable().select("id, data").in("id", ids) as Promise<{ data: { id: string; data: unknown }[] | null }>,
-    supabaseAdmin.from("sponsors").select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,region,regions").limit(200),
+    supabaseAdmin.from("sponsors").select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions").limit(200),
     // Gold has no saved copy: use the table only if it answers quickly, otherwise leave those lines for a later run.
     Promise.race([
       import("./gold.server").then((m) => m.goldReserves()).then((g): GoldTable | undefined => g.table ?? undefined).catch(() => undefined),

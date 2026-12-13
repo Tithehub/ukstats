@@ -41,7 +41,7 @@ export async function generateEdition(edition: ReportEdition, kind: ReportKind, 
     edition === "global" ? from("payload_cache").select("data").eq("id", "world-bank-v2").maybeSingle() : Promise.resolve({ data: null }),
     from("payload_cache").select("data").eq("id", "unrest-v1").maybeSingle(),
     from("payload_cache").select("data").eq("id", "news-reports-v1").maybeSingle(),
-    from("sponsors").select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,region,regions,banner_path").limit(200),
+    from("sponsors").select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,banner_path").limit(200),
   ]);
   // Same approved banners the stream's sponsor box shows; a missing or unreadable one falls back to a text card.
   const pathById = new Map<string, string>(((sponsorRows ?? []) as { id: string; banner_path: string | null }[]).flatMap((r) => (r.banner_path ? [[r.id, r.banner_path] as [string, string]] : [])));

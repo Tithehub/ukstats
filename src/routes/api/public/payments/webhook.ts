@@ -96,7 +96,7 @@ async function upsertSubscription(subscription: any, env: StripeEnv) {
     // Plan changes apply immediately; downgrading to Supporter drops the tagline.
     await supabaseAdmin
       .from("sponsors")
-      .update({ paid, plan, ...(plan === "supporter" ? { tagline: null } : {}) })
+      .update({ paid, plan, kind: "paying", ...(plan === "supporter" ? { tagline: null } : {}) })
       .eq("id", existing.id);
   } else if (userId && plan) {
     await supabaseAdmin.from("sponsors").insert({

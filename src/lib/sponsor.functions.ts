@@ -8,7 +8,7 @@ import { SPONSOR_PRICE_IDS, SPONSOR_SLOT_CAPS, slotFull } from "@/lib/sponsor-pl
 import { BANNER_BUCKET, BANNER_URL_SECONDS, isOwnBannerPath } from "@/lib/banner-paths";
 import { fundingPaymentError } from "@/lib/funding-policy";
 import { assertReturnUrl } from "@/lib/safe-url";
-import { linkHostProblem } from "@/lib/banner-link";
+import { assertAdmin, saveSponsorDetailsImpl, setSponsorApprovalImpl } from "@/lib/sponsor-review.server";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
 
@@ -174,82 +174,8 @@ export const saveSponsorDetails = createServerFn({ method: "POST" })
     if (qr_url && !/^https:\/\/[^\s]+$/.test(qr_url)) throw new Error("QR link must start with https://");
     return { environment: d.environment, name, url, tagline, region, regions, banner_url, banner_path, logo_path, stream_path, qr_url };
   })
-  .handler(async ({ data, context }) => {
-    const { data: row } = await context.supabase
-      .from("sponsors")
-      .select("id,plan,banner_path,logo_path,stream_path")
-      .eq("user_id", context.userId)
-      .eq("environment", data.environment)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (!row) return { error: "No paid plan found yet — give it a few seconds after paying." };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const isSponsor = row.plan === "sponsor";
-    const previous = (row as { banner_path?: string | null }).banner_path ?? null;
+  .handler(async ({ data, context }) => saveSponsorDetailsImpl({ data, context }));
 
-    // A picture is only believed once we've read its real size from the bytes.
-    let banner_path: string | null = null;
-    if (isSponsor && data.banner_path) {
-      if (!isOwnBannerPath(data.banner_path, context.userId)) return { error: "That picture isn't yours to use." };
-      const { checkBannerUpload } = await import("@/lib/banner.server");
-      const check = await checkBannerUpload(supabaseAdmin, data.banner_path);
-      if (!check.ok) {
-        await supabaseAdmin.storage.from(BANNER_BUCKET).remove([data.banner_path]);
-        return { error: check.message };
-      }
-      banner_path = data.banner_path;
-    }
-
-    let banner_url: string | null = null;
-    if (isSponsor && !banner_path && data.banner_url) {
-      // Store for review only. A sponsor must never choose a server fetch;
-      // the administrator checks the real bytes when approving this row.
-      const problem = linkHostProblem(data.banner_url);
-      if (problem) return { error: problem };
-      banner_url = data.banner_url;
-    }
-
-    // Logo and stream picture: checked from their real bytes, like the banner.
-    const prevRow = row as { logo_path?: string | null; stream_path?: string | null };
-    const pics: { logo_path: string | null; stream_path: string | null } = { logo_path: null, stream_path: null };
-    for (const [key, kind] of [["logo_path", "logo"], ["stream_path", "stream"]] as const) {
-      const p = data[key];
-      if (!p) continue;
-      if (p === prevRow[key]) { pics[key] = p; continue; }
-      if (!isOwnBannerPath(p, context.userId)) return { error: "That picture isn't yours to use." };
-      const { checkPictureUpload } = await import("@/lib/banner.server");
-      const check = await checkPictureUpload(supabaseAdmin, p, kind);
-      if (!check.ok) { await supabaseAdmin.storage.from(BANNER_BUCKET).remove([p]); return { error: check.message }; }
-      pics[key] = p;
-    }
-
-    const { error } = await supabaseAdmin
-      .from("sponsors")
-      .update({
-        ...pics,
-        qr_url: data.qr_url || null,
-        name: data.name,
-        url: data.url,
-        tagline: isSponsor ? data.tagline || null : null,
-        region: data.region,
-        regions: data.regions,
-        banner_url,
-        banner_path,
-        approved: false,
-        active: false,
-      })
-      .eq("id", row.id);
-    if (error) return { error: "Couldn't save" };
-    const stale = [previous && previous !== banner_path ? previous : null, prevRow.logo_path && prevRow.logo_path !== pics.logo_path ? prevRow.logo_path : null, prevRow.stream_path && prevRow.stream_path !== pics.stream_path ? prevRow.stream_path : null].filter((x): x is string => Boolean(x));
-    if (stale.length) await supabaseAdmin.storage.from(BANNER_BUCKET).remove(stale);
-    return { ok: true as const };
-  });
-
-async function assertAdmin(supabase: any, userId: string) {
-  const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (!data) throw new Error("Forbidden");
-}
 
 export const listSponsorsAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -288,40 +214,4 @@ export const setSponsorApproval = createServerFn({ method: "POST" })
     if (!/^[0-9a-f-]{36}$/.test(d.id)) throw new Error("Invalid id");
     return { id: d.id, approved: Boolean(d.approved) };
   })
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: reviewed, error: readError } = await supabaseAdmin.from("sponsors")
-      .select("id,banner_url,banner_path").eq("id", data.id).maybeSingle();
-    if (readError || !reviewed) return { error: "Couldn't find that sponsor. Please refresh and try again." };
-    if (data.approved && !reviewed.banner_path && reviewed.banner_url) {
-      const { checkBannerLink } = await import("@/lib/banner.server");
-      const check = await checkBannerLink(reviewed.banner_url);
-      if (!check.ok) return { error: check.message };
-    }
-    let update = supabaseAdmin.from("sponsors").update({ approved: data.approved, active: data.approved }).eq("id", data.id);
-    if (data.approved) {
-      // The sponsor cannot swap the artwork while the approved link is checked.
-      update = reviewed.banner_url ? update.eq("banner_url", reviewed.banner_url) : update.is("banner_url", null);
-      update = reviewed.banner_path ? update.eq("banner_path", reviewed.banner_path) : update.is("banner_path", null);
-    }
-    const { data: changed, error: updateError } = await update.select("id").maybeSingle();
-    if (updateError || !changed) return { error: "The sponsor details changed. Please refresh and review them again." };
-    if (!data.approved) {
-      // Links already handed out are tied to the picture's address: moving the
-      // pictures makes every earlier link stop working straight away.
-      const { data: row } = await supabaseAdmin.from("sponsors").select("banner_path,logo_path,stream_path").eq("id", data.id).maybeSingle();
-      const moved: { banner_path?: string; logo_path?: string; stream_path?: string } = {};
-      for (const col of ["banner_path", "logo_path", "stream_path"] as const) {
-        const from = row?.[col];
-        if (!from) continue;
-        const slash = from.lastIndexOf("/");
-        const ext = from.slice(from.lastIndexOf(".") + 1);
-        const to = `${from.slice(0, slash)}/${Date.now()}${Math.floor(Math.random() * 1e6)}.${ext}`;
-        const { error } = await supabaseAdmin.storage.from(BANNER_BUCKET).move(from, to);
-        if (!error) moved[col] = to;
-      }
-      if (Object.keys(moved).length) await supabaseAdmin.from("sponsors").update(moved).eq("id", data.id);
-    }
-    return { ok: true };
-  });
+  .handler(async ({ data, context }) => setSponsorApprovalImpl({ data, context }));

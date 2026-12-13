@@ -9,18 +9,6 @@ const mocks = vi.hoisted(() => ({
   changed: true,
 }));
 
-vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => {
-    const chain = {
-      middleware: () => chain,
-      inputValidator: () => chain,
-      handler: (handler: unknown) => handler,
-    };
-    return chain;
-  },
-}));
-vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
-vi.mock("@/lib/stripe.server", () => ({ createStripeClient: vi.fn(), getStripeErrorMessage: vi.fn() }));
 vi.mock("@/lib/banner.server", () => ({ checkBannerLink: mocks.checkBannerLink }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
@@ -39,7 +27,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   },
 }));
 
-import { saveSponsorDetails, setSponsorApproval } from "./sponsor.functions";
+import { saveSponsorDetailsImpl, setSponsorApprovalImpl } from "./sponsor-review.server";
 
 const context = {
   userId: "owner-id",
@@ -55,8 +43,8 @@ const context = {
   },
 };
 type TestHandler = (input: { data: Record<string, unknown>; context: typeof context }) => Promise<{ ok?: boolean; error?: string }>;
-const save = saveSponsorDetails as unknown as TestHandler;
-const approve = setSponsorApproval as unknown as TestHandler;
+const save = saveSponsorDetailsImpl as unknown as TestHandler;
+const approve = setSponsorApprovalImpl as unknown as TestHandler;
 
 beforeEach(() => {
   vi.clearAllMocks();

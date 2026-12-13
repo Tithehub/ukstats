@@ -17,7 +17,18 @@ export type SponsorVisibilityRow = {
   environment: string | null;
   starts_at: string | null;
   ends_at: string | null;
+  /** What the entry is: only "paying" has a card subscription behind it. Absent on older reads, which are treated as paying only when nothing says otherwise. */
+  kind?: string | null;
 };
+
+export type SponsorKind = "paying" | "founder" | "listed" | "connected" | "internal" | "expired";
+export const sponsorKind = (row: { kind?: string | null }): SponsorKind =>
+  row.kind === "founder" || row.kind === "listed" || row.kind === "connected" || row.kind === "internal" || row.kind === "expired" ? row.kind : "paying";
+/** The words shown beside an entry. Only a paying sponsor is ever called a sponsor or supporter. */
+export function sponsorLabel(row: { kind?: string | null; plan?: string | null }): string {
+  const k = sponsorKind(row);
+  return k === "paying" ? (row.plan === "supporter" ? "Supporter" : "Sponsor") : k === "founder" ? "Founder's venture" : k === "connected" ? "Connected company" : k === "internal" ? "UKStats" : "Listed by UKStats";
+}
 
 export function visibleSponsors<T extends SponsorVisibilityRow>(
   rows: readonly T[],
@@ -30,6 +41,7 @@ export function visibleSponsors<T extends SponsorVisibilityRow>(
       row.approved === true &&
       row.active === true &&
       row.paid === true &&
+      sponsorKind(row) !== "expired" &&
       row.environment === environment &&
       (!row.starts_at || row.starts_at <= iso) &&
       (!row.ends_at || row.ends_at > iso),
@@ -87,3 +99,21 @@ export function withBannerLinks<T extends { banner_path: string | null }>(
   return rows.map((r) => ({ ...r, banner_link: r.banner_path ? urlByPath.get(r.banner_path) ?? null : null }));
 }
 
+
+/** Section headings on the sponsors page, in display order. */
+export const KIND_SECTIONS: { kind: SponsorKind; title: string; about: string }[] = [
+  { kind: "paying", title: "Paid sponsors", about: "Independent businesses and people with a sponsorship arrangement with UKStats." },
+  { kind: "founder", title: "Founder's ventures", about: "Businesses founded or led by UKStats' founder, Marco Mead. They are not independent paying sponsors." },
+  { kind: "connected", title: "Connected companies", about: "Businesses with a confirmed relationship to the founder." },
+  { kind: "internal", title: "UKStats promotions", about: "UKStats' own products and services." },
+  { kind: "listed", title: "Listed by UKStats", about: "Shown by UKStats without a sponsorship payment." },
+];
+
+/** Rotating promotional places on a page. */
+export const PROMO_SLOTS = 6;
+/** Paying sponsors always keep their places; founder ventures and other unpaid entries only fill the places left unsold. */
+export function fillUnsold<T extends { kind?: string | null }>(rows: readonly T[], slots = PROMO_SLOTS): T[] {
+  const paying = rows.filter((r) => sponsorKind(r) === "paying");
+  const house = rows.filter((r) => sponsorKind(r) !== "paying");
+  return [...paying, ...house.slice(0, Math.max(0, slots - paying.length))];
+}

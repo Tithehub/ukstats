@@ -58,10 +58,10 @@ function DirectoryPage() {
     <>
       <SiteHeader />
       <main className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-electric">Sponsored businesses</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-electric">Sponsors and listed businesses</p>
         <h1 className="mt-2 text-3xl font-semibold">Business Directory</h1>
         <p className="mt-3 max-w-2xl text-night-muted">
-          Every business here sponsors UKStats and has been approved by us. They keep the statistics free. Sponsors never see or influence any figure.
+          Businesses approved by UKStats: paying sponsors, and entries listed by UKStats without payment, each marked. Nobody listed here sees or influences any figure.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button asChild><Link to="/advertise">Get your business listed</Link></Button>

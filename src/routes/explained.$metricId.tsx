@@ -1,6 +1,6 @@
 import { ogImageMeta } from "@/lib/og-card";
 import { useState } from "react";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Copy, Download, ExternalLink, TrendingUp } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -11,7 +11,9 @@ import { explainerById, type Explainer } from "@/lib/explained";
 import { getMetricHistory, getUkStats } from "@/lib/uk-stats.functions";
 import { computeChanges } from "@/lib/changes";
 import { getMetricExtras } from "@/lib/agents.functions";
-import type { Metric } from "@/lib/uk-stats";
+import type { Category, Metric } from "@/lib/uk-stats";
+import { ARCHIVED_NOTE, movedExplainer } from "@/lib/explainer-redirects";
+import { getArchivedFigure } from "@/lib/explainer-archive.functions";
 
 function genericExplainer(m: Metric): Explainer {
   const sections = [
@@ -36,11 +38,21 @@ function genericExplainer(m: Metric): Explainer {
 }
 
 export const Route = createFileRoute("/explained/$metricId")({
+  // A figure the publisher renamed or folded into another keeps its old address working.
+  beforeLoad: ({ params }) => {
+    const to = movedExplainer(params.metricId);
+    if (to) throw redirect({ to: "/explained/$metricId", params: { metricId: to }, statusCode: 301 });
+  },
   loader: async ({ params }) => {
     const stats = await getUkStats();
-    const metric = stats.metrics.find((m) => m.id === params.metricId) ?? null;
+    let metric = stats.metrics.find((m) => m.id === params.metricId) ?? null;
     const written = explainerById(params.metricId);
-    if (!written && !metric) throw notFound();
+    if (!written && !metric) {
+      // No longer in the live register: show the last figure recorded for it, said plainly, rather than a dead page.
+      const old = await getArchivedFigure({ data: { id: params.metricId } }).catch(() => null);
+      if (!old) throw notFound();
+      metric = { id: old.id, category: old.category as Category, title: old.title, source: old.source, sourceUrl: old.sourceUrl, value: old.value, sub: null, period: old.period, asOf: old.asOf ?? old.recordedAt, nextDue: null, cadence: "No longer published in the current table", change: null, spark: [], status: old.value ? "ok" : "unavailable", note: ARCHIVED_NOTE };
+    }
     const extras = await getMetricExtras({ data: { id: params.metricId } });
     const ai = !written && extras.approved && metric
       ? { id: metric.id, title: extras.approved.title, summary: extras.approved.summary, sections: extras.approved.sections, methodology: { label: `${metric.source} — original publication`, url: metric.sourceUrl } }

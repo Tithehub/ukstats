@@ -1,9 +1,8 @@
 import { getSponsorBannerBoard } from "@/lib/banner.functions";
-import { reachKind, rowRegions } from "@/lib/sponsor-regions";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getStripeEnvironment } from "@/lib/stripe";
-import { visibleSponsors, type SponsorVisibilityRow } from "@/lib/sponsor-visibility";
+import { KIND_SECTIONS, sponsorKind, sponsorLabel, visibleSponsors, type SponsorVisibilityRow } from "@/lib/sponsor-visibility";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Button } from "@/components/ui/button";
@@ -37,36 +36,31 @@ function SponsorsPage() {
       .catch(() => setRows([]));
   }, []);
 
-  const groups = new Map<string, Row[]>();
-  for (const r of rows ?? []) {
-    const k = reachKind(rowRegions(r));
-    groups.set(k, [...(groups.get(k) ?? []), r]);
-  }
-
-  const rank = (k: string) => (k === "Worldwide" ? 0 : k === "Regional" ? 1 : 2);
-  const ordered = [...groups].sort((x, y) => rank(x[0]) - rank(y[0]));
+  // Grouped by what each entry is, so a founder's venture is never read as an independent paying sponsor.
+  const ordered = KIND_SECTIONS.map((sec) => ({ ...sec, list: (rows ?? []).filter((r) => sponsorKind(r) === sec.kind) })).filter((sec) => sec.list.length);
 
   return (
     <>
       <SiteHeader />
       <main className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-electric">Thank you</p>
-        <h1 className="mt-2 text-3xl font-semibold">Our sponsors</h1>
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-electric">Who appears on UKStats</p>
+        <h1 className="mt-2 text-3xl font-semibold">Sponsors and founder's ventures</h1>
         <Button asChild variant="outline" className="mt-4"><Link to="/sponsor-dashboard">Manage my sponsorship</Link></Button>
         <Button asChild variant="outline" className="ml-2 mt-4"><Link to="/business-directory">Business directory</Link></Button>
         <p className="mt-3 max-w-2xl text-night-muted">
-          These businesses and people keep UKStats free, open and ad-free. Sponsors never see or influence any figure.
+          Paying sponsors and supporters keep UKStats free and open. Founder's ventures, connected companies and entries listed by UKStats are shown separately and are not independent paying sponsors. Nobody listed here sees or influences any figure.
         </p>
         
 
         {rows === null ? (
           <p className="mt-8 text-night-muted">Loading…</p>
         ) : rows.length === 0 ? (
-          <p className="mt-8">No sponsors yet. <Link to="/advertise" className="text-electric-soft underline">Be the first</Link>.</p>
+          <p className="mt-8">No entries yet. <Link to="/advertise" className="text-electric-soft underline">Be the first</Link>.</p>
         ) : (
-          ordered.map(([name, list]) => (
-            <section key={name} className="mt-10">
-              <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-night-muted">{name}</h2>
+          ordered.map(({ kind, title, about, list }) => (
+            <section key={kind} className="mt-10">
+              <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-night-muted">{title}</h2>
+              <p className="mt-1 max-w-2xl text-sm text-night-muted">{about}</p>
               <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((s) => (
                   <li key={s.id} className="rounded-md border border-night-line bg-night-panel/60 p-4">
@@ -74,7 +68,7 @@ function SponsorsPage() {
                       {s.logo_link ? <img src={s.logo_link} alt={`${s.name} logo`} width={64} height={64} loading="lazy" className="mb-2 size-16 rounded bg-background object-contain p-1" /> : null}
                       <p className="font-semibold">{s.name}</p>
                       {s.tagline ? <p className="mt-1 text-sm text-night-muted">{s.tagline}</p> : null}
-                      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">{s.plan === "sponsor" ? "Sponsor" : "Supporter"}</p>
+                      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">{sponsorLabel(s)}</p>
                     </a>
                   </li>
                 ))}
