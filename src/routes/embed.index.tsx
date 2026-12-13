@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BusinessPrompt } from "@/components/business/ProductGrid";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -71,6 +72,7 @@ function EmbedPage() {
         <p className="mt-8 text-sm text-night-muted">
           Want a different figure, a dark theme or several figures together? <Link to="/widget" className="text-electric-soft underline">Use the widget builder</Link>.
         </p>
+        <BusinessPrompt text="These widgets are free. Widgets in your own branding are £29 a month." label="See branded widgets" to="/rent" product="widgets" from="/embed" />
       </main>
       <SiteFooter />
     </div>

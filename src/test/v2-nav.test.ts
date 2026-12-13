@@ -52,7 +52,7 @@ describe("control centre search", () => {
     expect(groups("north east")["Places"]).toContain("North East");
     expect(groups("weather")["LIVE sections"]).toContain("Weather LIVE");
     expect(groups("flag")["Games"]).toContain("Guess the Flag");
-    expect(groups("sponsor")["Business"]).toContain("Sponsor UKStats");
+    expect(groups("sponsor")["Business"]).toContain("Advertise & sponsor UKStats");
   });
   it("needs every word and ignores case", () => {
     expect(groups("NATIONAL debt")["Statistics"]).toEqual(["National debt"]);

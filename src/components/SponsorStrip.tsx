@@ -29,7 +29,7 @@ export function SponsorStrip({ placement = "footer" }: { placement?: string }) {
   const paying = sponsors.filter((s) => sponsorKind(s) === "paying");
   const others = sponsors.filter((s) => sponsorKind(s) !== "paying");
   const link = (s: SponsorVisibilityRow) => (
-    <a key={s.id} href={s.url} target="_blank" rel="sponsored noopener noreferrer" className="hover:text-electric-soft">
+    <a key={s.id} href={s.url} target="_blank" rel="sponsored noopener noreferrer" className="hover:text-electric-soft" onClick={() => window.__lovableEvents?.track?.("project.sponsor_click", { place: "strip", label: sponsorLabel(s) })}>
       {s.name}{s.tagline ? ` — ${s.tagline}` : ""}
     </a>
   );

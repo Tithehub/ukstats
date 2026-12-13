@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BusinessPrompt } from "@/components/business/ProductGrid";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { getUkStats } from "@/lib/uk-stats.functions";
@@ -254,6 +255,7 @@ function WidgetBuilder() {
             </div>
           )}
         </section>
+        <BusinessPrompt text="This widget is free. Widgets in your own branding are £29 a month." label="See branded widgets" to="/rent" product="widgets" from="/widget" />
       </main>
     </div>
   );

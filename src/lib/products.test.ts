@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { MONTHLY_PENCE, monthlyIncomePence, PRODUCTS, SPONSOR_POUNDS } from "./products";
+import { SPONSOR_PRICE_IDS } from "./sponsor-plans";
+import { AUDIENCE } from "./audience.data";
+
+describe("product list", () => {
+  it("shows the approved prices", () => {
+    const price = (id: string) => PRODUCTS.find((p) => p.id === id)!.price;
+    expect(price("supporter")).toBe("£5/month or £50/year");
+    expect(price("sponsor")).toBe("£10/month or £100/year");
+    expect(price("country")).toBe("£49/month");
+    expect(price("network")).toBe("£99/month");
+    expect(price("title")).toBe("£299/month");
+    expect(price("stream")).toBe("from £9/month");
+    expect(price("widgets")).toBe("£29/month");
+    expect(price("dashboard")).toBe("£99/month");
+    expect(price("api_small")).toBe("£49/month");
+    expect(price("api_large")).toBe("£249/month");
+    expect(price("reports")).toBe("£0.75 a day, £2.49 a week, £9.99 a month or £99 a year");
+  });
+  it("covers every sponsorship plan the checkout accepts, at the price the plan cards show", () => {
+    expect(Object.keys(SPONSOR_POUNDS).sort()).toEqual([...SPONSOR_PRICE_IDS].sort());
+    const cards = readFileSync("src/components/sponsor/SponsorPlans.tsx", "utf8");
+    for (const [frag] of [["monthly: 5, yearly: 50"], ["monthly: 10, yearly: 100"], ["monthly: 299"], ["monthly: 99"], ["monthly: 49"]]) expect(cards).toContain(frag);
+  });
+  it("only products with an online checkout are marked as such", () => {
+    expect(PRODUCTS.filter((p) => p.buy === "enquiry").map((p) => p.id)).toEqual(["widgets", "dashboard", "api_small", "api_large"]);
+  });
+  it("counts monthly income only from known plans", () => {
+    expect(monthlyIncomePence(["supporter_monthly", "sponsor_yearly", "mystery_plan"])).toBe(500 + 833);
+    expect(MONTHLY_PENCE["report_combined_daily"]).toBeUndefined();
+  });
+});
+
+describe("audience figures", () => {
+  it("carry their period and source, and the breakdowns never exceed the total", () => {
+    expect(AUDIENCE.from < AUDIENCE.to && AUDIENCE.to < AUDIENCE.readOn).toBe(true);
+    expect(AUDIENCE.source.length).toBeGreaterThan(10);
+    expect(AUDIENCE.countries.reduce((s, [, n]) => s + n, 0)).toBeLessThanOrEqual(AUDIENCE.visits);
+    expect(AUDIENCE.devices.reduce((s, [, n]) => s + n, 0)).toBeLessThanOrEqual(AUDIENCE.visits);
+  });
+});
+
+describe("prices quoted in page prompts", () => {
+  it("match the product list", () => {
+    const quoted: [string, string, string][] = [["src/routes/api-docs.tsx", "from £49 a month", "api_small"], ["src/routes/embed.index.tsx", "£29 a month", "widgets"], ["src/routes/widget.tsx", "£29 a month", "widgets"], ["src/routes/create.tsx", "£99 a month", "dashboard"], ["src/routes/live.index.tsx", "from £9 a month", "stream"]];
+    for (const [file, words, id] of quoted) {
+      expect(readFileSync(file, "utf8"), file).toContain(words);
+      const pounds = words.match(/£(\d+)/)![1];
+      expect(PRODUCTS.find((p) => p.id === id)!.price, id).toContain(`£${pounds}/month`);
+    }
+  });
+});

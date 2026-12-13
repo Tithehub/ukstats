@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { BusinessPrompt } from "@/components/business/ProductGrid";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -175,6 +176,7 @@ function CreatePage() {
             Back to the register
           </Link>
         </div>
+        <BusinessPrompt text="Live pages are free. A hosted dashboard under your own brand is £99 a month." label="See branded dashboards" to="/rent" product="dashboard" from="/create" />
       </main>
       <SiteFooter />
     </div>

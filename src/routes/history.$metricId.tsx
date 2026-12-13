@@ -1,4 +1,5 @@
 import { ogImageMeta } from "@/lib/og-card";
+import { BusinessPrompt } from "@/components/business/ProductGrid";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { getMetricHistory } from "@/lib/uk-stats.functions";
@@ -280,6 +281,7 @@ function HistoryPage() {
             </Link>
           </section>
         )}
+        <BusinessPrompt text="Want every figure and its history in one document each morning?" label="See the PDF reports" to="/reports" product="reports" from="/history" />
       </main>
       <SiteFooter fetchedAt={data.fetchedAt} />
     </div>

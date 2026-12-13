@@ -8,4 +8,9 @@
 - The live stream (/globe/broadcast) shows sponsors only in its StreamSponsors corner box (same getSponsorBannerBoard records, UK region), never on figures, Top 6 or tickers — keeps paid placement away from the numbers on air.
 - Sponsor review profiles (sponsor_review_links) are plain outbound links validated by normaliseReviewUrl and shown only once admin-approved; never embed review-site scripts or display ratings we can't source officially.
 - Sponsor logos (square, ≥500, 1 MB) and live-stream pictures (4:3, ≥800×600, 2 MB) follow PICTURE_SPECS in src/lib/banner-image.ts, share the private sponsor-banners folder and are re-checked from bytes server-side; the stream prefers a sponsor's own stream picture and qr_url over the prepared STREAM_PICTURES — one rule set drives both the checks and the dashboard wording.
-- Sponsors never render on pages listed in src/lib/partisan-pages.ts (dedication page, parody game) — a sponsor must not appear to back a party.
+- Sponsors never render on pages matched by noSponsorPage in src/lib/partisan-pages.ts (dedication page, parody game, and political pages such as the inquiry, parties, polling, scandals) — a sponsor must not appear to back a side.
+- Every sponsors row has a kind (paying, founder, connected, internal, listed, expired); labels come only from sponsorLabel in sponsor-visibility.ts and only a row with a payment record is called a sponsor — founder-owned businesses are "Founder's venture", never independent sponsors.
+- Unpaid kinds take banner places only through fillUnsold (after paying sponsors, up to PROMO_SLOTS) — founder ventures never displace a paying sponsor.
+- No invented example business is shown to visitors: an empty banner says "Space available" and the preview uses "Your Business Name" — a made-up sponsor read as a real one.
+- Prices on sales pages, prompts, the media kit and sales sheets come from src/lib/products.ts (built from sponsor plans, rent-pricing.ts and reports.ts, checked against the payment catalogue); audience numbers come only from the dated reading in src/lib/audience.data.ts with its period and source — never typed elsewhere, never estimated.
+

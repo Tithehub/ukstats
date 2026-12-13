@@ -1,6 +1,26 @@
 {
   "schema_version": 1,
   "events": {
+    "project.checkout_started": {
+      "event_schema_version": 1,
+      "description": "A signed-in visitor chose a sponsorship plan and opened its card checkout.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product"
+        ],
+        "type": "object"
+      }
+    },
     "project.control_centre_opened": {
       "event_schema_version": 1,
       "description": "The home-page control centre was opened over the broadcast.",
@@ -11,6 +31,26 @@
       "properties_schema": {
         "additionalProperties": false,
         "properties": {},
+        "type": "object"
+      }
+    },
+    "project.enquiry_sent": {
+      "event_schema_version": 1,
+      "description": "A business enquiry form was sent successfully (the message itself is not recorded in the event).",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "form": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "form"
+        ],
         "type": "object"
       }
     },
@@ -83,6 +123,34 @@
         "type": "object"
       }
     },
+    "project.product_selected": {
+      "event_schema_version": 1,
+      "description": "A visitor followed a link to a commercial product from a product card or an in-page business prompt.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "buy": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "from",
+          "buy"
+        ],
+        "type": "object"
+      }
+    },
     "project.return_to_live": {
       "event_schema_version": 1,
       "description": "The header's Live link was used to return to the broadcast from another page.",
@@ -99,6 +167,30 @@
         },
         "required": [
           "from"
+        ],
+        "type": "object"
+      }
+    },
+    "project.sponsor_click": {
+      "event_schema_version": 1,
+      "description": "A visitor followed a sponsor's or founder's venture link from the banner or the footer line.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "place",
+          "label"
         ],
         "type": "object"
       }

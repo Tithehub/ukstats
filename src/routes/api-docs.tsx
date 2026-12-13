@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BusinessPrompt } from "@/components/business/ProductGrid";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
@@ -68,6 +69,7 @@ function ApiDocs() {
           <h2 className="text-xl font-semibold">Attribution</h2>
           <p className="text-sm text-muted-foreground">Please credit the original publisher named in <code>source</code>, and “via UKStats (ukstats.co.uk)”.</p>
         </section>
+        <BusinessPrompt text="The open data here is free. A commercial data feed with a request allowance is available from £49 a month." label="See the data feed" to="/rent" product="api_small" from="/api-docs" />
       </main>
       <SiteFooter />
     </div>

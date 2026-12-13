@@ -85,15 +85,19 @@
 - [ ] Not built (nothing exists to link): saved statistics, favourite countries, alerts page, predictions, news page by subject, methodology page; jump-to-section preview needs approval to change the broadcast.
 
 ## Sprint 02 (plan: .lovable/plan/ukstats-v2-master-sprint-02-2026-12-13.md)
-- [ ] S1 explainer/sitemap address check and fallback; 15 audit addresses — waits on the owner's list
-- [ ] S1 branded share picture as site-wide fallback
-- [ ] S1 fix the 8 failing checks
-- [ ] S1 sponsor types and labels, Harbour & Hale example removed from public view, no sponsors on political pages — final wording waits on the owner
-- [ ] S1 "For Business" tile with branded products
-- [ ] S1 founder attribution: sponsor kinds Founder's venture / Connected company / Paid sponsor / UKStats promotion; RareItUp, GoPharma, XPRE, Gold.live, YachtFino as founder's ventures; SS Global kept, classification waits on the owner; Founder's Portfolio section and founder profile on About; founder ventures fill only unsold slots
-- [ ] S1 security scan and accessibility pass
-- [ ] S2 product list, /advertise sales page, product pages, prompts, test-mode checkout
-- [ ] S3 audience figures, media kit, measurement events, commercial dashboard, own promotions (off), sales sheets
-- [ ] S4 Energy scenes (previews only), history charts in LIVE sections
-- [ ] Privacy/Contact: show ukstatsglobal@gmail.com as the contact email (no operator name or address given)
-- [ ] Identify the audit's 15 broken explainer addresses independently (sitemaps, git history, saved explainers, links, live 404s); restore or 301; report any left unidentified
+- [x] S1 explainers: 8 dropped addresses found (6 redirected to the figure that replaced them, 2 restored from the last recorded figure); the 10 NHS/GMC pages open again and a failed publisher can no longer remove a page; tests added
+- [x] S1 branded share picture is the site-wide fallback; pages with their own picture keep it (checked in the raw page)
+- [x] S1 the 8 failing checks fixed at their cause; full run 792 pass
+- [x] S1 founder attribution: kinds and labels, Founder's Portfolio and founder profile on About, founder ventures fill only unsold places, Harbour & Hale removed, no sponsors on political pages
+- [ ] SS Global: shown as "Listed by UKStats" — relationship wording waits on the owner
+- [ ] Broadcast sponsor box still says "Supported by" above founder's ventures — changing it alters the approved broadcast, waits on the owner
+- [x] S1 "For Business" section in the control centre; contact email on Privacy and Contact
+- [x] S1 basic security scan clean (13 Dec)
+- [ ] S1 deep security scan and accessibility audit of the commercial pages
+- [x] S2 one product list tied to the payment catalogue (test and live prices match), /advertise rebuilt as a sales page, quiet business prompts on six free pages
+- [ ] S2 same structure for /rent, /reports, /api-docs, /embed, /widget; test-mode checkout walked through as a test customer
+- [ ] S2 branded widgets, dashboard and data feed have prices but no online checkout (quote form only) — owner to decide whether to add checkout
+- [x] S3 measured audience section, media kit and two sales sheets (PDF), commercial dashboard on Agents, events for menu, product, checkout, enquiry and sponsor clicks
+- [ ] S3 UKStats' own promotions in the broadcast sponsor box (off by default, admin controls, QR links) — previews for approval first
+- [ ] S3 not measured: unique/returning visitors, stream views and watch hours, sponsor impressions, QR visits
+- [ ] S4 Energy scenes (previews only), history charts in LIVE sections; news by subject, saved statistics, predictions, methodology page

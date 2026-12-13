@@ -15,6 +15,7 @@ import { ImprovementPlanPanel } from "@/components/agents/ImprovementPlanPanel";
 import { LiveStreamLinkPanel } from "@/components/agents/LiveStreamLinkPanel";
 import { VoicePanel } from "@/components/agents/VoicePanel";
 import { ContactPanel } from "@/components/agents/ContactPanel";
+import { CommercialPanel } from "@/components/agents/CommercialPanel";
 import { MorningReviewPanel } from "@/components/agents/MorningReviewPanel";
 import { GamesAdminPanels } from "@/components/agents/GamesAdminPanels";
 import { GameEditionPanel } from "@/components/agents/GameEditionPanel";
@@ -86,6 +87,7 @@ function AgentsPage() {
         {err ? <p className="mt-3 text-overdue">{err}</p> : null}
         <LiveStreamLinkPanel />
         <VoicePanel />
+        <CommercialPanel />
         <ContactPanel />
         <ImprovementPlanPanel />
         <MorningReviewPanel />

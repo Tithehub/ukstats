@@ -264,7 +264,7 @@ export function SponsorPlans() {
               {FUNDING_PAUSED ? <Button disabled variant="outline" className="mt-4">Payments temporarily paused</Button> : loading ? null : !signedIn ? (
                 <Link to="/auth" className="mt-4 rounded-md border border-electric px-4 py-2 text-center text-sm text-electric-soft">Sign in to choose {p.name}</Link>
               ) : (
-                <button type="button" disabled={!ready} onClick={() => setPriceId(id)} className="mt-4 rounded-md bg-electric px-4 py-2 text-sm font-medium text-night disabled:opacity-50">Choose {p.name}</button>
+                <button type="button" disabled={!ready} onClick={() => { window.__lovableEvents?.track?.("project.checkout_started", { product: id }); setPriceId(id); }} className="mt-4 rounded-md bg-electric px-4 py-2 text-sm font-medium text-night disabled:opacity-50">Choose {p.name}</button>
               )}
             </li>
           );
@@ -282,7 +282,7 @@ export function SponsorPlans() {
             {FUNDING_PAUSED ? <Button disabled variant="outline" className="mt-4">Payments temporarily paused</Button> : loading ? null : !signedIn ? (
               <Link to="/auth" className="mt-4 rounded-md border border-electric px-4 py-2 text-center text-sm text-electric-soft">Sign in to choose</Link>
             ) : (
-              <button type="button" disabled={!ready} onClick={() => setPriceId(p.id)} className="mt-4 rounded-md bg-electric px-4 py-2 text-sm font-medium text-night disabled:opacity-50">Choose {p.name}</button>
+              <button type="button" disabled={!ready} onClick={() => { window.__lovableEvents?.track?.("project.checkout_started", { product: p.id }); setPriceId(p.id); }} className="mt-4 rounded-md bg-electric px-4 py-2 text-sm font-medium text-night disabled:opacity-50">Choose {p.name}</button>
             )}
           </li>
         ))}

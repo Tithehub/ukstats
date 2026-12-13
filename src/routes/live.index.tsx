@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BusinessPrompt } from "@/components/business/ProductGrid";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Zap } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -64,6 +65,7 @@ function LivePage() {
           <p className="mt-1 text-night-muted">Official figures, read out and shown with their source, date and next release. Share it with anyone.</p>
           <LiveStreamPanel showLiveLink={false} />
         </section>
+        <BusinessPrompt text="Run this broadcast under your own name, logo and colours from £9 a month." label="Rent your own stream" to="/rent" product="stream" from="/live" />
       </main>
       <SiteFooter />
     </div>

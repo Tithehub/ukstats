@@ -35,3 +35,6 @@
 - /live/energy/broadcast is a fixed 1920×1080 frame (EnergyBroadcast) with no site chrome; popups and the mascot skip any path containing "broadcast"; its sponsor box reuses getSponsorBannerBoard and sits apart from the readings.
 - A UK figure whose publisher fails to answer keeps its last verified value and dates via retainLastVerified (marked heldSince, dropped after a week); a failed check must never blank or shorten the saved register.
 - /privacy states only what the site stores today and names no operator; update it in the same change as any feature that stores something new about a person. Contact messages go to contact_messages (service-role only) and are read on /agents.
+- A known UK figure never vanishes from the register: retainLastVerified keeps it listed without a value once it cannot be held, and /explained falls back to its last recorded snapshot (labelled as such) or a 301 in explainer-redirects.ts to the figure that replaced it — renamed publisher rows must not leave dead pages; never redirect to the home page.
+- Tests reach server logic through *.server.ts helpers (e.g. sponsor-review.server.ts), not through createServerFn exports — the test build turns those into remote stubs.
+
