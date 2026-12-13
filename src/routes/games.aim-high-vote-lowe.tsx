@@ -2,7 +2,8 @@ import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { gameEditionQuery } from "@/lib/game-edition.functions";
 import { GameShell } from "@/components/games/GameShell";
-import { LowesMission } from "@/components/games/LowesMission";
+import { lazy, Suspense } from "react";
+const LowesMission = lazy(() => import("@/components/games/LowesMission").then((m) => ({ default: m.LowesMission })));
 import { ChristmasPrizeNotice } from "@/components/games/ChristmasPrizeNotice";
 
 const T = "Aim High, Vote Lowe — London to Manchester arcade game | UKStats";
@@ -30,12 +31,12 @@ function Page() {
   const festive = useSuspenseQuery(gameEditionQuery).data.edition === "christmas";
   const xmasLink = Route.useSearch().edition === "christmas";
   return (
-    <GameShell {...(xmasLink ? { title: "AIM HIGH VOTE LOWE: Christmas Edition" } : {})} note="Parody game. Characters and licence encounters are fictional cartoon caricatures, not endorsed by anyone shown. Game points are not statistics; the separate background banner shows sourced figures. Signed-in runs can save to the arcade leaderboard, where scores are labelled unchecked.">
+    <GameShell {...(xmasLink ? { title: "AIM HIGH VOTE LOWE: Christmas Edition" } : {})} note="Parody game. Characters and licence encounters are fictional cartoon caricatures, not endorsed by anyone shown. Game points are not statistics; the separate background banner shows sourced figures. New signed-in runs are replay-checked before saving to the arcade leaderboard. Older scores remain unverified.">
       {xmasLink ? null : <h1 className="mt-4 text-3xl font-semibold tracking-tight">Aim High, Vote Lowe{festive ? " — Christmas edition" : ""}</h1>}
       <p className="mt-1 text-night-muted">From 10 Downing Street to Manchester — collect votes, blast the politicians off screen, send the Prime Minister running.</p>
       <ChristmasPrizeNotice />
       <ClientOnly fallback={<div className="mt-4 aspect-[16/9] w-full rounded-lg bg-night-panel" />}>
-        <LowesMission festive={festive} />
+        <Suspense fallback={<p role="status">Loading game…</p>}><LowesMission festive={festive} /></Suspense>
       </ClientOnly>
     </GameShell>
   );

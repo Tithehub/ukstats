@@ -9,14 +9,11 @@ export const checkEmbeddable = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }) => {
-    if (cached && cached.id === data.id && Date.now() - cached.at < 300_000) return { ok: cached.ok };
-    try {
-      const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${data.id}`)}&format=json`);
-      await r.body?.cancel();
-      const ok = r.status !== 401 && r.status !== 403;
-      cached = { id: data.id, ok, at: Date.now() };
-      return { ok };
-    } catch {
-      return { ok: true };
-    }
+    const { configuredStream, checkConfiguredEmbed } = await import("./embed-check.server");
+    const configured = await configuredStream();
+    if (data.id !== configured) return { ok: false };
+    if (cached && cached.id === configured && Date.now() - cached.at < 300_000) return { ok: cached.ok };
+    const result = await checkConfiguredEmbed(data.id, configured);
+    cached = { id: configured, ok: result.ok, at: Date.now() };
+    return result;
   });

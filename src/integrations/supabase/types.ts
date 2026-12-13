@@ -136,6 +136,9 @@ export type Database = {
           difficulty: string
           game: string
           id: string
+          replay_festive: boolean | null
+          replay_seed: number | null
+          replay_version: number | null
           started_at: string
           used_at: string | null
           user_id: string
@@ -145,6 +148,9 @@ export type Database = {
           difficulty: string
           game?: string
           id?: string
+          replay_festive?: boolean | null
+          replay_seed?: number | null
+          replay_version?: number | null
           started_at?: string
           used_at?: string | null
           user_id: string
@@ -153,6 +159,9 @@ export type Database = {
           difficulty?: string
           game?: string
           id?: string
+          replay_festive?: boolean | null
+          replay_seed?: number | null
+          replay_version?: number | null
           started_at?: string
           used_at?: string | null
           user_id?: string
@@ -166,6 +175,7 @@ export type Database = {
           difficulty: string
           game: string
           id: string
+          replay_verified: boolean
           score: number
           seconds: number
           user_id: string
@@ -177,6 +187,7 @@ export type Database = {
           difficulty: string
           game?: string
           id?: string
+          replay_verified?: boolean
           score: number
           seconds: number
           user_id: string
@@ -187,6 +198,7 @@ export type Database = {
           difficulty?: string
           game?: string
           id?: string
+          replay_verified?: boolean
           score?: number
           seconds?: number
           user_id?: string

@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { DIFFICULTIES, EARLIER_LEVELS, maxPlausibleScore, type Difficulty } from "./lowes-mission";
 
+import { parseArcadeProof, replayArcade, REPLAY_VERSION, type ArcadeProof } from "./arcade-replay";
+
 const GAME = "aim-high-vote-lowe";
 /** A run's score must be claimed within this long of the run starting. */
 export const RUN_MAX_SECONDS = 1800;
@@ -34,41 +36,41 @@ export const startArcadeRun = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("arcade_runs").delete().eq("user_id", context.userId).lt("started_at", new Date(Date.now() - RUN_MAX_SECONDS * 2000).toISOString());
-    const { data: row, error } = await supabaseAdmin.from("arcade_runs").insert({ user_id: context.userId, game: GAME, difficulty: data.difficulty }).select("id").single();
-    return error || !row ? { ok: false as const } : { ok: true as const, runId: row.id as string };
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0]! % 2147483648;
+    const { readGameEdition } = await import("./game-edition.server");
+    const festive = (await readGameEdition()) === "christmas";
+    const { data: row, error } = await supabaseAdmin.from("arcade_runs").insert({ user_id: context.userId, game: GAME, difficulty: data.difficulty, replay_seed: seed, replay_festive: festive, replay_version: REPLAY_VERSION }).select("id").single();
+    return error || !row ? { ok: false as const } : { ok: true as const, runId: row.id as string, seed, festive };
   });
 
-/** Saves an arcade run. Reflex scores can't be re-played server-side, so each score is tied to one server-timed run, capped by how long that run really lasted, and kept as one best per level per London day. */
+/** Saves only the score produced by replaying a signed-in, single-use server-seeded run. */
 export const submitArcadeScore = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { runId: string; score: number }) => {
+  .inputValidator((d: { runId: string } & ArcadeProof) => {
     if (typeof d?.runId !== "string" || !UUID.test(d.runId)) throw new Error("Bad run");
-    const score = Math.floor(Number(d.score));
-    if (!Number.isFinite(score) || score < 0) throw new Error("Bad score");
-    return { runId: d.runId, score };
+    return { runId: d.runId, ...parseArcadeProof(d) };
   })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Claim the run: it must belong to the caller and can be used once.
-    const { data: run } = await supabaseAdmin.from("arcade_runs").update({ used_at: new Date().toISOString() }).eq("id", data.runId).eq("user_id", context.userId).eq("game", GAME).is("used_at", null).select("difficulty, started_at").maybeSingle();
+    const { data: run } = await supabaseAdmin.from("arcade_runs").update({ used_at: new Date().toISOString() }).eq("id", data.runId).eq("user_id", context.userId).eq("game", GAME).is("used_at", null).select("difficulty, started_at, replay_seed, replay_festive, replay_version").maybeSingle();
     if (!run) return { ok: false as const, error: "That run couldn't be checked, so the score wasn't saved." };
     const difficulty = run.difficulty as Difficulty;
     if (!DIFFICULTIES.includes(difficulty)) return { ok: false as const, error: "That run couldn't be checked, so the score wasn't saved." };
     const now = Date.now();
     const seconds = runSeconds(run.started_at, now);
-    // Presents only exist in the Christmas edition, so their allowance applies only while it is switched on.
-    const { readGameEdition } = await import("./game-edition.server");
-    const festive = (await readGameEdition()) === "christmas";
-    if (seconds === null || !scoreAllowed(difficulty, data.score, run.started_at, now, festive)) return { ok: false as const, error: "That score isn't possible for this level, so it wasn't saved." };
+    const computed = run.replay_version === REPLAY_VERSION && run.replay_seed !== null && run.replay_festive !== null
+      ? replayArcade(Number(run.replay_seed), difficulty, run.replay_festive, data, now - Date.parse(run.started_at)) : null;
+    if (seconds === null || computed === null) return { ok: false as const, error: "That run couldn't be verified, so the score wasn't saved." };
     const { londonDate } = await import("./daily");
     const day = londonDate();
-    const { data: row } = await supabaseAdmin.from("arcade_scores").select("id, score").eq("user_id", context.userId).eq("game", GAME).eq("difficulty", difficulty).eq("day", day).maybeSingle();
+    const { data: row } = await supabaseAdmin.from("arcade_scores").select("id, score, replay_verified").eq("user_id", context.userId).eq("game", GAME).eq("difficulty", difficulty).eq("day", day).maybeSingle();
     const prev = row ? (row.score as number) : null;
-    if (!shouldReplace(prev, data.score)) return { ok: true as const, improved: false, best: prev as number };
+    if (!shouldReplace(prev, computed)) return { ok: true as const, improved: false, best: prev as number };
     const { error } = row
-      ? await supabaseAdmin.from("arcade_scores").update({ score: data.score, seconds }).eq("id", row.id)
-      : await supabaseAdmin.from("arcade_scores").insert({ user_id: context.userId, game: GAME, difficulty, score: data.score, seconds, day });
-    return error ? { ok: false as const, error: "Couldn't save your score." } : { ok: true as const, improved: true, best: data.score };
+      ? await supabaseAdmin.from("arcade_scores").update({ score: computed, seconds, replay_verified: true }).eq("id", row.id)
+      : await supabaseAdmin.from("arcade_scores").insert({ user_id: context.userId, game: GAME, difficulty, score: computed, seconds, replay_verified: true, day });
+    return error ? { ok: false as const, error: "Couldn't save your score." } : { ok: true as const, improved: true, best: computed };
   });
 
 /** Boards that can be shown: the current level and the earlier saved ones. */

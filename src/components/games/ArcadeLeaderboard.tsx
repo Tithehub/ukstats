@@ -37,7 +37,7 @@ export function ArcadeLeaderboard({ refresh = 0 }: { refresh?: number }) {
   return (
     <section className="rounded-lg border border-night-line bg-night-panel p-4">
       <h2 className="text-lg font-semibold">Aim High, Vote Lowe leaderboard</h2>
-      <p className="text-xs text-night-muted">One game, one board. Arcade scores — not checked like quiz scores, and not part of the Overall board.</p>
+      <p className="text-xs text-night-muted">One game, one board. New runs are replay-checked; older scores remain unverified. Arcade points are not part of the Overall board.</p>
       <ChristmasPrizeNotice compact champion={closed ? top?.player ?? null : null} />
       <div className="mt-3 flex flex-wrap gap-2">
         {RANGES.map(([k, l]) => <button key={k} className={btn(range === k)} aria-pressed={range === k} onClick={() => setRange(k)}>{l}</button>)}

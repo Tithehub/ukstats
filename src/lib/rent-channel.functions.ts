@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { clampChannel, isChannelLive, NO_ENTITLEMENT, WISH_ENTITLEMENT, slugify, validSlug, type ChannelSettings, type Entitlement } from "@/lib/rent-entitlements";
 import { FOUNDING_RENT_SLOTS, normalisePlan, RENT_PRICE_IDS, rentLineItems, type RentPlan } from "@/lib/rent-checkout";
 import type { StripeEnv } from "@/lib/stripe.server";
+import { signOwnedLogo } from "./rent-logo";
 import { assertReturnUrl } from "@/lib/safe-url";
 
 export type ChannelStatus = "draft" | "pending" | "active" | "paused";
@@ -18,10 +19,11 @@ const pickEnt = (e: Partial<Entitlement> | null | undefined): Entitlement => ({
 });
 
 /** Uploaded logos are stored as "storage:<uid>/<file>" and served as a signed link. */
-async function signLogo(sb: { storage: { from: (b: string) => { createSignedUrl: (p: string, s: number) => Promise<{ data: { signedUrl: string } | null }> } } }, v: string | null): Promise<string | null> {
-  if (!v?.startsWith("storage:")) return v;
-  const { data } = await sb.storage.from(LOGO_BUCKET).createSignedUrl(v.slice(8), 7 * 86_400);
-  return data?.signedUrl ?? null;
+async function signLogo(sb: { storage: { from: (b: string) => { createSignedUrl: (p: string, s: number) => Promise<{ data: { signedUrl: string } | null }> } } }, v: string | null, ownerId: string): Promise<string | null> {
+  return signOwnedLogo(v, ownerId, async (path) => {
+    const { data } = await sb.storage.from(LOGO_BUCKET).createSignedUrl(path, 3600);
+    return data?.signedUrl ?? null;
+  });
 }
 
 /** The signed-in customer's channel, entitlement, billing state and admin flag. */
@@ -35,7 +37,7 @@ export const getMyChannel = createServerFn({ method: "POST" })
       supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
     ]);
     const e = pickEnt(ent);
-    const channel = ch ? { ...(ch as unknown as ChannelSettings), status: (ch.status as ChannelStatus), logo_preview: await signLogo(supabase as never, ch.logo_url) } : null;
+    const channel = ch ? { ...(ch as unknown as ChannelSettings), status: (ch.status as ChannelStatus), logo_preview: await signLogo(supabase as never, ch.logo_url, userId) } : null;
     return {
       channel, entitlement: e, live: isChannelLive(e, new Date()), isAdmin: !!isAdmin,
       billing: ent ? { source: ent.source, status: ent.sub_status, cancelAtPeriodEnd: ent.cancel_at_period_end, hasStripe: !!ent.stripe_customer_id, environment: ent.environment } : null,
@@ -92,9 +94,11 @@ export const getPublicChannel = createServerFn({ method: "POST" })
     const r = rows?.[0];
     if (!r) return null;
     const e = pickEnt({ active: r.active, expires_at: r.expires_at, max_countries: r.max_countries, all_countries: r.ent_all_countries, ai_presenter: r.ai_presenter, no_sponsor_box: r.no_sponsor_box });
-    const s = clampChannel(r as unknown as ChannelSettings, e);
+    const { data: owner } = await supabaseAdmin.from("rent_channels").select("user_id").eq("slug", data.slug).maybeSingle();
+    if (!owner) return null;
+    const s = clampChannel(r as unknown as ChannelSettings, e, owner.user_id);
     // Logos are private; sign only this channel's own logo server-side.
-    return { ...s, logo_url: await signLogo(supabaseAdmin as never, s.logo_url), live: isChannelLive(e, new Date()) };
+    return { ...s, logo_url: await signLogo(supabaseAdmin as never, s.logo_url, owner.user_id), live: isChannelLive(e, new Date()) };
   });
 
 /** Owner/admin preview of a channel that is not live yet. Checked through the caller's session. */
@@ -109,8 +113,8 @@ export const getPreviewChannel = createServerFn({ method: "POST" })
     if (!ch) return null; // RLS: only the owner or an admin can read it
     const { data: ent } = await context.supabase.from("rent_entitlements").select("*").eq("user_id", ch.user_id).maybeSingle();
     const e = pickEnt(ent);
-    const s = clampChannel(ch as unknown as ChannelSettings, WISH_ENTITLEMENT);
-    return { ...s, logo_url: await signLogo(context.supabase as never, s.logo_url), live: isChannelLive(e, new Date()), preview: true };
+    const s = clampChannel(ch as unknown as ChannelSettings, WISH_ENTITLEMENT, ch.user_id);
+    return { ...s, logo_url: await signLogo(context.supabase as never, s.logo_url, ch.user_id), live: isChannelLive(e, new Date()), preview: true };
   });
 
 /** Admin: every channel with owner email, status and entitlement. */

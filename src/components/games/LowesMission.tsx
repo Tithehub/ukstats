@@ -5,6 +5,7 @@ import collectorAsset from "@/assets/games/dash/licence-collector.webp.asset.jso
 import { newGame, step, stageAt, progress, score, bonusSolid, W, H, GROUND, PLAYER_X, PLAYER_R, COL_W, STAGES, PUNCH_COOLDOWN, BONUSES, FINISH_TIME, ULTRA_TIME, ULTRA_BONUS, LICENCE_RIP_TIME, LICENCE_HIT_POINTS, LICENCE_RIP_POINTS, PRESENT_POINTS, type State, type Difficulty } from "@/lib/lowes-mission";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { FRAME_SECONDS, MAX_FRAMES, type ArcadeInput } from "@/lib/arcade-replay";
 import { startArcadeRun, submitArcadeScore } from "@/lib/arcade.functions";
 import { ArcadeLeaderboard } from "./ArcadeLeaderboard";
 import { LiveStatsStrip } from "./LiveStatsStrip";
@@ -122,7 +123,10 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
   const saveRef = useRef(save); saveRef.current = save;
   const startRun = useServerFn(startArcadeRun);
   /** The server-timed run this play belongs to; a score is only saved against it. */
-  const runRef = useRef<Promise<string | null> | null>(null);
+  const runRef = useRef<{ runId: string; seed: number; festive: boolean } | null>(null);
+  const proofRef = useRef<{ frames: number; inputs: ArcadeInput[] }>({ frames: 0, inputs: [] });
+  const startingRef = useRef(false);
+  const [starting, setStarting] = useState(false);
   const signedRef = useRef(false); signedRef.current = signedIn;
   const flapRef = useRef(false);
   const punchRef = useRef(false);
@@ -201,7 +205,8 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     const highlight = tokens.getPropertyValue("--electric").trim() || tokens.getPropertyValue("--primary").trim();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let s = newGame(Date.now() % 100000, LEVEL, festiveRef.current);
-    let runT = 0;
+    let accumulator = 0;
+    let activeRun: string | null = null;
     const green = new Map<HTMLImageElement, Art>();
     /** The boss sprite, turned Grinch-green in the Christmas edition. */
     const art = (im: HTMLImageElement): Art => {
@@ -441,24 +446,36 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     const loop = (now: number) => {
       const dt = Math.min(0.033, (now - last) / 1000); last = now; t += dt;
       if (phaseRef.current === "play") {
-        runT += dt;
-        s = step(s, dt, flapRef.current, punchRef.current); flapRef.current = false; punchRef.current = false;
+        const runSpec = runRef.current;
+        if (!runSpec) { phaseRef.current = "ready"; setPhase("ready"); raf = requestAnimationFrame(loop); return; }
+        if (activeRun !== runSpec.runId) { s = newGame(runSpec.seed, LEVEL, runSpec.festive); activeRun = runSpec.runId; accumulator = 0; }
+        accumulator += dt;
+        while (accumulator >= FRAME_SECONDS && !s.over && proofRef.current.frames < MAX_FRAMES) {
+          const proof = proofRef.current;
+          const mask = (flapRef.current ? 1 : 0) | (punchRef.current ? 2 : 0);
+          if (mask) proof.inputs.push([proof.frames, mask]);
+          s = step(s, FRAME_SECONDS, !!(mask & 1), !!(mask & 2));
+          proof.frames++; accumulator -= FRAME_SECONDS;
+          flapRef.current = false; punchRef.current = false;
+        }
         if (s.over) {
           const sc = score(s), key = BEST_KEY;
           const prev = Number(localStorage.getItem(key) ?? 0) || 0;
           if (sc > prev) { localStorage.setItem(key, String(sc)); setBest(sc); }
           setSaveMsg("");
           const run = runRef.current; runRef.current = null;
+          const proof = { frames: proofRef.current.frames, inputs: [...proofRef.current.inputs] };
+          phaseRef.current = "over";
           if (signedRef.current && sc > 0) void (async () => {
             try {
-              const runId = run ? await run : null;
+              const runId = run?.runId ?? null;
               if (!runId) { setSaveMsg("Couldn't reach the leaderboard for this run, so the score wasn't saved."); return; }
-              const r = await saveRef.current({ data: { runId, score: sc } });
+              const r = await saveRef.current({ data: { runId, ...proof } });
               setSaveMsg(r.ok ? (r.improved ? `New best saved: ${r.best}` : `Your best today is still ${r.best}`) : r.error);
               if (r.ok && r.improved) setBoardTick((n) => n + 1);
             } catch { setSaveMsg("Couldn't save your score."); }
           })();
-          runT = 0;
+          accumulator = 0;
           setResult(s); setPhase("over");
         }
       } else if (phaseRef.current === "ready" && s.dist > 0) s = newGame(Date.now() % 100000, LEVEL, festiveRef.current);
@@ -472,15 +489,24 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onVis); };
   }, []);
 
-  const flap = () => {
+  const flap = async () => {
     const now = performance.now();
     if (phaseRef.current === "play") {
       flapRef.current = true;
       if (now - lastTap.current < DOUBLE_TAP_MS) { punchRef.current = true; lastTap.current = 0; } else lastTap.current = now;
     }
     else if (phaseRef.current === "ready") {
-      runRef.current = signedRef.current ? startRun({ data: { difficulty: LEVEL } }).then((r) => (r.ok ? r.runId : null)).catch(() => null) : null;
-      setPhase("play"); flapRef.current = true;
+      if (startingRef.current) return;
+      startingRef.current = true; setStarting(true); setSaveMsg("");
+      try {
+        // The game cannot start until the server grants a signed-in run and chooses its seed.
+        const r = await startRun({ data: { difficulty: LEVEL } });
+        if (!r.ok) { setSaveMsg("Couldn't start a verified run. Please try again."); return; }
+        runRef.current = { runId: r.runId, seed: r.seed, festive: r.festive };
+        proofRef.current = { frames: 0, inputs: [] };
+        phaseRef.current = "play"; setPhase("play"); flapRef.current = true;
+      } catch { setSaveMsg("Sign in to start a verified game."); }
+      finally { startingRef.current = false; setStarting(false); }
     }
   };
   useEffect(() => {
@@ -525,7 +551,8 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
                 <h2 className="text-2xl font-semibold">{festive ? "🎄 Christmas edition: London → Manchester" : "London → Manchester"}</h2>
                 {festive && <p className="mt-2 text-sm font-medium">Merry Christmas! Grab the presents for {PRESENT_POINTS} extra points each — and watch out for Andy Birdman, who has gone Grinch-green.</p>}
                 <p className="mt-2 text-sm text-night-muted">One game for everyone: it starts nice and easy with three lives, then gets harder the further you fly. Tap, click or press space to fly as RUPERT AIM HIGH VOTE LOWE. Collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, grab poppies for bonus points, dodge scandals and riot barricades, ram Prime Minister Andy Birdman to send him running, then take down the MASTERMIND behind it all. Catch the two TV Licence men in London for 100 points each, then tap to rip their licence for 200 more. Double-tap for a power punch that smashes through a scandal. Catch the bonus characters for big points — Little Pig Cameron (150), Tony the Devil (250) and the Ghost of Starmer (500, only while he's solid). When a boss is beaten and FINISH THEM appears, tap fast to power up an ultra finishing move for {ULTRA_BONUS} extra points.</p>
-                <Button onClick={flap} className="mt-4 rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground">Start</Button>
+                <Button onClick={flap} disabled={starting} className="mt-4 rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground">{starting ? "Checking account…" : "Start"}</Button>
+                {saveMsg ? <p role="alert" className="mt-2 text-sm text-night-muted">{saveMsg}</p> : null}
               </>
             ) : result && (
               <>

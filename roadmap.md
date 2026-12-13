@@ -105,3 +105,9 @@
 ## Nine section broadcasts (13 Dec 2026)
 - [x] Nine section broadcasts with official source dates, unavailable states, pause controls and menu/page links; all nine exercised in a browser, phone fit and 1920×1080 checked, 18 focused tests passed. No new feeds, voice or main-stream schedule changes.
 - [ ] Flagged security fixes after broadcasts: arcade sign-in/score verification, YouTube check, sponsor link checks, rented logo ownership.
+
+## Selected security findings (13 Dec 2026)
+- [x] Restrict YouTube embedding checks to the administrator-configured stream; private rented logos scoped to their stored owner on every read.
+- [x] Arcade start awaits an authenticated server grant; fixed-step replay computes new scores from the server seed, edition and recorded inputs.
+- [ ] Sponsor external-link downloads: upload-only review awaits owner confirmation because pasted image links are an existing supported feature.
+- [ ] Christmas prize: verified-only eligibility awaits owner confirmation; 41 older scores remain unchanged and unverified.

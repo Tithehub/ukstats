@@ -309,6 +309,13 @@
       "when": 1797191423222,
       "tag": "0043_sponsor_kind_founder",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797193303075,
+      "tag": "0044_arcade_replay_proof_and_safe_public_logos",
+      "breakpoints": true
     }
   ]
 }
