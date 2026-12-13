@@ -123,3 +123,8 @@
 - [ ] "Viewers right now" live counter (peak together is read from the records instead) — needs owner approval of a small always-on counter
 - [ ] UK search visibility pass (related-figure links, share text); Previous/Next on the main home broadcast; P2 intelligence backlog
 - [ ] Owner: publish; SS Global label; legal operator name; enter YouTube Studio figures on Agents; a signed-in test checkout
+
+## Global Intelligence (specification uploaded 13 Dec 2026; controlling strategy and backlog in Files: ukstats-global-intelligence-strategy.md)
+- [x] Strategy document for founder review: inventory, licence risk register, top 100, pilot ten, four architectures, backlog P0–P5, estimates, approvals
+- [ ] Owner: Open-Meteo decision (free service is non-commercial only — read from their terms 13 Dec); headlines on sponsored/rented broadcasts; pilot ten; go-ahead for P0
+- [ ] P0 licence registry (one record per source); P1 search; P2 Show Me the Numbers pilot; P3 version store and release engine (off by default) — none started
