@@ -134,6 +134,7 @@ export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }
           <Link to="/about" className="hover:text-electric-soft">About UKStats</Link>
           <Link to="/terms" className="hover:text-electric-soft">Terms &amp; Conditions</Link>
           <Link to="/privacy" className="hover:text-electric-soft">Privacy</Link>
+          <Link to="/cookies" className="hover:text-electric-soft">Cookies</Link>
           <Link to="/contact" className="hover:text-electric-soft">Contact</Link>
           <Link to="/restore-britain" search={{ kind: "all", q: "", page: 1 }} className="hover:text-electric-soft">Founder&apos;s Dedication</Link>
           {fetchedAt ? <span>Last pull {new Date(fetchedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })}</span> : null}

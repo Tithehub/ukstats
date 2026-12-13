@@ -12,3 +12,4 @@
 - Navigation use is measured only with window.__lovableEvents.track project.* events registered in .lovable/events.json; typed search words are never sent.
 
 - Idle fade and full screen are the shared hooks in view-hooks.ts, and V2Menu's `search` prop gives a second button that opens the same panel on its search field — broadcast viewing pages reuse them instead of building a second menu or search.
+- The home page shows a labelled "Menu" button and (from tablet width) real links to Dashboard, LIVE and For Business that stay readable while idle — an audit found the navigation was crawlable but not visible to visitors.

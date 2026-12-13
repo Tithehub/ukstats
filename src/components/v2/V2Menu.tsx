@@ -20,7 +20,7 @@ const readRecent = (): string[] => {
 };
 
 /** Home-page-only control centre: one button (placed by V2Controls) opening a panel over the broadcast, which keeps playing underneath. Search, the viewing block (`children`), then the six categories. It sits outside the broadcast component, so broadcast URLs never render it. */
-export function V2Menu({ className, children, search = false }: { className: string; children?: ReactNode; /** A second button that opens the same panel with the search field ready. */ search?: boolean }) {
+export function V2Menu({ className, children, search = false, label }: { className: string; /** Words shown beside the menu icon, so the button reads as a menu at a glance. */ label?: string; children?: ReactNode; /** A second button that opens the same panel with the search field ready. */ search?: boolean }) {
   const field = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState<"right" | "bottom">("right");
@@ -81,7 +81,7 @@ export function V2Menu({ className, children, search = false }: { className: str
   return (
     <Dialog.Root open={open} onOpenChange={onOpen}>
       <Dialog.Trigger asChild>
-        <button type="button" aria-label={search ? "Search UKStats" : "Open menu"} className={className}>{search ? <Search aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}</button>
+        <button type="button" aria-label={search ? "Search UKStats" : "Open menu"} className={className}>{search ? <Search aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}{label ? <span>{label}</span> : null}</button>
       </Dialog.Trigger>
       <Dialog.Portal>
         {/* A light veil only: the broadcast stays visible and keeps playing behind the panel. */}

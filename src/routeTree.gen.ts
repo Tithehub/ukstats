@@ -25,6 +25,7 @@ import { Route as CompareRouteImport } from './routes/compare'
 import { Route as CompareCountriesRouteImport } from './routes/compare-countries'
 import { Route as ConnectionsRouteImport } from './routes/connections'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as CountriesRouteImport } from './routes/countries'
 import { Route as CoverageRouteImport } from './routes/coverage'
 import { Route as CreateRouteImport } from './routes/create'
@@ -224,6 +225,11 @@ const ConnectionsRoute = ConnectionsRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CountriesRoute = CountriesRouteImport.update({
@@ -850,6 +856,7 @@ export interface FileRoutesByFullPath {
   '/compare-countries': typeof CompareCountriesRoute
   '/connections': typeof ConnectionsRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/countries': typeof CountriesRoute
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
@@ -987,6 +994,7 @@ export interface FileRoutesByTo {
   '/compare-countries': typeof CompareCountriesRoute
   '/connections': typeof ConnectionsRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/countries': typeof CountriesRoute
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
@@ -1124,6 +1132,7 @@ export interface FileRoutesById {
   '/compare-countries': typeof CompareCountriesRoute
   '/connections': typeof ConnectionsRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/countries': typeof CountriesRoute
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
@@ -1264,6 +1273,7 @@ export interface FileRouteTypes {
     | '/compare-countries'
     | '/connections'
     | '/contact'
+    | '/cookies'
     | '/countries'
     | '/coverage'
     | '/create'
@@ -1401,6 +1411,7 @@ export interface FileRouteTypes {
     | '/compare-countries'
     | '/connections'
     | '/contact'
+    | '/cookies'
     | '/countries'
     | '/coverage'
     | '/create'
@@ -1537,6 +1548,7 @@ export interface FileRouteTypes {
     | '/compare-countries'
     | '/connections'
     | '/contact'
+    | '/cookies'
     | '/countries'
     | '/coverage'
     | '/create'
@@ -1676,6 +1688,7 @@ export interface RootRouteChildren {
   CompareCountriesRoute: typeof CompareCountriesRoute
   ConnectionsRoute: typeof ConnectionsRoute
   ContactRoute: typeof ContactRoute
+  CookiesRoute: typeof CookiesRoute
   CountriesRoute: typeof CountriesRoute
   CoverageRoute: typeof CoverageRoute
   CreateRoute: typeof CreateRoute
@@ -1875,6 +1888,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/countries': {
@@ -2861,6 +2881,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareCountriesRoute: CompareCountriesRoute,
   ConnectionsRoute: ConnectionsRoute,
   ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
   CountriesRoute: CountriesRoute,
   CoverageRoute: CoverageRoute,
   CreateRoute: CreateRoute,

@@ -78,6 +78,26 @@
         "type": "object"
       }
     },
+    "project.fullscreen_used": {
+      "event_schema_version": 1,
+      "description": "A visitor switched a broadcast or page to full screen.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
     "project.live_channel_selected": {
       "event_schema_version": 1,
       "description": "A visitor switched broadcast from the LIVE channel selector.",
@@ -216,6 +236,19 @@
         "required": [
           "from"
         ],
+        "type": "object"
+      }
+    },
+    "project.sound_enabled": {
+      "event_schema_version": 1,
+      "description": "A visitor switched presenter sound on for the home-page broadcast.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
         "type": "object"
       }
     },

@@ -76,6 +76,7 @@ function PrivacyPage() {
           </section>
         ))}
         <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm">
+          <li><Link to="/cookies" className="inline-flex min-h-9 items-center underline">Cookies and saved settings</Link></li>
           <li><Link to="/contact" className="inline-flex min-h-9 items-center underline">Contact UKStats</Link></li>
           <li><Link to="/terms" className="inline-flex min-h-9 items-center underline">Terms &amp; Conditions</Link></li>
           <li><Link to="/about" className="inline-flex min-h-9 items-center underline">About UKStats</Link></li>

@@ -1,3 +1,4 @@
+import { countSponsorClick } from "@/components/sponsor/SponsorMeter";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,7 +30,7 @@ export function SponsorStrip({ placement = "footer" }: { placement?: string }) {
   const paying = sponsors.filter((s) => sponsorKind(s) === "paying");
   const others = sponsors.filter((s) => sponsorKind(s) !== "paying");
   const link = (s: SponsorVisibilityRow) => (
-    <a key={s.id} href={s.url} target="_blank" rel="sponsored noopener noreferrer" className="hover:text-electric-soft" onClick={() => window.__lovableEvents?.track?.("project.sponsor_click", { place: "strip", label: sponsorLabel(s) })}>
+    <a key={s.id} href={s.url} target="_blank" rel="sponsored noopener noreferrer" className="hover:text-electric-soft" onClick={() => { countSponsorClick(s.id, "strip"); window.__lovableEvents?.track?.("project.sponsor_click", { place: "strip", label: sponsorLabel(s) }); }}>
       {s.name}{s.tagline ? ` — ${s.tagline}` : ""}
     </a>
   );

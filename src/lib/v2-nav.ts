@@ -140,6 +140,7 @@ export const V2_NAV: V2NavGroup[] = [
     { label: "Source availability", to: "/status" },
     { label: "Support UKStats", to: "/support" },
     { label: "Privacy policy", to: "/privacy" },
+    { label: "Cookies", to: "/cookies" },
     { label: "Terms & legal", to: "/terms" },
     { label: "Founder's Dedication", to: "/restore-britain" },
   ] },

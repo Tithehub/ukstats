@@ -14,9 +14,10 @@ export const AUDIENCE = {
   /** Share of all visits that viewed a single page. */
   singlePagePct: 84,
   caveats: [
-    "A visit is one browser session, not one person. Unique and returning visitors are not measured.",
-    "84% of all visits viewed a single page. The records cannot tell people from automated visitors, so read the total with care; visits from search engines (about a minute each) are the clearer sign of readers.",
+    "A visit is one browser session, not one person. Unique and returning visitors are not measured, so the same person visiting twice counts twice.",
+    "Most recorded visits show no activity at all: one page, no click and no time with the page on screen. The records cannot say whether those were people who left at once or automated browsers that do not identify themselves, so we do not call them either. We never decide what a visit is from its country.",
+    "Engaged visits and time on screen are counts of activity. They are the figures to plan on, but they are not a verified count of people.",
   ],
-  /** Things advertisers ask for that are not measured yet. Shown as such, never filled in. */
-  notMeasured: ["Unique and returning visitors", "Live stream views, watch hours and peak viewers", "Sponsor impressions (sponsor clicks are recorded from the next published version)"],
+  /** Things advertisers ask for that are not measured. Shown as such, never filled in. */
+  notMeasured: ["Unique and returning visitors", "YouTube live stream views, watch hours and peak viewers (kept separate from website figures)", "Viewing on TVs, OBS and rented broadcasts, which show the broadcast without counting"],
 } as const;

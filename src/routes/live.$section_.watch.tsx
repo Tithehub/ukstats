@@ -1,3 +1,4 @@
+import { SponsorMeter } from "@/components/sponsor/SponsorMeter";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SectionBroadcast, sectionBroadcastQuery } from "@/components/live/SectionBroadcast";
@@ -27,5 +28,5 @@ function WatchPage() {
   const { view } = Route.useSearch();
   const { data, isError } = useSuspenseQuery(sectionBroadcastQuery);
   const s = liveSection(section);
-  return s ? <SectionBroadcast section={s} payload={data} refreshFailed={isError} mode="interactive" view={view} /> : <PageNotFound />;
+  return s ? <><SectionBroadcast section={s} payload={data} refreshFailed={isError} mode="interactive" view={view} /><SponsorMeter placement="section-broadcast" /></> : <PageNotFound />;
 }

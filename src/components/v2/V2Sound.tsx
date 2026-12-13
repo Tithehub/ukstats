@@ -21,6 +21,7 @@ export function useV2Sound() {
     if (next) primeVoice();
     setVoiceGate(next); setOn(next);
     try { localStorage.setItem(KEY, next ? "on" : "off"); } catch { /* storage unavailable */ }
+    if (next) window.__lovableEvents?.track?.("project.sound_enabled", {});
   };
   const silent = on && note === "missing";
   const text = !on || blocked ? "Tap for sound" : silent ? "No voice yet" : "Sound on";

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { MONTHLY_PENCE, monthlyIncomePence, PRODUCTS, SPONSOR_POUNDS } from "./products";
 import { SPONSOR_PRICE_IDS } from "./sponsor-plans";
 import { AUDIENCE } from "./audience.data";
+import { AUDIENCE_QUALITY } from "./audience-quality.data";
 
 describe("product list", () => {
   it("shows the approved prices", () => {
@@ -37,6 +38,13 @@ describe("audience figures", () => {
   it("carry their period and source, and the breakdowns never exceed the total", () => {
     expect(AUDIENCE.from < AUDIENCE.to && AUDIENCE.to < AUDIENCE.readOn).toBe(true);
     expect(AUDIENCE.source.length).toBeGreaterThan(10);
+    // The quality reading covers the same period and the same records, so every page quotes one set of figures.
+    expect([AUDIENCE_QUALITY.from, AUDIENCE_QUALITY.to]).toEqual([AUDIENCE.from, AUDIENCE.to]);
+    expect(Math.abs(AUDIENCE_QUALITY.visits - AUDIENCE.visits)).toBeLessThanOrEqual(5);
+    // Parts never exceed the whole they are quoted against.
+    expect(AUDIENCE_QUALITY.engaged + AUDIENCE_QUALITY.noActivity + AUDIENCE_QUALITY.knownAutomated).toBeLessThanOrEqual(AUDIENCE_QUALITY.visits);
+    expect(AUDIENCE_QUALITY.uk.engaged).toBeLessThanOrEqual(Math.min(AUDIENCE_QUALITY.uk.visits, AUDIENCE_QUALITY.engaged));
+    expect(AUDIENCE_QUALITY.channels.reduce((t, [, v]) => t + v, 0)).toBe(AUDIENCE_QUALITY.visits - AUDIENCE_QUALITY.knownAutomated);
     expect(AUDIENCE.countries.reduce((s, [, n]) => s + n, 0)).toBeLessThanOrEqual(AUDIENCE.visits);
     expect(AUDIENCE.devices.reduce((s, [, n]) => s + n, 0)).toBeLessThanOrEqual(AUDIENCE.visits);
   });

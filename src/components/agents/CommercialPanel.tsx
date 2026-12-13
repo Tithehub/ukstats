@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { commercialQuery } from "@/lib/commercial.functions";
 import { AUDIENCE } from "@/lib/audience.data";
+import { AUDIENCE_QUALITY, FUNNEL_READING } from "@/lib/audience-quality.data";
+
+const FUNNEL_LABELS: Record<string, string> = { "page:/advertise": "Visits to Advertise", "page:/rent": "Visits to Rent UKStats", "page:/reports": "Visits to Reports", "page:/sponsors": "Visits to Sponsors", "page:/embed": "Visits to Widgets", nav_destination_selected: "Menu destinations chosen", product_selected: "Product clicks", checkout_started: "Checkouts started", enquiry_sent: "Enquiries sent", sponsor_click: "Sponsor link clicks" };
 import { gbp } from "@/lib/rent-pricing";
 import { fmtDate } from "@/lib/uk-stats";
 
@@ -34,7 +37,14 @@ export function CommercialPanel() {
         ))}
       </tbody></table>
       <p className="mt-3 text-sm text-muted-foreground">Shown on the site now: {Object.entries(data.listings).map(([k, v]) => `${n(v)} ${k}`).join(", ") || "nothing"}.</p>
-      <p className="mt-2 text-sm text-muted-foreground">Menu use, product clicks, checkout starts and enquiries are recorded as events once this version is published; read them in the project's Analytics view. Sponsor impressions and QR visits are not measured yet.</p>
+      <h3 className="mt-5 text-sm font-semibold">Towards a sale, as measured</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{fmtDate(FUNNEL_READING.from)} to {fmtDate(FUNNEL_READING.readAt.slice(0, 10))}, dated reading of the visit records. A step that is not listed recorded nothing in the period; product clicks, checkout starts and enquiries are only recorded from the version that introduced them.</p>
+      <table className="mt-2 w-full text-sm"><tbody>
+        {FUNNEL_READING.rows.map(([k, v]) => (
+          <tr key={k} className="border-t border-border/60"><th scope="row" className="py-1.5 pr-3 text-left font-normal">{FUNNEL_LABELS[k] ?? k}</th><td className="py-1.5 text-right font-semibold tabular-nums">{n(v)}</td></tr>
+        ))}
+      </tbody></table>
+      <p className="mt-3 text-sm text-muted-foreground">Engaged visits in the audience period: {n(AUDIENCE_QUALITY.engaged)} of {n(AUDIENCE_QUALITY.visits)} recorded ({n(AUDIENCE_QUALITY.uk.engaged)} from the UK). Sponsor card displays and clicks are counted per sponsor from the version that introduced them and shown on each sponsor's dashboard.</p>
     </section>
   );
 }

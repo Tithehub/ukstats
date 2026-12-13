@@ -1,3 +1,4 @@
+import { sponsorTag } from "@/lib/live/broadcast-promos";
 import { Component, Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ClientOnly } from "@tanstack/react-router";
@@ -153,9 +154,9 @@ export function EnergyBroadcast() {
         {/* Left: what is on screen, then the sponsor in a column of its own, away from the figures. */}
         <div className="absolute bottom-[96px] left-[54px] top-[130px] z-20 flex w-[400px] flex-col gap-4">
           <Rail readings={readings} active={active} />
-          <section data-fit className="orbit-glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg px-5 py-4">
+          <section data-fit {...(sponsor ? { "data-sponsor-id": sponsor.id, "data-sponsor-name": sponsor.name, "data-sponsor-tag": sponsorTag(sponsor) } : {})} className="orbit-glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg px-5 py-4">
             <Accent />
-            <p className="inline-flex w-fit rounded bg-sponsor-tag px-2 py-0.5 font-mono text-[14px] font-semibold uppercase tracking-wider text-sponsor-tag-foreground">{sponsor ? "Sponsored by" : "Sponsor this broadcast"}</p>
+            <p className="inline-flex w-fit rounded bg-sponsor-tag px-2 py-0.5 font-mono text-[14px] font-semibold uppercase tracking-wider text-sponsor-tag-foreground">{sponsor ? sponsorTag(sponsor) : "Sponsor this broadcast"}</p>
             {sponsor ? (
               <>
                 <p className="mt-2 line-clamp-2 text-[28px] font-black uppercase leading-[1.08]">{sponsor.name}</p>

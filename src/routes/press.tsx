@@ -3,12 +3,13 @@ import { useState } from "react";
 import { Check, Copy, Download, ExternalLink, Mail, ShieldCheck } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { CONTACT_EMAIL } from "@/lib/brand";
 
 const URL = "https://ukstats.co.uk/press";
 const TITLE = "Press kit — UKStats, the UK National Data Register";
 const DESC =
   "Mission, editorial standards, data sources, citation formats and media kit for journalists citing UKStats, an independent register of official UK statistics.";
-const PRESS_EMAIL = "admin@xpre.ai";
+const PRESS_EMAIL = CONTACT_EMAIL;
 
 export const Route = createFileRoute("/press")({
   head: () => ({

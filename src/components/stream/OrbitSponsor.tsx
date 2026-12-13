@@ -47,7 +47,7 @@ function SponsorPicture({ src }: { src: string }) {
 export function OrbitSponsor({ rows, ms, onGo }: { rows: CornerSlide[]; ms: number; onGo?: (r: CornerSlide) => void }) {
   const r = rows[Math.floor(ms / 10_000) % rows.length]!;
   const pct = ((ms % 10_000) / 10_000) * 100;
-  return <section data-fit key={r.id} className="orbit-sponsor-card orbit-glass relative flex h-full flex-col overflow-hidden rounded-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-6 motion-safe:duration-500">
+  return <section data-fit data-sponsor-id={r.id} data-sponsor-name={r.name} data-sponsor-tag={r.tag} key={r.id} className="orbit-sponsor-card orbit-glass relative flex h-full flex-col overflow-hidden rounded-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-6 motion-safe:duration-500">
     <span aria-hidden className="orbit-accent absolute inset-x-0 top-0 h-[3px]" />
     <div className="flex min-h-0 flex-1">
       <div className="relative z-10 flex w-[48%] flex-col p-4 pb-3">

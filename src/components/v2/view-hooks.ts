@@ -25,7 +25,7 @@ export function useFullscreen(): { can: boolean; on: boolean; toggle: () => void
   }, []);
   const toggle = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    else void document.documentElement.requestFullscreen().catch(() => {});
+    else void document.documentElement.requestFullscreen().then(() => window.__lovableEvents?.track?.("project.fullscreen_used", { path: location.pathname })).catch(() => {});
   }, []);
   return { can, on, toggle };
 }

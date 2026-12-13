@@ -1,3 +1,4 @@
+import { countSponsorClick } from "@/components/sponsor/SponsorMeter";
 import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
@@ -12,7 +13,8 @@ import { getSponsorBannerBoard } from "@/lib/banner.functions";
 import { COUNTRIES } from "@/lib/countries";
 import { getUkStats } from "@/lib/uk-stats.functions";
 import { ageLabel, dueLabel, fmtDate, type Metric, type StatsPayload } from "@/lib/uk-stats";
-import { cardLineup, sponsorTag } from "@/lib/live/broadcast-promos";
+import { cardLineup, promoCards, sponsorTag } from "@/lib/live/broadcast-promos";
+import { commercialSettingsQuery } from "@/lib/commercial-settings.functions";
 import { sectionMetrics, type LiveSection } from "@/lib/live/sections";
 import { broadcastValue, sectionTicker, stepHeld, viewIndex, type SectionView } from "@/lib/live/section-broadcast";
 import { noSponsorPage } from "@/lib/partisan-pages";
@@ -159,18 +161,14 @@ export function SectionBroadcast({ section, payload, refreshFailed, mode = "clea
     queryKey: ["stream-sponsors"], refetchInterval: 15 * 60_000, staleTime: 15 * 60_000,
     queryFn: async () => (await getSponsorBannerBoard({ data: { environment: "live" } })).sponsors,
   });
+  // Which UKStats promotion cards an administrator has switched on; the default three until that answer arrives.
+  const { data: settings } = useQuery(commercialSettingsQuery);
   const slides = useMemo<CornerSlide[]>(() => {
-    const { sponsors, promos } = cardLineup(noSponsorPage(path) || section.noSponsors ? [] : sponsorsForRegion(sponsorRows ?? [], regionFromPath("/", COUNTRIES.map((c) => c.code))));
+    const { sponsors, promos } = cardLineup(noSponsorPage(path) || section.noSponsors ? [] : sponsorsForRegion(sponsorRows ?? [], regionFromPath("/", COUNTRIES.map((c) => c.code))), undefined, promoCards(section.id, settings?.promos));
     return [...sponsors.map((r) => taggedSlide(r, sponsorTag(r))), ...promos.map((p) => ({ ...p, img: null }))];
-  }, [sponsorRows, path]);
+  }, [sponsorRows, path, settings?.promos, section.id, section.noSponsors]);
   const slide = slides[Math.floor(stamp / 10_000) % slides.length];
-  const shown = useRef(new Set<string>());
-  useEffect(() => {
-    if (!interactive || now === null || !slide || shown.current.has(slide.id)) return;
-    shown.current.add(slide.id);
-    window.__lovableEvents?.track?.("project.sponsor_shown", { place: "section-broadcast", label: slide.tag, business: slide.name });
-  }, [interactive, now, slide]);
-  const onSponsor = interactive ? (r: CornerSlide) => window.__lovableEvents?.track?.("project.sponsor_click", { place: "section-broadcast", label: r.tag, business: r.name }) : undefined;
+  const onSponsor = interactive ? (r: CornerSlide) => { countSponsorClick(r.id, "section-broadcast"); window.__lovableEvents?.track?.("project.sponsor_click", { place: "section-broadcast", label: r.tag, business: r.name }); } : undefined;
 
   const ticker = useMemo(() => sectionTicker(cards).map((text) => ({ text, official: false })), [cards]);
   const url = `https://ukstats.co.uk/live/${section.id}`;

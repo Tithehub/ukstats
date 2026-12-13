@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MySponsorship } from "@/components/sponsor/SponsorPlans";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/useAuth";
+import { SponsorResults } from "@/components/sponsor/SponsorResults";
 
 export const Route = createFileRoute("/sponsor-dashboard")({
   head: () => ({ meta: [
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/sponsor-dashboard")({
 });
 
 function SponsorDashboard() {
-  const { signedIn, loading } = useAuth();
+  const { signedIn, loading, user } = useAuth();
   const [environment, setEnvironment] = useState<"live" | "sandbox">("live");
   return <div className="min-h-screen bg-night text-night-fg">
     <SiteHeader />
@@ -35,6 +36,7 @@ function SponsorDashboard() {
             </select>
           </label>
           <MySponsorship key={environment} environment={environment} />
+          {user ? <SponsorResults userId={user.id} /> : null}
         </>}
     </main>
     <SiteFooter />

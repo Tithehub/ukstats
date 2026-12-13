@@ -113,3 +113,13 @@
 - [ ] Christmas prize: verified-only eligibility awaits owner confirmation; 41 older scores remain unchanged and unverified.
 
 - [x] Section broadcasts restyled like the home/Energy broadcasts with the sponsor card; interactive viewing at /live/<section>/watch (navigation bar, LIVE channel selector, previous/pause/next, figure panel, upright shape on phones) with clean output kept at /live/<section>/broadcast; Energy viewing page. Europe LIVE listed as not yet available. 814 tests passed; nine sections checked in a browser at desktop, phone, tablet, ultrawide and 4K sizes (emulated, no physical devices; full screen not exercised). Not published.
+
+## Master Sprint 03 (brief uploaded 13 Dec 2026; report in Files: ukstats-sprint-03-report.md)
+- [x] P0: labelled Menu and visible links on the home broadcast; sponsors page sent with the page; report price 75p everywhere; cookies page; contact address on press and terms; home-page structured data
+- [x] Audience quality from the visit records (engaged visits, UK, search, no-activity, declared automated) and first broadcast viewing figures on /advertise; re-run scripts/build-audience.py for a fresh reading
+- [x] Sponsor displays and clicks counted fairly and shown on the sponsor dashboard; promotion-card switches and YouTube figures form on Agents
+- [ ] Media kit PDFs still quote the 13 Dec audience panel wording — regenerate with the engaged-visit figures
+- [ ] Promotion cards: frequency, placement and scheduling controls (only on/off exists); cards for the home broadcast need a change inside the approved broadcast
+- [ ] "Viewers right now" live counter (peak together is read from the records instead) — needs owner approval of a small always-on counter
+- [ ] UK search visibility pass (related-figure links, share text); Previous/Next on the main home broadcast; P2 intelligence backlog
+- [ ] Owner: publish; SS Global label; legal operator name; enter YouTube Studio figures on Agents; a signed-in test checkout

@@ -323,6 +323,20 @@
       "when": 1797195380099,
       "tag": "0045_arcade_prize_board_verified_only",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797197548070,
+      "tag": "0046_sponsor_daily_stats",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797197560555,
+      "tag": "0047_sponsor_daily_stats_single_policy",
+      "breakpoints": true
     }
   ]
 }

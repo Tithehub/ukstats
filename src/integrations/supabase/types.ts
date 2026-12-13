@@ -1707,6 +1707,39 @@ export type Database = {
         }
         Relationships: []
       }
+      sponsor_daily_stats: {
+        Row: {
+          clicks: number
+          day: string
+          placement: string
+          shown: number
+          sponsor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          clicks?: number
+          day: string
+          placement: string
+          shown?: number
+          sponsor_id: string
+        }
+        Update: {
+          clicks?: number
+          day?: string
+          placement?: string
+          shown?: number
+          sponsor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sponsor_daily_stats_sponsor_id_fkey"
+            columns: ["sponsor_id"]
+            isOneToOne: false
+            referencedRelation: "sponsors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sponsor_enquiries: {
         Row: {
           company: string
@@ -2026,6 +2059,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_sponsor_counts: { Args: { _rows: Json }; Returns: undefined }
       admin_rent_channels: {
         Args: Record<PropertyKey, never>
         Returns: {

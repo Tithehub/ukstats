@@ -1,3 +1,4 @@
+import { countSponsorClick } from "@/components/sponsor/SponsorMeter";
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -74,6 +75,7 @@ export function SponsorBanner({
           label={sponsorLabel(current)}
           cta={`Visit ${current.name}`}
           href={current.url}
+          sponsorId={current.id}
           external
         />
       ) : (
@@ -121,7 +123,7 @@ export function SponsorBanner({
   );
 }
 
-function BannerCard(props: { image: string | null; name: string; tagline: string | null; cta: string; href: string; external?: boolean; example?: boolean; label?: string }) {
+function BannerCard(props: { image: string | null; name: string; tagline: string | null; cta: string; href: string; external?: boolean; example?: boolean; label?: string; sponsorId?: string }) {
   const words = (
     <>
       {props.example ? (
@@ -147,7 +149,7 @@ function BannerCard(props: { image: string | null; name: string; tagline: string
     </div>
   );
   return props.external ? (
-    <a href={props.href} target="_blank" rel="sponsored noopener noreferrer" className="block" onClick={() => window.__lovableEvents?.track?.("project.sponsor_click", { place: "banner", label: props.label ?? "Sponsor" })}>{body}</a>
+    <a href={props.href} target="_blank" rel="sponsored noopener noreferrer" className="block" onClick={() => { if (props.sponsorId) countSponsorClick(props.sponsorId, "banner"); window.__lovableEvents?.track?.("project.sponsor_click", { place: "banner", label: props.label ?? "Sponsor" }); }}>{body}</a>
   ) : (
     <Link to="/advertise" className="block">{body}</Link>
   );

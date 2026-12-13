@@ -16,6 +16,7 @@ import { LiveStreamLinkPanel } from "@/components/agents/LiveStreamLinkPanel";
 import { VoicePanel } from "@/components/agents/VoicePanel";
 import { ContactPanel } from "@/components/agents/ContactPanel";
 import { CommercialPanel } from "@/components/agents/CommercialPanel";
+import { PromoPanel } from "@/components/agents/PromoPanel";
 import { MorningReviewPanel } from "@/components/agents/MorningReviewPanel";
 import { GamesAdminPanels } from "@/components/agents/GamesAdminPanels";
 import { GameEditionPanel } from "@/components/agents/GameEditionPanel";
@@ -88,6 +89,7 @@ function AgentsPage() {
         <LiveStreamLinkPanel />
         <VoicePanel />
         <CommercialPanel />
+        <PromoPanel />
         <ContactPanel />
         <ImprovementPlanPanel />
         <MorningReviewPanel />

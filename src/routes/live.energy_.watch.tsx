@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BroadcastNav } from "@/components/live/BroadcastNav";
+import { SponsorMeter } from "@/components/sponsor/SponsorMeter";
 import { EnergyBroadcast } from "@/components/live/EnergyBroadcast";
 import { energyNowQuery } from "@/lib/live/energy/energy.functions";
 
@@ -18,5 +19,5 @@ export const Route = createFileRoute("/live/energy_/watch")({
     ],
     links: [{ rel: "canonical", href: "https://ukstats.co.uk/live/energy" }],
   }),
-  component: () => <><EnergyBroadcast /><BroadcastNav current="energy" explore="energy" /></>,
+  component: () => <><EnergyBroadcast /><BroadcastNav current="energy" explore="energy" /><SponsorMeter placement="energy-broadcast" /></>,
 });

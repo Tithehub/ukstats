@@ -7,7 +7,7 @@ import { WORLD_INDICATORS } from "@/lib/world";
 import { worldQuery } from "@/lib/world.functions";
 import { unrestQuery } from "@/lib/unrest.functions";
 import { currentBrand } from "@/lib/brand-host";
-import { SLOGAN } from "@/lib/brand";
+import { CONTACT_EMAIL, SLOGAN, YOUTUBE_CHANNEL_URL } from "@/lib/brand";
 import { parseView, type ViewChoice } from "@/lib/v2-layout";
 
 const GT = "Stats Solutions — official statistics from around the world";
@@ -68,6 +68,14 @@ export const Route = createFileRoute("/")({
       { name: "twitter:site", content: "@ukstatsglobal" },
     ],
     links: [{ rel: "canonical", href: "https://ukstats.co.uk/" }],
+    // Who publishes the site and what it is, for search engines; says nothing the page does not.
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Organization", "@id": "https://ukstats.co.uk/#org", name: "UKStats", url: "https://ukstats.co.uk/", logo: "https://ukstats.co.uk/og/ukstats-live.jpg", email: CONTACT_EMAIL, sameAs: [YOUTUBE_CHANNEL_URL, "https://x.com/ukstatsglobal"] },
+        { "@type": "WebSite", "@id": "https://ukstats.co.uk/#site", name: "UKStats", url: "https://ukstats.co.uk/", description: SLOGAN, publisher: { "@id": "https://ukstats.co.uk/#org" }, inLanguage: "en-GB" },
+      ],
+    }) }],
   }),
   errorComponent: PageLoadError,
   notFoundComponent: PageNotFound,

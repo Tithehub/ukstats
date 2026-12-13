@@ -70,9 +70,17 @@ export function V2Controls({ view }: { view?: ViewChoice | undefined }) {
       </div>
     </section>
   );
+  // The menu is a labelled button that stays readable while idle; the short links beside it are real links to the busiest destinations.
+  const pill = "inline-flex h-10 items-center gap-1.5 rounded-full border border-night-line/70 bg-night/80 px-3.5 text-[13px] font-semibold text-night-fg backdrop-blur-md hover:bg-night-panel focus-visible:outline-2 focus-visible:outline-electric";
   return (
-    <div data-v2-controls className={`fixed left-1/2 top-[max(0.375rem,env(safe-area-inset-top))] z-40 flex -translate-x-1/2 items-center gap-1.5 transition-opacity duration-500 focus-within:opacity-100 hover:opacity-100 motion-reduce:transition-none ${idle ? "opacity-30" : "opacity-90"}`}>
-      <V2Menu className={round}>{viewing}</V2Menu>
+    <div data-v2-controls className={`fixed left-1/2 top-[max(0.375rem,env(safe-area-inset-top))] z-40 flex max-w-[calc(100vw-0.75rem)] -translate-x-1/2 items-center gap-1.5 transition-opacity duration-500 focus-within:opacity-100 hover:opacity-100 motion-reduce:transition-none ${idle ? "opacity-70" : "opacity-100"}`}>
+      <V2Menu className={pill} label="Menu">{viewing}</V2Menu>
+      <nav aria-label="Quick links" className={`hidden items-center gap-1.5 transition-opacity duration-500 sm:flex motion-reduce:transition-none ${idle ? "opacity-60" : "opacity-100"}`}>
+        <Link to="/home" search={{}} className={pill}>Dashboard</Link>
+        <Link to="/live" className={pill}>LIVE</Link>
+        <Link to="/advertise" className={pill}>For Business</Link>
+      </nav>
+      <V2Menu className={round} search />
       <V2Sound s={sound} />
       {canFs ? <button type="button" onClick={toggleFs} aria-label={fs ? "Exit full screen" : "Full screen"} className={round}>{fs ? <Minimize aria-hidden="true" className="size-5" /> : <Maximize aria-hidden="true" className="size-5" />}</button> : null}
     </div>
