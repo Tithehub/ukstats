@@ -17,3 +17,8 @@ Review diff, independent review, passing relevant tests, verify no production da
 
 ## Current verification
 Source inspection only; no runtime tests, full security audit or deployment performed.
+
+## Sprint 001 findings
+GitHub comparison: lovable-sync is 1,699 commits behind main and zero ahead at the inspected baseline. Do not reset or merge it. README identifies Lovable Cloud (Supabase) and a Cloudflare Workers-style runtime; actual provider account ownership remains unverified. README declares MIT licensing; changing repository visibility would not revoke prior MIT grants.
+
+The tracked bun.lock is present; package-lock.json is absent. Prefer `bun install --frozen-lockfile`, then `bun run build` (regenerates TanStack route tree), `bun run typecheck`, `bun run test`, `bun run lint`. Verify runtime versions and use isolated test configuration. The new /admin route redirects to /agents; generated route tree and runtime behaviour still require build verification. Do not merge until verified. No production credentials or database access are needed for this source change.
