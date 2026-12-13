@@ -1,5 +1,8 @@
-/** The site's single official tagline — one source of truth for hero, metadata and dedication. */
-export const SLOGAN = "Built by the people, for the people — Official Stats Only";
+/** The site's single tagline — one source of truth for hero and metadata. */
+export const SLOGAN = "Understanding Britain and the World Through Data";
+
+/** Brand description used wherever UKStats describes itself. */
+export const POSITIONING = "UKStats is an independent digital intelligence platform providing accessible national and international statistics, live data visualisations, interactive prediction games and digital broadcasting.";
 
 /** Restore Britain's own website. UKStats never hosts sign-up or payment for them. */
 export const RESTORE_BRITAIN_URL = "https://www.restorebritain.org.uk/";

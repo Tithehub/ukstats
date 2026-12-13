@@ -14,7 +14,6 @@ import type { SponsorBannerRow } from "@/lib/sponsor-visibility";
 import { PageLoadError, PageNotFound } from '@/components/layout/PageFeedback';
 import heroNetwork from "@/assets/hero-network.jpg";
 import { SLOGAN } from "@/lib/brand";
-import { RestoreSignupCta } from "@/components/RestoreSignupCta";
 import { PreparednessBanner } from "@/components/PreparednessBanner";
 import { currentBrand } from "@/lib/brand-host";
 import { GlobalHome } from "@/components/home/GlobalHome";
@@ -157,7 +156,6 @@ function UkHome() {
           <SponsorBanner variant="hero" initialRows={sponsors} />
         </div>
 
-        <RestoreSignupCta className="mt-5" />
 
         <PreparednessBanner className="mt-5" />
 

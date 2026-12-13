@@ -5,8 +5,7 @@ import { ShareOnXButtons } from "@/components/home/ShareOnXButtons";
 import { JOIN_RESTORE_SHARE } from "@/lib/story-share";
 
 /**
- * Shared "Sign up to Restore Britain" call to action. One place for the panel,
- * so every main page carries the same wording and the same single destination.
+ * "Sign up to Restore Britain" call to action — shown only on the founder's dedication page.
  */
 export function RestoreSignupCta({ className = "mt-8" }: { className?: string }) {
   return (
@@ -16,11 +15,11 @@ export function RestoreSignupCta({ className = "mt-8" }: { className?: string })
     >
       <div className="min-w-0">
         <h2 id="restore-signup-title" className="text-base font-semibold">
-          Built for Restore Britain
+          Join Restore Britain
         </h2>
         <p className="mt-1 max-w-xl text-sm leading-relaxed text-dedication-muted">
-          UKStats was built on their behalf and donated to them. Joining is handled entirely on their own
-          website — nothing on this page collects your details.
+          Joining is handled entirely on Restore Britain's own website — nothing on this page collects
+          your details.
         </p>
       </div>
       <div className="mt-4 lg:mt-0 lg:w-96 lg:shrink-0">

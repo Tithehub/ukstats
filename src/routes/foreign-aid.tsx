@@ -1,6 +1,5 @@
 import { ogImageMeta } from "@/lib/og-card";
 import { createFileRoute } from "@tanstack/react-router";
-import { RestoreSignupCta } from "@/components/RestoreSignupCta";
 import { useMemo, useState } from "react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -95,7 +94,6 @@ function ForeignAidPage() {
           the public record. These are the UK government&rsquo;s own returns as published — nothing here is deflated,
           spliced or estimated.
         </p>
-        <RestoreSignupCta />
 
         {!chart ? (
           <p className="mt-8 rounded-lg border border-night-line/70 bg-night-panel p-6 font-mono text-[13px] text-overdue">

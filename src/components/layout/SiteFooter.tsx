@@ -4,7 +4,6 @@ import { AtSign, Bot, Github, Newspaper, CalendarDays, Building2, FileText, Layo
 import { SOCIAL_PROFILES } from "@/lib/social-profiles";
 import { SponsorStrip } from "@/components/SponsorStrip";
 import { SponsorBanner } from "@/components/sponsor/SponsorBanner";
-import { RestoreDedication } from "./RestoreDedication";
 
 const PROFILE_ICONS = { x: XIcon, bluesky: AtSign, mastodon: AtSign } as const;
 
@@ -127,10 +126,10 @@ export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-4 py-4 font-mono text-[11px] text-night-muted sm:px-6">
           <span>Every figure sourced · nothing estimated</span>
           <Link to="/terms" className="hover:text-electric-soft">Terms &amp; Conditions</Link>
+          <Link to="/restore-britain" search={{ kind: "all", q: "", page: 1 }} className="hover:text-electric-soft">Founder&apos;s Dedication</Link>
           {fetchedAt ? <span>Last pull {new Date(fetchedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })}</span> : null}
         </div>
       </div>
-      <RestoreDedication />
     </footer>
   );
 }

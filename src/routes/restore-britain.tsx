@@ -3,6 +3,10 @@ import { Play, ExternalLink, Search, Youtube, FileText } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { RestoreSignupCta } from '@/components/RestoreSignupCta';
+import { RestoreBritainVideo } from '@/components/home/RestoreBritainVideo';
+import { RestoreMerchandise } from '@/components/home/RestoreMerchandise';
+import { FeaturedStory } from '@/components/home/FeaturedStory';
+import logoAsset from '@/assets/restore-britain-logo.png.asset.json';
 import { Button } from '@/components/ui/button';
 import { RESTORE_CHANNEL, RESTORE_MEDIA_CHECKED, type RestoreMediaItem } from '@/lib/restore-media.data';
 import { filterRestoreMedia } from '@/lib/restore-media';
@@ -16,10 +20,10 @@ export const Route = createFileRoute('/restore-britain')({
     page: Math.max(1, Math.floor(Number(search['page']) || 1)),
   }),
   head: () => ({ meta: [
-    { title: 'Restore Britain — official videos & stories | UKStats' },
-    { name: 'description', content: 'Browse Restore Britain’s official YouTube videos, Shorts and published policy stories, with original thumbnails and direct publisher links.' },
-    { property: 'og:title', content: 'Restore Britain — official videos & stories' },
-    { property: 'og:description', content: 'Official-channel videos and publisher stories in a separate, attributed archive on UKStats.' },
+    { title: 'Founder’s Dedication — Restore Britain | UKStats' },
+    { name: 'description', content: 'A personal dedication from the founder of UKStats, with Restore Britain’s own videos and published stories. UKStats operates independently.' },
+    { property: 'og:title', content: 'Founder’s Dedication — Restore Britain' },
+    { property: 'og:description', content: 'The founder’s personal dedication, kept separate from the statistics. UKStats operates independently.' },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary_large_image' },
   ], links: [{ rel: 'canonical', href: 'https://ukstats.co.uk/restore-britain' }] }),
@@ -36,9 +40,24 @@ function RestoreMediaPage() {
   return <div className="min-h-dvh bg-night text-night-fg">
     <SiteHeader />
     <main id="main-content" className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
-      <p className="font-mono text-xs uppercase text-electric-soft">Official channel & publisher archive</p>
-      <h1 className="mt-2 text-4xl font-semibold">Restore Britain</h1>
-      <p className="mt-3 text-lg text-night-muted">Videos, Shorts & stories</p>
+      <p className="font-mono text-xs uppercase text-electric-soft">Founder&apos;s Dedication</p>
+      <h1 className="mt-2 text-4xl font-semibold">A Personal Dedication</h1>
+      <div className="mt-5 grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="max-w-3xl space-y-4 text-base leading-relaxed">
+          <p>The founder of UKStats personally supports Restore Britain and its ambitions for the United Kingdom.</p>
+          <p>This dedicated page reflects the founder&apos;s personal political views and support. UKStats operates independently as a national and international statistics and intelligence platform.</p>
+          <p>Personal political support does not determine the collection, presentation or interpretation of statistics published across UKStats.</p>
+        </div>
+        <img src={logoAsset.url} alt="Restore Britain" width={589} height={263} className="h-auto w-full max-w-[220px] rounded-md bg-dedication p-3" />
+      </div>
+      <div className="mt-8 rounded-lg bg-background p-4 text-foreground sm:p-6">
+        <RestoreBritainVideo />
+        <FeaturedStory />
+        <RestoreMerchandise />
+      </div>
+      <RestoreSignupCta />
+      <h2 className="mt-12 text-3xl font-semibold">Restore Britain</h2>
+      <p className="mt-2 text-lg text-night-muted">Videos, Shorts & stories</p>
       <p className="mt-4 max-w-3xl text-sm text-night-muted">Published by Restore Britain. These are political communications and proposals, not official statistics. UKStats is independent; inclusion does not imply endorsement or affiliation.</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Button asChild variant="outline"><a href={RESTORE_CHANNEL} target="_blank" rel="noopener noreferrer"><Youtube />Official YouTube channel<ExternalLink /></a></Button>
@@ -63,7 +82,7 @@ function RestoreMediaPage() {
               {item.kind !== 'story' && <span className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-md bg-night text-electric-soft"><Play className="size-5" aria-hidden="true" /></span>}
             </div>
             <p className="mt-3 font-mono text-[11px] uppercase text-night-muted">Restore Britain · {item.kind === 'story' ? 'Policy story' : item.kind === 'short' ? 'YouTube Short' : 'YouTube video'}{item.published ? ` · ${fmtDate(item.published)}` : ''}</p>
-            <h2 className="mt-2 break-words text-base font-semibold leading-snug group-hover:text-electric-soft">{item.title}</h2>
+            <h3 className="mt-2 break-words text-base font-semibold leading-snug group-hover:text-electric-soft">{item.title}</h3>
           </a>
         </article>)}
       </div>
@@ -73,7 +92,6 @@ function RestoreMediaPage() {
         <span className="text-sm text-night-muted">{current} / {pages}</span>
         <Button variant="outline" disabled={current >= pages} onClick={() => void navigate({ search: { kind, q, page: current + 1 } })}>Next</Button>
       </nav>
-      <RestoreSignupCta />
     </main>
     <SiteFooter />
   </div>;

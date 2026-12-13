@@ -17,7 +17,7 @@
 - Official-publisher directory lives in src/lib/agencies.data.ts (links checked before adding) and is read only through src/lib/agencies.ts; "live" status is derived from the country's current metric source hosts — so the directory never claims a feed we don't actually pull.
 - Gold reserves come only from the IMF IRFCL combined sector (S1XS1311); filings above an implausibility ceiling are shown as filed but never ranked — we flag source errors rather than correcting them.
 
-- Independent dedications render through RestoreDedication at the bottom of SiteFooter, separate from sponsor records and never in embeds, widgets or share images — keeps attribution distinct from paid placements and statistics.
+- Restore Britain content renders only in routes/restore-britain.tsx, linked only from the footer — keeps UKStats independent.
 
 - Server functions must use method "POST", never "GET": GET server-function responses hang forever on the live edge runtime (POST reaches the handler fine), which left the home page frozen pre-hydration.
 - Read the stored payload (payload_cache: uk-stats, country-<code>) before collecting from publishers and serve lastGood during refresh; cold requests never wait on publishers when a snapshot exists.
@@ -65,6 +65,6 @@
 - Games (/games, src/lib/games.ts pure seeded engine) build every question from the cached World Bank WDI payload or, for Britain by the Numbers, the places-v1 council payload; every round is re-scored server-side from its seed (practice games keep each player's best per London day); Daily 5 entries are re-scored server-side from the same London-day seed and stored once per player in game_scores (no client insert policy) — keeps answers real and scores unforgeable.
 - Scheduled sweeps await refreshUkStatsNow; post-response background work may not finish.
 - Cron: managed HTTP schedules only; catch-ups use dated temporary ones, then deleted.
-- The Aim High mascot (GameMascot) is a large dismissible link fixed bottom-left, rendered in __root — the blurred header would trap fixed positioning; hidden on full-screen surfaces and the game.
+- The Aim High mascot (GameMascot) is a dismissible link fixed bottom-left, rendered in __root — the blurred header would trap fixed positioning; hidden on full-screen surfaces and the game.
 - Site popups never stack: see game-popup-policy.ts.
 - Sitemap lists UK explainer/history pages from fixed series ids, not only the live payload — outages must not drop pages.

@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Newspaper } from "lucide-react";
 import { FEATURED_STORY } from "@/lib/featured-story.data";
@@ -41,7 +40,6 @@ export function FeaturedStory() {
         <div className="mt-5 flex flex-wrap gap-2">
           {s.actionUrl && s.actionLabel && <a href={s.actionUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">{s.actionLabel} <ExternalLink className="size-4" /></a>}
           <a href={s.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2.5 text-sm font-bold ${s.actionUrl ? "border border-border" : "bg-primary text-primary-foreground"}`}>{s.sourceLabel} <ExternalLink className="size-4" /></a>
-          <Link to="/restore-britain" search={{ kind: "all", q: "", page: 1 }} className="inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2.5 text-sm font-bold">About Restore Britain</Link>
         </div>
         <ShareOnXButtons item={s} className="mt-4" />
       </article>

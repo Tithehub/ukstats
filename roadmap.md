@@ -42,3 +42,7 @@
 - [ ] Inflation-adjusted prices, yearly % changes, regional prices, gas consumption, business consumption by sector
 - [ ] Global comparisons (EIA, World Bank, Ember) and currency conversion with dated exchange rates
 - [ ] Broadcast scenes for prices (components are ready; rotation deliberately not switched on)
+
+## Independent brand (brief uploaded 2026-12-13)
+- [x] Donation/ownership wording removed; Restore Britain content consolidated on /restore-britain ("A Personal Dedication"), footer link "Founder's Dedication"; new tagline; flying game character reduced
+- [ ] Legal ownership position — waits on the owner's confirmation; no ownership statement added meanwhile

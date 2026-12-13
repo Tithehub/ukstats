@@ -80,7 +80,6 @@ export const NAV_GROUPS: { name: string; items: NavItem[] }[] = [
       { to: "/scandals", label: "Scandals — official records", icon: FileText },
       { to: "/grooming-gangs-inquiry", label: "Grooming gangs inquiry", icon: FileText },
       { to: "/citizen-journalists", label: "Citizen journalists", icon: FileText },
-      { to: "/restore-britain", label: "Restore Britain videos & stories", icon: FileText },
     ],
   },
   {

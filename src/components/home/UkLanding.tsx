@@ -14,9 +14,6 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LiveStreamPanel } from "@/components/LiveStreamPanel";
 import { IndependentWorksCta } from "@/components/home/IndependentWorksCta";
 import { FoundingDocuments } from "@/components/home/FoundingDocuments";
-import { FeaturedStory } from "@/components/home/FeaturedStory";
-import { RestoreMerchandise } from "@/components/home/RestoreMerchandise";
-import { RestoreBritainVideo } from "@/components/home/RestoreBritainVideo";
 import channel from "@/assets/uk-channel.jpg.asset.json";
 import fog from "@/assets/uk-fog.jpg.asset.json";
 import westminster from "@/assets/uk-westminster.jpg.asset.json";
@@ -128,8 +125,6 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
         </div>
       </section>
 
-      <RestoreBritainVideo />
-
       <section className="relative py-12 text-center sm:py-16">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">UK public sector net debt · {debt?.source ?? "ONS"} · {debt?.period ?? "Not published"}</p>
         <p className="mt-4 bg-gradient-to-b from-foreground to-primary bg-clip-text font-mono text-6xl font-semibold tracking-tighter text-transparent sm:text-8xl lg:text-9xl">{debt?.value ?? "Not published"}</p>
@@ -148,8 +143,6 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
       <p className="mt-2 font-mono text-[11px] text-muted-foreground">Red and yellow are the publisher's own warning levels.</p>
 
       <VideoRibbon country={search.c ?? "united kingdom"} />
-      <FeaturedStory />
-      <RestoreMerchandise />
       <IndependentWorksCta />
       <FoundingDocuments />
 

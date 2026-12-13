@@ -1,6 +1,5 @@
 import { ogImageMeta } from "@/lib/og-card";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { RestoreSignupCta } from "@/components/RestoreSignupCta";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Download, Anchor, ArrowRight } from "lucide-react";
@@ -216,7 +215,6 @@ function SmallBoatsPage() {
           <p className="mt-3 text-sm text-night-muted">Sources: <a className="text-electric-soft underline" href="https://reformparty.uk/app/boatwatch" target="_blank" rel="noreferrer">Reform UK</a> · <a className="text-electric-soft underline" href="https://apps.apple.com/gb/app/small-boat-watch/id6799101084" target="_blank" rel="noreferrer">Apple listing</a> · <a className="text-electric-soft underline" href="https://play.google.com/store/apps/details?id=com.reformpartyuk.boatwatch" target="_blank" rel="noreferrer">Google Play listing</a>. Listings may change. UKStats’ advantage is inspectable, reusable evidence—not a different set of crossing facts.</p>
           <div className="mt-4 flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/register">All UK figures<ArrowRight /></Link></Button><Button asChild variant="outline"><Link to="/api-docs">Open data API<ArrowRight /></Link></Button><Button asChild variant="outline"><Link to="/status">Feed health<ArrowRight /></Link></Button></div>
         </section>
-        <RestoreSignupCta />
       </main>
       <SiteFooter />
     </div>

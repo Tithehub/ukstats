@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ShareRow } from "@/components/ShareRow";
-import { RestoreSignupCta } from "@/components/RestoreSignupCta";
 import { getPolling, getPartyRegister } from "@/lib/uk-stats.functions";
 import { fmtDate } from "@/lib/uk-stats";
 
@@ -86,7 +85,6 @@ function PollingPage() {
           unweighted mean of the most recent release from each pollster within {polling.windowDays} days.
         </p>
 
-        <RestoreSignupCta />
 
         <h2 className="mt-10 text-lg font-semibold">National voting intention</h2>
         <p className="mt-3 text-sm"><Link to="/parties" search={{ view: "election" }} className="text-electric-soft underline">Compare party election rankings and manifesto positions →</Link></p>
