@@ -1,3 +1,4 @@
+import { UPLOAD_ONLY_MESSAGE } from "@/lib/banner-link";
 import { normaliseRegions, PLACE_CODES } from "@/lib/sponsor-regions";
 import { COUNTRIES } from "@/lib/countries";
 import { createServerFn } from "@tanstack/react-start";
@@ -166,7 +167,7 @@ export const saveSponsorDetails = createServerFn({ method: "POST" })
     const regions = normaliseRegions(d.regions ?? [d.region ?? "all"]);
     const region = regions.length === 1 && regions[0] && PLACE_CODES.includes(regions[0]) ? regions[0] : "all";
     const banner_url = String(d.banner_url ?? "").trim().slice(0, 500);
-    if (banner_url && !/^https:\/\/[^\s]+$/.test(banner_url)) throw new Error("Banner image link must start with https://");
+    if (banner_url) throw new Error(UPLOAD_ONLY_MESSAGE);
     const banner_path = String(d.banner_path ?? "").trim().slice(0, 500);
     const logo_path = String(d.logo_path ?? "").trim().slice(0, 500);
     const stream_path = String(d.stream_path ?? "").trim().slice(0, 500);

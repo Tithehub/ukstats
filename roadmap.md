@@ -109,7 +109,7 @@
 ## Selected security findings (13 Dec 2026)
 - [x] Restrict YouTube embedding checks to the administrator-configured stream; private rented logos scoped to their stored owner on every read.
 - [x] Arcade start awaits an authenticated server grant; fixed-step replay computes new scores from the server seed, edition and recorded inputs.
-- [ ] Sponsor external-link downloads: upload-only review awaits owner confirmation because pasted image links are an existing supported feature.
+- [x] Selected sponsor-picture security fix: upload-only submissions; legacy external-link-only banners cannot be approved; external downloader removed.
 - [ ] Christmas prize: verified-only eligibility awaits owner confirmation; 41 older scores remain unchanged and unverified.
 
 - [x] Section broadcasts restyled like the home/Energy broadcasts with the sponsor card; interactive viewing at /live/<section>/watch (navigation bar, LIVE channel selector, previous/pause/next, figure panel, upright shape on phones) with clean output kept at /live/<section>/broadcast; Energy viewing page. Europe LIVE listed as not yet available. 814 tests passed; nine sections checked in a browser at desktop, phone, tablet, ultrawide and 4K sizes (emulated, no physical devices; full screen not exercised). Not published.

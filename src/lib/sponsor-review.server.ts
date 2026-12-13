@@ -1,7 +1,7 @@
 // The checks behind a sponsor saving their details and an administrator approving them. Kept out of the server-function file so tests can run them directly.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BANNER_BUCKET, isOwnBannerPath } from "@/lib/banner-paths";
-import { linkHostProblem } from "@/lib/banner-link";
+import { UPLOAD_ONLY_MESSAGE } from "@/lib/banner-link";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ctx = { supabase: SupabaseClient<any>; userId: string };
@@ -23,6 +23,7 @@ export async function saveSponsorDetailsImpl({ data, context }: { data: SponsorD
       .limit(1)
       .maybeSingle();
     if (!row) return { error: "No paid plan found yet — give it a few seconds after paying." };
+    if (data.banner_url) return { error: UPLOAD_ONLY_MESSAGE };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const isSponsor = row.plan === "sponsor";
     const previous = (row as { banner_path?: string | null }).banner_path ?? null;
@@ -38,15 +39,6 @@ export async function saveSponsorDetailsImpl({ data, context }: { data: SponsorD
         return { error: check.message };
       }
       banner_path = data.banner_path;
-    }
-
-    let banner_url: string | null = null;
-    if (isSponsor && !banner_path && data.banner_url) {
-      // Store for review only. A sponsor must never choose a server fetch;
-      // the administrator checks the real bytes when approving this row.
-      const problem = linkHostProblem(data.banner_url);
-      if (problem) return { error: problem };
-      banner_url = data.banner_url;
     }
 
     // Logo and stream picture: checked from their real bytes, like the banner.
@@ -73,7 +65,7 @@ export async function saveSponsorDetailsImpl({ data, context }: { data: SponsorD
         tagline: isSponsor ? data.tagline || null : null,
         region: data.region,
         regions: data.regions,
-        banner_url,
+        banner_url: null,
         banner_path,
         approved: false,
         active: false,
@@ -92,13 +84,11 @@ export async function setSponsorApprovalImpl({ data, context }: { data: { id: st
       .select("id,banner_url,banner_path").eq("id", data.id).maybeSingle();
     if (readError || !reviewed) return { error: "Couldn't find that sponsor. Please refresh and try again." };
     if (data.approved && !reviewed.banner_path && reviewed.banner_url) {
-      const { checkBannerLink } = await import("@/lib/banner.server");
-      const check = await checkBannerLink(reviewed.banner_url);
-      if (!check.ok) return { error: check.message };
+      return { error: UPLOAD_ONLY_MESSAGE };
     }
     let update = supabaseAdmin.from("sponsors").update({ approved: data.approved, active: data.approved }).eq("id", data.id);
     if (data.approved) {
-      // The sponsor cannot swap the artwork while the approved link is checked.
+      // Bind approval to the artwork the administrator actually reviewed.
       update = reviewed.banner_url ? update.eq("banner_url", reviewed.banner_url) : update.is("banner_url", null);
       update = reviewed.banner_path ? update.eq("banner_path", reviewed.banner_path) : update.is("banner_path", null);
     }

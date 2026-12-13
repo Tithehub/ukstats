@@ -162,7 +162,7 @@ export function MySponsorship({ environment }: { environment?: "live" | "sandbox
             const f = new FormData(e.currentTarget);
             setSaving(true);
             try {
-              const r = await save({ data: { environment: env, name: String(f.get("name")), url: String(f.get("url")), tagline: String(f.get("tagline") ?? ""), regions: f.getAll("regions").map(String), banner_url: String(f.get("banner_url") ?? ""), banner_path: (bannerPath === undefined ? savedPath : bannerPath) ?? "", logo_path: (logoPath === undefined ? savedLogo : logoPath) ?? "", stream_path: (streamPath === undefined ? savedStream : streamPath) ?? "", qr_url: String(f.get("qr_url") ?? "") } });
+              const r = await save({ data: { environment: env, name: String(f.get("name")), url: String(f.get("url")), tagline: String(f.get("tagline") ?? ""), regions: f.getAll("regions").map(String), banner_url: "", banner_path: (bannerPath === undefined ? savedPath : bannerPath) ?? "", logo_path: (logoPath === undefined ? savedLogo : logoPath) ?? "", stream_path: (streamPath === undefined ? savedStream : streamPath) ?? "", qr_url: String(f.get("qr_url") ?? "") } });
               setMsg("error" in r ? r.error ?? "Couldn't save" : "Saved — we'll check it and switch it on.");
               refresh();
             } catch (err) { setMsg(err instanceof Error ? err.message : "Couldn't save"); }
@@ -203,9 +203,7 @@ export function MySponsorship({ environment }: { environment?: "live" | "sandbox
                   </div>
                 ) : null}
               </div>
-              <label className="text-sm sm:col-span-2">…or a picture link (https://)
-                <input name="banner_url" maxLength={500} defaultValue={s.banner_url ?? ""} className={field} />
-              </label>
+              <p className="text-xs text-night-muted sm:col-span-2">Banner pictures must be uploaded here, not linked from another website.{s.banner_url && !s.banner_path ? " Your previous picture link needs replacing with an upload before approval." : ""}</p>
               <label className="text-sm sm:col-span-2">Tagline (up to 80 characters)
                 <input name="tagline" maxLength={80} defaultValue={s.tagline ?? ""} className={field} />
               </label>
