@@ -28,3 +28,8 @@
 - [x] "Release calendar" link in the site footer.
 
 - [x] Add visible Restore Britain merchandise homepage link with original shop thumbnail and sales disclaimer in online/downloadable terms; desktop/mobile links and PDF checked.
+
+## UKStats LIVE — Energy (plan: .lovable/plan/ukstats-live-energy-2026-12-13.md)
+- [x] P0: LIVE hub (/live), Energy dashboard (/live/energy) and broadcast view (/live/energy/broadcast) with links and sitemap; 25 new tests pass, desktop/phone/1920×1080 checked, 5-minute broadcast run with a cut connection recovered by itself
+- [ ] P1: interconnector map, energy predictions with leaderboards, sponsor placement on predictions, admin LIVE monitoring, demand and renewable forecasts
+- [ ] P2: records, more history charts and 12-month view, regional carbon intensity, shareable figure links

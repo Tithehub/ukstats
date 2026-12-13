@@ -36,7 +36,6 @@ import { Route as GoldRouteImport } from './routes/gold'
 import { Route as GovernmentsRouteImport } from './routes/governments'
 import { Route as GroomingGangsInquiryRouteImport } from './routes/grooming-gangs-inquiry'
 import { Route as HappiestPlacesRouteImport } from './routes/happiest-places'
-import { Route as LiveRouteImport } from './routes/live'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as MoveCompareRouteImport } from './routes/move-compare'
 import { Route as MyPagesRouteImport } from './routes/my-pages'
@@ -92,6 +91,8 @@ import { Route as GamesLowesMissionRouteImport } from './routes/games.lowes-miss
 import { Route as GlobeBroadcastRouteImport } from './routes/globe_.broadcast'
 import { Route as GlobeStudioRouteImport } from './routes/globe_.studio'
 import { Route as HistoryMetricIdRouteImport } from './routes/history.$metricId'
+import { Route as LiveIndexRouteImport } from './routes/live.index'
+import { Route as LiveEnergyRouteImport } from './routes/live.energy'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as RacingIndexRouteImport } from './routes/racing.index'
 import { Route as RacingAdminRouteImport } from './routes/racing.admin'
@@ -119,6 +120,7 @@ import { Route as ApiPublicReportsTickRouteImport } from './routes/api/public/re
 import { Route as ApiPublicWorldWellbeingTickRouteImport } from './routes/api/public/world-wellbeing-tick'
 import { Route as EducationSchoolsIndexRouteImport } from './routes/education.schools.index'
 import { Route as EducationSchoolsUrnRouteImport } from './routes/education.schools.$urn'
+import { Route as LiveEnergyBroadcastRouteImport } from './routes/live.energy_.broadcast'
 import { Route as RacingHorsesIndexRouteImport } from './routes/racing.horses.index'
 import { Route as RacingHorsesIdRouteImport } from './routes/racing.horses.$id'
 import { Route as RacingPeopleIndexRouteImport } from './routes/racing.people.index'
@@ -265,11 +267,6 @@ const GroomingGangsInquiryRoute = GroomingGangsInquiryRouteImport.update({
 const HappiestPlacesRoute = HappiestPlacesRouteImport.update({
   id: '/happiest-places',
   path: '/happiest-places',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LiveRoute = LiveRouteImport.update({
-  id: '/live',
-  path: '/live',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapsRoute = MapsRouteImport.update({
@@ -548,6 +545,16 @@ const HistoryMetricIdRoute = HistoryMetricIdRouteImport.update({
   path: '/history/$metricId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveIndexRoute = LiveIndexRouteImport.update({
+  id: '/live/',
+  path: '/live/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveEnergyRoute = LiveEnergyRouteImport.update({
+  id: '/live/energy',
+  path: '/live/energy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PSlugRoute = PSlugRouteImport.update({
   id: '/p/$slug',
   path: '/p/$slug',
@@ -685,6 +692,11 @@ const EducationSchoolsUrnRoute = EducationSchoolsUrnRouteImport.update({
   path: '/education/schools/$urn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveEnergyBroadcastRoute = LiveEnergyBroadcastRouteImport.update({
+  id: '/live/energy_/broadcast',
+  path: '/live/energy/broadcast',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RacingHorsesIndexRoute = RacingHorsesIndexRouteImport.update({
   id: '/horses/',
   path: '/horses/',
@@ -777,7 +789,6 @@ export interface FileRoutesByFullPath {
   '/governments': typeof GovernmentsRoute
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
-  '/live': typeof LiveRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -829,6 +840,7 @@ export interface FileRoutesByFullPath {
   '/globe/broadcast': typeof GlobeBroadcastRoute
   '/globe/studio': typeof GlobeStudioRoute
   '/history/$metricId': typeof HistoryMetricIdRoute
+  '/live/energy': typeof LiveEnergyRoute
   '/p/$slug': typeof PSlugRoute
   '/racing/admin': typeof RacingAdminRoute
   '/racing/competitions': typeof RacingCompetitionsRoute
@@ -845,6 +857,7 @@ export interface FileRoutesByFullPath {
   '/education/': typeof EducationIndexRoute
   '/embed/': typeof EmbedIndexRoute
   '/games/': typeof GamesIndexRoute
+  '/live/': typeof LiveIndexRoute
   '/racing/': typeof RacingIndexRoute
   '/regions/': typeof RegionsIndexRoute
   '/spending/': typeof SpendingIndexRoute
@@ -859,6 +872,7 @@ export interface FileRoutesByFullPath {
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
+  '/live/energy/broadcast': typeof LiveEnergyBroadcastRoute
   '/racing/horses/$id': typeof RacingHorsesIdRoute
   '/s/$slug/broadcast': typeof SSlugBroadcastRoute
   '/spending/type/$category': typeof SpendingTypeCategoryRoute
@@ -900,7 +914,6 @@ export interface FileRoutesByTo {
   '/governments': typeof GovernmentsRoute
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
-  '/live': typeof LiveRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -950,6 +963,7 @@ export interface FileRoutesByTo {
   '/globe/broadcast': typeof GlobeBroadcastRoute
   '/globe/studio': typeof GlobeStudioRoute
   '/history/$metricId': typeof HistoryMetricIdRoute
+  '/live/energy': typeof LiveEnergyRoute
   '/p/$slug': typeof PSlugRoute
   '/racing/admin': typeof RacingAdminRoute
   '/racing/competitions': typeof RacingCompetitionsRoute
@@ -966,6 +980,7 @@ export interface FileRoutesByTo {
   '/education': typeof EducationIndexRoute
   '/embed': typeof EmbedIndexRoute
   '/games': typeof GamesIndexRoute
+  '/live': typeof LiveIndexRoute
   '/racing': typeof RacingIndexRoute
   '/regions': typeof RegionsIndexRoute
   '/spending': typeof SpendingIndexRoute
@@ -980,6 +995,7 @@ export interface FileRoutesByTo {
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
+  '/live/energy/broadcast': typeof LiveEnergyBroadcastRoute
   '/racing/horses/$id': typeof RacingHorsesIdRoute
   '/s/$slug/broadcast': typeof SSlugBroadcastRoute
   '/spending/type/$category': typeof SpendingTypeCategoryRoute
@@ -1023,7 +1039,6 @@ export interface FileRoutesById {
   '/governments': typeof GovernmentsRoute
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
-  '/live': typeof LiveRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -1075,6 +1090,7 @@ export interface FileRoutesById {
   '/globe_/broadcast': typeof GlobeBroadcastRoute
   '/globe_/studio': typeof GlobeStudioRoute
   '/history/$metricId': typeof HistoryMetricIdRoute
+  '/live/energy': typeof LiveEnergyRoute
   '/p/$slug': typeof PSlugRoute
   '/racing/admin': typeof RacingAdminRoute
   '/racing/competitions': typeof RacingCompetitionsRoute
@@ -1091,6 +1107,7 @@ export interface FileRoutesById {
   '/education/': typeof EducationIndexRoute
   '/embed/': typeof EmbedIndexRoute
   '/games/': typeof GamesIndexRoute
+  '/live/': typeof LiveIndexRoute
   '/racing/': typeof RacingIndexRoute
   '/regions/': typeof RegionsIndexRoute
   '/spending/': typeof SpendingIndexRoute
@@ -1105,6 +1122,7 @@ export interface FileRoutesById {
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
+  '/live/energy_/broadcast': typeof LiveEnergyBroadcastRoute
   '/racing/horses/$id': typeof RacingHorsesIdRoute
   '/s/$slug_/broadcast': typeof SSlugBroadcastRoute
   '/spending/type/$category': typeof SpendingTypeCategoryRoute
@@ -1149,7 +1167,6 @@ export interface FileRouteTypes {
     | '/governments'
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
-    | '/live'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1201,6 +1218,7 @@ export interface FileRouteTypes {
     | '/globe/broadcast'
     | '/globe/studio'
     | '/history/$metricId'
+    | '/live/energy'
     | '/p/$slug'
     | '/racing/admin'
     | '/racing/competitions'
@@ -1217,6 +1235,7 @@ export interface FileRouteTypes {
     | '/education/'
     | '/embed/'
     | '/games/'
+    | '/live/'
     | '/racing/'
     | '/regions/'
     | '/spending/'
@@ -1231,6 +1250,7 @@ export interface FileRouteTypes {
     | '/api/public/reports-tick'
     | '/api/public/world-wellbeing-tick'
     | '/education/schools/$urn'
+    | '/live/energy/broadcast'
     | '/racing/horses/$id'
     | '/s/$slug/broadcast'
     | '/spending/type/$category'
@@ -1272,7 +1292,6 @@ export interface FileRouteTypes {
     | '/governments'
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
-    | '/live'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1322,6 +1341,7 @@ export interface FileRouteTypes {
     | '/globe/broadcast'
     | '/globe/studio'
     | '/history/$metricId'
+    | '/live/energy'
     | '/p/$slug'
     | '/racing/admin'
     | '/racing/competitions'
@@ -1338,6 +1358,7 @@ export interface FileRouteTypes {
     | '/education'
     | '/embed'
     | '/games'
+    | '/live'
     | '/racing'
     | '/regions'
     | '/spending'
@@ -1352,6 +1373,7 @@ export interface FileRouteTypes {
     | '/api/public/reports-tick'
     | '/api/public/world-wellbeing-tick'
     | '/education/schools/$urn'
+    | '/live/energy/broadcast'
     | '/racing/horses/$id'
     | '/s/$slug/broadcast'
     | '/spending/type/$category'
@@ -1394,7 +1416,6 @@ export interface FileRouteTypes {
     | '/governments'
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
-    | '/live'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1446,6 +1467,7 @@ export interface FileRouteTypes {
     | '/globe_/broadcast'
     | '/globe_/studio'
     | '/history/$metricId'
+    | '/live/energy'
     | '/p/$slug'
     | '/racing/admin'
     | '/racing/competitions'
@@ -1462,6 +1484,7 @@ export interface FileRouteTypes {
     | '/education/'
     | '/embed/'
     | '/games/'
+    | '/live/'
     | '/racing/'
     | '/regions/'
     | '/spending/'
@@ -1476,6 +1499,7 @@ export interface FileRouteTypes {
     | '/api/public/reports-tick'
     | '/api/public/world-wellbeing-tick'
     | '/education/schools/$urn'
+    | '/live/energy_/broadcast'
     | '/racing/horses/$id'
     | '/s/$slug_/broadcast'
     | '/spending/type/$category'
@@ -1519,7 +1543,6 @@ export interface RootRouteChildren {
   GovernmentsRoute: typeof GovernmentsRoute
   GroomingGangsInquiryRoute: typeof GroomingGangsInquiryRoute
   HappiestPlacesRoute: typeof HappiestPlacesRoute
-  LiveRoute: typeof LiveRoute
   MapsRoute: typeof MapsRoute
   MoveCompareRoute: typeof MoveCompareRoute
   MyPagesRoute: typeof MyPagesRoute
@@ -1566,6 +1589,7 @@ export interface RootRouteChildren {
   GlobeBroadcastRoute: typeof GlobeBroadcastRoute
   GlobeStudioRoute: typeof GlobeStudioRoute
   HistoryMetricIdRoute: typeof HistoryMetricIdRoute
+  LiveEnergyRoute: typeof LiveEnergyRoute
   PSlugRoute: typeof PSlugRoute
   RentAdminRoute: typeof RentAdminRoute
   RentDashboardRoute: typeof RentDashboardRoute
@@ -1575,9 +1599,11 @@ export interface RootRouteChildren {
   EducationIndexRoute: typeof EducationIndexRoute
   EmbedIndexRoute: typeof EmbedIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
+  LiveIndexRoute: typeof LiveIndexRoute
   SpendingIndexRoute: typeof SpendingIndexRoute
   WorldIndexRoute: typeof WorldIndexRoute
   EducationSchoolsUrnRoute: typeof EducationSchoolsUrnRoute
+  LiveEnergyBroadcastRoute: typeof LiveEnergyBroadcastRoute
   SSlugBroadcastRoute: typeof SSlugBroadcastRoute
   SpendingTypeCategoryRoute: typeof SpendingTypeCategoryRoute
   EducationSchoolsIndexRoute: typeof EducationSchoolsIndexRoute
@@ -1772,13 +1798,6 @@ declare module '@tanstack/react-router' {
       path: '/happiest-places'
       fullPath: '/happiest-places'
       preLoaderRoute: typeof HappiestPlacesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/live': {
-      id: '/live'
-      path: '/live'
-      fullPath: '/live'
-      preLoaderRoute: typeof LiveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maps': {
@@ -2166,6 +2185,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryMetricIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live/': {
+      id: '/live/'
+      path: '/live'
+      fullPath: '/live/'
+      preLoaderRoute: typeof LiveIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live/energy': {
+      id: '/live/energy'
+      path: '/live/energy'
+      fullPath: '/live/energy'
+      preLoaderRoute: typeof LiveEnergyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/p/$slug': {
       id: '/p/$slug'
       path: '/p/$slug'
@@ -2353,6 +2386,13 @@ declare module '@tanstack/react-router' {
       path: '/education/schools/$urn'
       fullPath: '/education/schools/$urn'
       preLoaderRoute: typeof EducationSchoolsUrnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live/energy_/broadcast': {
+      id: '/live/energy_/broadcast'
+      path: '/live/energy/broadcast'
+      fullPath: '/live/energy/broadcast'
+      preLoaderRoute: typeof LiveEnergyBroadcastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/racing/horses/': {
@@ -2590,7 +2630,6 @@ const rootRouteChildren: RootRouteChildren = {
   GovernmentsRoute: GovernmentsRoute,
   GroomingGangsInquiryRoute: GroomingGangsInquiryRoute,
   HappiestPlacesRoute: HappiestPlacesRoute,
-  LiveRoute: LiveRoute,
   MapsRoute: MapsRoute,
   MoveCompareRoute: MoveCompareRoute,
   MyPagesRoute: MyPagesRoute,
@@ -2637,6 +2676,7 @@ const rootRouteChildren: RootRouteChildren = {
   GlobeBroadcastRoute: GlobeBroadcastRoute,
   GlobeStudioRoute: GlobeStudioRoute,
   HistoryMetricIdRoute: HistoryMetricIdRoute,
+  LiveEnergyRoute: LiveEnergyRoute,
   PSlugRoute: PSlugRoute,
   RentAdminRoute: RentAdminRoute,
   RentDashboardRoute: RentDashboardRoute,
@@ -2646,9 +2686,11 @@ const rootRouteChildren: RootRouteChildren = {
   EducationIndexRoute: EducationIndexRoute,
   EmbedIndexRoute: EmbedIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
+  LiveIndexRoute: LiveIndexRoute,
   SpendingIndexRoute: SpendingIndexRoute,
   WorldIndexRoute: WorldIndexRoute,
   EducationSchoolsUrnRoute: EducationSchoolsUrnRoute,
+  LiveEnergyBroadcastRoute: LiveEnergyBroadcastRoute,
   SSlugBroadcastRoute: SSlugBroadcastRoute,
   SpendingTypeCategoryRoute: SpendingTypeCategoryRoute,
   EducationSchoolsIndexRoute: EducationSchoolsIndexRoute,

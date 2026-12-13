@@ -60,6 +60,7 @@ const entries: SitemapEntry[] = [
   ...EXPENDITURE_CATEGORIES.map(c => ({ path: `/spending/type/${c.slug}`, changefreq: "monthly" as const, priority: "0.5" })),
   ...COUNCILS.map(c => ({ path: `/spending/${c.slug}`, changefreq: "monthly" as const, priority: "0.5" })),
   { path: "/live", changefreq: "hourly", priority: "0.7" },
+  { path: "/live/energy", changefreq: "hourly", priority: "0.8" },
   { path: "/reports", changefreq: "daily", priority: "0.6" },
   { path: "/rent", changefreq: "monthly", priority: "0.5" },
   { path: "/safest-places", changefreq: "weekly", priority: "0.7" },

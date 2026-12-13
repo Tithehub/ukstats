@@ -23,6 +23,18 @@
   --color-x-follow-foreground: oklch(1 0 0);
   --color-sponsor-tag: oklch(0.78 0.15 235);
   --color-sponsor-tag-foreground: oklch(0.22 0.07 260);
+  /* Electricity sources on UKStats LIVE: one fixed colour each, readable on navy and on white. */
+  --color-fuel-wind: oklch(0.72 0.14 185);
+  --color-fuel-solar: oklch(0.82 0.16 90);
+  --color-fuel-nuclear: oklch(0.66 0.17 300);
+  --color-fuel-gas: oklch(0.68 0.17 45);
+  --color-fuel-biomass: oklch(0.66 0.15 140);
+  --color-fuel-hydro: oklch(0.68 0.14 240);
+  --color-fuel-pumped: oklch(0.74 0.1 215);
+  --color-fuel-coal: oklch(0.5 0.02 260);
+  --color-fuel-oil: oklch(0.56 0.1 20);
+  --color-fuel-imports: oklch(0.75 0.13 340);
+  --color-fuel-other: oklch(0.7 0.03 260);
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --color-ground: var(--ground);

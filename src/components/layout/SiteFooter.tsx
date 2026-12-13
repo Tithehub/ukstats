@@ -15,6 +15,7 @@ const COLUMNS = [
       { to: "/register", label: "Full register", icon: Table2 },
       { to: "/maps", label: "Heat maps", icon: Building2 },
       { to: "/regions", label: "Regional dashboards", icon: Building2 },
+      { to: "/live/energy", label: "LIVE — Energy", icon: Rss },
       { to: "/calendar", label: "Release calendar", icon: CalendarDays },
       { to: "/embed", label: "Free widgets for your website", icon: LayoutGrid },
       { to: "/widget", label: "Widget builder", icon: LayoutGrid },

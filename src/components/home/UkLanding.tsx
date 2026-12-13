@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import heroNetwork from "@/assets/hero-network.jpg";
 import { SLOGAN } from "@/lib/brand";
-import { Search, ArrowRight, ShieldCheck, Ship, CloudFog, Waves, ShoppingCart, Siren, Landmark, Building2, Home, Scale, Backpack, Globe2, Tv, Coins, BarChart3, FileText } from "lucide-react";
+import { Search, ArrowRight, ShieldCheck, Ship, CloudFog, Waves, ShoppingCart, Siren, Landmark, Building2, Home, Scale, Backpack, Globe2, Tv, Coins, BarChart3, FileText, Zap } from "lucide-react";
 import { ageLabel, dueLabel, freshnessOf, fmtDate, type Category, type Metric, type StatsPayload } from "@/lib/uk-stats";
 import { statusTone, type BlockTone } from "@/lib/status-tone";
 import { GamesRibbon } from "@/components/home/GamesRibbon";
@@ -121,6 +121,7 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
             <Button asChild variant="outline"><Link to="/register">All UK statistics<ArrowRight /></Link></Button>
             <Button asChild variant="ghost"><Link to="/countries"><Globe2 />Explore countries</Link></Button>
             <Button asChild variant="ghost"><Link to="/live"><Tv />Watch live</Link></Button>
+            <Button asChild variant="ghost"><Link to="/live/energy"><Zap />Electricity live</Link></Button>
           </div>
           <p className="max-w-xl text-sm text-night-muted">Every stat you can see on UKStats stays completely free, forever. Reports are an optional download-ready PDF from 75p.</p>
         </div>

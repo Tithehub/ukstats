@@ -13,4 +13,8 @@ describe("follow-on-X popup rules", () => {
     for (const path of ["/checkout", "/rent/checkout", "/reports", "/rent/dashboard", "/sponsor-dashboard"]) expect(canShowFollowX(path, "", null)).toBe(false);
     expect(canShowFollowX("/rent", "?checkout=done", null)).toBe(false);
   });
+  it("never covers a full-screen broadcast page", () => {
+    expect(canShowFollowX("/live/energy/broadcast", "", null)).toBe(false);
+    expect(canShowFollowX("/live/energy", "", null)).toBe(true);
+  });
 });
