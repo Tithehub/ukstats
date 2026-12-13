@@ -2,6 +2,12 @@ import { speakable } from "./stream-script";
 
 /** Bump when the voice or its reading instruction changes, so old clips are never replayed as the new voice. */
 export const VOICE_VERSION = "kore-v1";
+/** Everything that decides how a line sounds. VOICE_VERSION stands for exactly this set in every clip name; a test fails if one changes without the other. */
+export const VOICE_CONFIG = {
+  model: "google/gemini-3.1-flash-tts-preview",
+  voice: "Kore",
+  instruction: "Read this in a calm, clear British television newsreader voice: ",
+} as const;
 
 /** The exact text that is voiced: the same clean-up the server applies before speaking. */
 export const clipText = (text: string): string => speakable(String(text ?? "")).slice(0, 400);

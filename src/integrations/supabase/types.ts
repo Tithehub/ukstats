@@ -1917,6 +1917,64 @@ export type Database = {
         }
         Relationships: []
       }
+      voice_clips: {
+        Row: {
+          attempts: number
+          bytes: number | null
+          carried: number
+          claimed_at: string
+          created_at: string
+          credits: number | null
+          error: string | null
+          est_credits: number
+          key: string
+          last_needed_at: string
+          line: string
+          ready_at: string | null
+          retry_after: string | null
+          seconds: number | null
+          source: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          bytes?: number | null
+          carried?: number
+          claimed_at?: string
+          created_at?: string
+          credits?: number | null
+          error?: string | null
+          est_credits?: number
+          key: string
+          last_needed_at?: string
+          line?: string
+          ready_at?: string | null
+          retry_after?: string | null
+          seconds?: number | null
+          source?: string
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          bytes?: number | null
+          carried?: number
+          claimed_at?: string
+          created_at?: string
+          credits?: number | null
+          error?: string | null
+          est_credits?: number
+          key?: string
+          last_needed_at?: string
+          line?: string
+          ready_at?: string | null
+          retry_after?: string | null
+          seconds?: number | null
+          source?: string
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -2118,6 +2176,25 @@ export type Database = {
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      voice_claim: {
+        Args: {
+          _day_limit: number
+          _est: number
+          _key: string
+          _line: string
+          _month_limit: number
+          _source: string
+        }
+        Returns: string
+      }
+      voice_needed: {
+        Args: { _keys: string[]; _touch: boolean }
+        Returns: {
+          key: string
+          status: string
+        }[]
+      }
+      voice_stats: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

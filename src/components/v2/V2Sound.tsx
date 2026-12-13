@@ -1,17 +1,35 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { setVoiceGate } from "@/lib/voice-channel";
+import { onVoiceNote, primeVoice, setVoiceGate, voiceNote } from "@/lib/voice-channel";
 
-/** Home-page-only sound switch beside the menu: the presenter stays silent (reading on screen) until the visitor asks for sound. Lives outside the broadcast, so broadcast URLs keep their own behaviour. */
+const KEY = "ukstats_v2_sound";
+
+/** Home-page-only sound switch: the presenter stays silent (reading on screen) until the visitor asks for sound, and the label never claims sound that is not playing. Lives outside the broadcast, so broadcast URLs keep their own behaviour. */
 export function V2Sound() {
   const [on, setOn] = useState(false);
-  useEffect(() => { setVoiceGate(false); return () => setVoiceGate(true); }, []);
-  const toggle = () => { setVoiceGate(!on); setOn(!on); };
+  const note = useSyncExternalStore(onVoiceNote, voiceNote, () => "idle" as const);
+  useEffect(() => {
+    // Remember the visitor's choice; the browser may still ask for one tap before it lets sound play.
+    let saved = false;
+    try { saved = localStorage.getItem(KEY) === "on"; } catch { /* storage unavailable */ }
+    setOn(saved); setVoiceGate(saved);
+    return () => setVoiceGate(true);
+  }, []);
+  const blocked = on && note === "blocked";
+  const toggle = () => {
+    const next = blocked ? true : !on;
+    if (next) primeVoice();
+    setVoiceGate(next); setOn(next);
+    try { localStorage.setItem(KEY, next ? "on" : "off"); } catch { /* storage unavailable */ }
+  };
+  const silent = on && note === "missing";
+  const text = !on || blocked ? "Tap for sound" : silent ? "No voice yet" : "Sound on";
+  const label = !on ? "Turn presenter sound on" : blocked ? "Your browser is blocking sound. Tap to allow presenter sound" : silent ? "Sound is on. This line has not been voiced yet, so it is shown without sound. Turn presenter sound off" : "Turn presenter sound off";
   return (
-    <button type="button" onClick={toggle} aria-pressed={on} aria-label={on ? "Turn presenter sound off" : "Turn presenter sound on"}
-      className="fixed left-[calc(50%+1.75rem)] top-[max(0.375rem,env(safe-area-inset-top))] z-40 inline-flex h-10 items-center gap-1.5 rounded-full border border-night-line/70 bg-night/60 px-3 font-mono text-[12px] font-semibold uppercase tracking-wide text-night-fg opacity-80 backdrop-blur-md transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-electric motion-reduce:transition-none">
-      {on ? <Volume2 aria-hidden="true" className="size-4" /> : <VolumeX aria-hidden="true" className="size-4" />}
-      {on ? "Sound on" : "Tap for sound"}
+    <button type="button" onClick={toggle} aria-pressed={on && !blocked} aria-label={label} title={silent ? "This line has not been voiced yet" : undefined}
+      className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-night-line/70 bg-night/70 px-3 font-mono text-[12px] font-semibold uppercase tracking-wide text-night-fg backdrop-blur-md focus-visible:outline-2 focus-visible:outline-electric">
+      {on && !blocked && !silent ? <Volume2 aria-hidden="true" className="size-4" /> : <VolumeX aria-hidden="true" className="size-4" />}
+      <span aria-live="polite">{text}</span>
     </button>
   );
 }

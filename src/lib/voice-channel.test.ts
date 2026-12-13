@@ -41,3 +41,20 @@ describe("single page-wide voice player", () => {
     expect(voiceOverlapsBlocked()).toBe(1);
   });
 });
+
+import { onVoiceNote, setVoiceGate, voiceNote } from "./voice-channel";
+describe("what the sound control may claim", () => {
+  it("says playing only once a clip has really started, and blocked when the browser refuses", async () => {
+    let refuse = false; const seen: string[] = [];
+    _setVoiceFactory(() => ({ src: "", onended: null, onerror: null, pause() {}, async play() { if (refuse) throw new Error("NotAllowedError"); } }));
+    const off = onVoiceNote(() => seen.push(voiceNote()));
+    expect(voiceNote()).toBe("idle");
+    expect(await playVoice(nextTurn(), "a", () => {})).toBe(true);
+    expect(voiceNote()).toBe("playing");
+    refuse = true;
+    expect(await playVoice(nextTurn(), "b", () => {})).toBe(false);
+    expect(voiceNote()).toBe("blocked");
+    off(); setVoiceGate(true);
+    expect(seen).toEqual(["playing", "blocked"]);
+  });
+});

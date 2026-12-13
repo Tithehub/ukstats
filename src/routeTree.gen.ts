@@ -119,6 +119,7 @@ import { Route as ApiPublicEducationTickRouteImport } from './routes/api/public/
 import { Route as ApiPublicOutreachTickRouteImport } from './routes/api/public/outreach-tick'
 import { Route as ApiPublicPlacesTickRouteImport } from './routes/api/public/places-tick'
 import { Route as ApiPublicReportsTickRouteImport } from './routes/api/public/reports-tick'
+import { Route as ApiPublicVoiceTickRouteImport } from './routes/api/public/voice-tick'
 import { Route as ApiPublicWorldWellbeingTickRouteImport } from './routes/api/public/world-wellbeing-tick'
 import { Route as ApiVoiceKeyRouteImport } from './routes/api/voice.$key'
 import { Route as EducationSchoolsIndexRouteImport } from './routes/education.schools.index'
@@ -690,6 +691,11 @@ const ApiPublicReportsTickRoute = ApiPublicReportsTickRouteImport.update({
   path: '/public/reports-tick',
   getParentRoute: () => ApiRoute,
 } as any)
+const ApiPublicVoiceTickRoute = ApiPublicVoiceTickRouteImport.update({
+  id: '/public/voice-tick',
+  path: '/public/voice-tick',
+  getParentRoute: () => ApiRoute,
+} as any)
 const ApiPublicWorldWellbeingTickRoute =
   ApiPublicWorldWellbeingTickRouteImport.update({
     id: '/public/world-wellbeing-tick',
@@ -896,6 +902,7 @@ export interface FileRoutesByFullPath {
   '/api/public/outreach-tick': typeof ApiPublicOutreachTickRoute
   '/api/public/places-tick': typeof ApiPublicPlacesTickRoute
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
+  '/api/public/voice-tick': typeof ApiPublicVoiceTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
@@ -1023,6 +1030,7 @@ export interface FileRoutesByTo {
   '/api/public/outreach-tick': typeof ApiPublicOutreachTickRoute
   '/api/public/places-tick': typeof ApiPublicPlacesTickRoute
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
+  '/api/public/voice-tick': typeof ApiPublicVoiceTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
@@ -1154,6 +1162,7 @@ export interface FileRoutesById {
   '/api/public/outreach-tick': typeof ApiPublicOutreachTickRoute
   '/api/public/places-tick': typeof ApiPublicPlacesTickRoute
   '/api/public/reports-tick': typeof ApiPublicReportsTickRoute
+  '/api/public/voice-tick': typeof ApiPublicVoiceTickRoute
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
@@ -1286,6 +1295,7 @@ export interface FileRouteTypes {
     | '/api/public/outreach-tick'
     | '/api/public/places-tick'
     | '/api/public/reports-tick'
+    | '/api/public/voice-tick'
     | '/api/public/world-wellbeing-tick'
     | '/api/voice/$key'
     | '/education/schools/$urn'
@@ -1413,6 +1423,7 @@ export interface FileRouteTypes {
     | '/api/public/outreach-tick'
     | '/api/public/places-tick'
     | '/api/public/reports-tick'
+    | '/api/public/voice-tick'
     | '/api/public/world-wellbeing-tick'
     | '/api/voice/$key'
     | '/education/schools/$urn'
@@ -1543,6 +1554,7 @@ export interface FileRouteTypes {
     | '/api/public/outreach-tick'
     | '/api/public/places-tick'
     | '/api/public/reports-tick'
+    | '/api/public/voice-tick'
     | '/api/public/world-wellbeing-tick'
     | '/api/voice/$key'
     | '/education/schools/$urn'
@@ -2432,6 +2444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicReportsTickRouteImport
       parentRoute: typeof ApiRoute
     }
+    '/api/public/voice-tick': {
+      id: '/api/public/voice-tick'
+      path: '/public/voice-tick'
+      fullPath: '/api/public/voice-tick'
+      preLoaderRoute: typeof ApiPublicVoiceTickRouteImport
+      parentRoute: typeof ApiRoute
+    }
     '/api/public/world-wellbeing-tick': {
       id: '/api/public/world-wellbeing-tick'
       path: '/public/world-wellbeing-tick'
@@ -2592,6 +2611,7 @@ interface ApiRouteChildren {
   ApiPublicOutreachTickRoute: typeof ApiPublicOutreachTickRoute
   ApiPublicPlacesTickRoute: typeof ApiPublicPlacesTickRoute
   ApiPublicReportsTickRoute: typeof ApiPublicReportsTickRoute
+  ApiPublicVoiceTickRoute: typeof ApiPublicVoiceTickRoute
   ApiPublicWorldWellbeingTickRoute: typeof ApiPublicWorldWellbeingTickRoute
   ApiVoiceKeyRoute: typeof ApiVoiceKeyRoute
   ApiPublicOgKeyRoute: typeof ApiPublicOgKeyRoute
@@ -2608,6 +2628,7 @@ const ApiRouteChildren: ApiRouteChildren = {
   ApiPublicOutreachTickRoute: ApiPublicOutreachTickRoute,
   ApiPublicPlacesTickRoute: ApiPublicPlacesTickRoute,
   ApiPublicReportsTickRoute: ApiPublicReportsTickRoute,
+  ApiPublicVoiceTickRoute: ApiPublicVoiceTickRoute,
   ApiPublicWorldWellbeingTickRoute: ApiPublicWorldWellbeingTickRoute,
   ApiVoiceKeyRoute: ApiVoiceKeyRoute,
   ApiPublicOgKeyRoute: ApiPublicOgKeyRoute,

@@ -7,14 +7,18 @@ import { clipKey, clipText } from "./voice-clip-key";
 
 const cache = new Map<string, string>();
 
-async function signedIn(): Promise<boolean> {
+/** True only for a signed-in administrator. Ordinary accounts can listen to saved lines but never have one made. */
+async function isAdmin(): Promise<boolean> {
   const auth = getRequest()?.headers.get("authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   const url = process.env["SUPABASE_URL"], key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!token || !url || !key) return false;
-  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data, error } = await sb.auth.getClaims(token);
-  return !error && !!data?.claims?.sub;
+  const id = data?.claims?.sub;
+  if (error || !id) return false;
+  const { data: admin } = await sb.rpc("has_role", { _user_id: id, _role: "admin" });
+  return admin === true;
 }
 
 function toBase64(buf: Uint8Array): string {
@@ -22,7 +26,7 @@ function toBase64(buf: Uint8Array): string {
   return btoa(bin);
 }
 
-/** Turns one presenter line into WAV audio (base64). Allowed for signed-in users or the private stream voice key. */
+/** One presenter line as WAV audio (base64). Only the private stream voice key or an administrator can have a new line made, and only through the voice ledger and its spending limits; everyone else plays saved clips from /api/voice. */
 export const speakLine = createServerFn({ method: "POST" })
   .inputValidator((d: { text: string; voiceKey?: string | null }) => {
     const text = clipText(String(d?.text ?? ""));
@@ -30,34 +34,18 @@ export const speakLine = createServerFn({ method: "POST" })
     return { text, voiceKey: typeof d?.voiceKey === "string" ? d.voiceKey.slice(0, 200) : null };
   })
   .handler(async ({ data }): Promise<{ audio: string | null; error: string | null }> => {
-    const ok = voiceKeyMatches(data.voiceKey, process.env["STREAM_VOICE_KEY"]) || (await signedIn().catch(() => false));
-    if (!ok) return { audio: null, error: "Not authorised" };
+    const viaKey = voiceKeyMatches(data.voiceKey, process.env["STREAM_VOICE_KEY"]);
+    if (!viaKey && !(await isAdmin().catch(() => false))) return { audio: null, error: "Not authorised" };
     const hit = cache.get(data.text);
     if (hit) return { audio: hit, error: null };
+    const keep = (bytes: Uint8Array) => { const b = toBase64(bytes); if (cache.size > 300) cache.clear(); cache.set(data.text, b); return { audio: b, error: null }; };
     // Saved clips are shared by everyone: a line already voiced is never made (or paid for) twice.
-    const { readClip, saveClip } = await import("./voice-clips.server");
-    const clip = await clipKey(data.text);
-    const saved = await readClip(clip).catch(() => null);
-    if (saved) { const b = toBase64(new Uint8Array(await saved.arrayBuffer())); cache.set(data.text, b); return { audio: b, error: null }; }
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) return { audio: null, error: "Voice not configured" };
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-3.1-flash-tts-preview",
-        contents: [{ role: "user", parts: [{ text: `Read this in a calm, clear British television newsreader voice: ${data.text}` }] }],
-        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } } },
-        stream_format: "audio",
-      }),
-    });
-    if (!res.ok) { await res.body?.cancel(); return { audio: null, error: `Voice unavailable (${res.status})` }; }
-    const buf = new Uint8Array(await res.arrayBuffer());
-    const b64 = toBase64(buf);
-    await saveClip(clip, buf).catch(() => undefined);
-    if (cache.size > 300) cache.clear();
-    cache.set(data.text, b64);
-    return { audio: b64, error: null };
+    const { readClip } = await import("./voice-clips.server");
+    const saved = await readClip(await clipKey(data.text)).catch(() => null);
+    if (saved) return keep(new Uint8Array(await saved.arrayBuffer()));
+    const { voiceLine } = await import("./voice-studio.server");
+    const r = await voiceLine(data.text, viaKey ? "stream" : "admin").catch(() => null);
+    return r?.audio ? keep(r.audio) : { audio: null, error: `Not voiced (${r?.outcome ?? "ledger unavailable"})` };
   });
 
 /** Admin only: the private OBS link that switches the presenter's voice on. */
