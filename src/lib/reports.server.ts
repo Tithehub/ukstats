@@ -1,3 +1,4 @@
+import { paidSafe } from "@/lib/free-only-sources";
 // Server-only: builds a report from saved official payloads and stores it privately.
 import regular from "@/assets/fonts/Archivo-Regular.ttf?inline";
 import bold from "@/assets/fonts/Archivo-Bold.ttf?inline";
@@ -56,7 +57,7 @@ export async function generateEdition(edition: ReportEdition, kind: ReportKind, 
   const stats = (uk?.data ?? null) as StatsPayload | null;
   if (!stats?.metrics?.length) throw new Error("No saved UK figures to build a report from");
   const { bytes, pages } = await buildReportPdf({
-    edition, kind, date, metrics: stats.metrics, ukSavedAt: stats.fetchedAt ?? null,
+    edition, kind, date, metrics: paidSafe(stats.metrics), ukSavedAt: stats.fetchedAt ?? null,
     world: (world?.data ?? null) as WorldPayload | null,
     travel: (travel?.data ?? null) as UnrestPayload | null, headlines: (news?.data ?? null) as ReportsPayload | null, sponsors, fonts: getFonts(),
   });

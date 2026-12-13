@@ -7,7 +7,8 @@ export const Route = createFileRoute('/api/public/v1/countries/$code/metrics')({
     const stats = await loadCountryStats(params.code);
     if (!stats) return Response.json({ error: 'Country not found' }, { status: 404, headers: CORS });
     const url = new URL(request.url); const id = url.searchParams.get('id'); const category = url.searchParams.get('category');
-    const metrics = stats.metrics.filter(m => (!id || m.id === id) && (!category || m.category?.toLowerCase() === category.toLowerCase()));
+    const { paidSafe } = await import('@/lib/free-only-sources');
+    const metrics = paidSafe(stats.metrics).filter(m => (!id || m.id === id) && (!category || m.category?.toLowerCase() === category.toLowerCase()));
     if (url.searchParams.get('format') === 'csv') {
       const fields = ['id','category','title','value','raw','period','asOf','cadence','next','status','source','sourceUrl','note'] as const;
       const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;

@@ -4,6 +4,7 @@ import { goldQuery } from "@/lib/gold.functions";
 import { goldSegment } from "@/lib/stream-rundown";
 import { lineAt, heldStep, type LineHold } from "@/lib/stream-script";
 import { FEATURED_STORY } from "@/lib/featured-story.data";
+import { paidSafe } from "@/lib/free-only-sources";
 import type { StreamBrand } from "@/components/stream/stream-brand";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -114,7 +115,8 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   const sponsors = useMemo(() => brand && !brand.showSponsors ? [] : sponsorsForRegion(sponsorRows ?? [], regionFromPath("/", COUNTRIES.map((c) => c.code))), [sponsorRows, brand]);
   const slides = useMemo<CornerSlide[]>(() => [...sponsors.map(sponsorSlide), ...(brand ? [] : RECOMMENDED_SLIDES)], [sponsors, brand]);
   const { data: worldData } = useQuery(worldQuery());
-  const metrics = stats?.metrics ?? [];
+  // Rented channels are a paid product: figures from free-only sources (the weather model) stay off them.
+  const metrics = useMemo(() => brand ? paidSafe(stats?.metrics ?? []) : stats?.metrics ?? [], [stats, brand]);
   const emergency = flights?.planes ? flights.planes.filter((p) => p[7] === "7500" || p[7] === "7600" || p[7] === "7700").length : null;
   const tenMin = now ? Math.floor(now.getTime() / 600_000) : 0;
   const { data: goldData } = useQuery({ ...goldQuery(), enabled: !brand });
@@ -145,7 +147,7 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   const [busySpeaking, setBusySpeaking] = useState(false);
   let seg: Segment | undefined; let msIn = 0; let upNext: string[] = [];
   if (wc && world) {
-    seg = countrySegment(wc.key, countryData, unrest?.warnings ?? [], now ?? new Date(0), news?.items ?? []);
+    seg = countrySegment(wc.key, brand && countryData ? { ...countryData, metrics: paidSafe(countryData.metrics) } : countryData, unrest?.warnings ?? [], now ?? new Date(0), news?.items ?? []);
     msIn = world.msIntoSlot;
     // Distinct upcoming countries only; with one country, say when it repeats rather than listing it three times.
     upNext = [...new Set([1, 2, 3].map((i) => WORLD[(world.index + i) % WORLD.length]!.code))]

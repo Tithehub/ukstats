@@ -41,3 +41,4 @@
 
 - Private rent logos are signed only after ownLogoPath binds a single-file path to the stored channel owner; public channel lookup also drops mismatched paths — direct row edits must not expose another user’s image.
 - checkEmbeddable contacts YouTube only for the stored administrator-selected live stream, never an arbitrary caller video ID; redirects are refused — public viewers cannot choose outbound work.
+- Figures from sources whose free service is non-commercial only (free-only-sources.ts) stay on the free pages; every paid output (PDF reports, rented broadcasts, /api/public/v1) reads through paidSafe — a new paid product must do the same.

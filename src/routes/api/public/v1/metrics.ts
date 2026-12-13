@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getUkStats } from "@/lib/uk-stats.functions";
+import { paidSafe } from "@/lib/free-only-sources";
 import type { Metric } from "@/lib/uk-stats";
 
 /**
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/api/public/v1/metrics")({
         const category = url.searchParams.get("category")?.slice(0, 100);
         const format = url.searchParams.get("format");
         const stats = await getUkStats();
-        let rows = stats.metrics;
+        let rows = paidSafe(stats.metrics); // the data feed is sold, so free-only sources are left out
         if (id) rows = rows.filter((m) => m.id === id);
         if (category) rows = rows.filter((m) => m.category.toLowerCase() === category.toLowerCase());
         const data = rows.map(pick);
