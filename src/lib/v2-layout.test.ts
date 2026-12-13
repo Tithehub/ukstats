@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseLayout, fitFrame } from "./v2-layout";
+import { chooseLayout, fitFrame, layoutFor, parseView, PRE_FIT_SCRIPT } from "./v2-layout";
 
 const MATRIX: [number, number, "landscape" | "portrait"][] = [
   [320, 568, "portrait"], [360, 800, "portrait"], [375, 667, "portrait"], [390, 844, "portrait"], [393, 852, "portrait"], [414, 896, "portrait"], [430, 932, "portrait"], [480, 854, "portrait"],
@@ -27,5 +27,23 @@ describe("home page picks the frame from the window", () => {
   it("upright phones get a full-height frame instead of a small strip", () => {
     expect(fitFrame(390, 844, "portrait").cover).toBeGreaterThan(0.8);
     expect(fitFrame(390, 844, "landscape").cover).toBeLessThan(0.3);
+  });
+});
+
+describe("a screen can choose its own frame with ?view=", () => {
+  it("upright signage and tablets on a stand can ask for the upright frame; a phone can ask for the wide one", () => {
+    expect(layoutFor(1080, 1920, "upright")).toBe("portrait");
+    expect(layoutFor(768, 1024, "upright")).toBe("portrait");
+    expect(layoutFor(390, 844, "wide")).toBe("landscape");
+  });
+  it("with no choice the window decides, and anything else in the address is ignored", () => {
+    expect(layoutFor(390, 844)).toBe("portrait"); expect(layoutFor(1080, 1920)).toBe("landscape");
+    expect(parseView("upright")).toBe("upright"); expect(parseView("wide")).toBe("wide");
+    for (const v of ["portrait", "", null, 1, undefined]) expect(parseView(v)).toBeUndefined();
+  });
+  it("the arrival-time fit uses the same phone rule and frame size as the page", () => {
+    expect(PRE_FIT_SCRIPT).toContain("innerWidth<768&&innerHeight>innerWidth*1.2");
+    expect(PRE_FIT_SCRIPT).toContain("innerWidth/1920,innerHeight/1080");
+    expect(() => new Function(PRE_FIT_SCRIPT)).not.toThrow();
   });
 });

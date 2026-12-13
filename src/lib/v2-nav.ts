@@ -113,7 +113,9 @@ export const V2_NAV: V2NavGroup[] = [
   ] },
   { id: "about", name: "About & legal", items: [
     { label: "About UKStats", to: "/about" },
-    { label: "Support & contact", to: "/support" },
+    { label: "Contact", to: "/contact" },
+    { label: "Support UKStats", to: "/support" },
+    { label: "Privacy policy", to: "/privacy" },
     { label: "Terms & legal", to: "/terms" },
     { label: "Founder's Dedication", to: "/restore-britain" },
   ] },

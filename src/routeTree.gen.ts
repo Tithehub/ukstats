@@ -24,6 +24,7 @@ import { Route as CitizenJournalistsRouteImport } from './routes/citizen-journal
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as CompareCountriesRouteImport } from './routes/compare-countries'
 import { Route as ConnectionsRouteImport } from './routes/connections'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CountriesRouteImport } from './routes/countries'
 import { Route as CoverageRouteImport } from './routes/coverage'
 import { Route as CreateRouteImport } from './routes/create'
@@ -49,6 +50,7 @@ import { Route as PoliticsExplainedRouteImport } from './routes/politics-explain
 import { Route as PollingRouteImport } from './routes/polling'
 import { Route as PreparednessRouteImport } from './routes/preparedness'
 import { Route as PressRouteImport } from './routes/press'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RacingRouteImport } from './routes/racing'
 import { Route as RegionsRouteImport } from './routes/regions'
@@ -215,6 +217,11 @@ const ConnectionsRoute = ConnectionsRouteImport.update({
   path: '/connections',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CountriesRoute = CountriesRouteImport.update({
   id: '/countries',
   path: '/countries',
@@ -338,6 +345,11 @@ const PreparednessRoute = PreparednessRouteImport.update({
 const PressRoute = PressRouteImport.update({
   id: '/press',
   path: '/press',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -813,6 +825,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/compare-countries': typeof CompareCountriesRoute
   '/connections': typeof ConnectionsRoute
+  '/contact': typeof ContactRoute
   '/countries': typeof CountriesRoute
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
@@ -838,6 +851,7 @@ export interface FileRoutesByFullPath {
   '/polling': typeof PollingRoute
   '/preparedness': typeof PreparednessRoute
   '/press': typeof PressRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/racing': typeof RacingRouteWithChildren
   '/regions': typeof RegionsRouteWithChildren
@@ -944,6 +958,7 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/compare-countries': typeof CompareCountriesRoute
   '/connections': typeof ConnectionsRoute
+  '/contact': typeof ContactRoute
   '/countries': typeof CountriesRoute
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
@@ -969,6 +984,7 @@ export interface FileRoutesByTo {
   '/polling': typeof PollingRoute
   '/preparedness': typeof PreparednessRoute
   '/press': typeof PressRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/rent': typeof RentRoute
@@ -1075,6 +1091,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/compare-countries': typeof CompareCountriesRoute
   '/connections': typeof ConnectionsRoute
+  '/contact': typeof ContactRoute
   '/countries': typeof CountriesRoute
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
@@ -1100,6 +1117,7 @@ export interface FileRoutesById {
   '/polling': typeof PollingRoute
   '/preparedness': typeof PreparednessRoute
   '/press': typeof PressRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/racing': typeof RacingRouteWithChildren
   '/regions': typeof RegionsRouteWithChildren
@@ -1209,6 +1227,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/compare-countries'
     | '/connections'
+    | '/contact'
     | '/countries'
     | '/coverage'
     | '/create'
@@ -1234,6 +1253,7 @@ export interface FileRouteTypes {
     | '/polling'
     | '/preparedness'
     | '/press'
+    | '/privacy'
     | '/profile'
     | '/racing'
     | '/regions'
@@ -1340,6 +1360,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/compare-countries'
     | '/connections'
+    | '/contact'
     | '/countries'
     | '/coverage'
     | '/create'
@@ -1365,6 +1386,7 @@ export interface FileRouteTypes {
     | '/polling'
     | '/preparedness'
     | '/press'
+    | '/privacy'
     | '/profile'
     | '/register'
     | '/rent'
@@ -1470,6 +1492,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/compare-countries'
     | '/connections'
+    | '/contact'
     | '/countries'
     | '/coverage'
     | '/create'
@@ -1495,6 +1518,7 @@ export interface FileRouteTypes {
     | '/polling'
     | '/preparedness'
     | '/press'
+    | '/privacy'
     | '/profile'
     | '/racing'
     | '/regions'
@@ -1603,6 +1627,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   CompareCountriesRoute: typeof CompareCountriesRoute
   ConnectionsRoute: typeof ConnectionsRoute
+  ContactRoute: typeof ContactRoute
   CountriesRoute: typeof CountriesRoute
   CoverageRoute: typeof CoverageRoute
   CreateRoute: typeof CreateRoute
@@ -1628,6 +1653,7 @@ export interface RootRouteChildren {
   PollingRoute: typeof PollingRoute
   PreparednessRoute: typeof PreparednessRoute
   PressRoute: typeof PressRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   RacingRoute: typeof RacingRouteWithChildren
   RegionsRoute: typeof RegionsRouteWithChildren
@@ -1790,6 +1816,13 @@ declare module '@tanstack/react-router' {
       path: '/connections'
       fullPath: '/connections'
       preLoaderRoute: typeof ConnectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/countries': {
@@ -1965,6 +1998,13 @@ declare module '@tanstack/react-router' {
       path: '/press'
       fullPath: '/press'
       preLoaderRoute: typeof PressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -2740,6 +2780,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   CompareCountriesRoute: CompareCountriesRoute,
   ConnectionsRoute: ConnectionsRoute,
+  ContactRoute: ContactRoute,
   CountriesRoute: CountriesRoute,
   CoverageRoute: CoverageRoute,
   CreateRoute: CreateRoute,
@@ -2765,6 +2806,7 @@ const rootRouteChildren: RootRouteChildren = {
   PollingRoute: PollingRoute,
   PreparednessRoute: PreparednessRoute,
   PressRoute: PressRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   RacingRoute: RacingRouteWithChildren,
   RegionsRoute: RegionsRouteWithChildren,

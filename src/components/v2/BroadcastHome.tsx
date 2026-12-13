@@ -1,10 +1,10 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { BroadcastView } from "@/components/stream/BroadcastView";
-import { chooseLayout } from "@/lib/v2-layout";
+import { layoutFor, PRE_FIT_ID, PRE_FIT_SCRIPT, type ViewChoice } from "@/lib/v2-layout";
 import { V2Controls } from "@/components/v2/V2Controls";
 
 /** Home-page wrapper only: the current (Orbit) broadcast shown whole at the largest size the window allows — landscape everywhere, its upright arrangement on phones — with the page in the broadcast's navy. The older upright layout is never used here. */
-export function BroadcastHome() {
+export function BroadcastHome({ view }: { view?: ViewChoice | undefined }) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   // A layout effect, so the choice is applied at once: as an ordinary effect during page start-up it was treated as low priority and the broadcast's own clock kept pushing it back.
   useLayoutEffect(() => {
@@ -21,10 +21,17 @@ export function BroadcastHome() {
       html.backgroundColor = was.hb; html.overscrollBehavior = was.ho; body.backgroundColor = was.bb;
     };
   }, []);
+  // The arrival-time fit (below) is dropped two frames after start-up, by when the broadcast has sized itself.
+  useEffect(() => {
+    let b = 0;
+    const a = requestAnimationFrame(() => { b = requestAnimationFrame(() => document.getElementById(PRE_FIT_ID)?.remove()); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+  }, []);
   return (
     <>
-      <BroadcastView layout={box ? chooseLayout(box.w, box.h) : "landscape"} variant="orbit" />
-      <V2Controls />
+      <BroadcastView layout={box ? layoutFor(box.w, box.h, view) : "landscape"} variant="orbit" />
+      <script dangerouslySetInnerHTML={{ __html: PRE_FIT_SCRIPT }} />
+      <V2Controls view={view} />
     </>
   );
 }

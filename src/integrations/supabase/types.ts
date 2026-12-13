@@ -248,6 +248,37 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          handled_at: string | null
+          id: string
+          message: string
+          name: string | null
+          topic: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          handled_at?: string | null
+          id?: string
+          message: string
+          name?: string | null
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          handled_at?: string | null
+          id?: string
+          message?: string
+          name?: string | null
+          topic?: string
+        }
+        Relationships: []
+      }
       country_metric_snapshots: {
         Row: {
           code: string

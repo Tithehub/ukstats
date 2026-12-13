@@ -14,6 +14,7 @@ import { SponsorsPanel } from "@/components/agents/SponsorsPanel";
 import { ImprovementPlanPanel } from "@/components/agents/ImprovementPlanPanel";
 import { LiveStreamLinkPanel } from "@/components/agents/LiveStreamLinkPanel";
 import { VoicePanel } from "@/components/agents/VoicePanel";
+import { ContactPanel } from "@/components/agents/ContactPanel";
 import { MorningReviewPanel } from "@/components/agents/MorningReviewPanel";
 import { GamesAdminPanels } from "@/components/agents/GamesAdminPanels";
 import { GameEditionPanel } from "@/components/agents/GameEditionPanel";
@@ -85,6 +86,7 @@ function AgentsPage() {
         {err ? <p className="mt-3 text-overdue">{err}</p> : null}
         <LiveStreamLinkPanel />
         <VoicePanel />
+        <ContactPanel />
         <ImprovementPlanPanel />
         <MorningReviewPanel />
         {latest?.pause_reason ? <p className="mt-3 text-ageing">AI agents paused: {latest.pause_reason}</p> : null}
