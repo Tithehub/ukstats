@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFullscreen, useIdleFade } from "@/components/v2/view-hooks";
 import { Maximize, Minimize } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { ViewChoice } from "@/lib/v2-layout";
@@ -14,9 +15,8 @@ type Lock = { release(): Promise<void> };
 
 /** Home-page-only controls over the broadcast: menu, sound, full screen, and (inside the menu) keep-awake. They fade back while nobody is using them and return on any touch, pointer movement, key or focus. Never rendered on broadcast addresses. */
 export function V2Controls({ view }: { view?: ViewChoice | undefined }) {
-  const [idle, setIdle] = useState(false);
-  const [canFs, setCanFs] = useState(false);
-  const [fs, setFs] = useState(false);
+  const idle = useIdleFade();
+  const { can: canFs, on: fs, toggle: toggleFs } = useFullscreen();
   const [canWake, setCanWake] = useState(false);
   const [awake, setAwake] = useState(false);
   const lock = useRef<Lock | null>(null);
@@ -25,27 +25,11 @@ export function V2Controls({ view }: { view?: ViewChoice | undefined }) {
   const [vol, setVol] = useState(1);
 
   useEffect(() => {
-    let t = window.setTimeout(() => setIdle(true), 6000);
-    const wake = () => { setIdle(false); window.clearTimeout(t); t = window.setTimeout(() => setIdle(true), 6000); };
-    const evs = ["pointermove", "pointerdown", "keydown", "touchstart"] as const;
-    evs.forEach((e) => window.addEventListener(e, wake, { passive: true }));
-    return () => { window.clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, wake)); };
-  }, []);
-
-  useEffect(() => {
-    // Not every browser (iPhone Safari, some TVs) can put a page full screen or hold the screen awake: offer only what works here.
-    setCanFs(!!document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === "function");
+    // Not every browser can hold the screen awake: offer only what works here.
     setCanWake("wakeLock" in navigator);
     // Offer a volume slider only where the browser lets a page set volume (iPhones follow their own buttons).
     try { const a = new Audio(); a.volume = 0.5; setCanVol(a.volume === 0.5); } catch { setCanVol(false); }
     setVol(voiceVolume());
-    const on = () => setFs(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", on);
-    return () => document.removeEventListener("fullscreenchange", on);
-  }, []);
-  const toggleFs = useCallback(() => {
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    else void document.documentElement.requestFullscreen().catch(() => {});
   }, []);
 
   // Keep-awake is asked for by the visitor only, re-taken when the tab comes back, and released on leaving or switching it off.

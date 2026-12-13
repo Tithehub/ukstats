@@ -20,7 +20,8 @@ const readRecent = (): string[] => {
 };
 
 /** Home-page-only control centre: one button (placed by V2Controls) opening a panel over the broadcast, which keeps playing underneath. Search, the viewing block (`children`), then the six categories. It sits outside the broadcast component, so broadcast URLs never render it. */
-export function V2Menu({ className, children }: { className: string; children?: ReactNode }) {
+export function V2Menu({ className, children, search = false }: { className: string; children?: ReactNode; /** A second button that opens the same panel with the search field ready. */ search?: boolean }) {
+  const field = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState<"right" | "bottom">("right");
   const [cat, setCat] = useState<string | null>(null);
@@ -80,12 +81,12 @@ export function V2Menu({ className, children }: { className: string; children?: 
   return (
     <Dialog.Root open={open} onOpenChange={onOpen}>
       <Dialog.Trigger asChild>
-        <button type="button" aria-label="Open menu" className={className}><Menu aria-hidden="true" className="size-5" /></button>
+        <button type="button" aria-label={search ? "Search UKStats" : "Open menu"} className={className}>{search ? <Search aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}</button>
       </Dialog.Trigger>
       <Dialog.Portal>
         {/* A light veil only: the broadcast stays visible and keeps playing behind the panel. */}
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
-        <Dialog.Content ref={panel} onKeyDown={onKey} data-control-centre={side}
+        <Dialog.Content ref={panel} onKeyDown={onKey} onOpenAutoFocus={(e) => { if (search) { e.preventDefault(); field.current?.focus(); } }} data-control-centre={side}
           className={`fixed z-50 flex flex-col overflow-y-auto overscroll-contain border-night-line bg-night/95 p-3 text-night-fg shadow-2xl backdrop-blur-md duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none ${shape}`}>
           <div className="flex items-center justify-between gap-2 px-1">
             <Dialog.Title className="font-mono text-[13px] font-semibold uppercase tracking-[0.18em] text-night-fg">UK<span className="text-electric">Stats</span> control centre</Dialog.Title>
@@ -96,7 +97,7 @@ export function V2Menu({ className, children }: { className: string; children?: 
           <div role="search" className="relative mt-1">
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-night-muted" />
             {/* 16px text so phones do not zoom the page when the field takes focus. */}
-            <input type="search" value={q} onChange={(e) => onType(e.target.value)} aria-label="Search UKStats" placeholder="Search statistics, countries, pages…" autoComplete="off" enterKeyHint="search"
+            <input ref={field} type="search" value={q} onChange={(e) => onType(e.target.value)} aria-label="Search UKStats" placeholder="Search statistics, countries, pages…" autoComplete="off" enterKeyHint="search"
               className={`h-12 w-full rounded-xl border border-night-line bg-night-panel pl-9 pr-3 text-[16px] text-night-fg placeholder:text-night-muted min-[1800px]:h-14 ${ring}`} />
           </div>
 

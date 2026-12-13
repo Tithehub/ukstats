@@ -23,5 +23,5 @@ function BroadcastPage() {
   const { section } = Route.useParams();
   const { data, isError } = useSuspenseQuery(sectionBroadcastQuery);
   const s = liveSection(section);
-  return s ? <SectionBroadcast section={s} payload={data} refreshFailed={isError} /> : <PageNotFound />;
+  return s ? <SectionBroadcast section={s} payload={data} refreshFailed={isError} mode="clean" /> : <PageNotFound />;
 }

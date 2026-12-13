@@ -1,3 +1,4 @@
+import { isWatchPath } from "@/lib/live/channels";
 import type { GameEdition } from "@/lib/game-edition";
 import { canShowFollowX } from "./follow-x-policy";
 
@@ -15,7 +16,7 @@ export function canShowGamePopup(pathname: string, search: string, edition: Game
   if (edition !== "christmas" || played === "true" || seenThisVisit === "true") return false;
   if (!pathname.startsWith(DEDICATION_PATH)) return false;
   // Full-screen and embedded surfaces must stay clear.
-  if (/^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(pathname) || pathname.includes("/broadcast") || pathname.includes("/embed/")) return false;
+  if (/^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(pathname) || pathname.includes("/broadcast") || isWatchPath(pathname) || pathname.includes("/embed/")) return false;
   // Same sign-in, advertise and checkout exclusions as the Follow-on-X popup.
   return canShowFollowX(pathname, search, null);
 }

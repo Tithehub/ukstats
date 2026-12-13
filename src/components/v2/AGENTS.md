@@ -11,3 +11,4 @@
 - One sound state per page (useV2Sound in V2Controls) feeds both sound buttons — a second instance would reopen the voice gate when the panel closes.
 - Navigation use is measured only with window.__lovableEvents.track project.* events registered in .lovable/events.json; typed search words are never sent.
 
+- Idle fade and full screen are the shared hooks in view-hooks.ts, and V2Menu's `search` prop gives a second button that opens the same panel on its search field — broadcast viewing pages reuse them instead of building a second menu or search.

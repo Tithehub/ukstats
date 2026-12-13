@@ -13,6 +13,8 @@ export interface LiveSection {
   ids: string[];
   /** Every figure in these register categories is shown too (after `ids`). */
   categories?: Category[];
+  /** Political subject matter (parties, voting intention): its broadcast card shows UKStats promotions only, never a sponsor, as on the political pages. */
+  noSponsors?: true;
   /** Existing pages that go deeper. */
   links: V2NavItem[];
 }
@@ -46,7 +48,7 @@ export const LIVE_SECTIONS: LiveSection[] = [
   { id: "environment", name: "Environment", summary: "Air quality, flood warnings and weather warnings, with the carbon intensity of electricity.", kind: "Current readings and notices from official bodies. Each card shows when it was last issued or measured.",
     ids: ["uk-air-quality", "uk-flood-warnings", "uk-metoffice-warnings"],
     links: [{ label: "Live electricity grid — carbon intensity", to: "/live/energy" }, { label: "Maps", to: "/maps" }] },
-  { id: "government", name: "Government", summary: "Tax receipts, welfare and defence spending, registered parties, voting intention and the national threat level.", kind: PUBLISHED,
+  { id: "government", name: "Government", summary: "Tax receipts, welfare and defence spending, registered parties, voting intention and the national threat level.", kind: PUBLISHED, noSponsors: true,
     ids: ["uk-total-receipts", "uk-welfare-bill", "uk-defence-spend", "uk-foreign-aid", "uk-registered-parties", "uk-voting-intention", "uk-threat-level"],
     links: [{ label: "Governments", to: "/governments" }, { label: "Political party comparison", to: "/parties" }, { label: "Polling", to: "/polling" }, { label: "Public & council spending", to: "/spending" }, { label: "Founding documents", to: "/founding-documents" }] },
 ];

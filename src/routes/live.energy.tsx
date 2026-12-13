@@ -63,7 +63,7 @@ function EnergyPage() {
             <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight sm:text-4xl"><Zap aria-hidden="true" className="size-7 shrink-0 text-electric" />Great Britain's electricity, live</h1>
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-night-muted">How much electricity Great Britain is using, where it is coming from and how clean it is — from Elexon, the National Energy System Operator and Sheffield Solar. Every reading shows the time it was measured.</p>
           </div>
-          <Link to="/live/energy/broadcast" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-md border border-night-line px-4 text-[14px] font-medium hover:border-electric hover:text-electric-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"><MonitorPlay aria-hidden="true" className="size-4" />Broadcast view</Link>
+          <Link to="/live/energy/watch" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-md border border-night-line px-4 text-[14px] font-medium hover:border-electric hover:text-electric-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"><MonitorPlay aria-hidden="true" className="size-4" />Broadcast view</Link>
         </div>
         <EnergyDashboard range={range} onRange={(r) => void navigate({ to: ".", search: r === "24h" ? {} : { range: r }, replace: true, resetScroll: false })} />
       </main>
