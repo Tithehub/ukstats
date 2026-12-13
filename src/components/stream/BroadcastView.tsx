@@ -114,6 +114,8 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   });
   const sponsors = useMemo(() => brand && !brand.showSponsors ? [] : sponsorsForRegion(sponsorRows ?? [], regionFromPath("/", COUNTRIES.map((c) => c.code))), [sponsorRows, brand]);
   const slides = useMemo<CornerSlide[]>(() => [...sponsors.map(sponsorSlide), ...(brand ? [] : RECOMMENDED_SLIDES)], [sponsors, brand]);
+  // Rented channels are a paid product: publisher headlines are not cleared for them, so they carry none.
+  const newsItems = useMemo(() => brand ? [] : news?.items ?? [], [news, brand]);
   const { data: worldData } = useQuery(worldQuery());
   // Rented channels are a paid product: figures from free-only sources (the weather model) stay off them.
   const metrics = useMemo(() => brand ? paidSafe(stats?.metrics ?? []) : stats?.metrics ?? [], [stats, brand]);
@@ -121,9 +123,9 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   const tenMin = now ? Math.floor(now.getTime() / 600_000) : 0;
   const { data: goldData } = useQuery({ ...goldQuery(), enabled: !brand });
   const rundown0 = useMemo(() => buildRundown({
-    metrics, warnings: unrest?.warnings ?? [], reports: news?.items ?? [], emergencyPlanes: emergency, now: now ?? new Date(0),
+    metrics, warnings: unrest?.warnings ?? [], reports: newsItems, emergencyPlanes: emergency, now: now ?? new Date(0),
     featured: brand ? null : FEATURED_STORY, siteSections: !brand,
-  }), [metrics, unrest, news, emergency, tenMin, brand]);
+  }), [metrics, unrest, newsItems, emergency, tenMin, brand]);
   // Gold slot reads the site's own IMF ranking rather than only pointing to the page.
   const rundown = useMemo(() => rundown0.map((x) => x.id === "gold" ? goldSegment(goldData?.table ?? null) : x), [rundown0, goldData]);
   const ukHourIndex = now ? positionAt(now).hourIndex : 0;
@@ -147,7 +149,7 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   const [busySpeaking, setBusySpeaking] = useState(false);
   let seg: Segment | undefined; let msIn = 0; let upNext: string[] = [];
   if (wc && world) {
-    seg = countrySegment(wc.key, brand && countryData ? { ...countryData, metrics: paidSafe(countryData.metrics) } : countryData, unrest?.warnings ?? [], now ?? new Date(0), news?.items ?? []);
+    seg = countrySegment(wc.key, brand && countryData ? { ...countryData, metrics: paidSafe(countryData.metrics) } : countryData, unrest?.warnings ?? [], now ?? new Date(0), newsItems);
     msIn = world.msIntoSlot;
     // Distinct upcoming countries only; with one country, say when it repeats rather than listing it three times.
     upNext = [...new Set([1, 2, 3].map((i) => WORLD[(world.index + i) % WORLD.length]!.code))]
@@ -190,7 +192,7 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
 
   const latest = [
     ...(unrest?.warnings ?? []).filter((w) => w.mentionsUnrest).slice(0, 8).map((w) => `${w.source} · ${w.country}: ${w.text}`),
-    ...(news?.items ?? []).slice(0, 8).map((r) => `${r.publisher}: ${r.title}`),
+    ...(newsItems).slice(0, 8).map((r) => `${r.publisher}: ${r.title}`),
   ];
   const keyStats = statsTicker(metrics);
   const clock = now ? `${london(now, { weekday: "short", day: "numeric", month: "short" })} · ${london(now, { hour: "2-digit", minute: "2-digit" })}` : "";
@@ -260,8 +262,8 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
     : upNext.map((t) => ({ title: t, time: null }));
   if (orbitNext.length < 3 && !wc) orbitNext.push(...upNext.slice(orbitNext.length).map((t) => ({ title: t, time: null })));
   // Travel advice, police notices and news are named as such; the bar says "Breaking news" only while a news headline is new.
-  const orbitTicker = tickerItems(unrest?.warnings ?? [], news?.items ?? []);
-  const orbitTickerLabel = tickerLabel(news?.items ?? [], nowMs);
+  const orbitTicker = tickerItems(unrest?.warnings ?? [], newsItems);
+  const orbitTickerLabel = tickerLabel(newsItems, nowMs);
   const lower = head ? <LowerThird head={head} /> : null;
   const next = upNext.length ? <UpNext items={upNext} /> : null;
   const t = now ?? new Date(0);

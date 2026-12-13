@@ -1,18 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { isFreeOnly, paidSafe } from "./free-only-sources";
+import { isFreeOnly, PAID_GOLD, PAID_HEADLINES, paidSafe } from "./free-only-sources";
+import { LICENCE_REGISTRY } from "./licence-registry.data";
 
-describe("weather stays on the free pages only", () => {
+describe("only cleared sources reach paid products", () => {
   const temp = { id: "uk-temp-today", sourceUrl: "https://open-meteo.com/" };
   const archive = { id: "de-temp-30d", sourceUrl: "https://archive-api.open-meteo.com/v1/archive" };
   const cpi = { id: "uk-cpi", sourceUrl: "https://www.ons.gov.uk/economy/inflationandpriceindices" };
-  const metOffice = { id: "uk-metoffice-warnings", sourceUrl: "https://www.metoffice.gov.uk/weather/warnings-and-advice" };
+  const boats = { id: "uk-small-boats-daily", sourceUrl: "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats" };
+  const polls = { id: "uk-voting-intention", sourceUrl: "https://www.ukstats.co.uk/polling" };
+  const gmc = { id: "gmc-img-share", sourceUrl: "https://www.gmc-uk.org/about/what-we-do-and-why/data-and-research" };
 
-  it("leaves the weather-model figures out of paid products", () => {
-    expect(paidSafe([temp, archive, cpi, metOffice]).map((m) => m.id)).toEqual(["uk-cpi", "uk-metoffice-warnings"]);
+  it("keeps the weather model, polls and uncleared publishers out; keeps open government figures in", () => {
+    expect(paidSafe([temp, archive, cpi, boats, polls, gmc]).map((m) => m.id)).toEqual(["uk-cpi", "uk-small-boats-daily"]);
   });
   it("does not catch look-alike or missing addresses", () => {
     expect(isFreeOnly({ sourceUrl: "https://not-open-meteo.com.example.org/" })).toBe(false);
     expect(isFreeOnly({ sourceUrl: null })).toBe(false);
     expect(isFreeOnly({ sourceUrl: "not a link" })).toBe(false);
+  });
+  it("headlines and the gold table are not re-supplied in paid products", () => {
+    expect(PAID_HEADLINES).toBe(false);
+    expect(PAID_GOLD).toBe(false);
+  });
+  it("a source is cleared for paid products only when its own terms were found to allow it", () => {
+    for (const x of LICENCE_REGISTRY) {
+      expect(x.paid, x.id).toBe(x.verdict === "ok");
+      expect(x.termsUrl.startsWith("https://"), x.id).toBe(true);
+    }
+    expect(new Set(LICENCE_REGISTRY.map((x) => x.id)).size).toBe(LICENCE_REGISTRY.length);
   });
 });

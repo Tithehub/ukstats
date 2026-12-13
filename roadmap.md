@@ -134,7 +134,9 @@
 - [x] Version history: every scheduled check now keeps each figure's published state for good (starts from the records held since 11 Oct 2026; nothing older reconstructed)
 - [x] Government borrowing added from the ONS (series J5II, shown as published with the sign explained); explainer and history pages open; the register card fills in at the next scheduled refresh
 - [x] Release check of the unpublished work: 832 automated checks pass, 40 key pages load, basic security scan clean
-- [ ] Licence registry with each provider's terms read from its own page (research running), then free weather alternatives
+- [x] Licence registry (40 providers: 20 allowed, 8 not without permission, 12 not established; in Files: ukstats-licence-registry.md). Uncleared sources held out of PDF reports, rented broadcasts and the data feed: weather model, polls, GMC, OECD aid, Met Office warnings card, publisher headlines, gold table; OpenSky switched off. Checked in the running data feed; rented broadcast and a fresh PDF not opened.
+- [ ] Owner decisions from the registry: headlines on the free sponsored broadcast (BBC needs permission for business use); weather on free pages (MET Norway is free and allows commercial use for today's temperature; no cleared free 30-day history); gold page (IMF permission); Frontex; cameras from TfL/Caltrans/NZTA/Oregon; globe pictures
+- [ ] Registry: read the sources not yet read (other countries' statistics offices, US federal, StatCan, ABS, RBA, Public Health Scotland, Electoral Commission) and re-read the "seen via search" entries
 - [ ] Release for approval: accessibility pass on commercial pages; list of anything that must be held back
 - [ ] Show Me the Numbers on the ten pilot figures; search synonyms and questions; Explore control on the home broadcast (preview first)
 - [ ] Checkout for widgets, dashboard and data feed in test mode — after data rights are confirmed

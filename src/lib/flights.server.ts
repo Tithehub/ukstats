@@ -8,6 +8,8 @@ const ID = "flights-v1";
 let mem: FlightsPayload | null = null;
 let inflight: Promise<FlightsPayload> | null = null;
 let areas: Area[] | null = null;
+// OpenSky requires a written licence for any for-profit use (terms read 13 Dec 2026); it stays off until one exists.
+const OPENSKY_LICENSED = false;
 const OPENSKY_COOLDOWN = 15 * 60_000;
 let openSkyRetryAt = 0;
 
@@ -28,7 +30,7 @@ async function collect(): Promise<FlightsPayload> {
   areas ??= buildAreas((feature(topo as any, (topo as any).objects.countries) as any).features, countryKey);
   let planes: Plane[] = [], source: FlightsPayload["source"] = null, partial = false;
   // When OpenSky does not answer, skip it for a while: each failed wait delays the fallback for everyone.
-  if (Date.now() >= openSkyRetryAt) {
+  if (OPENSKY_LICENSED && Date.now() >= openSkyRetryAt) {
     try {
       planes = parseOpenSky(await get("https://opensky-network.org/api/states/all", 8_000));
       if (planes.length) source = "OpenSky Network";

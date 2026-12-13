@@ -41,5 +41,5 @@
 
 - Private rent logos are signed only after ownLogoPath binds a single-file path to the stored channel owner; public channel lookup also drops mismatched paths — direct row edits must not expose another user’s image.
 - checkEmbeddable contacts YouTube only for the stored administrator-selected live stream, never an arbitrary caller video ID; redirects are refused — public viewers cannot choose outbound work.
-- Figures from sources whose free service is non-commercial only (free-only-sources.ts) stay on the free pages; every paid output (PDF reports, rented broadcasts, /api/public/v1) reads through paidSafe — a new paid product must do the same.
+- Licence registry (licence-registry.data.ts) is the one record of each outside provider's terms; every paid output (PDF reports, rented broadcasts, /api/public/v1) reads through free-only-sources.ts (paidSafe, PAID_HEADLINES, PAID_GOLD), which holds out every source not marked ok — rights are checked once, and a new paid product must read through it too.
 - Every scheduled sweep appends each figure's published state to metric_versions (metric-versions.ts; append-only by trigger, deduped on metric, period, value and publisher date): the publisher's date and UKStats' sighting time are separate columns, held and derived figures are never recorded, and history before 11 Oct 2026 is never reconstructed.

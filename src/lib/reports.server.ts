@@ -1,4 +1,4 @@
-import { paidSafe } from "@/lib/free-only-sources";
+import { PAID_HEADLINES, paidSafe } from "@/lib/free-only-sources";
 // Server-only: builds a report from saved official payloads and stores it privately.
 import regular from "@/assets/fonts/Archivo-Regular.ttf?inline";
 import bold from "@/assets/fonts/Archivo-Bold.ttf?inline";
@@ -59,7 +59,7 @@ export async function generateEdition(edition: ReportEdition, kind: ReportKind, 
   const { bytes, pages } = await buildReportPdf({
     edition, kind, date, metrics: paidSafe(stats.metrics), ukSavedAt: stats.fetchedAt ?? null,
     world: (world?.data ?? null) as WorldPayload | null,
-    travel: (travel?.data ?? null) as UnrestPayload | null, headlines: (news?.data ?? null) as ReportsPayload | null, sponsors, fonts: getFonts(),
+    travel: (travel?.data ?? null) as UnrestPayload | null, headlines: PAID_HEADLINES ? (news?.data ?? null) as ReportsPayload | null : null, sponsors, fonts: getFonts(),
   });
   const path = reportPath(edition, kind, date);
   const up = await supabaseAdmin.storage.from(REPORT_BUCKET).upload(path, bytes, { contentType: "application/pdf", upsert: true });
