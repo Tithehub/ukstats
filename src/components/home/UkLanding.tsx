@@ -12,7 +12,6 @@ import { GlobeExplorer, type GlobeState } from "@/components/globe/GlobeExplorer
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LiveStreamPanel } from "@/components/LiveStreamPanel";
-import { IndependentWorksCta } from "@/components/home/IndependentWorksCta";
 import { FoundingDocuments } from "@/components/home/FoundingDocuments";
 import channel from "@/assets/uk-channel.jpg.asset.json";
 import fog from "@/assets/uk-fog.jpg.asset.json";
@@ -143,7 +142,6 @@ export function UkLanding({ data, search, onSearchChange, additionalContent }: G
       <p className="mt-2 font-mono text-[11px] text-muted-foreground">Red and yellow are the publisher's own warning levels.</p>
 
       <VideoRibbon country={search.c ?? "united kingdom"} />
-      <IndependentWorksCta />
       <FoundingDocuments />
 
       <section aria-label="Lead story" id="new-home-lead" className="relative mt-8 scroll-mt-20 overflow-hidden rounded-3xl border border-border">

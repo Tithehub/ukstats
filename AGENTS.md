@@ -65,6 +65,6 @@
 - Games (/games, src/lib/games.ts pure seeded engine) build every question from the cached World Bank WDI payload or, for Britain by the Numbers, the places-v1 council payload; every round is re-scored server-side from its seed (practice games keep each player's best per London day); Daily 5 entries are re-scored server-side from the same London-day seed and stored once per player in game_scores (no client insert policy) — keeps answers real and scores unforgeable.
 - Scheduled sweeps await refreshUkStatsNow; post-response background work may not finish.
 - Cron: managed HTTP schedules only; catch-ups use dated temporary ones, then deleted.
-- The Aim High mascot (GameMascot) is a dismissible link fixed bottom-left, rendered in __root — the blurred header would trap fixed positioning; hidden on full-screen surfaces and the game.
+- The Aim High mascot and Christmas game popup render in __root but show only on /restore-britain (DEDICATION_PATH in game-popup-policy.ts) — the parody game is promoted nowhere else.
 - Site popups never stack: see game-popup-policy.ts.
 - Sitemap lists UK explainer/history pages from fixed series ids, not only the live payload — outages must not drop pages.

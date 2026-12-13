@@ -2,7 +2,13 @@
 export const SLOGAN = "Understanding Britain and the World Through Data";
 
 /** Brand description used wherever UKStats describes itself. */
-export const POSITIONING = "UKStats is an independent digital intelligence platform providing accessible national and international statistics, live data visualisations, interactive prediction games and digital broadcasting.";
+export const POSITIONING = "UKStats is an independent digital intelligence platform providing accessible national and international statistics, live data visualisations, historical insights, interactive prediction games and digital broadcasting.";
+
+/** Mission line shown with the description on the About page. */
+export const MISSION = "Our mission is to make authoritative data accessible, understandable and useful to everyone.";
+
+/** Short description for the footer. */
+export const FOOTER_LINE = "UKStats — National and global intelligence, powered by authoritative data.";
 
 /** Restore Britain's own website. UKStats never hosts sign-up or payment for them. */
 export const RESTORE_BRITAIN_URL = "https://www.restorebritain.org.uk/";

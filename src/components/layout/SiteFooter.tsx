@@ -4,6 +4,7 @@ import { AtSign, Bot, Github, Newspaper, CalendarDays, Building2, FileText, Layo
 import { SOCIAL_PROFILES } from "@/lib/social-profiles";
 import { SponsorStrip } from "@/components/SponsorStrip";
 import { SponsorBanner } from "@/components/sponsor/SponsorBanner";
+import { FOOTER_LINE } from "@/lib/brand";
 
 const PROFILE_ICONS = { x: XIcon, bluesky: AtSign, mastodon: AtSign } as const;
 
@@ -55,7 +56,7 @@ export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }
             UK<span className="text-electric">Stats</span>
           </p>
           <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-night-muted text-pretty">
-            An independent aggregator of official UK statistics. Not a government service. Nothing on this site is
+            {FOOTER_LINE} Not a government service. Nothing on this site is
             estimated, modelled or interpolated.
           </p>
           <a
@@ -125,6 +126,7 @@ export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }
       <div className="border-t border-night-line/50">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-4 py-4 font-mono text-[11px] text-night-muted sm:px-6">
           <span>Every figure sourced · nothing estimated</span>
+          <Link to="/about" className="hover:text-electric-soft">About UKStats</Link>
           <Link to="/terms" className="hover:text-electric-soft">Terms &amp; Conditions</Link>
           <Link to="/restore-britain" search={{ kind: "all", q: "", page: 1 }} className="hover:text-electric-soft">Founder&apos;s Dedication</Link>
           {fetchedAt ? <span>Last pull {new Date(fetchedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })}</span> : null}

@@ -86,7 +86,7 @@ function ChatPage() {
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="text-2xl font-semibold">Live chat</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Talk with other visitors. Messages are not saved — they disappear when you leave. Be civil: no abuse, no links, one message every 3 seconds. Visitors' views are their own, not UKStats or Restore Britain.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Talk with other visitors. Messages are not saved — they disappear when you leave. Be civil: no abuse, no links, one message every 3 seconds. Visitors' views are their own, not those of UKStats.</p>
 
         {!joined ? (
           <form onSubmit={join} className="mt-6 flex flex-wrap items-end gap-2 rounded-md border border-border p-4">

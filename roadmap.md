@@ -46,3 +46,6 @@
 ## Independent brand (brief uploaded 2026-12-13)
 - [x] Donation/ownership wording removed; Restore Britain content consolidated on /restore-britain ("A Personal Dedication"), footer link "Founder's Dedication"; new tagline; flying game character reduced
 - [ ] Legal ownership position — waits on the owner's confirmation; no ownership statement added meanwhile
+- [x] Final independence update: video thumbnail without UKStats branding, parody game promotion and inquiry/book cards moved to the dedication page, About page and footer line published
+- [ ] Merchandise section of the terms (v1.1) — flagged for the owner to review; unchanged until approved
+- [ ] UKStats V2 redesign — not started; current app is the baseline

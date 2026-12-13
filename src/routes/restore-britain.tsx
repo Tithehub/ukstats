@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { Play, ExternalLink, Search, Youtube, FileText } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -6,6 +6,8 @@ import { RestoreSignupCta } from '@/components/RestoreSignupCta';
 import { RestoreBritainVideo } from '@/components/home/RestoreBritainVideo';
 import { RestoreMerchandise } from '@/components/home/RestoreMerchandise';
 import { FeaturedStory } from '@/components/home/FeaturedStory';
+import { IndependentWorksCta } from '@/components/home/IndependentWorksCta';
+import { useAimHighThumb } from '@/components/games/aim-high-thumb';
 import logoAsset from '@/assets/restore-britain-logo.png.asset.json';
 import { Button } from '@/components/ui/button';
 import { RESTORE_CHANNEL, RESTORE_MEDIA_CHECKED, type RestoreMediaItem } from '@/lib/restore-media.data';
@@ -32,6 +34,7 @@ export const Route = createFileRoute('/restore-britain')({
 
 function RestoreMediaPage() {
   const { kind, q, page } = Route.useSearch();
+  const gameThumb = useAimHighThumb();
   const navigate = Route.useNavigate();
   const items = filterRestoreMedia(kind, q);
   const pages = Math.max(1, Math.ceil(items.length / 24));
@@ -54,6 +57,18 @@ function RestoreMediaPage() {
         <RestoreBritainVideo />
         <FeaturedStory />
         <RestoreMerchandise />
+        <IndependentWorksCta />
+        <section aria-labelledby="dedication-game-title" className="mt-8">
+          <Link to="/games/aim-high-vote-lowe" className="grid overflow-hidden rounded-lg border border-border bg-card text-card-foreground transition hover:border-primary sm:grid-cols-2">
+            <img src={gameThumb} alt="" width={1200} height={800} loading="lazy" className="h-full w-full object-cover" />
+            <div className="p-6">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Parody arcade game · political satire</p>
+              <h2 id="dedication-game-title" className="mt-1 text-2xl font-semibold">Aim High, Vote Lowe</h2>
+              <p className="mt-2 text-sm text-muted-foreground">A free parody game made by the founder. It is satire, not statistics, and is not a UKStats data product.</p>
+              <span className="mt-4 inline-block rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground">Play the game</span>
+            </div>
+          </Link>
+        </section>
       </div>
       <RestoreSignupCta />
       <h2 className="mt-12 text-3xl font-semibold">Restore Britain</h2>

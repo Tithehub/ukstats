@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GameShell } from "@/components/games/GameShell";
 import { Leaderboard } from "@/components/games/Leaderboard";
-import { ArcadeLeaderboard } from "@/components/games/ArcadeLeaderboard";
 import daily from "@/assets/games/daily.jpg";
 import hl from "@/assets/games/higher-lower.jpg";
 import guess from "@/assets/games/guess.jpg";
@@ -10,8 +9,6 @@ import britain from "@/assets/games/britain.jpg";
 import flag from "@/assets/games/flag.jpg";
 import history from "@/assets/games/english-history.jpg";
 import worldk from "@/assets/games/world-knowledge.jpg";
-import { useAimHighThumb } from "@/components/games/aim-high-thumb";
-import { ChristmasPrizeNotice } from "@/components/games/ChristmasPrizeNotice";
 
 const T = "Free stats games — Daily 5, Higher or Lower and more | UKStats";
 const D = "Free, quick statistics games built on real World Bank figures: the Daily 5 challenge, Britain by the Numbers, Higher or Lower, Guess the Number, Rank the World, Guess the Flag, English History and World Knowledge. Leaderboards and shareable scores.";
@@ -31,7 +28,6 @@ const GAMES = [
 ] as const;
 
 function Hub() {
-  const dash = useAimHighThumb();
   return (
     <GameShell back={false}>
       <h1 className="text-4xl font-semibold tracking-tight">Test your knowledge. Challenge the world.</h1>
@@ -53,15 +49,6 @@ function Hub() {
           <p className="mt-2 text-night-muted">Councils head to head on house prices, pay, crime, age and life satisfaction — real ONS and Land Registry figures.</p>
         </div>
       </Link>
-      <Link to="/games/aim-high-vote-lowe" className="mt-4 grid overflow-hidden rounded-lg border border-night-line bg-night-panel transition hover:border-electric-soft sm:grid-cols-2">
-        <img src={dash} alt="" width={1200} height={800} loading="lazy" className="h-full w-full object-cover" />
-        <div className="p-6">
-          <p className="font-mono text-xs uppercase tracking-wider text-electric-soft">Arcade · parody</p>
-          <h2 className="mt-1 text-2xl font-semibold">Aim High, Vote Lowe</h2>
-          <p className="mt-2 text-night-muted">Caped RUPERT AIM HIGH VOTE LOWE flies from 10 Downing Street to Manchester — collect votes, blast Kemi Had Enough, Banana Mahmood, Angela Raver, Sadiq Can't and Zack Boobanski off the screen, send Andy Birdman running and defeat the MASTERMIND.</p>
-          <ChristmasPrizeNotice compact />
-        </div>
-      </Link>
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {GAMES.map((g) => (
           <Link key={g.game} to="/games/$game" params={{ game: g.game }} className="overflow-hidden rounded-lg border border-night-line bg-night-panel transition hover:border-electric-soft">
@@ -71,7 +58,6 @@ function Hub() {
         ))}
       </div>
       <div className="mt-8"><Leaderboard choose /></div>
-      <div className="mt-6"><ArcadeLeaderboard /></div>
     </GameShell>
   );
 }

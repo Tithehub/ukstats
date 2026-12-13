@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import video from "@/assets/restore-britain-home-video.mp4.asset.json";
-import thumbnail from "@/assets/restore-britain-clean-cover.jpg.asset.json";
+import thumbnail from "@/assets/restore-britain-dedication-cover.jpg.asset.json";
 
 export function RestoreBritainVideo() {
   const [started, setStarted] = useState(false);
@@ -29,7 +29,7 @@ export function RestoreBritainVideo() {
             aria-label="Restore Britain video" onError={() => setFailed(true)} className="size-full object-contain" />
         ) : (
           <>
-            <img src={thumbnail.url} alt="Restore Britain and UKStats.co.uk above the white cliffs at sunset" width={1280} height={720} loading="lazy" className="size-full object-contain" />
+            <img src={thumbnail.url} alt="Restore Britain logo over white cliffs at sunset" width={1280} height={720} loading="lazy" className="size-full object-contain" />
             <Button size="icon" onClick={() => setStarted(true)} aria-label="Play Restore Britain video" title="Play video"
               className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-night-fg/60 bg-night/90 text-night-fg shadow-lg hover:bg-night sm:size-20 [&_svg]:size-7 sm:[&_svg]:size-8">
               <Play aria-hidden="true" className="ml-1" />
