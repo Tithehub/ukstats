@@ -202,7 +202,7 @@ export const getGamesAdminStats = createServerFn({ method: "POST" })
     const weekStart = londonDay(new Date(now.getTime() - 6 * 86_400_000));
     const [{ data: quiz }, { data: arcade }, { data: profs }] = await Promise.all([
       supabaseAdmin.from("game_scores").select("user_id, game, score, day").limit(20000),
-      supabaseAdmin.from("arcade_scores").select("user_id, game, score, day, difficulty").limit(20000),
+      supabaseAdmin.from("arcade_scores").select("user_id, game, score, day, difficulty, replay_verified").limit(20000),
       supabaseAdmin.from("profiles").select("id, display_name, show_on_leaderboards").limit(20000),
     ]);
     const names = new Map((profs ?? []).map((p) => [p.id as string, (p.display_name as string) ?? ""]));

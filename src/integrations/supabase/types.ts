@@ -2052,6 +2052,20 @@ export type Database = {
           runs: number
         }[]
       }
+      arcade_prize_board: {
+        Args: {
+          _difficulty: string
+          _game: string
+          _since: string
+          _until: string
+          max_rows?: number
+        }
+        Returns: {
+          best: number
+          player: string
+          runs: number
+        }[]
+      }
       game_leaderboard: {
         Args: {
           _game: string

@@ -316,6 +316,13 @@
       "when": 1797193303075,
       "tag": "0044_arcade_replay_proof_and_safe_public_logos",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797195380099,
+      "tag": "0045_arcade_prize_board_verified_only",
+      "breakpoints": true
     }
   ]
 }

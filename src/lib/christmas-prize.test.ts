@@ -19,14 +19,18 @@ describe("Big Christmas Present Prize", () => {
     expect(prizeDaysLeft("2026-12-26")).toBe(0);
   });
   it("the top score wins", () => {
-    expect(prizeLeader([{ user_id: "a", score: 900, day: "2026-12-01" }, { user_id: "b", score: 1200, day: "2026-12-10" }])?.user_id).toBe("b");
+    expect(prizeLeader([{ replay_verified: true, user_id: "a", score: 900, day: "2026-12-01" }, { replay_verified: true, user_id: "b", score: 1200, day: "2026-12-10" }])?.user_id).toBe("b");
   });
   it("a tie goes to the score set on the earlier day", () => {
-    expect(prizeLeader([{ user_id: "late", score: 1200, day: "2026-12-10" }, { user_id: "early", score: 1200, day: "2026-12-03" }])?.user_id).toBe("early");
+    expect(prizeLeader([{ replay_verified: true, user_id: "late", score: 1200, day: "2026-12-10" }, { replay_verified: true, user_id: "early", score: 1200, day: "2026-12-03" }])?.user_id).toBe("early");
   });
   it("ignores scores after 25 December and scores from the earlier levels", () => {
-    const rows = [{ user_id: "after", score: 9000, day: "2026-12-26" }, { user_id: "old", score: 8000, day: "2026-12-01", difficulty: "hard" }, { user_id: "ok", score: 500, day: "2026-12-24", difficulty: "journey" }];
+    const rows = [{ replay_verified: true, user_id: "after", score: 9000, day: "2026-12-26" }, { replay_verified: true, user_id: "old", score: 8000, day: "2026-12-01", difficulty: "hard" }, { replay_verified: true, user_id: "ok", score: 500, day: "2026-12-24", difficulty: "journey" }];
     expect(prizeLeader(rows)?.user_id).toBe("ok");
     expect(prizeLeader([])).toBeNull();
+  });
+  it("never lets a score the server did not replay win, however high", () => {
+    expect(prizeLeader([{ user_id: "claimed", score: 99999, day: "2026-12-01" }, { user_id: "old", score: 7138, day: "2026-12-02", replay_verified: false }, { user_id: "played", score: 400, day: "2026-12-10", replay_verified: true }])?.user_id).toBe("played");
+    expect(prizeLeader([{ user_id: "claimed", score: 99999, day: "2026-12-01" }])).toBeNull();
   });
 });

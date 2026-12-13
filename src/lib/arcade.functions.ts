@@ -66,7 +66,8 @@ export const submitArcadeScore = createServerFn({ method: "POST" })
     const day = londonDate();
     const { data: row } = await supabaseAdmin.from("arcade_scores").select("id, score, replay_verified").eq("user_id", context.userId).eq("game", GAME).eq("difficulty", difficulty).eq("day", day).maybeSingle();
     const prev = row ? (row.score as number) : null;
-    if (!shouldReplace(prev, computed)) return { ok: true as const, improved: false, best: prev as number };
+    // An older unchecked score for the day is always replaced by a checked one, so it cannot block a real run.
+    if (row?.replay_verified === true && !shouldReplace(prev, computed)) return { ok: true as const, improved: false, best: prev as number };
     const { error } = row
       ? await supabaseAdmin.from("arcade_scores").update({ score: computed, seconds, replay_verified: true }).eq("id", row.id)
       : await supabaseAdmin.from("arcade_scores").insert({ user_id: context.userId, game: GAME, difficulty, score: computed, seconds, replay_verified: true, day });
@@ -86,14 +87,14 @@ export const getArcadeLeaderboard = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const { londonDate } = await import("./daily");
-    const { readArcadeBoard } = await import("./leaderboards.server");
+    const { readArcadeBoard, readArcadePrizeBoard } = await import("./leaderboards.server");
     const { PRIZE_END, PRIZE_LEVEL, PRIZE_START } = await import("./christmas-prize");
     const today = londonDate(); const s = new Date(today + "T12:00:00Z");
     if (data.range === "week") s.setUTCDate(s.getUTCDate() - 6);
     const since = data.range === "all" ? null : s.toISOString().slice(0, 10);
     const [rows, top] = await Promise.all([
       readArcadeBoard(GAME, data.board, since, null, 20),
-      readArcadeBoard(GAME, PRIZE_LEVEL, PRIZE_START, PRIZE_END, 1),
+      readArcadePrizeBoard(GAME, PRIZE_LEVEL, PRIZE_START, PRIZE_END),
     ]);
     return { rows, top: top[0] ?? null };
   });

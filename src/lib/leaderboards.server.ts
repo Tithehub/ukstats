@@ -21,3 +21,10 @@ export async function readArcadeBoard(game: string, difficulty: string, since: s
   if (error) { console.error("arcade board read failed:", error.message); return []; }
   return ((data ?? []) as ArcadeBoardRow[]).map((r) => ({ player: r.player, best: r.best, runs: Number(r.runs) }));
 }
+
+/** The prize board's leader: only scores the server computed by replaying the run, from players who chose to appear. */
+export async function readArcadePrizeBoard(game: string, difficulty: string, since: string, until: string): Promise<ArcadeBoardRow[]> {
+  const { data, error } = await supabaseAdmin.rpc("arcade_prize_board", { _game: game, _difficulty: difficulty, _since: since, _until: until, max_rows: 1 } as never);
+  if (error) { console.error("arcade prize board read failed:", error.message); return []; }
+  return ((data ?? []) as ArcadeBoardRow[]).map((r) => ({ player: r.player, best: r.best, runs: Number(r.runs) }));
+}
