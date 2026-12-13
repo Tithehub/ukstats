@@ -1,38 +1,105 @@
-import { useEffect, useMemo, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ClientOnly } from "@tanstack/react-router";
+import { Activity, Factory, Gauge, Leaf, PoundSterling, Zap, type LucideIcon } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { OrbitBackdrop } from "@/components/stream/OrbitBackdrop";
+import { OrbitLowerThird, OrbitTicker } from "@/components/stream/OrbitScene";
 import { getSponsorBannerBoard } from "@/lib/banner.functions";
 import { COUNTRIES } from "@/lib/countries";
 import { regionFromPath, sponsorsForRegion } from "@/lib/sponsor-visibility";
+import { broadcastReadings, featuredIndex, tickerItems, type BroadcastReading } from "@/lib/live/energy/broadcast-rotation";
 import { energyHistoryQuery, energyNowQuery } from "@/lib/live/energy/energy.functions";
 import { energySources } from "@/lib/live/energy/sources";
 import { fmtMeasured, sourceStatus, type LiveSourceInfo } from "@/lib/live/source";
 import { MixBar } from "./EnergyMix";
 import { LiveChart } from "./LiveChart";
-import { FreshnessBadge, useTween } from "./live-ui";
-import { FUEL_BG, gw, gw1, hz, money, mwText, pct, whole } from "./energy-view";
+import { FreshnessBadge } from "./live-ui";
+import { FUEL_BG, gw, gw1, mwText, pct } from "./energy-view";
+
+const OrbitGlobe = lazy(() => import("@/components/stream/OrbitGlobe"));
 
 const W = 1920, H = 1080;
 const CLOCK = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/London", hour12: false, timeZoneName: "short" });
+const HHMM = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London", hour12: false });
 const DAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+const ICON: Record<BroadcastReading["key"], LucideIcon> = { demand: Zap, frequency: Activity, renewable: Leaf, carbon: Factory, price: PoundSterling };
 
-function Tile({ label, value, unit, at, source, estimated, now, today, sub }: {
-  label: string; value: string | null; unit: string; at: string | null; source: LiveSourceInfo; estimated?: boolean; now: number; today: string; sub?: string;
-}) {
-  const status = value === null ? "unavailable" : sourceStatus(source, at, now, estimated);
+/** The globe is scenery: if it cannot start, the readings carry on over the plain studio background. */
+class Scenery extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  override render() { return this.state.failed ? null : this.props.children; }
+}
+
+const Accent = () => <span aria-hidden className="orbit-accent absolute inset-x-0 top-0 h-[3px]" />;
+
+/** Left rail: every reading, with the featured one marked. */
+function Rail({ readings, active }: { readings: BroadcastReading[]; active: number }) {
   return (
-    <div className="flex min-w-0 flex-col justify-between rounded-2xl border-2 border-night-line bg-night-panel px-6 py-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="truncate text-[26px] font-medium text-night-muted">{label}</p>
+    <section data-fit className="orbit-glass relative shrink-0 overflow-hidden rounded-lg">
+      <div className="flex items-center gap-3 px-5 pb-2 pt-4"><span className="h-6 w-1 bg-destructive" /><span className="text-[24px] font-black uppercase tracking-wide">On screen</span></div>
+      <ol>
+        {readings.map((r, i) => {
+          const Icon = ICON[r.key];
+          const on = i === active;
+          return (
+            <li key={r.key} className={`relative flex items-center gap-4 border-t border-night-fg/10 px-5 py-2.5 transition-colors duration-500 ${on ? "bg-destructive/10" : ""}`}>
+              {on ? <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-destructive shadow-[0_0_18px_var(--destructive)]" /> : null}
+              <span aria-hidden className={`flex size-[52px] shrink-0 items-center justify-center rounded-md border ${on ? "border-destructive/70 bg-destructive/20 text-night-fg" : "border-night-fg/15 bg-electric/10 text-electric-soft"}`}><Icon className="size-7" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[20px] font-bold uppercase leading-tight">{r.label}</span>
+                <span className={`block truncate font-mono text-[15px] ${on ? "font-bold uppercase tracking-widest text-destructive" : "text-night-muted"}`}>{on ? "Featured now" : r.value === null ? "No verified reading" : "Shown below right"}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** Big card on the right: one reading at a time, always with status, time and publisher. */
+function Hero({ r, source, now, today }: { r: BroadcastReading; source: LiveSourceInfo; now: number; today: string }) {
+  const status = r.value === null ? "unavailable" : sourceStatus(source, r.at, now, r.estimated);
+  return (
+    <section key={r.key} data-fit className="orbit-glass relative shrink-0 overflow-hidden rounded-lg p-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-8 motion-safe:duration-700">
+      <Accent />
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden"><div className="orbit-shine absolute inset-0 motion-safe:animate-[orbit-shine_6s_ease-in-out_infinite]" /></div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="min-w-0 truncate text-[22px] font-bold uppercase leading-tight">Great Britain · electricity</span>
         <FreshnessBadge status={status} big />
       </div>
-      <p className="font-mono text-[84px] font-semibold leading-none tracking-tight">{value ?? "—"}{value !== null ? <span className="ml-3 text-[34px] font-medium text-night-muted">{unit}</span> : null}</p>
-      <p className="truncate font-mono text-[20px] text-night-muted">{value === null ? "No verified reading" : `${fmtMeasured(at, today)} · ${source.publisher}`}{sub ? ` · ${sub}` : ""}</p>
+      <div className="mt-3 h-px bg-night-fg/20"><div className="h-[3px] w-44 bg-destructive" /></div>
+      <p className="mt-4 truncate text-[40px] font-bold uppercase leading-[1.1]">{r.label}</p>
+      <p className="mt-2 whitespace-nowrap font-bold leading-none tabular-nums text-electric-soft">
+        <span className="text-[92px]">{r.value ?? "—"}</span>
+        {r.value !== null ? <span className="ml-3 text-[34px] font-semibold text-night-muted">{r.unit}</span> : null}
+      </p>
+      <p className="mt-4 border-t border-night-fg/15 pt-3 font-mono text-[17px] leading-snug text-night-muted">
+        <span className="block truncate">{r.value === null ? "No verified reading" : `Measured ${fmtMeasured(r.at, today)} · ${source.publisher}`}</span>
+        <span className="block truncate">{r.note}</span>
+      </p>
+    </section>
+  );
+}
+
+function Mini({ r, source, now, today }: { r: BroadcastReading; source: LiveSourceInfo; now: number; today: string }) {
+  const status = r.value === null ? "unavailable" : sourceStatus(source, r.at, now, r.estimated);
+  return (
+    <div className="orbit-glass relative min-w-0 overflow-hidden rounded-xl px-4 py-3">
+      <span aria-hidden className={`absolute inset-x-0 top-0 h-[3px] ${status === "live" || status === "estimated" ? "bg-stream-yellow" : "bg-destructive"}`} />
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate font-mono text-[13px] font-bold uppercase tracking-widest text-night-muted">{r.label}</span>
+        <FreshnessBadge status={status} />
+      </div>
+      <div className="truncate py-1 text-[34px] font-bold leading-tight tabular-nums">{r.value ?? "—"}{r.value !== null ? <span className="ml-1.5 text-[17px] font-semibold text-night-muted">{r.unit}</span> : null}</div>
+      <div className="truncate font-mono text-[12px] text-night-muted">{r.value === null ? "No verified reading" : `${fmtMeasured(r.at, today)} · ${source.publisher}`}</div>
     </div>
   );
 }
 
-/** Fixed 1920×1080 canvas scaled to the window: for TVs and an OBS browser source. Runs unattended and never reloads the page. */
+/** Fixed 1920×1080 canvas in the stats broadcast's studio style, without a presenter. Runs unattended and never reloads the page. */
 export function EnergyBroadcast() {
   const q = useQuery(energyNowQuery());
   const hist = useQuery(energyHistoryQuery("24h"));
@@ -56,113 +123,113 @@ export function EnergyBroadcast() {
   const today = s?.today ?? "";
   const src = energySources(s ? Number(s.today.slice(0, 4)) : new Date(now || Date.now()).getUTCFullYear());
   const m = s?.mix ?? null;
-  const demand = useTween(s?.demand ? s.demand.mw : null);
-  const freq = useTween(s?.frequency ? s.frequency.hz : null);
-  const hasSolar = !!m && m.solarMw !== null;
+  const readings = useMemo(() => broadcastReadings(s), [s]);
+  const active = featuredIndex(now, readings.length);
+  const hero = readings[active]!;
   const sponsor = sponsors.length ? sponsors[Math.floor(now / 20_000) % sponsors.length] : null;
   const lastOk = s ? Object.values(s.health).map((h) => h.fetchedAt).filter((v): v is string => !!v).sort().pop() ?? null : null;
   const trouble = q.isError || (s ? Object.values(s.health).some((h) => h.failed) : false);
+  const ticker = useMemo(() => tickerItems(readings, src, today, { trouble, lastOk }).map((text) => ({ text, official: false })), [readings, src, today, trouble, lastOk]);
 
   return (
     <div className="theme-dark dark fixed inset-0 z-50 overflow-hidden bg-night">
-      <div data-frame className="absolute left-0 top-0 origin-top-left overflow-hidden bg-night font-sans text-night-fg" style={{ width: W, height: H, transform: `scale(${fit.k})`, left: fit.x, top: fit.y }}>
-        <header className="absolute inset-x-0 top-0 flex h-[100px] items-center justify-between border-b-2 border-night-line bg-night-panel px-10">
-          <div className="flex items-baseline gap-5">
-            <p className="text-[52px] font-black tracking-tight">UKStats <span className="text-electric">LIVE</span></p>
-            <p className="text-[32px] font-medium text-night-muted">Energy · Great Britain's electricity</p>
-          </div>
-          <div className="text-right">
-            <p className="font-mono text-[44px] font-semibold leading-none">{clock ? CLOCK.format(clock) : "--:--:--"}</p>
-            <p className="mt-1 text-[22px] text-night-muted">{clock ? DAY.format(clock) : ""}</p>
-          </div>
-        </header>
+      <div data-frame data-variant="orbit" className="absolute left-0 top-0 origin-top-left overflow-hidden bg-night font-sans text-night-fg" style={{ width: W, height: H, transform: `scale(${fit.k})`, left: fit.x, top: fit.y }}>
+        {/* Scenery only: the same newsroom globe and orbit rings as the stats broadcast, held on Great Britain. */}
+        <div className="absolute left-[470px] top-[-150px] h-[1260px] w-[1510px]"><Scenery><ClientOnly><Suspense fallback={null}><OrbitGlobe country="united kingdom" /></Suspense></ClientOnly></Scenery></div>
+        <OrbitBackdrop />
+        <div className="orbit-scrim pointer-events-none absolute inset-0 z-[12]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-[12] bg-night/25" />
 
-        <main className="absolute inset-x-0 top-[100px] grid h-[900px] grid-cols-[640px_720px_1fr] gap-5 p-5">
-          <section className="grid min-h-0 grid-rows-4 gap-4">
-            <Tile now={now} today={today} label="Demand" value={demand !== null ? gw(demand) : null} unit="GW" at={s?.demand?.at ?? null} source={src.demand} sub="half-hour average" />
-            <Tile now={now} today={today} label="Grid frequency" value={freq !== null ? hz(freq) : null} unit="Hz" at={s?.frequency?.at ?? null} source={src.frequency} />
-            <Tile now={now} today={today} label="Renewable share" value={m?.shares ? pct(m.shares.renewable) : null} unit="%" at={m?.at ?? null} source={src.fuel} estimated={hasSolar} sub={hasSolar ? "incl. estimated solar" : "no solar estimate"} />
-            <div className="grid min-h-0 grid-cols-2 gap-4">
-              <div className="flex min-w-0 flex-col justify-between rounded-2xl border-2 border-night-line bg-night-panel px-5 py-4">
-                <p className="text-[24px] font-medium text-night-muted">Carbon intensity</p>
-                <p className="font-mono text-[60px] font-semibold leading-none">{s?.carbon ? whole(s.carbon.gPerKWh) : "—"}<span className="ml-2 text-[22px] font-medium text-night-muted">gCO₂/kWh</span></p>
-                <p className="truncate font-mono text-[18px] text-night-muted">{s?.carbon ? `${s.carbon.kind === "actual" ? "Estimate" : "Forecast"} · ${fmtMeasured(s.carbon.from, today)}` : "No verified reading"}</p>
-              </div>
-              <div className="flex min-w-0 flex-col justify-between rounded-2xl border-2 border-night-line bg-night-panel px-5 py-4">
-                <p className="text-[24px] font-medium text-night-muted">Wholesale price</p>
-                <p className="whitespace-nowrap font-mono text-[50px] font-semibold leading-none">{s?.price ? `£${money(s.price.price)}` : "—"}<span className="ml-1 text-[20px] font-medium text-night-muted">/MWh</span></p>
-                <p className="truncate font-mono text-[18px] text-night-muted">{s?.price ? `APX index · ${fmtMeasured(s.price.at, today)}` : "No verified reading"}</p>
-              </div>
+        <div className="absolute left-[54px] top-[44px] z-40 flex h-[62px] overflow-hidden border border-night-fg/20 shadow-lg">
+          <span className="flex items-center bg-destructive px-5 text-[36px] font-black text-destructive-foreground">UKSTATS</span>
+          <span className="orbit-glass relative flex items-center gap-3 px-5 text-[36px] font-black"><span className="size-2 rounded-full bg-destructive motion-safe:animate-pulse" />LIVE</span>
+        </div>
+        <p className="absolute left-[478px] top-[52px] z-40 flex items-center gap-3 text-[30px] font-bold uppercase tracking-wide"><Gauge aria-hidden className="size-8 text-stream-yellow" />Energy · Great Britain's electricity</p>
+        <div className="absolute right-[54px] top-[40px] z-40 text-right">
+          <p className="font-mono text-[40px] font-semibold leading-none">{clock ? CLOCK.format(clock) : "--:--:--"}</p>
+          <p className="mt-1 text-[20px] text-night-muted">{clock ? DAY.format(clock) : ""}</p>
+        </div>
+
+        {/* Left: what is on screen, then the sponsor in a column of its own, away from the figures. */}
+        <div className="absolute bottom-[96px] left-[54px] top-[130px] z-20 flex w-[400px] flex-col gap-4">
+          <Rail readings={readings} active={active} />
+          <section data-fit className="orbit-glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg px-5 py-4">
+            <Accent />
+            <p className="inline-flex w-fit rounded bg-sponsor-tag px-2 py-0.5 font-mono text-[14px] font-semibold uppercase tracking-wider text-sponsor-tag-foreground">{sponsor ? "Sponsored by" : "Sponsor this broadcast"}</p>
+            {sponsor ? (
+              <>
+                <p className="mt-2 line-clamp-2 text-[28px] font-black uppercase leading-[1.08]">{sponsor.name}</p>
+                {sponsor.tagline ? <p className="mt-1 line-clamp-2 text-[18px] leading-snug text-night-muted">{sponsor.tagline}</p> : null}
+              </>
+            ) : <p className="mt-2 text-[22px] leading-snug text-night-muted">ukstats.co.uk/advertise</p>}
+            <div className="mt-auto flex items-center gap-4 border-t border-night-fg/20 pt-3">
+              <div className="shrink-0 rounded bg-[#ffffff] p-1.5"><QRCodeSVG value="https://ukstats.co.uk/live/energy" size={112} level="M" bgColor="#ffffff" fgColor="#000000" aria-label="QR code to ukstats.co.uk/live/energy" /></div>
+              <div className="min-w-0"><p className="text-[17px] font-black uppercase leading-tight">Scan for the<br />live dashboard</p><p className="mt-1 break-all font-mono text-[13px] text-electric-soft">ukstats.co.uk/live/energy</p></div>
             </div>
           </section>
+        </div>
 
-          <section className="grid min-h-0 grid-rows-[1fr_330px] gap-4">
-            <div className="flex min-h-0 flex-col rounded-2xl border-2 border-night-line bg-night-panel px-6 py-4">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-[30px] font-semibold">Generation mix</h2>
-                <p className="font-mono text-[20px] text-night-muted">{m ? `${gw1(m.transmissionMw + (m.solarMw ?? 0))} GW generating · ${fmtMeasured(m.at, today)}` : "No verified reading"}</p>
-              </div>
-              {m ? (
-                <>
-                  <div className="mt-3"><MixBar mix={m} tall /></div>
-                  <ul className="mt-3 flex min-h-0 flex-1 flex-col justify-around">
-                    {m.items.filter((i) => i.mw > 0).slice(0, 9).map((i) => (
-                      <li key={i.key} className="grid grid-cols-[auto_minmax(0,1fr)_150px_120px] items-center gap-4 text-[27px] leading-none">
-                        <span aria-hidden="true" className={`size-5 rounded-sm ${FUEL_BG[i.key] ?? "bg-fuel-other"}`} />
-                        <span className="truncate">{i.label}{i.estimated ? <span className="ml-2 font-mono text-[15px] uppercase text-electric-soft">est.</span> : null}</span>
-                        <span className="text-right font-mono tabular-nums text-night-muted">{gw1(i.mw)} GW</span>
-                        <span className="text-right font-mono font-semibold tabular-nums">{pct(i.share)}%</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
+        {/* Centre, where the presenter stands on the stats broadcast: the mix and the day's demand. */}
+        <div className="absolute bottom-[184px] left-[478px] top-[130px] z-20 flex w-[790px] flex-col gap-4">
+          <section data-fit className="orbit-glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg px-6 py-4">
+            <Accent />
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="text-[28px] font-bold uppercase">Generation mix</h2>
+              <p className="truncate font-mono text-[18px] text-night-muted">{m ? `${gw1(m.transmissionMw + (m.solarMw ?? 0))} GW generating · ${fmtMeasured(m.at, today)} · Elexon` : "No verified reading"}</p>
             </div>
-            <div className="min-h-0 rounded-2xl border-2 border-night-line bg-night-panel px-6 py-4">
-              <h2 className="text-[26px] font-semibold">Demand, last 24 hours <span className="font-mono text-[18px] font-normal text-night-muted">· GW · Elexon</span></h2>
-              <div className="mt-1 [&_figcaption]:hidden [&_text]:text-[15px]">
-                {hist.data ? <LiveChart points={hist.data.points} stepMs={hist.data.stepMs} today={today} label="National electricity demand, last 24 hours" height={215} stroke={3} /> : null}
-              </div>
+            {m ? (
+              <>
+                <div className="mt-3"><MixBar mix={m} tall /></div>
+                <ul className="mt-2 flex min-h-0 flex-1 flex-col justify-around">
+                  {m.items.filter((i) => i.mw > 0).slice(0, 9).map((i) => (
+                    <li key={i.key} className="grid grid-cols-[auto_minmax(0,1fr)_150px_120px] items-center gap-4 text-[24px] leading-none">
+                      <span aria-hidden="true" className={`size-5 rounded-sm ${FUEL_BG[i.key] ?? "bg-fuel-other"}`} />
+                      <span className="truncate">{i.label}{i.estimated ? <span className="ml-2 font-mono text-[14px] uppercase text-electric-soft">est.</span> : null}</span>
+                      <span className="text-right font-mono tabular-nums text-night-muted">{gw1(i.mw)} GW</span>
+                      <span className="text-right font-mono font-semibold tabular-nums">{pct(i.share)}%</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </section>
+          <section data-fit className="orbit-glass relative h-[282px] shrink-0 overflow-hidden rounded-lg px-6 py-3">
+            <h2 className="text-[24px] font-bold uppercase">Demand, last 24 hours <span className="font-mono text-[16px] font-normal normal-case text-night-muted">· GW · Elexon</span></h2>
+            <div className="mt-1 [&_figcaption]:hidden [&_text]:text-[15px]">
+              {hist.data ? <LiveChart points={hist.data.points} stepMs={hist.data.stepMs} today={today} label="National electricity demand, last 24 hours" height={205} stroke={3} /> : null}
             </div>
           </section>
+        </div>
 
-          <section className="grid min-h-0 grid-rows-[1fr_auto] gap-4">
-            <div className="flex min-h-0 flex-col rounded-2xl border-2 border-night-line bg-night-panel px-6 py-4">
-              <h2 className="text-[30px] font-semibold">Imports &amp; exports</h2>
-              <p className="font-mono text-[20px] text-night-muted">{m ? `Net ${m.netImportsMw < 0 ? "export" : "import"} ${gw(Math.abs(m.netImportsMw))} GW · ${fmtMeasured(m.at, today)} · Elexon` : "No verified reading"}</p>
-              <ul className="mt-3 flex flex-1 flex-col justify-around">
-                {(m?.flows ?? []).slice(0, 10).map((f) => (
-                  <li key={f.code} className="grid grid-cols-[minmax(0,1fr)_84px_126px] items-center gap-3 text-[23px]">
-                    <span className="truncate">{f.name} <span className="text-[18px] text-night-muted">{f.country}</span></span>
-                    <span className={`font-mono text-[18px] uppercase ${f.mw > 0 ? "text-fresh" : f.mw < 0 ? "text-electric-soft" : "text-night-muted"}`}>{f.mw > 0 ? "Import" : f.mw < 0 ? "Export" : "No flow"}</span>
-                    <span className="whitespace-nowrap text-right font-mono tabular-nums">{mwText(Math.abs(f.mw))} MW</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-4">
-              <div className="flex min-w-0 flex-col justify-center rounded-2xl border-2 border-night-line bg-night-panel px-5 py-4">
-                <p className="inline-flex w-fit rounded bg-sponsor-tag px-2 py-0.5 font-mono text-[15px] font-semibold uppercase tracking-wider text-sponsor-tag-foreground">{sponsor ? "Sponsored by" : "Sponsor this broadcast"}</p>
-                {sponsor ? (
-                  <>
-                    <p className="mt-2 truncate text-[32px] font-semibold">{sponsor.name}</p>
-                    {sponsor.tagline ? <p className="line-clamp-2 text-[20px] leading-snug text-night-muted">{sponsor.tagline}</p> : null}
-                  </>
-                ) : <p className="mt-2 text-[24px] leading-snug text-night-muted">ukstats.co.uk/advertise</p>}
-              </div>
-              <div className="flex flex-col items-center gap-1 rounded-2xl border-2 border-night-line bg-white p-3">
-                <QRCodeSVG value="https://ukstats.co.uk/live/energy" size={132} />
-                <p className="font-mono text-[13px] font-semibold text-black">Open on your phone</p>
-              </div>
+        {/* Right: the featured reading, the rest always on screen, then the interconnectors. */}
+        <div className="absolute bottom-[96px] right-[54px] top-[130px] z-30 flex w-[574px] flex-col gap-4">
+          <Hero r={hero} source={src[hero.source]} now={now} today={today} />
+          <section data-fit className="flex shrink-0 flex-col gap-2">
+            <p className="px-1 font-mono text-[14px] font-bold uppercase tracking-widest text-electric-soft">Key readings · official sources</p>
+            <div className="grid grid-cols-2 gap-3">
+              {readings.filter((_, i) => i !== active).map((r) => <Mini key={r.key} r={r} source={src[r.source]} now={now} today={today} />)}
             </div>
           </section>
-        </main>
+          <section data-fit className="orbit-glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg px-5 py-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="shrink-0 text-[22px] font-bold uppercase">Imports &amp; exports</h2>
+              <p className="shrink-0 font-mono text-[15px] text-night-muted">{m ? `${fmtMeasured(m.at, today)} · Elexon` : "No verified reading"}</p>
+            </div>
+            {m ? <p className="font-mono text-[15px] text-night-muted">Net {m.netImportsMw < 0 ? "export" : "import"} {gw(Math.abs(m.netImportsMw))} GW</p> : null}
+            <ul className="mt-1 grid min-h-0 flex-1 grid-flow-col grid-cols-2 grid-rows-5 items-center gap-x-6">
+              {(m?.flows ?? []).slice(0, 10).map((f) => (
+                <li key={f.code} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-2 text-[19px] leading-none">
+                  <span className="truncate">{f.name}</span>
+                  <span className={`font-mono text-[13px] uppercase ${f.mw > 0 ? "text-fresh" : f.mw < 0 ? "text-electric-soft" : "text-night-muted"}`}>{f.mw > 0 ? "Import" : f.mw < 0 ? "Export" : "No flow"}</span>
+                  <span className="whitespace-nowrap text-right font-mono tabular-nums">{mwText(Math.abs(f.mw))} MW</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
-        <footer className="absolute inset-x-0 bottom-0 flex h-[80px] items-center justify-between gap-8 border-t-2 border-night-line bg-night-panel px-10">
-          <p className="min-w-0 font-mono text-[15px] leading-snug text-night-muted"><span className="block truncate">{src.fuel.attribution} Great Britain only.</span><span className="block truncate">{src.carbon.attribution} {src.solar.attribution}</span></p>
-          <p className={`shrink-0 font-mono text-[18px] ${trouble ? "text-ageing" : "text-night-muted"}`}>{trouble ? "A source did not answer · last verified shown · " : ""}Last update {lastOk ? fmtMeasured(lastOk, today, true) : "pending"}</p>
-          <p className="shrink-0 text-[30px] font-black">ukstats.co.uk<span className="text-electric">/live/energy</span></p>
-        </footer>
+        <div className="absolute bottom-[96px] left-[478px] z-40"><OrbitLowerThird tag="Energy" /></div>
+        <div className="absolute inset-x-0 bottom-0 z-40 h-[80px]"><OrbitTicker items={ticker} clock={clock ? HHMM.format(clock) : ""} label="Energy live" plain /></div>
       </div>
     </div>
   );
