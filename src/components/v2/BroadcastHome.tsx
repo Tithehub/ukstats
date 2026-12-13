@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { BroadcastView } from "@/components/stream/BroadcastView";
 import { layoutFor, PRE_FIT_ID, PRE_FIT_SCRIPT, type ViewChoice } from "@/lib/v2-layout";
 import { V2Controls } from "@/components/v2/V2Controls";
+import { SiteLinks } from "@/components/v2/V2Links";
 
 /** Home-page wrapper only: the current (Orbit) broadcast shown whole at the largest size the window allows — landscape everywhere, its upright arrangement on phones — with the page in the broadcast's navy. The older upright layout is never used here. */
 export function BroadcastHome({ view }: { view?: ViewChoice | undefined }) {
@@ -32,6 +33,7 @@ export function BroadcastHome({ view }: { view?: ViewChoice | undefined }) {
       <BroadcastView layout={box ? layoutFor(box.w, box.h, view) : "landscape"} variant="orbit" />
       <script dangerouslySetInnerHTML={{ __html: PRE_FIT_SCRIPT }} />
       <V2Controls view={view} />
+      <SiteLinks />
     </>
   );
 }

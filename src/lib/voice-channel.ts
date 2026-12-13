@@ -13,7 +13,7 @@ export function voiceActive(): boolean { return active !== null; }
 /* ---------- One page-wide audio player ----------
  * Every presenter line plays through this single element, so two clips can never sound at once:
  * starting a line swaps the source of the same element, and a clip whose turn has passed is dropped. */
-export interface VoiceEl { src: string; muted?: boolean; onended: (() => void) | null; onerror: (() => void) | null; pause(): void; play(): Promise<void>; removeAttribute?(n: string): void; load?(): void }
+export interface VoiceEl { src: string; muted?: boolean; volume?: number; onended: (() => void) | null; onerror: (() => void) | null; pause(): void; play(): Promise<void>; removeAttribute?(n: string): void; load?(): void }
 let player: VoiceEl | null = null;
 let ctx: AudioContext | null = null;
 let analyserNode: AnalyserNode | null = null;
@@ -32,6 +32,10 @@ export const voiceOverlapsBlocked = (): number => overlaps;
 let gate = true;
 export const voiceGateOpen = (): boolean => gate;
 export function setVoiceGate(open: boolean): void { gate = open; if (player) player.muted = !open; }
+/** Listening volume for the page-wide player (0–1). Some devices (iPhone) only follow their own volume buttons and ignore it. */
+let volume = 1;
+export const voiceVolume = (): number => volume;
+export function setVoiceVolume(v: number): void { volume = Math.min(1, Math.max(0, v)); if (player) player.volume = volume; }
 /** What the listener is actually getting right now, for controls outside the broadcast: a sound switch must not claim sound while a line has no clip or the browser is blocking playback. */
 export type VoiceNote = "idle" | "playing" | "missing" | "blocked";
 let note: VoiceNote = "idle";
