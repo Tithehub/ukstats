@@ -128,3 +128,13 @@
 - [x] Strategy document for founder review: inventory, licence risk register, top 100, pilot ten, four architectures, backlog P0–P5, estimates, approvals
 - [ ] Owner: Open-Meteo decision (free service is non-commercial only — read from their terms 13 Dec); headlines on sponsored/rented broadcasts; pilot ten; go-ahead for P0
 - [ ] P0 licence registry (one record per source); P1 search; P2 Show Me the Numbers pilot; P3 version store and release engine (off by default) — none started
+
+## Founder direction (uploaded 13 Dec 2026 — the pasted text stops part-way through section 7; the rest is awaited)
+- [x] Weather-model figures kept on the free pages only: out of PDF reports, rented broadcasts and the data feed (checked in the running feed)
+- [x] Version history: every scheduled check now keeps each figure's published state for good (starts from the records held since 11 Oct 2026; nothing older reconstructed)
+- [x] Government borrowing added from the ONS (series J5II, shown as published with the sign explained); explainer and history pages open; the register card fills in at the next scheduled refresh
+- [x] Release check of the unpublished work: 832 automated checks pass, 40 key pages load, basic security scan clean
+- [ ] Licence registry with each provider's terms read from its own page (research running), then free weather alternatives
+- [ ] Release for approval: accessibility pass on commercial pages; list of anything that must be held back
+- [ ] Show Me the Numbers on the ten pilot figures; search synonyms and questions; Explore control on the home broadcast (preview first)
+- [ ] Checkout for widgets, dashboard and data feed in test mode — after data rights are confirmed

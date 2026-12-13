@@ -103,6 +103,7 @@ const entries: SitemapEntry[] = [
   { path: "/regions/wales", changefreq: "weekly", priority: "0.6" },
   { path: "/regions/northern-ireland", changefreq: "weekly", priority: "0.6" },
   { path: "/explained/uk-national-debt", changefreq: "monthly", priority: "0.6" },
+  { path: "/explained/uk-net-borrowing", changefreq: "monthly", priority: "0.6" },
   { path: "/explained/uk-cpi", changefreq: "monthly", priority: "0.6" },
   { path: "/explained/uk-unemployment", changefreq: "monthly", priority: "0.6" },
   { path: "/explained/uk-house-prices", changefreq: "monthly", priority: "0.6" },

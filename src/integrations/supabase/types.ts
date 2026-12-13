@@ -914,6 +914,61 @@ export type Database = {
         }
         Relationships: []
       }
+      metric_versions: {
+        Row: {
+          category: string | null
+          dedupe_key: string
+          id: string
+          metric_id: string
+          observed_at: string | null
+          observed_before: string | null
+          origin: string
+          period: string | null
+          publisher_published_at: string | null
+          recorded_at: string
+          scope: string
+          source: string | null
+          source_url: string | null
+          title: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          dedupe_key: string
+          id?: string
+          metric_id: string
+          observed_at?: string | null
+          observed_before?: string | null
+          origin?: string
+          period?: string | null
+          publisher_published_at?: string | null
+          recorded_at?: string
+          scope?: string
+          source?: string | null
+          source_url?: string | null
+          title: string
+          value: string
+        }
+        Update: {
+          category?: string | null
+          dedupe_key?: string
+          id?: string
+          metric_id?: string
+          observed_at?: string | null
+          observed_before?: string | null
+          origin?: string
+          period?: string | null
+          publisher_published_at?: string | null
+          recorded_at?: string
+          scope?: string
+          source?: string | null
+          source_url?: string | null
+          title?: string
+          value?: string
+        }
+        Relationships: []
+      }
       non_runners: {
         Row: {
           declared_at: string

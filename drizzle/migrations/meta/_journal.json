@@ -337,6 +337,13 @@
       "when": 1797197560555,
       "tag": "0047_sponsor_daily_stats_single_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797199662013,
+      "tag": "0048_metric_versions_append_only",
+      "breakpoints": true
     }
   ]
 }

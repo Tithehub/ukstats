@@ -39,6 +39,30 @@ export const EXPLAINERS: Explainer[] = [
     },
   },
   {
+    id: "uk-net-borrowing",
+    title: "What is government borrowing?",
+    summary:
+      "Public sector net borrowing is the gap between what the public sector spends and what it receives in a period — the ONS measure usually called the deficit.",
+    sections: [
+      {
+        heading: "What it measures",
+        body: "Public sector net borrowing excluding public sector banks compares total public sector spending, including net investment, with total receipts such as taxes over a month. When spending is higher than receipts the difference has to be borrowed. It is a flow for one period; the national debt is the total built up over time.",
+      },
+      {
+        heading: "How to read the sign",
+        body: "UKStats shows the ONS series J5II exactly as it is published. In its monthly bulletin the ONS reports borrowing as the negative of this series (it cites the dataset code as −J5II), so a negative figure on this page is money borrowed and a positive figure is a surplus.",
+      },
+      {
+        heading: "Why it is often revised",
+        body: "The first figure for a month relies partly on forecasts and provisional returns, which the ONS replaces with recorded data in later releases. Monthly figures are not seasonally adjusted, so a month is best compared with the same month a year earlier rather than with the month before.",
+      },
+    ],
+    methodology: {
+      label: "ONS public sector finances methodology",
+      url: "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/methodologies/publicsectorfinancesqmi",
+    },
+  },
+  {
     id: "uk-cpi",
     title: "How is UK inflation (CPI) measured?",
     summary:

@@ -25,7 +25,7 @@ const hist = (label: string, metricId: string): V2NavItem => ({ label, to: "/his
 
 export const LIVE_SECTIONS: LiveSection[] = [
   { id: "economy", name: "Economy", summary: "GDP, national debt, inflation, tax receipts, welfare spending, unemployment and earnings.", kind: PUBLISHED,
-    ids: ["uk-gdp", "uk-national-debt", "uk-debt-gdp", "uk-cpi", "uk-cpih", "uk-total-receipts", "uk-welfare-bill", "uk-unemployment", "uk-average-weekly-earnings"],
+    ids: ["uk-gdp", "uk-national-debt", "uk-net-borrowing", "uk-debt-gdp", "uk-cpi", "uk-cpih", "uk-total-receipts", "uk-welfare-bill", "uk-unemployment", "uk-average-weekly-earnings"],
     links: [hist("National debt history", "uk-national-debt"), { label: "Tax vs welfare", to: "/tax-vs-welfare" }, { label: "Public & council spending", to: "/spending" }, { label: "Gold reserves", to: "/gold" }, { label: "Release calendar", to: "/calendar" }, reg("All cost-of-living figures", "Cost of living")] },
   { id: "population", name: "Population", summary: "Resident population, net migration and long-term immigration and emigration.", kind: PUBLISHED,
     ids: ["uk-population", "uk-net-migration", "uk-ltim-immigration", "uk-ltim-emigration"], categories: ["Population & migration"],

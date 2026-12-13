@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 import { refreshUkStatsNow } from "@/lib/uk-stats.functions";
+import { versionRows } from "@/lib/metric-versions";
 import { VITAL_IDS } from "@/components/VitalSigns";
 import { composeBriefing, londonDate, londonDayBounds, type DailyFigure } from "@/lib/daily";
 
@@ -60,6 +61,9 @@ export const Route = createFileRoute("/api/public/outreach-tick")({
 
         if (snapshots.length) await supabaseAdmin.from("metric_snapshots").upsert(snapshots, { onConflict: "metric_id" });
         if (changes.length) await supabaseAdmin.from("metric_changes").insert(changes);
+        // Version history: every distinct published state is kept for good; a state already recorded adds nothing.
+        const versions = versionRows(stats.metrics, new Date().toISOString());
+        if (versions.length) await supabaseAdmin.from("metric_versions").upsert(versions, { onConflict: "dedupe_key", ignoreDuplicates: true });
 
         // Feed health log: one row per metric per sweep, so the /status page
         // can show current state and recent reliability for every source.
