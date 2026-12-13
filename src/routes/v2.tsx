@@ -1,38 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { getUkStats } from "@/lib/uk-stats.functions";
-import type { StatsPayload } from "@/lib/uk-stats";
-import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { V2Shell } from "@/components/v2/V2Shell";
-import { V2Dashboard, V2Side } from "@/components/v2/V2Dashboard";
+import { BroadcastView, statsQuery } from "@/components/stream/BroadcastView";
+import { worldQuery } from "@/lib/world.functions";
+import { unrestQuery } from "@/lib/unrest.functions";
+import { V2Menu } from "@/components/v2/V2Menu";
 
-// Same key as the home page, so the figures are read once and shared.
-const statsQuery = queryOptions<StatsPayload>({ queryKey: ["uk-stats"], queryFn: () => getUkStats(), staleTime: 5 * 60_000 });
+const TITLE = "UKStats — broadcast-first home page (preview)";
+const DESC = "Preview of the proposed UKStats home page: the existing live broadcast with a menu to every page. Not the live home page.";
 
-const TITLE = "UKStats V2 — layout proposal (preview)";
-const DESC = "Preview of the proposed UKStats live intelligence dashboard, built from the site's existing official figures. Not the live home page.";
-
+/** Proposed home page: the unchanged broadcast (same loader and renderer as /globe/broadcast) plus a menu kept outside it. */
 export const Route = createFileRoute("/v2")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(statsQuery),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(worldQuery()),
+    context.queryClient.ensureQueryData(unrestQuery()),
+    context.queryClient.ensureQueryData(statsQuery).catch(() => null),
+  ]),
   head: () => ({
     meta: [
       { title: TITLE }, { name: "description", content: DESC }, { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: TITLE }, { property: "og:description", content: DESC }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     ],
   }),
-  errorComponent: PageLoadError,
-  notFoundComponent: PageNotFound,
   component: V2Preview,
 });
 
 function V2Preview() {
-  const { data } = useSuspenseQuery(statsQuery);
   return (
     <>
-      <p role="note" className="border-b-2 border-ageing bg-night-panel px-3 py-1.5 text-center text-[12.5px] font-semibold text-night-fg">Layout proposal for approval — preview only. The live home page is unchanged.</p>
-      <V2Shell side={<V2Side data={data} />}><V2Dashboard data={data} /></V2Shell>
-      <SiteFooter fetchedAt={data.fetchedAt} />
+      <BroadcastView layout="landscape" variant="orbit" />
+      <V2Menu />
     </>
   );
 }

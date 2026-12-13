@@ -1,3 +1,3 @@
-- V2 dashboard proposal lives here and at /v2 (noindex, unlinked) until the owner approves; "/" is untouched — the brief requires approval before the redesign.
-- The V2 menu is src/lib/v2-nav.ts; every entry must be an existing route (src/test/v2-nav.test.ts) — no empty or placeholder sections.
-- V2 tiles reuse the existing figure feed, LiveMetric and price series; a figure with no value renders a "no figure" tile, never a stand-in.
+- V2 is broadcast-first: /v2 (noindex, unlinked) renders the unchanged BroadcastView plus V2Menu; "/" is untouched until the owner approves — the dashboard redesign was cancelled.
+- Home-page additions (menu, popup rules) stay outside BroadcastView and off every */broadcast route — OBS and TV sources must not change.
+- The menu is src/lib/v2-nav.ts; every entry must be an existing route (src/test/v2-nav.test.ts) — no empty or placeholder sections.

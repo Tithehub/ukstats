@@ -12,7 +12,7 @@ const TABS = [
 /** Phone-only bottom bar; hidden on full-screen surfaces (broadcast, studio, embeds, globe). */
 export function MobileTabBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  if (/^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(path) || path.includes("/broadcast") || path.includes("/embed/")) return null;
+  if (/^\/(v2$|globe|embed|widget|s\/|p\/|\w+\/embed)/.test(path) || path.includes("/broadcast") || path.includes("/embed/")) return null;
   return (
     <>
       <div className="h-16 md:hidden" aria-hidden="true" />

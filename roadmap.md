@@ -49,10 +49,8 @@
 - [x] Final independence update: video thumbnail without UKStats branding, parody game promotion and inquiry/book cards moved to the dedication page, About page and footer line published
 - [ ] Merchandise section of the terms (v1.1) — flagged for the owner to review; unchanged until approved
 
-## UKStats V2 (brief uploaded 2026-12-13; proposal: .lovable/reviews/ukstats-v2-proposal.md)
-- [x] Audit, feature map and layout proposal; working preview at /v2 (unlinked, noindex); 2 menu tests pass, desktop/light/tablet/phone checked
-- [ ] Owner approval of the layout — waits on the owner; "/" unchanged until then
-- [x] Keep the last verified figure when a publisher fails to answer (13 Dec: a partial refresh blanked national debt and dropped 30 figures for 19 minutes); 5 tests pass, full set restored
-- [ ] P0 step 1: dashboard becomes the home page, globe/stream/videos below — waits on approval
-- [ ] P0 steps 2–4: one menu everywhere; one tile family on home/register/country pages; energy, globe, broadcast joined in; full regression run and report
-- [ ] Sponsor placement near the dashboard — waits on the owner's decision
+## UKStats V2 — broadcast-first home page (owner's instruction 2026-12-13; dashboard redesign cancelled)
+- [x] Keep the last verified figure when a publisher fails to answer; 5 tests pass
+- [x] /v2 preview: the unchanged broadcast plus a discreet menu to every page; sponsors stay where they are in the broadcast, sponsor pages linked from the menu
+- [ ] Owner approval of the preview — waits on the owner; "/" unchanged until then
+- [ ] After approval: broadcast becomes "/", previous home page moves to a secondary route with its search listing preserved

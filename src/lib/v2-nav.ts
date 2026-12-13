@@ -16,7 +16,7 @@ const reg = (label: string, category: Category): V2NavItem => ({ label, to: "/re
 
 export const V2_NAV: V2NavGroup[] = [
   { id: "overview", name: "Overview", items: [
-    { label: "National dashboard", to: "/" },
+    { label: "UK statistics home", to: "/" },
     { label: "All UK statistics", to: "/register" },
     { label: "Latest releases & calendar", to: "/calendar" },
     { label: "Daily statement", to: "/daily" },
@@ -63,6 +63,7 @@ export const V2_NAV: V2NavGroup[] = [
     { label: "Scandals — official records", to: "/scandals" },
     { label: "Grooming gangs inquiry", to: "/grooming-gangs-inquiry" },
     { label: "Citizen journalists", to: "/citizen-journalists" },
+    { label: "Online speech", to: "/online-speech" },
     { label: "Emergency preparedness", to: "/preparedness" },
   ] },
   { id: "environment", name: "Environment", items: [
@@ -76,11 +77,17 @@ export const V2_NAV: V2NavGroup[] = [
     { label: "World rankings", to: "/world" },
     { label: "Country registers", to: "/countries" },
     { label: "Compare countries", to: "/compare-countries" },
+    { label: "World comparisons", to: "/world-compare" },
     { label: "Rest of the world", to: "/global" },
   ] },
   { id: "play", name: "Play", items: [
     { label: "Games & leaderboards", to: "/games" },
     { label: "Daily 5 challenge", to: "/games/daily" },
+  ] },
+  { id: "dashboards", name: "Custom dashboards", items: [
+    { label: "Create a live page", to: "/create" },
+    { label: "My pages", to: "/my-pages" },
+    { label: "Widget builder", to: "/widget" },
   ] },
   { id: "broadcast", name: "Broadcast", items: [
     { label: "UKStats Live (24/7 stream)", to: "/live" },
@@ -96,6 +103,18 @@ export const V2_NAV: V2NavGroup[] = [
     { label: "Rent UKStats (your brand)", to: "/rent" },
     { label: "Business directory", to: "/business-directory" },
     { label: "Press kit", to: "/press" },
-    { label: "Support", to: "/support" },
+    { label: "Media coverage", to: "/coverage" },
+  ] },
+  { id: "account", name: "Account", items: [
+    { label: "Sign in", to: "/auth" },
+    { label: "My profile & settings", to: "/profile" },
+    { label: "Sponsor dashboard", to: "/sponsor-dashboard" },
+    { label: "Connect your socials", to: "/connections" },
+  ] },
+  { id: "about", name: "About & legal", items: [
+    { label: "About UKStats", to: "/about" },
+    { label: "Support & contact", to: "/support" },
+    { label: "Terms & legal", to: "/terms" },
+    { label: "Founder's Dedication", to: "/restore-britain" },
   ] },
 ];
