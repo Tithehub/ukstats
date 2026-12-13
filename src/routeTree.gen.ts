@@ -128,6 +128,7 @@ import { Route as ApiPublicWorldWellbeingTickRouteImport } from './routes/api/pu
 import { Route as ApiVoiceKeyRouteImport } from './routes/api/voice.$key'
 import { Route as EducationSchoolsIndexRouteImport } from './routes/education.schools.index'
 import { Route as EducationSchoolsUrnRouteImport } from './routes/education.schools.$urn'
+import { Route as LiveSectionBroadcastRouteImport } from './routes/live.$section_.broadcast'
 import { Route as LiveEnergyBroadcastRouteImport } from './routes/live.energy_.broadcast'
 import { Route as LiveEnergyPricesRouteImport } from './routes/live.energy_.prices'
 import { Route as RacingHorsesIndexRouteImport } from './routes/racing.horses.index'
@@ -741,6 +742,11 @@ const EducationSchoolsUrnRoute = EducationSchoolsUrnRouteImport.update({
   path: '/education/schools/$urn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveSectionBroadcastRoute = LiveSectionBroadcastRouteImport.update({
+  id: '/live/$section_/broadcast',
+  path: '/live/$section/broadcast',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LiveEnergyBroadcastRoute = LiveEnergyBroadcastRouteImport.update({
   id: '/live/energy_/broadcast',
   path: '/live/energy/broadcast',
@@ -934,6 +940,7 @@ export interface FileRoutesByFullPath {
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
+  '/live/$section/broadcast': typeof LiveSectionBroadcastRoute
   '/live/energy/broadcast': typeof LiveEnergyBroadcastRoute
   '/live/energy/prices': typeof LiveEnergyPricesRoute
   '/racing/horses/$id': typeof RacingHorsesIdRoute
@@ -1066,6 +1073,7 @@ export interface FileRoutesByTo {
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
+  '/live/$section/broadcast': typeof LiveSectionBroadcastRoute
   '/live/energy/broadcast': typeof LiveEnergyBroadcastRoute
   '/live/energy/prices': typeof LiveEnergyPricesRoute
   '/racing/horses/$id': typeof RacingHorsesIdRoute
@@ -1202,6 +1210,7 @@ export interface FileRoutesById {
   '/api/public/world-wellbeing-tick': typeof ApiPublicWorldWellbeingTickRoute
   '/api/voice/$key': typeof ApiVoiceKeyRoute
   '/education/schools/$urn': typeof EducationSchoolsUrnRoute
+  '/live/$section_/broadcast': typeof LiveSectionBroadcastRoute
   '/live/energy_/broadcast': typeof LiveEnergyBroadcastRoute
   '/live/energy_/prices': typeof LiveEnergyPricesRoute
   '/racing/horses/$id': typeof RacingHorsesIdRoute
@@ -1339,6 +1348,7 @@ export interface FileRouteTypes {
     | '/api/public/world-wellbeing-tick'
     | '/api/voice/$key'
     | '/education/schools/$urn'
+    | '/live/$section/broadcast'
     | '/live/energy/broadcast'
     | '/live/energy/prices'
     | '/racing/horses/$id'
@@ -1471,6 +1481,7 @@ export interface FileRouteTypes {
     | '/api/public/world-wellbeing-tick'
     | '/api/voice/$key'
     | '/education/schools/$urn'
+    | '/live/$section/broadcast'
     | '/live/energy/broadcast'
     | '/live/energy/prices'
     | '/racing/horses/$id'
@@ -1606,6 +1617,7 @@ export interface FileRouteTypes {
     | '/api/public/world-wellbeing-tick'
     | '/api/voice/$key'
     | '/education/schools/$urn'
+    | '/live/$section_/broadcast'
     | '/live/energy_/broadcast'
     | '/live/energy_/prices'
     | '/racing/horses/$id'
@@ -1717,6 +1729,7 @@ export interface RootRouteChildren {
   SpendingIndexRoute: typeof SpendingIndexRoute
   WorldIndexRoute: typeof WorldIndexRoute
   EducationSchoolsUrnRoute: typeof EducationSchoolsUrnRoute
+  LiveSectionBroadcastRoute: typeof LiveSectionBroadcastRoute
   LiveEnergyBroadcastRoute: typeof LiveEnergyBroadcastRoute
   LiveEnergyPricesRoute: typeof LiveEnergyPricesRoute
   SSlugBroadcastRoute: typeof SSlugBroadcastRoute
@@ -2559,6 +2572,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EducationSchoolsUrnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live/$section_/broadcast': {
+      id: '/live/$section_/broadcast'
+      path: '/live/$section/broadcast'
+      fullPath: '/live/$section/broadcast'
+      preLoaderRoute: typeof LiveSectionBroadcastRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live/energy_/broadcast': {
       id: '/live/energy_/broadcast'
       path: '/live/energy/broadcast'
@@ -2878,6 +2898,7 @@ const rootRouteChildren: RootRouteChildren = {
   SpendingIndexRoute: SpendingIndexRoute,
   WorldIndexRoute: WorldIndexRoute,
   EducationSchoolsUrnRoute: EducationSchoolsUrnRoute,
+  LiveSectionBroadcastRoute: LiveSectionBroadcastRoute,
   LiveEnergyBroadcastRoute: LiveEnergyBroadcastRoute,
   LiveEnergyPricesRoute: LiveEnergyPricesRoute,
   SSlugBroadcastRoute: SSlugBroadcastRoute,

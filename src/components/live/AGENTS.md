@@ -1,0 +1,1 @@
+- Section broadcasts use SectionBroadcast at /live/$section/broadcast, isolated from existing BroadcastView and EnergyBroadcast; reuse sectionMetrics and the uk-stats query so no figures, voice costs or schedules are added.

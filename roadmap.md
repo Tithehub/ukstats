@@ -101,3 +101,7 @@
 - [ ] S3 UKStats' own promotions in the broadcast sponsor box (off by default, admin controls, QR links) — previews for approval first
 - [ ] S3 not measured: unique/returning visitors, stream views and watch hours, sponsor impressions, QR visits
 - [ ] S4 Energy scenes (previews only), history charts in LIVE sections; news by subject, saved statistics, predictions, methodology page
+
+## Nine section broadcasts (13 Dec 2026)
+- [x] Nine section broadcasts with official source dates, unavailable states, pause controls and menu/page links; all nine exercised in a browser, phone fit and 1920×1080 checked, 18 focused tests passed. No new feeds, voice or main-stream schedule changes.
+- [ ] Flagged security fixes after broadcasts: arcade sign-in/score verification, YouTube check, sponsor link checks, rented logo ownership.

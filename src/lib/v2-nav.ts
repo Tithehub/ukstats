@@ -100,6 +100,7 @@ export const V2_NAV: V2NavGroup[] = [
     ...under("Full-screen broadcasts", [
       { label: "Globe broadcast — full screen", to: "/globe/broadcast" },
       { label: "Energy broadcast — full screen", to: "/live/energy/broadcast" },
+      ...["Economy", "Population", "Property", "Weather", "Transport", "Employment", "Healthcare", "Environment", "Government"].map((n) => ({ label: `${n} broadcast — full screen`, to: "/live/$section/broadcast", section: n.toLowerCase() })),
     ]),
   ] },
   { id: "news", name: "News", blurb: "Official releases, alerts and warnings", items: [

@@ -8,6 +8,7 @@ export function GoLink({ item, className, onGo, children }: { item: V2NavItem; c
   if (item.category) return <Link to="/register" search={{ category: item.category, q: undefined }} {...p} />;
   if (item.metricId && item.to === "/explained/$metricId") return <Link to="/explained/$metricId" params={{ metricId: item.metricId }} {...p} />;
   if (item.metricId) return <Link to="/history/$metricId" params={{ metricId: item.metricId }} {...p} />;
+  if (item.section && item.to === "/live/$section/broadcast") return <Link to="/live/$section/broadcast" params={{ section: item.section }} {...p} />;
   if (item.section) return <Link to="/live/$section" params={{ section: item.section }} {...p} />;
   if (item.country) return <Link to="/$country" params={{ country: item.country }} {...p} />;
   if (item.region) return <Link to="/regions/$slug" params={{ slug: item.region }} {...p} />;

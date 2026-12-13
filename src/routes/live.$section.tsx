@@ -63,6 +63,8 @@ function SectionPage() {
         <p className="mt-3 max-w-3xl text-lg leading-relaxed">{s.summary}</p>
         <p className="mt-3 max-w-3xl rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm leading-relaxed">{s.kind}</p>
 
+        <Link to="/live/$section/broadcast" params={{ section: s.id }} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">Watch full-screen broadcast <ArrowRight aria-hidden className="size-4" /></Link>
+
         {cards.length ? (
           <section aria-label={`${s.name} figures`} className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((m) => <MetricCard key={m.id} metric={m} origin={origin} />)}
