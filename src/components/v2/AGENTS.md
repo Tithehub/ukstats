@@ -2,5 +2,5 @@
 - Home-page additions (menu, popup rules) stay outside BroadcastView and off every */broadcast route — OBS and TV sources must not change.
 - The menu is src/lib/v2-nav.ts; every entry must be an existing route (src/test/v2-nav.test.ts) — no empty or placeholder sections.
 - Home-page sound is the page-wide gate in voice-channel.ts (setVoiceGate), switched by V2Sound outside BroadcastView: closed means no clip is fetched and the player is muted — visitors opt in to sound, broadcast URLs stay as they were.
-- /v2 always shows the Orbit landscape broadcast, whatever the window shape; the older upright layout (?layout=portrait) is never used on the home page — the owner rejected it as an old design. An upright version needs a new owner-approved Orbit layout first.
+- /v2 shows only the Orbit design: the landscape frame on wide windows and the upright Orbit frame (BroadcastView layout="portrait" variant="orbit", used by no broadcast address) on tall ones, chosen by chooseLayout from the window; the older upright layout (?layout=portrait, classic) is never used on the home page — the owner rejected it as an old design.
 - Home-page controls (V2Controls: menu, sound, full screen, keep-awake) fade when idle and stay outside BroadcastView; V2Sound labels sound from voiceNote() so it never claims sound for a line with no clip.

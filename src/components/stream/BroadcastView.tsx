@@ -288,7 +288,25 @@ export function BroadcastView({ layout, brand, variant = "classic", watermark }:
   return <div className="fixed inset-0 overflow-hidden bg-night">
   <div data-frame data-layout={layout} data-variant={variant} className="absolute left-0 top-0 origin-top-left overflow-hidden bg-night font-sans text-night-fg"
     style={{ width: W, height: H, transform: `scale(${scale})`, left: offset.x, top: offset.y }}>
-    {layout === "landscape" && variant === "orbit" ? <>
+    {layout === "portrait" && variant === "orbit" ? <>
+      {/* Upright Globe Orbit (home page on tall windows only): the same parts as the landscape Orbit, stacked for a 1080×1920 frame. No broadcast address uses it. */}
+      <div className="absolute left-[-215px] top-[130px] h-[1260px] w-[1510px]"><ClientOnly><Suspense fallback={null}><OrbitGlobe country={globeCountry} /></Suspense></ClientOnly></div>
+      <OrbitBackdrop />
+      <div className="orbit-scrim pointer-events-none absolute inset-0 z-[12]" />
+      <div className="absolute left-[54px] top-[150px] z-40 flex h-[62px] overflow-hidden border border-night-fg/20 shadow-lg"><span className="flex items-center bg-destructive px-5 text-[36px] font-black text-destructive-foreground">UKSTATS</span><span className="orbit-glass relative flex items-center gap-3 px-5 text-[36px] font-black"><span className="size-2 rounded-full bg-destructive motion-safe:animate-pulse" />LIVE</span></div>
+      <div className="absolute right-8 top-[150px] z-40 text-right font-mono text-[18px] uppercase leading-snug tracking-widest text-night-muted">{clock}<br />{wc ? "Around the world" : "UK hour"} · Official sources</div>
+      <div className="absolute left-[-170px] top-[420px] z-20 h-[890px] w-[730px] origin-bottom motion-safe:animate-[orbit-head_9s_ease-in-out_infinite]">{orbitAnchor}</div>
+      <div aria-hidden className="orbit-desk absolute inset-x-0 top-[1276px] z-[21] h-[91px] border-t border-electric-soft/60"><div className="orbit-desk-reflection absolute inset-x-0 top-0 h-full" /></div>
+      <div className="absolute right-[24px] top-[330px] z-30 flex w-[590px] flex-col gap-4">{!brand && promo.active ? <PromoCard /> : seg?.gold?.length ? <StreamGoldBoard seg={seg} lineIndex={ri} /> : <><OrbitHeroCard seg={seg} scene={sceneFor(seg)} step={step} place={wc ? countryName(wc.code) : "UK"} item={orbitItem} />{wc ? <OrbitMiniTiles seg={seg} step={step} /> : <OrbitStatsRail items={keyFigures(metrics)} checked={checkedLabel(stats?.fetchedAt, t)} />}</>}</div>
+      <div className="absolute left-[54px] top-[1221px] z-40"><OrbitLowerThird tag={promo.active ? "About UKStats" : wc ? "World" : "UK"} /></div>
+      <div className="absolute left-[54px] top-[1420px] z-[15] w-[460px]"><OrbitNextUp now={sbVoice ? "Sponsor break" : promo.active ? "About UKStats" : seg?.title ?? "Official UK statistics"} items={orbitNext} /></div>
+      {slides.length > 0 && <div className="absolute right-[54px] top-[1420px] z-[15] h-[300px] w-[400px]"><OrbitSponsor rows={slides} ms={pos.msIntoHour} /></div>}
+      {!brand && sponsors.length > 0 && sponsorBreakAt(pos.msIntoHour).active && <div className="absolute inset-x-0 top-0 bottom-[80px] z-[45] flex flex-col items-center justify-center gap-8 bg-night/90 backdrop-blur-md">
+        <p className="font-mono text-[28px] uppercase tracking-[0.3em] text-electric-soft">Supported by</p>
+        <div className="h-[300px] w-[400px] origin-center scale-[2] my-[150px]"><OrbitSponsor rows={sponsors.map(sponsorSlide)} ms={sponsorBreakAt(pos.msIntoHour).msIntoBreak} /></div>
+      </div>}
+      <div className="absolute inset-x-0 bottom-0 z-40 h-[80px]"><OrbitTicker items={orbitTicker} clock={now ? london(now, { hour: "2-digit", minute: "2-digit" }) : ""} /></div>
+    </> : layout === "landscape" && variant === "orbit" ? <>
       {/* Globe Orbit: full-bleed globe flies to each country; scene panel changes per segment type */}
       {/* Globe Orbit v3 — laid out like the 32s reference video */}
       {tourState ? <div className="absolute left-[420px] top-[110px] bottom-[80px] right-0"><GlobeExplorer state={tourState} onChange={() => {}} broadcast camFocus={tour?.key === "cams" ? liveCam?.id ?? null : null} /></div>

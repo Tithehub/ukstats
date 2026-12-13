@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BroadcastView, statsQuery } from "@/components/stream/BroadcastView";
 import { worldQuery } from "@/lib/world.functions";
 import { unrestQuery } from "@/lib/unrest.functions";
-import { useEffect } from "react";
+import { useLayoutEffect, useState } from "react";
+import { chooseLayout } from "@/lib/v2-layout";
 import { V2Controls } from "@/components/v2/V2Controls";
 
 const TITLE = "UKStats — broadcast-first home page (preview)";
@@ -24,18 +25,27 @@ export const Route = createFileRoute("/v2")({
   component: V2Preview,
 });
 
-/** Wrapper only: the current (Orbit) broadcast on every screen, shown whole at the largest size the window allows, with the page painted in the broadcast's navy. The older upright layout is never used here. */
+/** Wrapper only: the current (Orbit) design on every screen — the landscape frame on wide windows, its upright arrangement on tall ones — shown whole at the largest size the window allows, with the page in the broadcast's navy. The older upright layout is never used here. */
 function V2Preview() {
-  useEffect(() => {
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  // A layout effect, so the choice is applied at once: as an ordinary effect during page start-up it was treated as low priority and the broadcast's own clock kept pushing it back.
+  useLayoutEffect(() => {
+    // Follow the window itself (resize, rotation, split screen, folding, address bar), not the device name.
+    const fit = () => setBox((b) => (b && b.w === innerWidth && b.h === innerHeight ? b : { w: innerWidth, h: innerHeight }));
+    fit();
+    addEventListener("resize", fit); addEventListener("orientationchange", fit); window.visualViewport?.addEventListener("resize", fit);
     // No white around or behind the frame: page and overscroll take the broadcast's own colour while this page is open.
     const html = document.documentElement.style, body = document.body.style;
     const was = { hb: html.backgroundColor, ho: html.overscrollBehavior, bb: body.backgroundColor };
     html.backgroundColor = "var(--night)"; html.overscrollBehavior = "none"; body.backgroundColor = "var(--night)";
-    return () => { html.backgroundColor = was.hb; html.overscrollBehavior = was.ho; body.backgroundColor = was.bb; };
+    return () => {
+      removeEventListener("resize", fit); removeEventListener("orientationchange", fit); window.visualViewport?.removeEventListener("resize", fit);
+      html.backgroundColor = was.hb; html.overscrollBehavior = was.ho; body.backgroundColor = was.bb;
+    };
   }, []);
   return (
     <>
-      <BroadcastView layout="landscape" variant="orbit" />
+      <BroadcastView layout={box ? chooseLayout(box.w, box.h) : "landscape"} variant="orbit" />
       <V2Controls />
     </>
   );
