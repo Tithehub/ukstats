@@ -93,7 +93,9 @@ export async function reconcileCommercialSubscription(
   const sponsorPlan = kind === "sponsor" ? planFromPriceId(priceId) : null;
   if (
     (kind === "report_sub" &&
-      (source.metadata.kind !== kind || !edition || !isReportSubscriptionPrice(priceId, edition))) ||
+      (source.metadata.kind !== kind ||
+        !edition ||
+        !isReportSubscriptionPrice(priceId, edition))) ||
     (kind === "sponsor" &&
       (!sponsorPlan || source.metadata.kind === "rent" || source.metadata.kind === "report_sub"))
   ) {
