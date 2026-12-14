@@ -84,3 +84,4 @@ jobs:
           docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/application-projection.sql
           docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/commercial-projection.sql
           bun tests/payment-candidate/application-integration.ts "$CANDIDATE_CONTAINER"
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/cross-product-regression.sql
