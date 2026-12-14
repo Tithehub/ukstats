@@ -18,9 +18,14 @@ import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
 import { createVerifiedBillingPortal, resolveCheckoutCustomer } from "@/lib/checkout-customer";
+import { buildReportCheckoutParameters } from "@/lib/report-checkout-parameters-candidate";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
-const dateOk = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+const dateOk = (d: unknown): d is string => {
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const parsed = new Date(d + "T00:00:00Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === d;
+};
 const editionOk = (e: unknown): e is ReportEdition => e === "uk" || e === "global";
 const kindOk = (k: unknown): k is ReportKind => k === "daily" || k === "weekly" || k === "monthly";
 const today = async () => (await import("@/lib/daily")).londonDate();
@@ -140,33 +145,43 @@ export const createReportCheckout = createServerFn({ method: "POST" })
           };
       }
       const stripe = createStripeClient(data.environment);
-      const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
+      const prices = await stripe.prices.list({ lookup_keys: [data.priceId], limit: 2 });
       const price = prices.data[0];
-      if (!price) return { error: "Report prices are not set up yet." };
+      if (
+        prices.has_more ||
+        prices.data.length !== 1 ||
+        !price ||
+        price.livemode !== (data.environment === "live") ||
+        price.lookup_key !== data.priceId ||
+        !price.active ||
+        price.currency !== "gbp" ||
+        price.unit_amount !== plan.pence ||
+        (price.recurring?.interval ?? null) !== plan.interval ||
+        (price.recurring?.interval_count ?? 1) !== 1
+      ) {
+        return { error: "Report price requires reconciliation." };
+      }
       const { data: u } = await context.supabase.auth.getUser();
       const customer = await resolveCheckoutCustomer(
         stripe,
         context.userId,
         u.user?.email ?? undefined,
       );
-      const meta = {
-        userId: context.userId,
-        kind: plan.interval ? "report_sub" : "report",
-        edition: plan.edition,
-        ...(plan.interval ? {} : { reportDate: date }),
-      };
-      const params: Record<string, unknown> = {
-        line_items: [{ price: price.id, quantity: 1 }],
-        mode: plan.interval ? "subscription" : "payment",
-        ui_mode: "embedded_page",
-        return_url: data.returnUrl,
+      const params = buildReportCheckoutParameters(
+        { priceId: data.priceId, date, returnUrl: data.returnUrl },
+        context.userId,
         customer,
-        managed_payments: { enabled: true },
-        metadata: meta,
-        ...(plan.interval
-          ? { subscription_data: { metadata: meta } }
-          : { payment_intent_data: { description: `${plan.label} — ${date}` } }),
-      };
+        {
+          id: price.id,
+          lookupKey: price.lookup_key,
+          currency: price.currency,
+          amount: price.unit_amount,
+          active: price.active,
+          interval: price.recurring?.interval ?? null,
+          intervalCount: price.recurring?.interval_count ?? 1,
+        },
+        await today(),
+      );
       const session = await stripe.checkout.sessions.create(
         params as unknown as Stripe.Checkout.SessionCreateParams,
         idempotencyKey ? { idempotencyKey } : undefined,
