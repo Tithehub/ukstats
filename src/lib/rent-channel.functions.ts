@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   clampChannel,
   isChannelLive,
-  NO_ENTITLEMENT,
+  liveRentEntitlement,
   WISH_ENTITLEMENT,
   slugify,
   validSlug,
@@ -34,15 +34,6 @@ export interface PublicChannel extends ChannelSettings {
 const LOGO_BUCKET = "rent-logos";
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
 
-const pickEnt = (e: Partial<Entitlement> | null | undefined): Entitlement => ({
-  active: !!e?.active,
-  max_countries: e?.max_countries ?? 1,
-  all_countries: !!e?.all_countries,
-  ai_presenter: !!e?.ai_presenter,
-  no_sponsor_box: !!e?.no_sponsor_box,
-  expires_at: e?.expires_at ?? null,
-});
-
 /** Uploaded logos are stored as "storage:<uid>/<file>" and served as a signed link. */
 async function signLogo(
   sb: {
@@ -71,7 +62,7 @@ export const getMyChannel = createServerFn({ method: "POST" })
       supabase.from("rent_entitlements").select("*").eq("user_id", userId).maybeSingle(),
       supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
     ]);
-    const e = pickEnt(ent);
+    const e = liveRentEntitlement(ent);
     const channel = ch
       ? {
           ...(ch as unknown as ChannelSettings),
@@ -152,34 +143,31 @@ export const getPublicChannel = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data }): Promise<PublicChannel | null> => {
-    // The lookup returns live channels only and is callable by the server alone.
+    // The legacy public RPC does not distinguish sandbox and live entitlements.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabaseAdmin.rpc("get_public_rent_channel", {
-      _slug: data.slug,
-    });
-    if (error) throw new Error("Channel lookup failed");
-    const r = rows?.[0];
-    if (!r) return null;
-    const e = pickEnt({
-      active: r.active,
-      expires_at: r.expires_at,
-      max_countries: r.max_countries,
-      all_countries: r.ent_all_countries,
-      ai_presenter: r.ai_presenter,
-      no_sponsor_box: r.no_sponsor_box,
-    });
-    const { data: owner } = await supabaseAdmin
+    const { data: channel, error } = await supabaseAdmin
       .from("rent_channels")
-      .select("user_id")
+      .select(
+        "user_id,slug,display_name,logo_url,accent,presented_by,layout,countries,all_countries,presenter,show_sponsor_box",
+      )
       .eq("slug", data.slug)
       .maybeSingle();
-    if (!owner) return null;
-    const s = clampChannel(r as unknown as ChannelSettings, e, owner.user_id);
+    if (error) throw new Error("Channel lookup failed");
+    if (!channel) return null;
+    const { data: ent, error: entitlementError } = await supabaseAdmin
+      .from("rent_entitlements")
+      .select("*")
+      .eq("user_id", channel.user_id)
+      .maybeSingle();
+    if (entitlementError) throw new Error("Channel entitlement lookup failed");
+    const e = liveRentEntitlement(ent);
+    if (!isChannelLive(e, new Date())) return null;
+    const s = clampChannel(channel as unknown as ChannelSettings, e, channel.user_id);
     // Logos are private; sign only this channel's own logo server-side.
     return {
       ...s,
-      logo_url: await signLogo(supabaseAdmin as never, s.logo_url, owner.user_id),
-      live: isChannelLive(e, new Date()),
+      logo_url: await signLogo(supabaseAdmin as never, s.logo_url, channel.user_id),
+      live: true,
     };
   });
 
@@ -202,7 +190,7 @@ export const getPreviewChannel = createServerFn({ method: "POST" })
       .select("*")
       .eq("user_id", ch.user_id)
       .maybeSingle();
-    const e = pickEnt(ent);
+    const e = liveRentEntitlement(ent);
     const s = clampChannel(ch as unknown as ChannelSettings, WISH_ENTITLEMENT, ch.user_id);
     return {
       ...s,
@@ -227,7 +215,7 @@ export const adminListChannels = createServerFn({ method: "POST" })
     ]);
     return (chans ?? []).map((c) => {
       const raw = ents?.find((e) => e.user_id === c.user_id);
-      return { ...c, source: raw?.source ?? null, entitlement: pickEnt(raw ?? NO_ENTITLEMENT) };
+      return { ...c, source: raw?.source ?? null, entitlement: liveRentEntitlement(raw) };
     });
   });
 
@@ -280,6 +268,8 @@ export const createRentCheckout = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ data, context }): Promise<{ clientSecret: string } | { error: string }> => {
+    // Sandbox webhook fulfillment is blocked until scoped entitlement storage is accepted.
+    if (data.environment === "sandbox") return { error: "Sandbox stream checkout is unavailable." };
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     try {
       const idempotencyKey =
