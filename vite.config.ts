@@ -6,9 +6,10 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { presenterAssets } from "./scripts/presenter-assets";
+import { globeAssets } from "./scripts/globe-assets";
 
 export default defineConfig({
-  vite: { plugins: [presenterAssets()] },
+  vite: { plugins: [presenterAssets(), globeAssets()] },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

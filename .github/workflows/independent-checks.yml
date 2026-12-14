@@ -25,6 +25,12 @@ jobs:
           git restore -- src/routeTree.gen.ts
           git diff -- src > /tmp/ukstats-formatting.patch
           git diff --stat -- src
+      - name: Install lossless JPEG tooling
+        run: |
+          if ! command -v jpegtran >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libjpeg-turbo-progs
+          fi
       - name: Build and generate routes
         run: bun run build
       - name: Typecheck
