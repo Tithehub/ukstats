@@ -53,6 +53,8 @@ export function OrbitPresenter({
   useEffect(() => {
     let raf = 0;
     const buf = new Uint8Array(512);
+    let painted: HTMLImageElement | null = null;
+    let lastOpacity = "";
     const tick = (t: number) => {
       let target = 0;
       const a = analyser.current;
@@ -68,7 +70,14 @@ export function OrbitPresenter({
         target = Math.max(0, Math.sin(t / 95) * 0.5 + Math.sin(t / 37) * 0.35 + 0.15);
       }
       level.current += (target - level.current) * 0.45;
-      if (mouth.current) mouth.current.style.opacity = level.current.toFixed(2);
+      const image = mouth.current;
+      const opacity = level.current.toFixed(2);
+      // Keep the same animation values without writing an unchanged style every frame.
+      if (image && (image !== painted || opacity !== lastOpacity)) {
+        image.style.opacity = opacity;
+        painted = image;
+        lastOpacity = opacity;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

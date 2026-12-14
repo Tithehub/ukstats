@@ -36,6 +36,9 @@ jobs:
       - name: Lint
         if: ${{ !cancelled() }}
         run: bun run lint
+      - name: Audit locked dependencies
+        if: ${{ !cancelled() }}
+        run: bun audit
       - name: Upload formatting patch for review
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
