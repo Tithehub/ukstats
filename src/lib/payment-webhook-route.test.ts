@@ -74,6 +74,28 @@ describe("sponsorship webhook environment isolation", () => {
     });
   });
 
+  it("rejects supported events with invalid identity before accessing persistence", async () => {
+    for (const event of [
+      { type: "customer.subscription.deleted", data: { object: { id: "" } } },
+      {
+        type: "customer.subscription.updated",
+        data: { object: { id: "sub_test", customer: {}, status: "active" } },
+      },
+      {
+        type: "checkout.session.completed",
+        data: { object: { metadata: { kind: "report", userId: "test-user" } } },
+      },
+      {
+        type: "customer.subscription.deleted",
+        data: { object: { id: "sub_test", metadata: { kind: "rent", userId: 123 } } },
+      },
+    ]) {
+      verifyWebhook.mockResolvedValue(event);
+      expect((await post({ request: request() })).status).toBe(400);
+    }
+    expect(from).not.toHaveBeenCalled();
+  });
+
   it("scopes cancellation writes to the verified environment", async () => {
     verifyWebhook.mockResolvedValue({
       type: "customer.subscription.deleted",
