@@ -86,3 +86,21 @@ BEGIN
     THEN RAISE EXCEPTION 'Founding sandbox isolation failed'; END IF;
 END $$;
 \echo PASS: durable founding allocation, legacy baseline, immutable retry and environment isolation
+
+-- Return the exact persisted provider parameters, including the allocated coupon.
+CREATE FUNCTION payment_candidate.founding_checkout_reservation(
+  p_intent uuid, p_user uuid, p_env text, p_parameters jsonb
+)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path = pg_catalog AS $$
+DECLARE
+  reserved uuid;
+  result jsonb;
+BEGIN
+  reserved := payment_candidate.reserve_founding_rent(p_intent, p_user, p_env, p_parameters);
+  SELECT jsonb_build_object('id', intent_id, 'createdAt', created_at,
+    'sessionId', provider_session_id, 'parameters', request_parameters)
+  INTO STRICT result FROM payment_candidate.checkout_intents WHERE intent_id = reserved;
+  RETURN result;
+END
+$$;
+REVOKE ALL ON FUNCTION payment_candidate.founding_checkout_reservation(uuid,uuid,text,jsonb) FROM PUBLIC;
