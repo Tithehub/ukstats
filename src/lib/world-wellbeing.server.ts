@@ -82,11 +82,11 @@ export async function refreshWorldWellbeing(): Promise<WorldWellbeingPayload> {
     research: research(),
     errors,
   };
-  await (
-    await admin()
-  )
-    .from("payload_cache")
-    .upsert({ id: WORLD_WELLBEING_CACHE_ID, data: payload as unknown as NonNullable<Json>, updated_at: payload.fetchedAt });
+  await (await admin()).from("payload_cache").upsert({
+    id: WORLD_WELLBEING_CACHE_ID,
+    data: payload as unknown as NonNullable<Json>,
+    updated_at: payload.fetchedAt,
+  });
   return payload;
 }
 
