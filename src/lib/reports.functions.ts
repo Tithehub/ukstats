@@ -17,7 +17,11 @@ import type { StripeEnv } from "@/lib/stripe.server";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
-import { createVerifiedBillingPortal, resolveCheckoutCustomer } from "@/lib/checkout-customer";
+import {
+  createVerifiedBillingPortal,
+  resolveCheckoutCustomer,
+  verifyCheckoutCustomer,
+} from "@/lib/checkout-customer";
 import { buildReportCheckoutParameters } from "@/lib/report-checkout-parameters-candidate";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
@@ -167,6 +171,7 @@ export const createReportCheckout = createServerFn({ method: "POST" })
         context.userId,
         u.user?.email ?? undefined,
       );
+      await verifyCheckoutCustomer(stripe, context.userId, customer, data.environment);
       const params = buildReportCheckoutParameters(
         { priceId: data.priceId, date, returnUrl: data.returnUrl },
         context.userId,
