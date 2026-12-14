@@ -181,6 +181,7 @@ async function upsertSubscription(subscription: SubscriptionPayload, env: Stripe
       .from("sponsors")
       .select("id")
       .eq("stripe_subscription_id", subscription.id)
+      .eq("environment", env)
       .maybeSingle(),
   );
   if (existing) {
@@ -189,7 +190,8 @@ async function upsertSubscription(subscription: SubscriptionPayload, env: Stripe
       supabaseAdmin
         .from("sponsors")
         .update({ paid, plan, kind: "paying", ...(plan === "supporter" ? { tagline: null } : {}) })
-        .eq("id", existing.id),
+        .eq("id", existing.id)
+        .eq("environment", env),
     );
   } else if (userId && plan) {
     await checkedWebhookQuery(
@@ -224,7 +226,8 @@ async function markCanceled(subscription: SubscriptionPayload, env: StripeEnv) {
     supabaseAdmin
       .from("sponsors")
       .update({ paid: false })
-      .eq("stripe_subscription_id", subscription.id),
+      .eq("stripe_subscription_id", subscription.id)
+      .eq("environment", env),
   );
 }
 
