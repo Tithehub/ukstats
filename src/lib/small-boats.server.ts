@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import { unzipSync, strFromU8 } from "fflate";
 import {
   mergeRecent,
@@ -72,14 +73,14 @@ async function collect(): Promise<SmallBoatsPayload> {
 async function readStored(): Promise<SmallBoatsPayload> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const read = supabaseAdmin.from("payload_cache")
       .select("data")
       .eq("id", "small-boats")
       .maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),
-    ])) as { data?: { data?: SmallBoatsPayload } } | null;
+    ])) as unknown as { data?: { data?: SmallBoatsPayload } } | null;
     const p = r?.data?.data;
     return p && Array.isArray(p.series) && p.series.length ? p : null;
   } catch {
@@ -90,9 +91,9 @@ async function readStored(): Promise<SmallBoatsPayload> {
 function store(d: SmallBoatsPayload) {
   import("@/integrations/supabase/client.server")
     .then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+      supabaseAdmin.from("payload_cache").upsert({
         id: "small-boats",
-        data: d,
+        data: d as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       }),
     )
