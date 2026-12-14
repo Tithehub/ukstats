@@ -27,17 +27,19 @@ const subscription = z.object({
   current_period_start: epoch,
   current_period_end: epoch,
   items: z.object({
-    data: z.array(
-      z.object({
-        price: z.object({
-          id: z.string().min(1),
-          lookup_key: z.string().nullish(),
-          metadata: z.object({ lovable_external_id: z.string().optional() }).optional(),
+    data: z
+      .array(
+        z.object({
+          price: z.object({
+            id: z.string().min(1),
+            lookup_key: z.string().nullish(),
+            metadata: z.object({ lovable_external_id: z.string().optional() }).optional(),
+          }),
+          current_period_start: epoch,
+          current_period_end: epoch,
         }),
-        current_period_start: epoch,
-        current_period_end: epoch,
-      }),
-    ).length(1),
+      )
+      .length(1),
   }),
 });
 
@@ -79,10 +81,7 @@ export async function reconcileCommercialSubscription(
 ): Promise<"applied" | "duplicate"> {
   const generation = await store.begin(event);
   const source = subscription.parse(await retrieve(event));
-  if (
-    source.id !== event.subscriptionId ||
-    source.livemode !== (event.environment === "live")
-  ) {
+  if (source.id !== event.subscriptionId || source.livemode !== (event.environment === "live")) {
     throw new Error("Provider subscription identity mismatch");
   }
   const item = source.items.data[0]!;
