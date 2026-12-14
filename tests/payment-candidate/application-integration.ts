@@ -34,10 +34,18 @@ const store: ReconciliationStore = {
     sql(
       `SELECT payment_candidate.begin_observation(${quote(e.environment)}, ${quote(e.subscriptionId)})`,
     ),
-  apply: async (o) =>
-    (await sql(
-      `SELECT payment_candidate.apply_rent_snapshot(${quote(o.environment)}, ${quote(o.eventId)}, ${quote(o.subscriptionId)}, ${quote(o.generation)}::bigint, ${quote(o.userId)}::uuid, ${quote(JSON.stringify(o.entitlement))}::jsonb)`,
-    )) === "t",
+  apply: async (o) => {
+    const args = [
+      quote(o.environment),
+      quote(o.eventId),
+      quote(o.subscriptionId),
+      `${quote(o.generation)}::bigint`,
+      `${quote(o.userId)}::uuid`,
+      `${quote(JSON.stringify(o.entitlement))}::jsonb`,
+    ];
+    const result = await sql(`SELECT payment_candidate.apply_rent_snapshot(${args.join(", ")})`);
+    return result === "t";
+  },
 };
 const uid = "00000000-0000-4000-8000-000000000071";
 const now = new Date();
@@ -61,8 +69,12 @@ const snapshot: ProviderSnapshot = {
     { lookup: "rent_ai_presenter_monthly", quantity: 1 },
   ],
 };
-const read = () => sql("SELECT entitlement FROM payment_candidate.subscription_observations WHERE environment='live' AND subscription_id='sub_app'");
-const access = () => sql(`SELECT count(*) FROM payment_candidate.rent_public_access WHERE user_id=${quote(uid)}::uuid`);
+const read = () =>
+  sql(
+    "SELECT entitlement FROM payment_candidate.subscription_observations WHERE environment='live' AND subscription_id='sub_app'",
+  );
+const access = () =>
+  sql(`SELECT count(*) FROM payment_candidate.rent_public_access WHERE user_id=${quote(uid)}::uuid`);
 const reconcile = (e: ReconciliationEvent, s: ProviderSnapshot) =>
   reconcileRentSubscription(e, async () => s, store, now);
 
@@ -77,18 +89,40 @@ assert.equal(await access(), "1");
 
 const failing = { ...event, eventId: "evt_app_retry" };
 await assert.rejects(
-  reconcileRentSubscription(failing, async () => { throw new Error("provider offline"); }, store, now),
+  reconcileRentSubscription(
+    failing,
+    async () => {
+      throw new Error("provider offline");
+    },
+    store,
+    now,
+  ),
   /provider offline/,
 );
-assert.equal(await sql("SELECT count(*) FROM payment_candidate.webhook_receipts WHERE event_id='evt_app_retry'"), "0");
+assert.equal(
+  await sql("SELECT count(*) FROM payment_candidate.webhook_receipts WHERE event_id='evt_app_retry'"),
+  "0",
+);
 assert.equal(await reconcile(failing, snapshot), "applied");
 
 let release!: (s: ProviderSnapshot) => void;
 let started!: () => void;
-const pending = new Promise<ProviderSnapshot>((resolve) => { release = resolve; });
-const ready = new Promise<void>((resolve) => { started = resolve; });
+const pending = new Promise<ProviderSnapshot>((resolve) => {
+  release = resolve;
+});
+const ready = new Promise<void>((resolve) => {
+  started = resolve;
+});
 const stale = { ...event, eventId: "evt_app_stale" };
-const old = reconcileRentSubscription(stale, () => { started(); return pending; }, store, now);
+const old = reconcileRentSubscription(
+  stale,
+  () => {
+    started();
+    return pending;
+  },
+  store,
+  now,
+);
 await ready;
 const canceled = { ...snapshot, status: "canceled", periodEnd: end - 7200 };
 assert.equal(await reconcile({ ...event, eventId: "evt_app_cancel" }, canceled), "applied");
@@ -102,11 +136,19 @@ await assert.rejects(
   reconcile({ ...event, eventId: "evt_app_wrong" }, { ...snapshot, environment: "sandbox" }),
   /identity mismatch/,
 );
-assert.equal(await reconcile({ ...event, environment: "sandbox", eventId: "evt_app_sandbox" }, { ...snapshot, environment: "sandbox" }), "applied");
+assert.equal(
+  await reconcile(
+    { ...event, environment: "sandbox", eventId: "evt_app_sandbox" },
+    { ...snapshot, environment: "sandbox" },
+  ),
+  "applied",
+);
 assert.equal(await access(), "0");
 await sql(`INSERT INTO payment_candidate.entitlements VALUES (${quote(uid)}::uuid, 'manual', true)`);
 assert.equal(await access(), "1");
 await reconcile({ ...event, eventId: "evt_app_manual" }, canceled);
 assert.equal(await access(), "1");
 
-console.log("PASS: application provider retrieval, duplicate event, provider failure/retry, concurrent stale observation, entitlement features, expiry, sandbox isolation and manual grant");
+console.log(
+  "PASS: application provider retrieval, duplicate event, provider failure/retry, concurrent stale observation, entitlement features, expiry, sandbox isolation and manual grant",
+);
