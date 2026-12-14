@@ -11,6 +11,7 @@ import { mapName } from "@/lib/migration-flows";
 import type { CountryOutlineFeature } from "@/lib/flights";
 import { sunPosition } from "@/lib/globe-sun";
 import { listenForContextLoss } from "@/lib/context-loss";
+import { pruneMarkerCache } from "@/lib/prune-marker-cache";
 
 export interface GlobeMarker {
   id: string;
@@ -517,6 +518,9 @@ export default function EarthGlobe({
     () => [...markers, ...boats.map((b) => ({ ...b, boat: true }))],
     [markers, boats],
   );
+  useEffect(() => {
+    pruneMarkerCache(icons.current, objects);
+  }, [objects]);
   const rings = useMemo(() => markers.filter((m) => !m.research), [markers]);
   const arcs = useMemo(
     () =>
