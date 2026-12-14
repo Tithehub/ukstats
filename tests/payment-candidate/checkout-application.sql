@@ -15,7 +15,8 @@ BEGIN
     p_intent, p_user, p_env, p_product, p_scope, p_parameters
   );
   SELECT jsonb_build_object(
-    'id', intent_id, 'createdAt', created_at, 'sessionId', provider_session_id
+    'id', intent_id, 'createdAt', created_at, 'sessionId', provider_session_id,
+    'parameters', request_parameters
   ) INTO STRICT result FROM payment_candidate.checkout_intents WHERE intent_id = reserved;
   RETURN result;
 END
