@@ -20,7 +20,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Prepare and verify lossless presenter candidates
+      - name: Install free lossless JPEG tools
+        run: |
+          if ! command -v jpegtran >/dev/null || ! command -v djpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libjpeg-turbo-progs
+          fi
+      - name: Prepare and verify lossless image candidates
         run: python3 scripts/prepare-lossless-assets.py
       - uses: actions/upload-artifact@v4
         with:
@@ -35,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        candidate: [brace-expansion, minimatch, esbuild]
+        candidate: [minimatch]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -49,14 +55,9 @@ jobs:
           bun -e '
             const p = await Bun.file("package.json").json();
             const candidate = process.argv[1];
-            if (candidate === "brace-expansion") {
-              // Pin the legacy line without forcing modern consumers onto 1.x.
-              p.devDependencies["brace-expansion"] = "1.1.21";
-            } else if (candidate === "minimatch") {
-              // Compatibility experiment only; the existing lockfile remains unchanged.
-              (p.overrides ??= {}).minimatch = "11.0.8";
-            } else if (candidate === "esbuild") {
-              (p.overrides ??= {}).esbuild = "0.28.2";
+            if (candidate === "minimatch") {
+              // Test the newer patch for remaining cache advisories in isolation.
+              (p.overrides ??= {}).minimatch = "11.0.12";
             } else {
               throw new Error("Unknown candidate");
             }
