@@ -70,10 +70,26 @@ describe("commercial checkout customer ownership", () => {
     await expect(resolveCheckoutCustomer(stripe, "user-a", "a@example.test")).resolves.toBe(
       owned.id,
     );
-    expect(stripe.customers.create).toHaveBeenCalledWith({
-      email: "a@example.test",
-      metadata: { userId: "user-a" },
-    });
+    expect(stripe.customers.create).toHaveBeenCalledWith(
+      { metadata: { userId: "user-a" } },
+      { idempotencyKey: "ukstats-customer-v1:user-a" },
+    );
+  });
+
+  it("uses identical creation parameters and keys across concurrent email changes", async () => {
+    const stripe = fixture();
+    await Promise.all([
+      resolveCheckoutCustomer(stripe, "user-a", "a@example.test"),
+      resolveCheckoutCustomer(stripe, "user-a", "changed@example.test"),
+    ]);
+    expect(stripe.customers.create).toHaveBeenCalledTimes(2);
+    for (const call of [1, 2]) {
+      expect(stripe.customers.create).toHaveBeenNthCalledWith(
+        call,
+        { metadata: { userId: "user-a" } },
+        { idempotencyKey: "ukstats-customer-v1:user-a" },
+      );
+    }
   });
 });
 
