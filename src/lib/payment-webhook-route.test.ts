@@ -1,0 +1,92 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { verifyWebhook, from, writes } = vi.hoisted(() => ({
+  verifyWebhook: vi.fn(),
+  from: vi.fn(),
+  writes: [] as { table: string; filters: Record<string, string> }[],
+}));
+
+vi.mock("@tanstack/react-router", () => ({
+  createFileRoute: () => (options: unknown) => options,
+}));
+vi.mock("@/lib/stripe.server", () => ({ verifyWebhook }));
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { from },
+}));
+
+import { Route } from "../routes/api/public/payments/webhook";
+
+const post = (
+  Route as unknown as {
+    server: { handlers: { POST: (args: { request: Request }) => Promise<Response> } };
+  }
+).server.handlers.POST;
+
+describe("sponsorship webhook environment isolation", () => {
+  beforeEach(() => {
+    writes.length = 0;
+    vi.clearAllMocks();
+    from.mockImplementation((table: string) => {
+      const filters: Record<string, string> = {};
+      const query = {
+        select: () => query,
+        update: () => query,
+        upsert: async () => ({ data: null, error: null }),
+        eq: (key: string, value: string) => {
+          filters[key] = value;
+          return query;
+        },
+        maybeSingle: async () => ({
+          data: { id: filters["environment"] === "sandbox" ? "sandbox-row" : "live-row" },
+          error: null,
+        }),
+        then: (resolve: (result: { data: null; error: null }) => void) => {
+          writes.push({ table, filters: { ...filters } });
+          resolve({ data: null, error: null });
+        },
+      };
+      return query;
+    });
+  });
+
+  const request = () =>
+    new Request("https://example.test/api/public/payments/webhook?env=sandbox", {
+      method: "POST",
+    });
+
+  it("selects and updates only the sponsor belonging to the signed environment", async () => {
+    verifyWebhook.mockResolvedValue({
+      type: "customer.subscription.updated",
+      data: {
+        object: {
+          id: "sub_synthetic",
+          customer: "cus_synthetic",
+          status: "active",
+          metadata: { userId: "synthetic-user" },
+          items: { data: [{ price: { lookup_key: "sponsor_monthly", product: "prod_test" } }] },
+        },
+      },
+    });
+    expect((await post({ request: request() })).status).toBe(200);
+    expect(writes).toContainEqual({
+      table: "sponsors",
+      filters: { id: "sandbox-row", environment: "sandbox" },
+    });
+  });
+
+  it("scopes cancellation writes to the verified environment", async () => {
+    verifyWebhook.mockResolvedValue({
+      type: "customer.subscription.deleted",
+      data: { object: { id: "sub_synthetic" } },
+    });
+    expect((await post({ request: request() })).status).toBe(200);
+    expect(writes).toContainEqual({
+      table: "sponsors",
+      filters: { stripe_subscription_id: "sub_synthetic", environment: "sandbox" },
+    });
+    expect(writes).toContainEqual({
+      table: "subscriptions",
+      filters: { stripe_subscription_id: "sub_synthetic", environment: "sandbox" },
+    });
+  });
+});
