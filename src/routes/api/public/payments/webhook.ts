@@ -200,7 +200,9 @@ async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, delet
 async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, deleted = false) {
   const userId = subscription.metadata?.userId;
   const edition = subscription.metadata?.edition;
-  if (!userId || (edition !== "uk" && edition !== "global")) return;
+  if (!userId || (!deleted && edition !== "uk" && edition !== "global")) {
+    throw new Error("Report subscription metadata requires reconciliation");
+  }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (deleted) {
     const identity = reportCancellationIdentity(
@@ -222,6 +224,9 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
     );
     if (!canceled) throw new Error("Report cancellation identity requires reconciliation");
     return;
+  }
+  if (edition !== "uk" && edition !== "global") {
+    throw new Error("Report subscription edition requires reconciliation");
   }
   if ((subscription.items?.data?.length ?? 0) !== 1) {
     throw new Error("Report subscription item identity requires reconciliation");
@@ -250,7 +255,7 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
   const existing = await checkedWebhookQuery(
     supabaseAdmin
       .from("report_subscriptions")
-      .select("user_id,stripe_customer_id,environment")
+      .select("user_id,stripe_customer_id,environment,status")
       .eq("stripe_subscription_id", subscription.id)
       .maybeSingle(),
   );
@@ -262,6 +267,9 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
     ) {
       throw new Error("Report subscription ownership requires reconciliation");
     }
+    if (existing.status === "canceled" && subscription.status !== "canceled") {
+      throw new Error("Canceled report subscription requires reconciliation");
+    }
     const updated = await checkedWebhookQuery(
       supabaseAdmin
         .from("report_subscriptions")
@@ -270,6 +278,7 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
         .eq("user_id", userId)
         .eq("stripe_customer_id", subscription.customer)
         .eq("environment", env)
+        .eq("status", existing.status)
         .select("stripe_subscription_id")
         .maybeSingle(),
     );
