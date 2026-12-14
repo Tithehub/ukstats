@@ -38,6 +38,7 @@ describe("commercial reconciliation candidate", () => {
       ...raw,
       status: "canceled",
       metadata: { userId: "user-a", kind: "report_sub", edition: "uk" },
+      items: { data: [{ price: { id: "price_legacy", lookup_key: "report_uk_monthly" } }] },
       current_period_end: now.getTime() / 1000 + 3600,
     };
     await reconcileCommercialSubscription(event, "report_sub", async () => report, store, now);
@@ -74,6 +75,21 @@ describe("commercial reconciliation candidate", () => {
       await expect(
         reconcileCommercialSubscription(event, "sponsor", async () => response, store, now),
       ).rejects.toThrow();
+    }
+    expect(store.apply).not.toHaveBeenCalled();
+  });
+
+  it("rejects unrelated or wrong-edition report subscription prices", async () => {
+    const store = makeStore();
+    for (const lookup_key of ["supporter_monthly", "report_global_monthly", "report_uk_daily"]) {
+      const report = {
+        ...raw,
+        metadata: { userId: "user-a", kind: "report_sub", edition: "uk" },
+        items: { data: [{ price: { id: "price_a", lookup_key } }] },
+      };
+      await expect(
+        reconcileCommercialSubscription(event, "report_sub", async () => report, store, now),
+      ).rejects.toThrow("Commercial subscription kind mismatch");
     }
     expect(store.apply).not.toHaveBeenCalled();
   });
