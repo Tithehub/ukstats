@@ -44,10 +44,8 @@ export function SponsorBanner({
   useEffect(() => {
     setSeed(Math.floor(Math.random() * 1e6));
     if (initialRows) return; // already rendered with the page — nothing to fetch
-    let env: string;
-    const environment = readPaymentsEnvironment();
-    if (!environment) return;
-    env = environment;
+    const env = readPaymentsEnvironment();
+    if (!env) return;
     supabase
       .from("sponsors")
       .select(
