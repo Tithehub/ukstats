@@ -10,15 +10,20 @@ psql_ci() {
 psql_ci < tests/payment-candidate/schema.sql
 psql_ci < tests/payment-candidate/regression.sql
 
-worker() {
-  local intent_id="$1"
-  psql_ci <<SQL
+event_worker() {
+  psql_ci <<'SQL'
 BEGIN;
 INSERT INTO payment_candidate.synthetic_effects(environment, event_id)
 SELECT 'live', 'evt_concurrent'
 WHERE payment_candidate.claim_event('live', 'evt_concurrent');
 SELECT pg_sleep(0.4);
 COMMIT;
+SQL
+}
+
+checkout_worker() {
+  local intent_id="$1"
+  psql_ci <<SQL
 BEGIN;
 INSERT INTO payment_candidate.checkout_intents(intent_id, user_id, environment, product, purchase_scope)
 VALUES ('$intent_id', '00000000-0000-4000-8000-000000000001', 'live', 'report', '2026-01-01')
@@ -28,9 +33,16 @@ COMMIT;
 SQL
 }
 
-worker 00000000-0000-4000-8000-000000000011 &
+event_worker &
 first=$!
-worker 00000000-0000-4000-8000-000000000012 &
+event_worker &
+second=$!
+wait "$first"
+wait "$second"
+
+checkout_worker 00000000-0000-4000-8000-000000000011 &
+first=$!
+checkout_worker 00000000-0000-4000-8000-000000000012 &
 second=$!
 wait "$first"
 wait "$second"
