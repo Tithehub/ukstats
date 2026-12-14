@@ -108,6 +108,7 @@ function ReportsPage() {
   const [buying, setBuying] = useState<{
     priceId: ReportPriceId;
     date?: string | undefined;
+    attemptId: string;
   } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -122,7 +123,10 @@ function ReportsPage() {
       window.location.href = "/auth?next=/reports";
       return;
     }
-    setBuying({ priceId, date });
+    const attemptId = crypto.randomUUID();
+    setBuying((current) =>
+      current?.priceId === priceId && current.date === date ? current : { priceId, date, attemptId },
+    );
     setTimeout(
       () =>
         document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -134,6 +138,7 @@ function ReportsPage() {
       data: {
         priceId: buying!.priceId,
         date: buying!.date,
+        attemptId: buying!.attemptId,
         environment: env!,
         returnUrl: `${window.location.origin}/reports?checkout=done`,
       },
@@ -376,7 +381,7 @@ function ReportsPage() {
               </button>
             </div>
             <EmbeddedCheckoutProvider
-              key={`${buying.priceId}-${buying.date ?? ""}`}
+              key={buying.attemptId}
               stripe={getStripe()}
               options={{ fetchClientSecret }}
             >
