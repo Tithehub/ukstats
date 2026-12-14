@@ -23,8 +23,9 @@ jobs:
       - name: Install free lossless JPEG tools
         run: |
           if ! command -v jpegtran >/dev/null || ! command -v djpeg >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends libjpeg-turbo-progs
+            # Only Ubuntu archives are needed for the JPEG tools.
+            sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update
+            sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- install -y --no-install-recommends libjpeg-turbo-progs
           fi
       - name: Prepare and verify lossless image candidates
         run: python3 scripts/prepare-lossless-assets.py
@@ -50,8 +51,9 @@ jobs:
       - name: Install lossless JPEG tooling
         run: |
           if ! command -v jpegtran >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends libjpeg-turbo-progs
+            # Only Ubuntu archives are needed for the JPEG tools.
+            sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update
+            sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- install -y --no-install-recommends libjpeg-turbo-progs
           fi
       - name: Prepare isolated bundle candidate
         run: |
