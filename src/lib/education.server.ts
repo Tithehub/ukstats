@@ -24,6 +24,7 @@ import {
   type SchoolRow,
   type OfstedSummary,
 } from "./education";
+import type { Database, Json } from "@/integrations/supabase/types";
 
 const EES = "https://api.education.gov.uk/statistics/v1";
 const UA = { "user-agent": "UKStats/1.0 (+https://ukstats.co.uk)" };
@@ -47,7 +48,7 @@ export interface EducationSummary {
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin as unknown as { from: (t: string) => any };
+  return supabaseAdmin;
 }
 
 // ---------- GIAS ----------
@@ -182,24 +183,23 @@ async function eesMeta(id: string): Promise<EesMeta> {
   return r.json() as Promise<EesMeta>;
 }
 
-async function eesQuery(
-  id: string,
-  body: unknown,
-): Promise<{
+interface EesQueryResponse {
   results: {
     locations: Record<string, string>;
     values: Record<string, string>;
     timePeriod: { period: string };
   }[];
   paging: { totalPages: number };
-}> {
+}
+
+async function eesQuery(id: string, body: unknown): Promise<EesQueryResponse> {
   const r = await fetch(`${EES}/data-sets/${id}/query`, {
     method: "POST",
     headers: { ...UA, "content-type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!r.ok) throw new Error(`EES query ${id} ${r.status}`);
-  return r.json() as Promise<any>;
+  return r.json() as Promise<EesQueryResponse>;
 }
 
 interface HeadlineSpec {
@@ -446,11 +446,19 @@ async function fetchProviders() {
 
 // ---------- refresh ----------
 
-async function upsert(db: { from: (t: string) => any }, rows: object[]) {
+type EducationDb = Awaited<ReturnType<typeof admin>>;
+type InstitutionInsert = Database["public"]["Tables"]["education_institutions"]["Insert"];
+
+async function upsert(db: EducationDb, rows: object[]) {
   for (let i = 0; i < rows.length; i += 2000) {
     const { error } = await db
       .from("education_institutions")
-      .upsert(rows.slice(i, i + 2000).map((r) => ({ ...r, updated_at: new Date().toISOString() })));
+      .upsert(
+        rows.slice(i, i + 2000).map((r) => ({
+          ...(r as InstitutionInsert),
+          updated_at: new Date().toISOString(),
+        })),
+      );
     if (error) throw new Error(`store: ${error.message}`);
   }
 }
@@ -465,7 +473,7 @@ export async function refreshEducation(stage: EduStage = "all"): Promise<Educati
   const db = await admin();
   const errors: string[] = [];
   const prev = (await db.from("payload_cache").select("data").eq("id", EDU_CACHE_ID).maybeSingle())
-    .data?.data as EducationSummary | undefined;
+    .data?.data as unknown as EducationSummary | undefined;
   const summary: EducationSummary = {
     fetchedAt: new Date().toISOString(),
     gias: prev?.gias ?? null,
@@ -486,12 +494,12 @@ export async function refreshEducation(stage: EduStage = "all"): Promise<Educati
   }
   await db
     .from("payload_cache")
-    .upsert({ id: EDU_CACHE_ID, data: summary, updated_at: summary.fetchedAt });
+    .upsert({ id: EDU_CACHE_ID, data: summary as unknown as Json, updated_at: summary.fetchedAt });
   return summary;
 }
 
 async function refreshSchools(
-  db: { from: (t: string) => any },
+  db: EducationDb,
   summary: EducationSummary,
   prev: EducationSummary | undefined,
   errors: string[],
@@ -549,7 +557,7 @@ async function refreshSchools(
 }
 
 async function refreshProviders(
-  db: { from: (t: string) => any },
+  db: EducationDb,
   summary: EducationSummary,
   prev: EducationSummary | undefined,
   errors: string[],
@@ -576,5 +584,5 @@ export async function readEducationSummary(): Promise<EducationSummary | null> {
     .select("data")
     .eq("id", EDU_CACHE_ID)
     .maybeSingle();
-  return (data?.data as EducationSummary | undefined) ?? null;
+  return (data?.data as unknown as EducationSummary | undefined) ?? null;
 }
