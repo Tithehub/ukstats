@@ -229,24 +229,49 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
   if (!priceId || !isReportSubscriptionPrice(priceId, edition)) {
     throw new Error("Report subscription catalogue requires reconciliation");
   }
-  await checkedWebhookQuery(
-    supabaseAdmin.from("report_subscriptions").upsert(
-      {
-        user_id: userId,
-        edition,
-        price_id: priceId,
-        stripe_subscription_id: subscription.id,
-        stripe_customer_id: subscription.customer,
-        status: subscription.status,
-        current_period_start: start ? new Date(start * 1000).toISOString() : null,
-        current_period_end: end ? new Date(end * 1000).toISOString() : null,
-        cancel_at_period_end: !!subscription.cancel_at_period_end,
-        environment: env,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "stripe_subscription_id" },
-    ),
+  const projection = {
+    user_id: userId,
+    edition,
+    price_id: priceId,
+    stripe_subscription_id: subscription.id,
+    stripe_customer_id: subscription.customer,
+    status: subscription.status,
+    current_period_start: start ? new Date(start * 1000).toISOString() : null,
+    current_period_end: end ? new Date(end * 1000).toISOString() : null,
+    cancel_at_period_end: !!subscription.cancel_at_period_end,
+    environment: env,
+    updated_at: new Date().toISOString(),
+  };
+  const existing = await checkedWebhookQuery(
+    supabaseAdmin
+      .from("report_subscriptions")
+      .select("user_id,stripe_customer_id,environment")
+      .eq("stripe_subscription_id", subscription.id)
+      .maybeSingle(),
   );
+  if (existing) {
+    if (
+      existing.user_id !== userId ||
+      existing.stripe_customer_id !== subscription.customer ||
+      existing.environment !== env
+    ) {
+      throw new Error("Report subscription ownership requires reconciliation");
+    }
+    const updated = await checkedWebhookQuery(
+      supabaseAdmin
+        .from("report_subscriptions")
+        .update(projection)
+        .eq("stripe_subscription_id", subscription.id)
+        .eq("user_id", userId)
+        .eq("stripe_customer_id", subscription.customer)
+        .eq("environment", env)
+        .select("stripe_subscription_id")
+        .maybeSingle(),
+    );
+    if (!updated) throw new Error("Report subscription changed during webhook processing");
+  } else {
+    await checkedWebhookQuery(supabaseAdmin.from("report_subscriptions").insert(projection));
+  }
 }
 
 async function recordReportPurchase(session: CheckoutPayload, env: StripeEnv) {
