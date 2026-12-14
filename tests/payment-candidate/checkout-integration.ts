@@ -9,6 +9,11 @@ import {
   type CheckoutStore,
 } from "../../src/lib/checkout-coordination-candidate";
 
+import { buildReportCheckoutParameters } from "../../src/lib/report-checkout-parameters-candidate";
+import { reconcileUnboundCheckout } from "../../src/lib/checkout-recovery-candidate";
+import { settleDailyReport, type DailySettlement } from "../../src/lib/daily-settlement-candidate";
+import { stripeCheckoutAdapter } from "../../src/lib/stripe-checkout-candidate";
+
 const container = process.argv[2];
 assert.ok(container && /^[a-f0-9]{12,64}$/.test(container));
 const exec = promisify(execFile);
@@ -146,3 +151,113 @@ await assert.rejects(
 console.log(
   "PASS: application checkout concurrency, lost response, immutable parameters, duplicate binding, expiry, completed sessions and bounded retry",
 );
+
+const dailyUser = id(161);
+const dailyIntent = id(162);
+const dailyParams = buildReportCheckoutParameters(
+  { priceId: "report_combined_daily", date: "2026-12-14", returnUrl: "https://ukstats.co.uk/reports" },
+  dailyUser,
+  "cus_e2e",
+  {
+    id: "price_e2e",
+    lookupKey: "report_combined_daily",
+    currency: "gbp",
+    amount: 75,
+    active: true,
+    interval: null,
+    intervalCount: 1,
+  },
+  "2026-12-14",
+);
+const dailyRequest: CheckoutRequest = {
+  intentId: dailyIntent,
+  userId: dailyUser,
+  environment: "sandbox",
+  product: "report",
+  scope: "daily-2026-12-14",
+  parameters: dailyParams,
+};
+let created = 0;
+const raw = {
+  id: "cs_e2e",
+  livemode: false,
+  metadata: { checkout_reservation_id: dailyIntent },
+  status: "open" as const,
+  client_secret: "synthetic-secret",
+};
+const adapter = stripeCheckoutAdapter((environment) => {
+  assert.equal(environment, "sandbox");
+  return {
+    create: async (params, options) => {
+      assert.equal(params.customer, "cus_e2e");
+      assert.equal(params.metadata?.["checkout_reservation_id"], dailyIntent);
+      assert.equal(options.idempotencyKey, "checkout:sandbox:" + dailyIntent);
+      created++;
+      throw new Error("Synthetic response lost");
+    },
+    retrieve: async () => raw,
+  };
+});
+await assert.rejects(
+  coordinateCheckout(dailyRequest, store, adapter),
+  /Synthetic response lost/,
+);
+assert.equal(created, 1);
+const reservation = {
+  id: dailyIntent,
+  environment: "sandbox" as const,
+  customerId: "cus_e2e",
+  userId: dailyUser,
+  lineItems: [{ price: "price_e2e", quantity: 1 }],
+};
+const recoveredDaily: DailySettlement = {
+  ...await adapter.retrieve("sandbox", raw.id),
+  customerId: reservation.customerId,
+  userId: dailyUser,
+  lineItems: reservation.lineItems,
+  status: "complete",
+  mode: "payment",
+  paymentStatus: "paid",
+  amount: 75,
+  currency: "gbp",
+};
+await reconcileUnboundCheckout(reservation, raw.id, async () => recoveredDaily, store);
+const event = { id: "evt_e2e", environment: "sandbox" as const, sessionId: raw.id };
+const fulfill = async (e: typeof event, session: DailySettlement) => {
+  const args = [
+    q(e.environment),
+    q(e.id),
+    q(session.reservationId),
+    q(session.id),
+    q(session.customerId),
+    q(session.status),
+    q(session.paymentStatus),
+    String(session.amount),
+    q(session.currency ?? ""),
+  ];
+  return (await sql(`SELECT payment_candidate.fulfill_daily_report(${args.join(",")})`)) === "t";
+};
+const settle = (snapshot: DailySettlement, e = event) =>
+  settleDailyReport(e, reservation, async () => snapshot, fulfill);
+await assert.rejects(settle({ ...recoveredDaily, paymentStatus: "unpaid" }), /Unverified/);
+await assert.rejects(
+  settle({ ...recoveredDaily, lineItems: [{ price: "wrong_price", quantity: 1 }] }),
+  /Unverified/,
+);
+assert.equal(
+  await sql("SELECT count(*) FROM payment_candidate.webhook_receipts WHERE event_id='evt_e2e'"),
+  "0",
+);
+assert.equal(await settle(recoveredDaily), "fulfilled");
+assert.equal(await settle(recoveredDaily), "duplicate");
+assert.equal(await settle(recoveredDaily, { ...event, id: "evt_e2e_replay" }), "duplicate");
+assert.equal(
+  await sql("SELECT count(*) FROM payment_candidate.fulfilled_reports WHERE session_id='cs_e2e' AND environment='sandbox'"),
+  "1",
+);
+assert.equal(
+  await sql("SELECT count(*) FROM payment_candidate.fulfilled_reports WHERE session_id='cs_e2e' AND environment='live'"),
+  "0",
+);
+assert.equal(created, 1);
+console.log("PASS: report checkout builder, SDK adapter, lost response recovery and verified atomic settlement");
