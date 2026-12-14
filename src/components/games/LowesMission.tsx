@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Maximize, Minimize, Music2, VolumeX } from "lucide-react";
 import collectorAsset from "@/assets/games/dash/licence-collector.webp.asset.json";
@@ -58,6 +58,16 @@ import bgMan from "@/assets/games/dash/bg-manchester.jpg";
 const LEVEL: Difficulty = "journey";
 const BEST_KEY = "lowes-mission-best-journey";
 const DOUBLE_TAP_MS = 280;
+type FullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => void | Promise<void>;
+};
+type FullscreenElement = HTMLDivElement & {
+  webkitRequestFullscreen?: () => void | Promise<void>;
+};
+type LockableOrientation = ScreenOrientation & {
+  lock?: (orientation: "landscape") => Promise<void>;
+};
 function drawPoppy(ctx: CanvasRenderingContext2D, x: number, y: number, t: number) {
   ctx.save();
   ctx.translate(x, y);
@@ -331,7 +341,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
   const rotated = full && portraitTouch;
   useEffect(() => {
     const on = () => {
-      const el = document.fullscreenElement ?? (document as any).webkitFullscreenElement;
+      const el = document.fullscreenElement ?? (document as FullscreenDocument).webkitFullscreenElement;
       setNative(!!el);
       if (!el) setFull((f) => (f && native ? false : f));
     };
@@ -356,20 +366,22 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     };
   }, [full]);
   const toggleFull = async () => {
-    const d = document as any;
+    const d = document as FullscreenDocument;
     if (full) {
       setFull(false);
       if (d.fullscreenElement || d.webkitFullscreenElement)
-        await (d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d).catch?.(() => {});
+        await Promise.resolve((d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d)).catch(
+          () => {},
+        );
       return;
     }
     setFull(true);
-    const el = box.current as any;
+    const el = box.current as FullscreenElement | null;
     const req = el?.requestFullscreen ?? el?.webkitRequestFullscreen;
     try {
       if (req) {
         await req.call(el);
-        await (screen.orientation as any)?.lock?.("landscape").catch(() => {});
+        await (screen.orientation as LockableOrientation)?.lock?.("landscape").catch(() => {});
       }
     } catch {
       /* CSS fallback stays on */
@@ -1118,7 +1130,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     };
   }, []);
 
-  const flap = async () => {
+  const flap = useCallback(async () => {
     const now = performance.now();
     if (phaseRef.current === "play") {
       flapRef.current = true;
@@ -1150,7 +1162,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
         setStarting(false);
       }
     }
-  };
+  }, [startRun]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.code === "Space" || e.code === "ArrowUp") {
@@ -1160,7 +1172,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, []);
+  }, [flap]);
 
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
