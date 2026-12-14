@@ -86,3 +86,11 @@ jobs:
           bun tests/payment-candidate/application-integration.ts "$CANDIDATE_CONTAINER"
           docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/cross-product-regression.sql
           docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/rls-regression.sql
+          docker exec "$CANDIDATE_CONTAINER" createdb -U postgres legacy_candidate
+          for file in tests/payment-candidate/legacy-prerequisites.sql \
+            drizzle/migrations/0015_rent_channels.sql \
+            drizzle/migrations/0017_rent_status_and_logos.sql \
+            drizzle/migrations/0044_arcade_replay_proof_and_safe_public_logos.sql \
+            tests/payment-candidate/legacy-migration-regression.sql; do
+            docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d legacy_candidate < "$file"
+          done
