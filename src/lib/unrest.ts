@@ -100,8 +100,15 @@ export function countryKey(name: string): string {
   return ALIAS[n] ?? n;
 }
 
+type FcdoWarningRow = {
+  title?: unknown;
+  base_path?: unknown;
+  public_updated_at?: unknown;
+  details?: { country?: { name?: unknown }; change_description?: unknown };
+};
+
 export function parseFcdo(json: unknown): OfficialWarning[] {
-  const kids = (json as { links?: { children?: any[] } })?.links?.children;
+  const kids = (json as { links?: { children?: FcdoWarningRow[] } })?.links?.children;
   if (!Array.isArray(kids)) return [];
   return kids.flatMap((c) => {
     const name = c?.details?.country?.name ?? c?.title;
@@ -124,7 +131,8 @@ export function parseFcdo(json: unknown): OfficialWarning[] {
 
 export function parseStateDept(json: unknown): OfficialWarning[] {
   if (!Array.isArray(json)) return [];
-  return json.flatMap((r: any) => {
+  const rows: { Title?: unknown; Link?: unknown; Summary?: unknown; Updated?: unknown }[] = json;
+  return rows.flatMap((r) => {
     const title = typeof r?.Title === "string" ? r.Title : "";
     const m = title.match(/^(.+?)\s+-\s+Level\s+([1-4])\b/);
     if (!m || typeof r?.Link !== "string") return [];
@@ -150,7 +158,23 @@ export function parseStateDept(json: unknown): OfficialWarning[] {
 }
 
 export function parseAcled(json: unknown): AcledEvent[] {
-  const rows = (json as { data?: any[] })?.data;
+  type EventRow = Partial<
+    Record<
+      | "latitude"
+      | "longitude"
+      | "event_id_cnty"
+      | "event_date"
+      | "event_type"
+      | "sub_event_type"
+      | "country"
+      | "location"
+      | "actor1"
+      | "fatalities"
+      | "source",
+      unknown
+    >
+  >;
+  const rows = (json as { data?: EventRow[] })?.data;
   if (!Array.isArray(rows)) return [];
   return rows.flatMap((r) => {
     const lat = Number(r?.latitude),
