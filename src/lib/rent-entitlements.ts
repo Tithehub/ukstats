@@ -36,6 +36,29 @@ export const NO_ENTITLEMENT: Entitlement = {
   expires_at: null,
 };
 
+/** Legacy rows are not environment-scoped; only explicit manual or live Stripe grants confer access. */
+export function liveRentEntitlement(
+  row:
+    | (Partial<Entitlement> & { source?: string | null; environment?: string | null })
+    | null
+    | undefined,
+): Entitlement {
+  if (
+    !row ||
+    (row.source !== "manual" && !(row.source === "stripe" && row.environment === "live"))
+  ) {
+    return { ...NO_ENTITLEMENT };
+  }
+  return {
+    active: !!row.active,
+    max_countries: row.max_countries ?? 1,
+    all_countries: !!row.all_countries,
+    ai_presenter: !!row.ai_presenter,
+    no_sponsor_box: !!row.no_sponsor_box,
+    expires_at: row.expires_at ?? null,
+  };
+}
+
 /** Used for storing and previewing a customer's wishes; the live stream is always clamped to the real entitlement. */
 export const WISH_ENTITLEMENT: Entitlement = {
   active: true,
