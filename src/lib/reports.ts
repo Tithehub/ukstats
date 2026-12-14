@@ -85,6 +85,16 @@ export interface ReportPurchase {
   edition: ReportEdition;
   report_date: string;
 }
+/** Both retired UK and global purchases unlock the same combined daily report. */
+export function hasDailyReportPurchase(
+  purchases: readonly { edition: string; report_date: string }[],
+  date: string,
+): boolean {
+  return purchases.some(
+    (p) => p.report_date === date && (p.edition === "uk" || p.edition === "global"),
+  );
+}
+
 export interface ReportSub {
   edition: ReportEdition;
   status: string;
@@ -117,7 +127,7 @@ export function canDownload(
 ): boolean {
   if (subs.some((s) => covers(s.edition, want.edition) && subActive(s, now))) return true;
   if (want.kind !== "daily") return false;
-  return purchases.some((p) => p.report_date === want.date && covers(p.edition, want.edition));
+  return hasDailyReportPurchase(purchases, want.date);
 }
 
 export const reportPath = (edition: ReportEdition, kind: ReportKind, date: string) =>
