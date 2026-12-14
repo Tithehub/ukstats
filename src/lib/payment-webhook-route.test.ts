@@ -323,10 +323,28 @@ describe("report subscription webhook ownership", () => {
     expect(insert).not.toHaveBeenCalled();
   });
 
-  it("rejects report cancellation without user metadata before persistence", async () => {
+  it("rejects report cancellation without user metadata when no matching owner exists", async () => {
+    const { update, insert } = persistence(null);
     event("customer.subscription.deleted", { kind: "report_sub" });
     expect((await post({ request: request() })).status).toBe(500);
-    expect(from).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("reconciles missing cancellation user metadata through the existing scoped owner", async () => {
+    const { update, filters, insert } = persistence(owner, {
+      stripe_subscription_id: "sub_synthetic",
+    });
+    event("customer.subscription.deleted", { kind: "report_sub" });
+    expect((await post({ request: request() })).status).toBe(200);
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ status: "canceled" }));
+    expect(filters).toEqual({
+      stripe_subscription_id: "sub_synthetic",
+      stripe_customer_id: "cus_synthetic",
+      environment: "sandbox",
+      user_id: "synthetic-user",
+    });
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it("rejects stale updates that would reactivate a canceled report", async () => {
