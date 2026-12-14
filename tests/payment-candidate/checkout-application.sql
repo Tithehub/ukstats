@@ -7,8 +7,9 @@ CREATE FUNCTION payment_candidate.checkout_reservation(
   p_intent uuid, p_user uuid, p_env text, p_product text, p_scope text, p_parameters jsonb
 )
 RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path = pg_catalog AS $$
-DECLARE reserved uuid;
-DECLARE result jsonb;
+DECLARE
+  reserved uuid;
+  result jsonb;
 BEGIN
   reserved := payment_candidate.reserve_bound_checkout(
     p_intent, p_user, p_env, p_product, p_scope, p_parameters
