@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import { countryByCode, COUNTRIES, type CountryMetric, type CountryPayload } from "./countries";
 import { ES_DEFS, parseByGeo, type GeoSeries, type JsonStat } from "./eurostat";
 import { coverageGaps, metricCategory } from "./country-detail";
@@ -115,9 +116,9 @@ const lastGoodCountry = new Map<string, CountryPayload>();
 function persistCountry(code: string, d: CountryPayload) {
   import("@/integrations/supabase/client.server")
     .then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+      supabaseAdmin.from("payload_cache").upsert({
         id: `country-${code}`,
-        data: d,
+        data: d as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       }),
     )
@@ -128,7 +129,7 @@ function persistCountry(code: string, d: CountryPayload) {
 async function readPersistedCountry(code: string): Promise<CountryPayload | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache")
+      supabaseAdmin.from("payload_cache")
         .select("data")
         .eq("id", `country-${code}`)
         .maybeSingle(),
@@ -136,7 +137,7 @@ async function readPersistedCountry(code: string): Promise<CountryPayload | null
     const res = (await Promise.race([
       read,
       new Promise((r) => setTimeout(() => r(null), 2_000)),
-    ])) as { data?: { data?: CountryPayload } } | null;
+    ])) as unknown as { data?: { data?: CountryPayload } } | null;
     const p = res?.data?.data;
     if (p && Array.isArray(p.metrics) && p.metrics.some((m) => m.status === "ok")) return p;
   } catch {
