@@ -8,6 +8,7 @@ import cloudsAlpha from "@/assets/earth-clouds-alpha.jpg";
 import * as THREE from "three";
 import { countryKey, type AcledEvent, type UnrestKind } from "@/lib/unrest";
 import { mapName } from "@/lib/migration-flows";
+import type { CountryOutlineFeature } from "@/lib/flights";
 
 export interface GlobeMarker {
   id: string;
@@ -361,9 +362,10 @@ function makeIcon(kind: UnrestKind, research: boolean): THREE.Object3D {
   return wrap;
 }
 
-type Feat = { properties: { name: string }; geometry: unknown };
+type Feat = CountryOutlineFeature;
+const atlas = topo as unknown as Parameters<typeof feature>[0];
 const FEATURES = (
-  feature(topo as any, (topo as any).objects.countries) as unknown as { features: Feat[] }
+  feature(atlas, atlas.objects["countries"]!) as unknown as { features: Feat[] }
 ).features;
 
 // WebGL needs plain colours; these mirror the site's overdue and highlight tokens.
@@ -373,9 +375,13 @@ const COLORS = { hot: "rgba(214,72,52,0.85)", sel: "rgba(242,246,255,0.28)" };
 function centre(key: string): { lat: number; lng: number } | null {
   const f = FEATURES.find((x) => countryKey(x.properties.name) === key);
   if (!f) return null;
-  const g = f.geometry as { type: string; coordinates: any };
+  const g = f.geometry;
   const polys: number[][][][] =
-    g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+    g.type === "Polygon"
+      ? [g.coordinates as number[][][]]
+      : g.type === "MultiPolygon"
+        ? (g.coordinates as number[][][][])
+        : [];
   let ring: number[][] = [];
   for (const p of polys) if ((p[0]?.length ?? 0) > ring.length) ring = p[0]!;
   if (!ring.length) return null;
@@ -455,8 +461,10 @@ export default function EarthGlobe({
     return () => cancelAnimationFrame(raf);
   }, [still]);
   const lastFocus = useRef<{ lat: number; lng: number } | null>(null);
+  const focusLat = focus?.lat;
+  const focusLng = focus?.lng;
   useEffect(() => {
-    if (!focus) {
+    if (focusLat === undefined || focusLng === undefined) {
       lastFocus.current = null;
       return;
     }
@@ -464,11 +472,14 @@ export default function EarthGlobe({
     if (!g) return;
     const l = lastFocus.current;
     // Small drifts (a tracked plane's next position) never move the camera — only a new pick does.
-    if (l && Math.abs(l.lat - focus.lat) < 3 && Math.abs(l.lng - focus.lng) < 3) return;
-    lastFocus.current = focus;
+    if (l && Math.abs(l.lat - focusLat) < 3 && Math.abs(l.lng - focusLng) < 3) return;
+    lastFocus.current = { lat: focusLat, lng: focusLng };
     g.controls().autoRotate = false;
-    g.pointOfView({ ...focus, altitude: Math.min(g.pointOfView().altitude, 0.9) }, 900);
-  }, [focus?.lat, focus?.lng]);
+    g.pointOfView(
+      { lat: focusLat, lng: focusLng, altitude: Math.min(g.pointOfView().altitude, 0.9) },
+      900,
+    );
+  }, [focusLat, focusLng]);
   const ref = useRef<GlobeMethods | undefined>(undefined);
   const [gl0, setGl0] = useState(false);
   // Desktop graphics drivers can drop the 3D context (GPU switch, sleep); rebuild the globe up to twice.
@@ -678,7 +689,12 @@ export default function EarthGlobe({
       tex.dispose();
     };
   }, [gl0, coarse, still, gen]);
+  const lastPreset = useRef<number | undefined>(undefined);
   useEffect(() => {
+    // A preset is a command, not a continuously reactive camera target.
+    const request = preset?.n;
+    if (lastPreset.current === request) return;
+    lastPreset.current = request;
     const g = ref.current;
     if (!g || !preset) return;
     g.controls().autoRotate = false;
@@ -695,7 +711,7 @@ export default function EarthGlobe({
     else if (preset.kind === "tilt")
       g.pointOfView({ lat: Math.max(-60, pov.lat - 25), lng: pov.lng, altitude: 0.7 }, 1200);
     else g.pointOfView({ ...(p ?? { lat: pov.lat, lng: pov.lng }), altitude: 0.55 }, 1400);
-  }, [preset?.n]);
+  }, [preset, selected, onTelemetry]);
   const onMove = (e: { clientX: number; clientY: number }) => {
     const g = ref.current;
     if (!g || !onTelemetry || !wrap.current) return;
