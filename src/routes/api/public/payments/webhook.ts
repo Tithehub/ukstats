@@ -92,7 +92,8 @@ function validPaymentEvent(type: string, value: unknown): boolean {
     return false;
   }
   if (object.items === undefined) return true;
-  if (!object.items || typeof object.items !== "object" || Array.isArray(object.items)) return false;
+  if (!object.items || typeof object.items !== "object" || Array.isArray(object.items))
+    return false;
   const items = object.items as { data?: unknown };
   if (!Array.isArray(items.data)) return false;
   return items.data.every((value: unknown) => {
