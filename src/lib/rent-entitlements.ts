@@ -39,7 +39,7 @@ export const NO_ENTITLEMENT: Entitlement = {
 /** Legacy rows are not environment-scoped; only explicit manual or live Stripe grants confer access. */
 export function liveRentEntitlement(
   row:
-    | (Partial<Entitlement> & { source?: string | null; environment?: string | null })
+    | (Partial<Entitlement> & { source?: string | null; environment?: string | null | undefined })
     | null
     | undefined,
 ): Entitlement {
