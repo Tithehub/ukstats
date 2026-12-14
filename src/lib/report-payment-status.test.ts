@@ -2,14 +2,13 @@ import { describe, expect, it } from "vitest";
 import { isSettledReportPayment } from "./report-payment-status";
 
 describe("report payment settlement", () => {
-  it("rejects missing, unknown and unpaid statuses", () => {
-    for (const status of [undefined, null, "", "unexpected", "unpaid"]) {
+  it("rejects missing, unknown and non-paid statuses", () => {
+    for (const status of [undefined, null, "", "unexpected", "unpaid", "no_payment_required"]) {
       expect(isSettledReportPayment(status)).toBe(false);
     }
   });
 
-  it("preserves paid and explicitly payment-exempt checkout sessions", () => {
+  it("accepts confirmed paid checkout sessions", () => {
     expect(isSettledReportPayment("paid")).toBe(true);
-    expect(isSettledReportPayment("no_payment_required")).toBe(true);
   });
 });
