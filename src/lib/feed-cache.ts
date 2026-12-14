@@ -9,7 +9,7 @@ export function feedCache<T>(load: () => Promise<T>, ttl: number, retryDelay: nu
     if (pending) return pending;
     pending = (async () => {
       try {
-        value = { at: Date.now(), items: await load() };
+        value = { at: Date.now(), items: await Promise.resolve().then(load) };
       } catch {
         retryAt = Date.now() + retryDelay;
       } finally {
