@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import { FEATURED_STORY } from "./featured-story.data";
 import { parsePetition, petitionJsonUrl, type PetitionCount } from "./petition";
 
@@ -13,14 +14,14 @@ const fresh = (p: PetitionCount | null | undefined): p is PetitionCount =>
 async function readStored(id: string): Promise<PetitionCount | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const read = supabaseAdmin.from("payload_cache")
       .select("data")
       .eq("id", id)
       .maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),
-    ])) as { data?: { data?: PetitionCount } } | null;
+    ])) as unknown as { data?: { data?: PetitionCount } } | null;
     const d = r?.data?.data;
     return d && typeof d.signatures === "number" && d.checkedAt ? d : null;
   } catch {
@@ -30,9 +31,9 @@ async function readStored(id: string): Promise<PetitionCount | null> {
 async function store(id: string, d: PetitionCount) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+    await supabaseAdmin.from("payload_cache").upsert({
       id,
-      data: d,
+      data: d as unknown as NonNullable<Json>,
       updated_at: new Date().toISOString(),
     });
   } catch {
