@@ -19,3 +19,14 @@ Decision: HOLD production release of transactional payment candidates. Developme
 Phase 39: all 874 application tests, 151 test files, zero TypeScript errors, zero exact-source lint findings, zero known dependency vulnerabilities and nine PostgreSQL regression groups passed. The new shadow migration test is a candidate, not a production migration. It deliberately leaves ambiguous rows in quarantine and does not choose a manual/live precedence rule. Structural classification is not verification of provider ownership or payment state. No actual production database inventory is available.
 
 Phase 40 SQL test validates a selection of checked-in migrations, not a complete production-equivalent database. Synthetic prerequisites are not a substitute for Supabase authentication. The shadow candidate does not replace the existing public RPC or active payment handlers.
+
+## Phase 41 implementation checkpoint
+
+Phase 40 exact-source CI is green: 874 application tests, 151 test files, zero TypeScript/strict lint findings, zero known dependency vulnerabilities and 12 PostgreSQL PASS groups.
+
+- Environment isolation / migration: added a standalone shadow migration and service-only resolver against the selected original migrations. An explicit manual source can retain stale Stripe fields because the old admin upsert does not clear them. The candidate preserves manual features, archives all original records, removes residual billing references from the manual projection and places the originals in a restricted review queue. Manual records take precedence even if inactive or expired, reflecting the existing unconditional manual-source webhook guard. This proposed precedence must be approved before cutover. Provider rows with structural identity ambiguity remain unprojected; valid-looking rows still require authoritative verification.
+- Durable checkout: added isolated RPC candidates that bind immutable request parameters to a reservation and reject a different provider session or environment on retry. They are not called by active checkout handlers. Provider response recovery, capacity reservations, session expiration/reconciliation and actual Stripe testing remain open.
+- Transactional webhook integration: no changes to active handlers in this phase. Existing isolated candidate evidence remains valid.
+- Full Supabase migration history, generated types, actual provider/customer reconciliation, verified isolated Stripe access and browser acceptance remain open. The shadow resolver is not the deployed RPC; the shadow schema is not in the migration journal.
+
+Release decision remains HOLD: **0 of 6 P0 blockers fully closed; 6 remain open**. Two blockers have new implementation candidates and the related migration compatibility gate has additional regression coverage. New Phase 41 results must be checked against exact commit CI before updating any gate. No production database access or changes authorized.
