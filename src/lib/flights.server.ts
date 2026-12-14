@@ -8,6 +8,7 @@ import {
   parseAdsbLol,
   parseOpenSky,
   type Area,
+  type CountryOutlineFeature,
   type FlightsPayload,
   type Plane,
 } from "./flights";
@@ -74,10 +75,13 @@ async function get(url: string, ms: number): Promise<unknown> {
 }
 
 async function collect(): Promise<FlightsPayload> {
-  areas ??= buildAreas(
-    (feature(topo as any, (topo as any).objects.countries) as any).features,
-    countryKey,
-  );
+  if (!areas) {
+    const atlas = topo as unknown as Parameters<typeof feature>[0];
+    const countries = feature(atlas, atlas.objects["countries"]!) as unknown as {
+      features: CountryOutlineFeature[];
+    };
+    areas = buildAreas(countries.features, countryKey);
+  }
   let planes: Plane[] = [],
     source: FlightsPayload["source"] = null,
     partial = false;
@@ -136,15 +140,16 @@ async function collect(): Promise<FlightsPayload> {
 async function readStored(): Promise<FlightsPayload | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const read = supabaseAdmin.from("payload_cache")
       .select("data")
       .eq("id", ID)
       .maybeSingle();
     const r = (await Promise.race([
       read,
-      new Promise((ok) => setTimeout(() => ok(null), 2_000)),
-    ])) as { data?: { data?: FlightsPayload } } | null;
-    return r?.data?.data?.fetchedAt ? r.data.data : null;
+      new Promise<null>((ok) => setTimeout(() => ok(null), 2_000)),
+    ]));
+    const payload = r?.data?.data as unknown as FlightsPayload | null | undefined;
+    return payload?.fetchedAt ? payload : null;
   } catch {
     return null;
   }
@@ -159,9 +164,9 @@ function refresh(prev: FlightsPayload | null): Promise<FlightsPayload> {
       mem = d;
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+        await supabaseAdmin.from("payload_cache").upsert({
           id: ID,
-          data: d,
+          data: { ...d },
           updated_at: d.fetchedAt,
         });
       } catch {
