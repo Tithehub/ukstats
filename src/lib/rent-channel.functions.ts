@@ -293,7 +293,9 @@ export const createRentCheckout = createServerFn({ method: "POST" })
           return { error: "You already have a stream plan — use Manage billing to change it." };
         }
         // The legacy webhook cannot safely replace an existing entitlement identity.
-        return { error: "Your existing stream entitlement requires reconciliation before checkout." };
+        return {
+          error: "Your existing stream entitlement requires reconciliation before checkout.",
+        };
       }
       const channelResult = await context.supabase
         .from("rent_channels")
