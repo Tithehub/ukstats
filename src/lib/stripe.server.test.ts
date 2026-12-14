@@ -84,4 +84,34 @@ describe("Stripe webhook timestamp validation", () => {
       ).rejects.toThrow("Webhook environment mismatch");
     }
   });
+
+  it("rejects signed malformed event envelopes before dispatch", async () => {
+    vi.stubEnv("PAYMENTS_SANDBOX_WEBHOOK_SECRET", secret);
+    vi.spyOn(Date, "now").mockReturnValue(now * 1000);
+    for (const invalid of [
+      { livemode: false },
+      { livemode: false, type: "", data: { object: {} } },
+      { livemode: false, type: 123, data: { object: {} } },
+      { livemode: false, type: "checkout.session.completed", data: {} },
+      { livemode: false, type: "checkout.session.completed", data: { object: null } },
+      { livemode: false, type: "checkout.session.completed", data: { object: [] } },
+    ]) {
+      await expect(
+        verifyWebhook(signedRequest(String(now), secret, JSON.stringify(invalid)), "sandbox"),
+      ).rejects.toThrow("Invalid webhook event envelope");
+    }
+  });
+
+  it("accepts a valid signature during rotation and rejects malformed hex signatures", async () => {
+    vi.stubEnv("PAYMENTS_SANDBOX_WEBHOOK_SECRET", secret);
+    vi.spyOn(Date, "now").mockReturnValue(now * 1000);
+    const request = signedRequest(String(now));
+    const signature = request.headers.get("stripe-signature")!;
+    request.headers.set("stripe-signature", signature + ",v1=invalid,v1=" + "0".repeat(64));
+    await expect(verifyWebhook(request, "sandbox")).resolves.toEqual(JSON.parse(body));
+
+    const invalid = signedRequest(String(now));
+    invalid.headers.set("stripe-signature", `t=${now},v1=${"z".repeat(64)}`);
+    await expect(verifyWebhook(invalid, "sandbox")).rejects.toThrow("Invalid webhook signature");
+  });
 });
