@@ -6,6 +6,7 @@ import {
   type SavedLayers,
 } from "./map-layers-cache";
 import { createServerFn } from "@tanstack/react-start";
+import type { Json } from "@/integrations/supabase/types";
 import type { HistoryPayload, HistoryPoint, Metric, StatsPayload } from "./uk-stats";
 import { relatedSeries } from "./uk-stats";
 import { checkVerifiedHealthAlerts } from "./health-alerts";
@@ -2713,10 +2714,9 @@ async function collectStats(): Promise<StatsPayload> {
 function persistPayload(d: StatsPayload) {
   import("@/integrations/supabase/client.server")
     .then(({ supabaseAdmin }) =>
-      // payload_cache predates the generated types; cast until they regenerate.
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+      supabaseAdmin.from("payload_cache").upsert({
         id: "uk-stats",
-        data: d,
+        data: d as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       }),
     )
@@ -2727,13 +2727,13 @@ function persistPayload(d: StatsPayload) {
 async function readPersistedPayload(): Promise<StatsPayload | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache")
+      supabaseAdmin.from("payload_cache")
         .select("data")
         .eq("id", "uk-stats")
         .maybeSingle(),
     );
     const { data } = (await Promise.race([read, wait(2_500).then(() => null)])) ?? {};
-    const payload = (data as { data?: StatsPayload } | null)?.data;
+    const payload = (data?.data as unknown as StatsPayload | null | undefined);
     if (payload && Array.isArray(payload.metrics) && payload.metrics.length) return payload;
   } catch {
     /* fall through to a live collection */
@@ -2756,9 +2756,9 @@ export async function refreshUkStatsNow(): Promise<StatsPayload> {
       lastGood = d;
       payloadCache = { at: Date.now(), data: Promise.resolve(d) };
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+      await supabaseAdmin.from("payload_cache").upsert({
         id: "uk-stats",
-        data: d,
+        data: d as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       });
       return d;
@@ -4084,13 +4084,13 @@ const MAP_STORE_ID = "map-layers-v1";
 async function readSavedMapLayers(): Promise<SavedLayers<MapLayer> | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache")
+      supabaseAdmin.from("payload_cache")
         .select("data")
         .eq("id", MAP_STORE_ID)
         .maybeSingle(),
     );
     const { data } = (await Promise.race([read, wait(2_500).then(() => null)])) ?? {};
-    const saved = (data as { data?: SavedLayers<MapLayer> } | null)?.data;
+    const saved = (data?.data as unknown as SavedLayers<MapLayer> | null | undefined);
     return saved && typeof saved === "object" && saved.groups ? saved : null;
   } catch {
     return null;
@@ -4134,9 +4134,9 @@ export async function loadMapLayers(): Promise<MapLayer[]> {
     if (crime.length || scotland.length || houses) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+        await supabaseAdmin.from("payload_cache").upsert({
           id: MAP_STORE_ID,
-          data: store,
+          data: store as unknown as NonNullable<Json>,
           updated_at: new Date().toISOString(),
         });
       } catch {
@@ -4930,11 +4930,11 @@ const POLL_STORE_MAX_AGE = 6 * 3_600_000;
 async function readStoredPolling(): Promise<{ data: PollingPayload; at: number } | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const { data } = await supabaseAdmin.from("payload_cache")
       .select("data, updated_at")
       .eq("id", POLL_STORE_ID)
       .maybeSingle();
-    const payload = (data as { data?: PollingPayload } | null)?.data;
+    const payload = (data?.data as unknown as PollingPayload | null | undefined);
     if (payload && Array.isArray(payload.polls))
       return { data: payload, at: new Date((data as { updated_at: string }).updated_at).getTime() };
   } catch {
@@ -4953,9 +4953,9 @@ async function cachedPolling(): Promise<PollingPayload> {
     if (fresh.configured) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+        await supabaseAdmin.from("payload_cache").upsert({
           id: POLL_STORE_ID,
-          data: fresh,
+          data: fresh as unknown as NonNullable<Json>,
           updated_at: new Date().toISOString(),
         });
       } catch {
