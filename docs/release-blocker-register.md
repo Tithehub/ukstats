@@ -235,3 +235,11 @@ Phase 57 final commit edfcad984963825b22799b4632fd6ffac54676ca synchronized to L
 - Sandbox rent checkout/webhook containment, unsafe replacement checkout protection and conditional manual-grant fencing are unchanged. Atomic channel projection and safe subscription replacement remain dependent on the existing transactional candidate and authoritative migration acceptance. No parallel architecture or speculative schema reconstruction.
 
 Release decision HOLD: **0/6 P0 blockers closed**. Phase 58 exact-source CI and final synchronization must be verified. No production access, secrets, real payments, merge, publication, spending or Lovable AI prompt authorized.
+
+## Phase 59–60 implementation checkpoint
+
+Phase 58 final workflows 49222499875, 49222499880 and 49222499885 verified 920 tests in 159 files, 33 PostgreSQL PASS groups and zero known dependency vulnerabilities. Exact-source and bundle lint failed on one formatting finding in commercial-reconciliation-candidate.ts; independent validation passed. Phase 60 commits the precise formatting correction. All seven Phase 58 and three Phase 59 commits were individually inspected.
+
+Phase 59 integrates the existing sponsor parameter builder and extracts shared provider customer retrieval and catalogue checks. Phase 60 uses the same customer verification in report and rent checkout, and integrates the existing rent parameter builder with provider price environment, amount, currency, interval and unique requested key checks. Sandbox rent containment and existing entitlement restrictions remain. The legacy founding discount count and coupon behavior are preserved separately from the builder's durable allocation flag, which remains false. The legacy offer still has a concurrency risk and is not a verified durable allocation. No provider operations were performed during development.
+
+Release decision HOLD: **0/6 P0 blockers closed**. Atomic channel/entitlement projection, durable checkout and founding allocation, cross-product settlement identity, authoritative migration replay and isolated sandbox acceptance remain outstanding. Fresh exact-source CI and final Lovable synchronization required. No production access, real payments, publication, merge, spending or Lovable AI prompts authorized.
