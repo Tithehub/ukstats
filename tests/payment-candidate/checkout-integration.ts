@@ -281,7 +281,9 @@ assert.equal(created, 1);
 console.log("PASS: repeat fulfilled report checkout blocked before provider creation");
 
 // One existing synthetic sandbox allocation plus eight legacy allocations leaves one slot.
-await sql("UPDATE payment_candidate.founding_inventory SET legacy_count=8 WHERE environment='sandbox'");
+await sql(
+  "UPDATE payment_candidate.founding_inventory SET legacy_count=8 WHERE environment='sandbox'",
+);
 const foundingStore: CheckoutStore = {
   ...store,
   reserve: async (r) => {
@@ -327,11 +329,13 @@ assert.equal(discounted.length, 1);
 assert.deepEqual(discounted[0]?.["discounts"], [{ coupon: "rent_founding_25" }]);
 const beforeFoundingRetry = createCalls;
 assert.equal(
-  (await coordinateCheckout(
-    { ...firstFounding, intentId: id(190) },
-    foundingStore,
-    foundingProvider,
-  )).id,
+  (
+    await coordinateCheckout(
+      { ...firstFounding, intentId: id(190) },
+      foundingStore,
+      foundingProvider,
+    )
+  ).id,
   founding[0]!.id,
 );
 assert.equal(createCalls, beforeFoundingRetry);
