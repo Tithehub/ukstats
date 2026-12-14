@@ -214,3 +214,14 @@ Phase 55 final commit 43ac4b9914e8b09ab64efccc2e7ec16dfc843d03 was synchronized 
 - No new authoritative schema source or isolated provider identity was established. The founder prerequisites and acceptance runbook remain controlling. Do not infer isolation from enabled integrations.
 
 Release decision HOLD: **0/6 P0 blockers closed**. The legacy rent overwrite risk is reduced at row-write level, but full transactional and migration acceptance remains outstanding. New application regression results require exact-commit CI. No merge, publication, production access, real payment, spending or Lovable AI prompt authorized.
+
+## Phase 57 implementation checkpoint
+
+Phase 56 final commit 0855b0cf8a34f03f5c86c52b0ee9c2d4640f8983 passed workflows 49219935853, 49219935910 and 49219935852: 918 application tests in 159 files, zero TypeScript errors, zero exact-source strict lint findings, zero known dependency vulnerabilities and 33 PostgreSQL PASS groups. All four Phase 56 commits were individually inspected and Lovable reported the exact final commit ready.
+
+- Legacy rent checkout previously allowed a replacement purchase when a stored entitlement was inactive, ambiguous or from another environment, even though the Phase 56 webhook refuses to overwrite a different identity. Checkout now fails before provider access whenever an existing entitlement needs reconciliation; the existing active-plan billing guidance is preserved. This is temporary containment, including for legitimate returning subscribers and manual grants, not an automated replacement policy.
+- Active rent webhook projection now requires a positive-quantity rented-stream base product; unrelated subscriptions or zero-quantity base items cannot confer active rent access based solely on metadata. The route regression exercises both cases; the manual-grant concurrency fixture now includes the legitimate base product. Cancellation that removes access is not prevented by a missing base product. This is a catalogue-key check, not authoritative Stripe price or customer verification.
+- The conditional entitlement write remains intact. The separate channel-status projection is still non-atomic, and a later manual grant can race with it. Do not introduce a second transaction mechanism or claim full cross-product binding; use the existing scoped/transactional candidate after authoritative schema and isolated acceptance prerequisites are met.
+- No new schema evidence has been supplied. Existing founder requirements remain controlling. No repeated speculative schema searches or production access.
+
+Release decision HOLD: **0/6 P0 blockers closed**. New tests and exact-source validation require final CI. No merge, publication, real payment, spending or Lovable AI prompt authorized.
