@@ -198,8 +198,21 @@ async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, delet
 
 /** Paid PDF reports: subscriptions unlock every edition until the paid period ends. */
 async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, deleted = false) {
-  const userId = subscription.metadata?.userId;
+  let userId = subscription.metadata?.userId;
   const edition = subscription.metadata?.edition;
+  if (deleted && !userId) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const existing = await checkedWebhookQuery(
+      supabaseAdmin
+        .from("report_subscriptions")
+        .select("user_id")
+        .eq("stripe_subscription_id", subscription.id)
+        .eq("stripe_customer_id", subscription.customer)
+        .eq("environment", env)
+        .maybeSingle(),
+    );
+    userId = existing?.user_id;
+  }
   if (!userId || (!deleted && edition !== "uk" && edition !== "global")) {
     throw new Error("Report subscription metadata requires reconciliation");
   }
