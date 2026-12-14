@@ -426,7 +426,7 @@ const ICON = [
 const iconFor = (t: string) => ICON.find(([r]) => r.test(t))?.[1] ?? Globe2;
 
 /** Short topic name for the rail: text before a dash/colon, never a full sentence. */
-export const shortTitle = (t: string) => t.split(/\s[—–-]\s|:/)[0]!.trim();
+const shortTitle = (t: string) => t.split(/\s[—–-]\s|:/)[0]!.trim();
 
 function RailIcon({ title, on }: { title: string; on?: boolean }) {
   const Icon = iconFor(title);

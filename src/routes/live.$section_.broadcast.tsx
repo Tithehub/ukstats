@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { SectionBroadcast, sectionBroadcastQuery } from "@/components/live/SectionBroadcast";
+import { SectionBroadcast } from "@/components/live/SectionBroadcast";
+import { sectionBroadcastQuery } from "@/lib/broadcast-queries";
 import { liveSection } from "@/lib/live/sections";
 import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";
 

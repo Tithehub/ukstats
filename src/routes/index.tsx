@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { statsQuery } from "@/components/stream/BroadcastView";
+import { statsQuery } from "@/lib/broadcast-queries";
 import { BroadcastHome } from "@/components/v2/BroadcastHome";
 import { GlobalHome } from "@/components/home/GlobalHome";
 import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";

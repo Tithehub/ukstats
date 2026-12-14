@@ -1,7 +1,8 @@
 import { SponsorMeter } from "@/components/sponsor/SponsorMeter";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { SectionBroadcast, sectionBroadcastQuery } from "@/components/live/SectionBroadcast";
+import { SectionBroadcast } from "@/components/live/SectionBroadcast";
+import { sectionBroadcastQuery } from "@/lib/broadcast-queries";
 import { liveSection } from "@/lib/live/sections";
 import { parseView, type ViewChoice } from "@/lib/v2-layout";
 import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";

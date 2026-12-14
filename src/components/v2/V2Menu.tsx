@@ -23,7 +23,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { statsQuery } from "@/components/stream/BroadcastView";
+import { statsQuery } from "@/lib/broadcast-queries";
 import { GoLink } from "@/components/v2/V2Links";
 import type { StatsPayload } from "@/lib/uk-stats";
 import { chooseLayout } from "@/lib/v2-layout";

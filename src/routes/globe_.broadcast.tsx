@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BroadcastView, statsQuery, type Layout } from "@/components/stream/BroadcastView";
+import { BroadcastView, type Layout } from "@/components/stream/BroadcastView";
+import { statsQuery } from "@/lib/broadcast-queries";
 import { worldQuery } from "@/lib/world.functions";
 import { unrestQuery } from "@/lib/unrest.functions";
 

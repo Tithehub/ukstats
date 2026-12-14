@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BroadcastView, statsQuery, type Variant } from "@/components/stream/BroadcastView";
+import { BroadcastView, type Variant } from "@/components/stream/BroadcastView";
+import { statsQuery } from "@/lib/broadcast-queries";
 import { brandFromChannel } from "@/components/stream/stream-brand";
 import { channelQuery } from "@/lib/rent-channel-query";
 import { getPreviewChannel, type PublicChannel } from "@/lib/rent-channel.functions";

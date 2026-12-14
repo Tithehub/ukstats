@@ -1,4 +1,4 @@
-import { countSponsorClick } from "@/components/sponsor/SponsorMeter";
+import { countSponsorClick } from "@/components/sponsor/sponsor-counts";
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";

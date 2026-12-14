@@ -1,4 +1,4 @@
-import { countSponsorClick } from "@/components/sponsor/SponsorMeter";
+import { countSponsorClick } from "@/components/sponsor/sponsor-counts";
 import {
   Component,
   Suspense,
@@ -11,17 +11,17 @@ import {
   type ReactNode,
 } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { OrbitBackdrop } from "@/components/stream/OrbitBackdrop";
 import { OrbitLowerThird, OrbitTicker } from "@/components/stream/OrbitScene";
-import { OrbitSponsor, taggedSlide, type CornerSlide } from "@/components/stream/OrbitSponsor";
+import { OrbitSponsor } from "@/components/stream/OrbitSponsor";
+import { taggedSlide, type CornerSlide } from "@/components/stream/orbit-sponsor-slides";
 import { BroadcastControls } from "@/components/live/BroadcastControls";
 import { BroadcastNav } from "@/components/live/BroadcastNav";
 import { FigureDetail } from "@/components/live/FigureDetail";
 import { getSponsorBannerBoard } from "@/lib/banner.functions";
 import { COUNTRIES } from "@/lib/countries";
-import { getUkStats } from "@/lib/uk-stats.functions";
 import { ageLabel, dueLabel, fmtDate, type Metric, type StatsPayload } from "@/lib/uk-stats";
 import { cardLineup, promoCards, sponsorTag } from "@/lib/live/broadcast-promos";
 import { commercialSettingsQuery } from "@/lib/commercial-settings.functions";
@@ -39,13 +39,6 @@ import { FRAME, layoutFor, type FrameLayout, type ViewChoice } from "@/lib/v2-la
 
 const OrbitGlobe = lazy(() => import("@/components/stream/OrbitGlobe"));
 
-export const sectionBroadcastQuery = queryOptions<StatsPayload>({
-  queryKey: ["uk-stats"],
-  queryFn: () => getUkStats(),
-  staleTime: 5 * 60_000,
-  refetchInterval: 5 * 60_000,
-  refetchIntervalInBackground: true,
-});
 const CLOCK = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",

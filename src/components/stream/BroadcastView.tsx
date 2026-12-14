@@ -13,12 +13,12 @@ import { startStreamAudio, type StreamAudio } from "@/lib/stream-audio";
 import { GlobeExplorer, type GlobeState } from "@/components/globe/GlobeExplorer";
 import { worldQuery } from "@/lib/world.functions";
 import { unrestQuery } from "@/lib/unrest.functions";
-import { getUkStats } from "@/lib/uk-stats.functions";
+import { statsQuery } from "@/lib/broadcast-queries";
 import { newsReportsQuery } from "@/lib/news-reports.functions";
 import { flightsQuery } from "@/lib/flights.functions";
 import { countryQuery } from "@/lib/country-queries";
 import { COUNTRIES } from "@/lib/countries";
-import { ageLabel, dueLabel, fmtDate, freshnessOf, type StatsPayload } from "@/lib/uk-stats";
+import { ageLabel, dueLabel, fmtDate, freshnessOf } from "@/lib/uk-stats";
 import { clipCaption, clipsForCard } from "@/lib/stream-clips";
 import { cameraCaption, cameraForCard, cameraSrc } from "@/lib/stream-cameras";
 import { STREAM_CAMERAS } from "@/lib/stream-cameras.data";
@@ -50,7 +50,8 @@ import { energyNowQuery } from "@/lib/live/energy/energy.functions";
 import { energySegment } from "@/lib/live/energy/broadcast-segment";
 import { energySources } from "@/lib/live/energy/sources";
 import { OrbitBackdrop } from "@/components/stream/OrbitBackdrop";
-import { OrbitSponsor, sponsorSlide, type CornerSlide } from "@/components/stream/OrbitSponsor";
+import { OrbitSponsor } from "@/components/stream/OrbitSponsor";
+import { sponsorSlide, type CornerSlide } from "@/components/stream/orbit-sponsor-slides";
 import { OrbitStatsRail } from "@/components/stream/OrbitStatsRail";
 import { checkedLabel, keyFigures } from "@/lib/stream-extras";
 import {
@@ -87,12 +88,6 @@ import {
   worldCountryAt,
 } from "@/lib/stream-schedule";
 
-export const statsQuery = {
-  queryKey: ["uk-stats"],
-  queryFn: () => getUkStats() as Promise<StatsPayload>,
-  staleTime: 5 * 60_000,
-  refetchInterval: 15 * 60_000,
-};
 const ALL_WORLD = COUNTRIES.map((c) => ({ code: c.code, key: c.name.toLowerCase() }));
 const OrbitGlobe = lazy(() => import("@/components/stream/OrbitGlobe"));
 
