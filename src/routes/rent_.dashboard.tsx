@@ -615,7 +615,7 @@ function Plan({
     founding = planPence(plan, true);
   const startCheckout = useServerFn(createRentCheckout),
     portal = useServerFn(createRentPortal);
-  const [open, setOpen] = useState(false);
+  const [attempt, setAttempt] = useState<{ id: string; plan: RentPlan } | null>(null);
   let ready = true;
   try {
     getStripeEnvironment();
@@ -626,9 +626,11 @@ function Plan({
     data.billing?.hasStripe &&
     ["active", "trialing", "past_due"].includes(data.billing.status ?? "");
   const fetchClientSecret = async () => {
+    if (!attempt) throw new Error("No checkout attempt");
     const r = await startCheckout({
       data: {
-        plan,
+        plan: attempt.plan,
+        attemptId: attempt.id,
         environment: getStripeEnvironment(),
         returnUrl: `${window.location.origin}/rent/dashboard?checkout=done`,
       },
@@ -699,14 +701,14 @@ function Plan({
         <Button onClick={billing}>Manage billing</Button>
       ) : !ready ? (
         <p className="text-sm text-ageing">Checkout isn't switched on for this site yet.</p>
-      ) : open ? (
+      ) : attempt ? (
         <div className="rounded-lg bg-background p-2">
           <EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret }}>
             <EmbeddedCheckout />
           </EmbeddedCheckoutProvider>
         </div>
       ) : (
-        <Button size="lg" onClick={() => setOpen(true)}>
+        <Button size="lg" onClick={() => setAttempt({ id: crypto.randomUUID(), plan })}>
           Subscribe — {gbp(founding)}/month
         </Button>
       )}
