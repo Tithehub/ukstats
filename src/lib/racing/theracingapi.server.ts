@@ -1,5 +1,6 @@
 /** The Racing API client (server only). Free plan: racecards for today and tomorrow. Last good copy kept in payload_cache. */
 import type { MeetingRow } from "./racing.functions";
+import type { Json } from "@/integrations/supabase/types";
 import { mapRacecards, type TraRace } from "./theracingapi";
 
 const ID = "racing-cards-v1";
@@ -36,14 +37,15 @@ async function fetchDay(day: "today" | "tomorrow", tries = 3): Promise<TraRace[]
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin.from as (t: string) => any;
+  return supabaseAdmin;
 }
 
 async function readStored(): Promise<LiveCards | null> {
   try {
-    const from = await admin();
-    const { data } = await from("payload_cache").select("data").eq("id", ID).maybeSingle();
-    return data?.data?.fetchedAt ? data.data : null;
+    const db = await admin();
+    const { data } = await db.from("payload_cache").select("data").eq("id", ID).maybeSingle();
+    const payload = data?.data as unknown as LiveCards | null | undefined;
+    return payload?.fetchedAt ? payload : null;
   } catch {
     return null;
   }
@@ -63,8 +65,8 @@ function refresh(prev: LiveCards | null): Promise<LiveCards> {
       };
       mem = d;
       try {
-        const from = await admin();
-        await from("payload_cache").upsert({ id: ID, data: d, updated_at: d.fetchedAt });
+        const db = await admin();
+        await db.from("payload_cache").upsert({ id: ID, data: d as unknown as NonNullable<Json>, updated_at: d.fetchedAt });
       } catch {
         /* memory only */
       }
