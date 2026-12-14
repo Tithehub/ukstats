@@ -121,3 +121,35 @@ Phase 48 exact-source CI passed: 900 application tests, 157 test files, zero Typ
 Never paste secrets into chat, repository files, or CI logs. Configure credentials only through approved secret management after isolation is verified. No production database access is authorized by this phase. Do not activate a migration, merge or publish without separate explicit approval.
 
 Release decision HOLD: **0/6 P0 closed**. Actual checkout ownership correction and original migration provenance advance provider identity and migration gates, but no production release gate is fully satisfied. New exact-commit CI must be confirmed.
+
+## Phase 50 milestone acceptance checklist
+
+Phase 49 final commit 7069814936bbb850948a4c42e239c9f64a4286f6: workflows 49214609572, 49214609575 and 49214609553 passed. All 905 application tests in 158 files, exact-source strict lint, TypeScript, dependency audits, production build and 33 isolated PostgreSQL regression groups passed. The migration diagnostic is still a partial replay: 49 journal files checked, three applied after two original predecessor migrations. The known migration 0003 failure is not a successful migration certification.
+
+### Engineering and evidence boundaries
+
+- Existing reports, sponsorship and rented-stream billing portals trusted a stored customer ID after checking the local user/environment. They did not independently retrieve and verify the provider customer. The shared ownership module now checks returned ID, user metadata, deleted-record status and provider livemode before requesting a portal session. Three synthetic regression cases cover valid ownership, mismatches and provider outage. Unverified legacy customers require manual reconciliation, not automatic metadata reassignment. This is fail-closed and may temporarily block billing management for legitimate customers whose legacy ownership cannot be verified; provide a verified support reconciliation route before release. No live provider requests or customer updates were performed.
+- Source searches for payload_cache and payload_cache_public_read, commit-message searches and inspection of Drizzle snapshots 0000/0003 did not recover original DDL. Generated Supabase types establish only the row contract (id, data, updated_at), not authoritative SQL types, defaults, constraints, indexes, RLS, grants or migration provenance. The original Supabase predecessor files located in Phase 49 remain intact. Do not fabricate a baseline.
+- Previously verified isolated checkout reservation, replay, legacy inventory, founding discount, settlement, rollback and entitlement projections remain candidates, not active transactional production handlers. No new schema or pricing policy was introduced in Phase 50.
+
+### Founder action sequence (not authorization to execute)
+
+- [ ] Supply an existing sanitized schema-only baseline and migration history from an authorized owner, including original payload_cache DDL, Supabase system prerequisites, functions, RLS, grants, indexes and defaults. No production connection is authorized here.
+- [ ] Confirm an existing separate non-production Supabase project and Stripe sandbox connection, with no live keys or live endpoints available to the test runner. Use approved secret management; never paste keys, signing secrets or customer data into chat, code or logs. No new paid infrastructure.
+- [ ] Supply minimized, sanitized legacy inventory and verified environment/customer mapping evidence: reports, sponsor slots, founding rent allocations, existing subscriptions and manual grants. Preserve originals and quarantine unresolved records.
+- [ ] Explicitly approve the manual/live precedence, quarantine and legacy identity reconciliation rules, refund/repurchase rules, reservation expiry and capacity-release policies. Do not change existing prices or grants without approval.
+- [ ] Separately authorize synthetic sandbox checkout, webhook and refund/cancellation tests (no real funds), after confirming isolation. Verify actual Stripe response shapes, customer/price/coupon ownership, API version and signed event handling.
+- [ ] Review all six P0 acceptance evidence packages and P1 browser/operational results. Approve migration/rollback rehearsal, then separately approve any eventual cutover, merge or publication. A green test suite does not authorize release.
+
+### P0 acceptance gates (all remain open)
+
+| Gate | Existing evidence | Required acceptance before closure |
+| --- | --- | --- |
+| Environment isolation | Scoped shadow migration, manual precedence candidate, synthetic entitlement tests | Verified legacy mapping; every reader and writer uses correct scope; manual/expired grants preserved under approved policy |
+| Transactional webhook | Isolated receipt, projection and checkout linkage/rollback/recovery | Production-compatible atomic RPC integration on isolated authoritative schema; real signed sandbox events and reordered/duplicate events pass |
+| Durable checkout | Concurrent reservations, founding allocation, repeated purchase and legacy report keys in disposable DB | Integrate actual checkout handlers; reconciled inventory under synchronized writers; test real sandbox idempotency, expiry, recovery and capacity |
+| Provider identity | Shared customer lookup and new portal ownership checks with synthetic responses | Actual environment-specific provider identity, price/coupon, response shape and legacy support reconciliation verified |
+| Migration and permissions | Five selected original migrations, two original predecessor files and partial journal replay | Complete authoritative replay, generated-type/RLS comparison and isolated backup/restore/cutover/rollback evidence |
+| Sandbox end-to-end | Synthetic provider plus disposable PostgreSQL integration | Approved isolated test-mode acceptance of all products, billing portal, refunds, cancellation, expiry, grants and access checks |
+
+Release decision remains HOLD: **0/6 P0 closed**. Final Phase 50 CI must be checked against its exact commit. No production access, real payments, spending or release authorized.
