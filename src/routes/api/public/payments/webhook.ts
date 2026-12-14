@@ -74,6 +74,9 @@ function validPaymentEvent(type: string, value: unknown): boolean {
 
 /** Rented streams: Stripe drives rent_entitlements (source 'stripe'); manual grants are never overwritten. */
 async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, deleted = false) {
+  // The legacy entitlement key and channel projection are shared across environments.
+  // Do not acknowledge sandbox writes until the scoped schema is accepted.
+  if (env === "sandbox") throw new Error("Scoped rent entitlement storage is required");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const userId = subscription.metadata?.userId;
   if (!userId) return;
