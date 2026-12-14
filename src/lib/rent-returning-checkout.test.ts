@@ -5,30 +5,19 @@ const { createStripeClient, from } = vi.hoisted(() => ({
   from: vi.fn(),
 }));
 
-vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => {
-    const chain = {
-      middleware: () => chain,
-      inputValidator: () => chain,
-      handler: (handler: unknown) => handler,
-    };
-    return chain;
-  },
-}));
-vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/lib/stripe.server", () => ({
   createStripeClient,
   getStripeErrorMessage: (error: unknown) => String(error),
 }));
 
-import { createRentCheckout } from "./rent-channel.functions";
+import { createRentCheckoutImpl } from "./rent-checkout.server";
 
 type LegacyEntitlement = {
   sub_status: string | null;
   stripe_subscription_id: string | null;
   environment: string | null;
 };
-const checkout = createRentCheckout as unknown as (args: {
+const checkout = createRentCheckoutImpl as unknown as (args: {
   data: {
     environment: "live" | "sandbox";
     plan: { countries: number; allCountries: boolean; ai: boolean; noSponsorBox: boolean };
