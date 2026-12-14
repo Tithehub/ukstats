@@ -66,7 +66,9 @@ function refresh(prev: LiveCards | null): Promise<LiveCards> {
       mem = d;
       try {
         const db = await admin();
-        await db.from("payload_cache").upsert({ id: ID, data: d as unknown as NonNullable<Json>, updated_at: d.fetchedAt });
+        await db
+          .from("payload_cache")
+          .upsert({ id: ID, data: d as unknown as NonNullable<Json>, updated_at: d.fetchedAt });
       } catch {
         /* memory only */
       }

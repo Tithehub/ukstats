@@ -451,14 +451,12 @@ type InstitutionInsert = Database["public"]["Tables"]["education_institutions"][
 
 async function upsert(db: EducationDb, rows: object[]) {
   for (let i = 0; i < rows.length; i += 2000) {
-    const { error } = await db
-      .from("education_institutions")
-      .upsert(
-        rows.slice(i, i + 2000).map((r) => ({
-          ...(r as InstitutionInsert),
-          updated_at: new Date().toISOString(),
-        })),
-      );
+    const { error } = await db.from("education_institutions").upsert(
+      rows.slice(i, i + 2000).map((r) => ({
+        ...(r as InstitutionInsert),
+        updated_at: new Date().toISOString(),
+      })),
+    );
     if (error) throw new Error(`store: ${error.message}`);
   }
 }

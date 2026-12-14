@@ -496,15 +496,13 @@ export function goldSegment(table: GoldTable | null): Segment {
       ],
     };
   const fmt = (t: number) => Math.round(t).toLocaleString("en-GB");
-  const rows = ranked
-    .slice(0, 10)
-    .map((r, i) => ({
-      rank: i + 1,
-      name: r.name,
-      iso3: r.iso3,
-      tonnes: fmt(r.tonnes),
-      period: goldPeriodLabel(r.period),
-    }));
+  const rows = ranked.slice(0, 10).map((r, i) => ({
+    rank: i + 1,
+    name: r.name,
+    iso3: r.iso3,
+    tonnes: fmt(r.tonnes),
+    period: goldPeriodLabel(r.period),
+  }));
   const ukI = ranked.findIndex((r) => r.iso3 === "GBR");
   const uk = ukI >= 0 ? ranked[ukI]! : null;
   // Two countries per line so the whole top ten, the UK's rank and the source fit the one-minute slot.

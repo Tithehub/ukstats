@@ -73,7 +73,8 @@ async function collect(): Promise<SmallBoatsPayload> {
 async function readStored(): Promise<SmallBoatsPayload> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = supabaseAdmin.from("payload_cache")
+    const read = supabaseAdmin
+      .from("payload_cache")
       .select("data")
       .eq("id", "small-boats")
       .maybeSingle();

@@ -14,10 +14,7 @@ const fresh = (p: PetitionCount | null | undefined): p is PetitionCount =>
 async function readStored(id: string): Promise<PetitionCount | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = supabaseAdmin.from("payload_cache")
-      .select("data")
-      .eq("id", id)
-      .maybeSingle();
+    const read = supabaseAdmin.from("payload_cache").select("data").eq("id", id).maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),

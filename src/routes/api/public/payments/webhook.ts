@@ -121,18 +121,16 @@ async function recordReportPurchase(session: CheckoutPayload, env: StripeEnv) {
   )
     return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  await supabaseAdmin
-    .from("report_purchases")
-    .upsert(
-      {
-        user_id: m.userId,
-        edition: m.edition,
-        report_date: m.reportDate!,
-        stripe_session_id: session.id,
-        environment: env,
-      },
-      { onConflict: "stripe_session_id" },
-    );
+  await supabaseAdmin.from("report_purchases").upsert(
+    {
+      user_id: m.userId,
+      edition: m.edition,
+      report_date: m.reportDate!,
+      stripe_session_id: session.id,
+      environment: env,
+    },
+    { onConflict: "stripe_session_id" },
+  );
 }
 
 async function upsertSubscription(subscription: SubscriptionPayload, env: StripeEnv) {
@@ -231,8 +229,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
             case "checkout.session.completed":
             case "checkout.session.async_payment_succeeded": {
               const session = event.data.object as CheckoutPayload | null;
-              if (session?.metadata?.kind === "report")
-                await recordReportPurchase(session, env);
+              if (session?.metadata?.kind === "report") await recordReportPurchase(session, env);
               break;
             }
             default:

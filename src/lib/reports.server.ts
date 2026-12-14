@@ -64,7 +64,8 @@ export async function generateEdition(
         : Promise.resolve({ data: null }),
       supabaseAdmin.from("payload_cache").select("data").eq("id", "unrest-v1").maybeSingle(),
       supabaseAdmin.from("payload_cache").select("data").eq("id", "news-reports-v1").maybeSingle(),
-      supabaseAdmin.from("sponsors")
+      supabaseAdmin
+        .from("sponsors")
         .select(
           "id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,banner_path",
         )

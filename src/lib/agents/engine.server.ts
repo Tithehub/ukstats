@@ -296,14 +296,12 @@ async function explainerWriter(
         "You write plain-English explainers for an official UK statistics site. Use ONLY the facts provided. Never state, estimate or invent any number, date or claim not present in the facts. Do not quote the current value. Write 3-4 short sections (What it measures, Who publishes it and how, How to read it, Caveats) in British English, neutral tone, max 70 words each, plus a one-sentence summary.",
       input: JSON.stringify(facts),
     });
-    await db
-      .from("explainer_drafts")
-      .insert({
-        metric_id: m.id,
-        title: `${m.title}: the official figure explained`,
-        summary: d.summary,
-        sections: d.sections.slice(0, 6),
-      });
+    await db.from("explainer_drafts").insert({
+      metric_id: m.id,
+      title: `${m.title}: the official figure explained`,
+      summary: d.summary,
+      sections: d.sections.slice(0, 6),
+    });
     drafted++;
   }
   return {

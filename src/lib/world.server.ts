@@ -41,10 +41,7 @@ async function collect(): Promise<WorldPayload> {
 async function readStored(): Promise<WorldPayload | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = supabaseAdmin.from("payload_cache")
-      .select("data")
-      .eq("id", ID)
-      .maybeSingle();
+    const read = supabaseAdmin.from("payload_cache").select("data").eq("id", ID).maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),

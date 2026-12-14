@@ -925,28 +925,22 @@ export function GlobeExplorer({
     ? travelAdviceLevel(unrest?.warnings ?? [], plane.p[8], unrest?.fcdoAlerts)
     : null;
   const headlines = [
-    ...official
-      .slice(0, 8)
-      .map((m) => ({
-        id: m.id,
-        text: `${KIND_LABEL[m.kind]} warning — ${m.country} (${m.warning.source}, ${fmtStamp(m.warning.updated)})`,
-        go: () => pick(m),
-      })),
-    ...emergencies
-      .slice(0, 6)
-      .map((r) => ({
-        id: `fl-${r.p[0]}`,
-        text: `Aircraft ${SQUAWK_MEANING[r.p[7]!]} — ${r.p[1] || r.p[0]}${r.p[8] ? `, over ${r.p[8].replace(/\b\w/g, (x) => x.toUpperCase())}` : ""} (${fmtStamp(new Date(r.p[10] * 1000).toISOString())})`,
-        go: () => onChange({ fp: r.p[0] }),
-      })),
+    ...official.slice(0, 8).map((m) => ({
+      id: m.id,
+      text: `${KIND_LABEL[m.kind]} warning — ${m.country} (${m.warning.source}, ${fmtStamp(m.warning.updated)})`,
+      go: () => pick(m),
+    })),
+    ...emergencies.slice(0, 6).map((r) => ({
+      id: `fl-${r.p[0]}`,
+      text: `Aircraft ${SQUAWK_MEANING[r.p[7]!]} — ${r.p[1] || r.p[0]}${r.p[8] ? `, over ${r.p[8].replace(/\b\w/g, (x) => x.toUpperCase())}` : ""} (${fmtStamp(new Date(r.p[10] * 1000).toISOString())})`,
+      go: () => onChange({ fp: r.p[0] }),
+    })),
     ...(feed?.connected
-      ? feed.items
-          .slice(0, 8)
-          .map((v) => ({
-            id: v.id,
-            text: `${v.channel}: ${v.title}`,
-            go: () => onChange({ c: v.country, m: undefined }),
-          }))
+      ? feed.items.slice(0, 8).map((v) => ({
+          id: v.id,
+          text: `${v.channel}: ${v.title}`,
+          go: () => onChange({ c: v.country, m: undefined }),
+        }))
       : []),
   ];
   const hotList = [...hot.entries()].sort((a, b) => a[0].localeCompare(b[0]));

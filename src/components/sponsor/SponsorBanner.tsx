@@ -54,7 +54,8 @@ export function SponsorBanner({
         "id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,plan,banner_url,banner_path",
       )
       .then(({ data }) => setRows(visibleSponsors((data ?? []) as Row[], env)));
-    mountInputs.links({ data: { environment: env } })
+    mountInputs
+      .links({ data: { environment: env } })
       .then((r) => setBannerLinks(Object.fromEntries(r.links.map((l) => [l.id, l.url] as const))))
       .catch(() => {});
   }, [mountInputs]);

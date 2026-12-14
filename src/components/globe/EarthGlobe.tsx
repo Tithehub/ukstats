@@ -337,9 +337,8 @@ function makeIcon(kind: UnrestKind, research: boolean): THREE.Object3D {
 
 type Feat = CountryOutlineFeature;
 const atlas = topo as unknown as Parameters<typeof feature>[0];
-const FEATURES = (
-  feature(atlas, atlas.objects["countries"]!) as unknown as { features: Feat[] }
-).features;
+const FEATURES = (feature(atlas, atlas.objects["countries"]!) as unknown as { features: Feat[] })
+  .features;
 
 // WebGL needs plain colours; these mirror the site's overdue and highlight tokens.
 const COLORS = { hot: "rgba(214,72,52,0.85)", sel: "rgba(242,246,255,0.28)" };

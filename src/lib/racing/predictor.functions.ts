@@ -39,20 +39,22 @@ export const getPredictionReasoning = createServerFn({ method: "POST" })
     if (!race || cards.demo) return { text: null, generatedAt: null };
     const p = predictRace(race);
     if (!p.ok) return { text: null, generatedAt: null };
-    const top = p.ranked
-      .slice(0, 4)
-      .map((r) => ({
-        rank: r.rank,
-        horse: r.runner.horse?.name,
-        facts: r.why,
-        trainer: r.runner.trainer?.name ?? null,
-        jockey: r.runner.jockey?.name ?? null,
-      }));
+    const top = p.ranked.slice(0, 4).map((r) => ({
+      rank: r.rank,
+      horse: r.runner.horse?.name,
+      facts: r.why,
+      trainer: r.runner.trainer?.name ?? null,
+      jockey: r.runner.jockey?.name ?? null,
+    }));
     const version = p.ranked.map((r) => r.runner.id).join(",");
     const id = `racing-predict-v1:${data.raceId}`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     try {
-      const { data: row } = await supabaseAdmin.from("payload_cache").select("data").eq("id", id).maybeSingle();
+      const { data: row } = await supabaseAdmin
+        .from("payload_cache")
+        .select("data")
+        .eq("id", id)
+        .maybeSingle();
       const cached = row?.data as unknown as (Reasoning & { version: string }) | null | undefined;
       if (cached?.version === version)
         return { text: cached.text, generatedAt: cached.generatedAt };
@@ -75,7 +77,9 @@ export const getPredictionReasoning = createServerFn({ method: "POST" })
       });
       const res = { version, text: out.text.slice(0, 600), generatedAt: new Date().toISOString() };
       try {
-        await supabaseAdmin.from("payload_cache").upsert({ id, data: res, updated_at: res.generatedAt });
+        await supabaseAdmin
+          .from("payload_cache")
+          .upsert({ id, data: res, updated_at: res.generatedAt });
       } catch {
         /* memory only */
       }

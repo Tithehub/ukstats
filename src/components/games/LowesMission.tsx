@@ -341,7 +341,8 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
   const rotated = full && portraitTouch;
   useEffect(() => {
     const on = () => {
-      const el = document.fullscreenElement ?? (document as FullscreenDocument).webkitFullscreenElement;
+      const el =
+        document.fullscreenElement ?? (document as FullscreenDocument).webkitFullscreenElement;
       setNative(!!el);
       if (!el) setFull((f) => (f && native ? false : f));
     };
@@ -370,7 +371,9 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     if (full) {
       setFull(false);
       if (d.fullscreenElement || d.webkitFullscreenElement)
-        await Promise.resolve((d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d)).catch(() => {});
+        await Promise.resolve((d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d)).catch(
+          () => {},
+        );
       return;
     }
     setFull(true);

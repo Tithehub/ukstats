@@ -129,10 +129,7 @@ function persistCountry(code: string, d: CountryPayload) {
 async function readPersistedCountry(code: string): Promise<CountryPayload | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      supabaseAdmin.from("payload_cache")
-        .select("data")
-        .eq("id", `country-${code}`)
-        .maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", `country-${code}`).maybeSingle(),
     );
     const res = (await Promise.race([
       read,

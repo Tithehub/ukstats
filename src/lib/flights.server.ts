@@ -140,14 +140,11 @@ async function collect(): Promise<FlightsPayload> {
 async function readStored(): Promise<FlightsPayload | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = supabaseAdmin.from("payload_cache")
-      .select("data")
-      .eq("id", ID)
-      .maybeSingle();
-    const r = (await Promise.race([
+    const read = supabaseAdmin.from("payload_cache").select("data").eq("id", ID).maybeSingle();
+    const r = await Promise.race([
       read,
       new Promise<null>((ok) => setTimeout(() => ok(null), 2_000)),
-    ]));
+    ]);
     const payload = r?.data?.data as unknown as FlightsPayload | null | undefined;
     return payload?.fetchedAt ? payload : null;
   } catch {

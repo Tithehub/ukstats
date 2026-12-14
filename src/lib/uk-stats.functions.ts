@@ -2727,13 +2727,10 @@ function persistPayload(d: StatsPayload) {
 async function readPersistedPayload(): Promise<StatsPayload | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      supabaseAdmin.from("payload_cache")
-        .select("data")
-        .eq("id", "uk-stats")
-        .maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", "uk-stats").maybeSingle(),
     );
     const { data } = (await Promise.race([read, wait(2_500).then(() => null)])) ?? {};
-    const payload = (data?.data as unknown as StatsPayload | null | undefined);
+    const payload = data?.data as unknown as StatsPayload | null | undefined;
     if (payload && Array.isArray(payload.metrics) && payload.metrics.length) return payload;
   } catch {
     /* fall through to a live collection */
@@ -4084,13 +4081,10 @@ const MAP_STORE_ID = "map-layers-v1";
 async function readSavedMapLayers(): Promise<SavedLayers<MapLayer> | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      supabaseAdmin.from("payload_cache")
-        .select("data")
-        .eq("id", MAP_STORE_ID)
-        .maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", MAP_STORE_ID).maybeSingle(),
     );
     const { data } = (await Promise.race([read, wait(2_500).then(() => null)])) ?? {};
-    const saved = (data?.data as unknown as SavedLayers<MapLayer> | null | undefined);
+    const saved = data?.data as unknown as SavedLayers<MapLayer> | null | undefined;
     return saved && typeof saved === "object" && saved.groups ? saved : null;
   } catch {
     return null;
@@ -4930,11 +4924,12 @@ const POLL_STORE_MAX_AGE = 6 * 3_600_000;
 async function readStoredPolling(): Promise<{ data: PollingPayload; at: number } | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin.from("payload_cache")
+    const { data } = await supabaseAdmin
+      .from("payload_cache")
       .select("data, updated_at")
       .eq("id", POLL_STORE_ID)
       .maybeSingle();
-    const payload = (data?.data as unknown as PollingPayload | null | undefined);
+    const payload = data?.data as unknown as PollingPayload | null | undefined;
     if (payload && Array.isArray(payload.polls))
       return { data: payload, at: new Date((data as { updated_at: string }).updated_at).getTime() };
   } catch {

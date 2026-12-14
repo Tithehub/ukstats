@@ -139,17 +139,15 @@ export const submitArcadeScore = createServerFn({ method: "POST" })
           .from("arcade_scores")
           .update({ score: computed, seconds, replay_verified: true })
           .eq("id", row.id)
-      : await supabaseAdmin
-          .from("arcade_scores")
-          .insert({
-            user_id: context.userId,
-            game: GAME,
-            difficulty,
-            score: computed,
-            seconds,
-            replay_verified: true,
-            day,
-          });
+      : await supabaseAdmin.from("arcade_scores").insert({
+          user_id: context.userId,
+          game: GAME,
+          difficulty,
+          score: computed,
+          seconds,
+          replay_verified: true,
+          day,
+        });
     return error
       ? { ok: false as const, error: "Couldn't save your score." }
       : { ok: true as const, improved: true, best: computed };
