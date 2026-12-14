@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOARD_IDS } from "./Leaderboard";
+import { BOARD_IDS } from "@/lib/games";
 describe("leaderboard picker", () => {
   it("offers Overall first, then every game, including the two quiz games", () => {
     expect(BOARD_IDS[0]).toBe("overall");
