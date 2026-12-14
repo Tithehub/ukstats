@@ -49,10 +49,12 @@ const request = (environment: "live" | "sandbox" = "live") =>
 
 function mockEntitlement(row: LegacyEntitlement) {
   const query = {
-    select: vi.fn(() => query),
-    eq: vi.fn(() => query),
+    select: vi.fn(),
+    eq: vi.fn(),
     maybeSingle: async () => ({ data: row, error: null }),
   };
+  query.select.mockReturnValue(query);
+  query.eq.mockReturnValue(query);
   from.mockImplementation((table: string) => {
     if (table !== "rent_entitlements") throw new Error("Unexpected downstream lookup");
     return query;
@@ -61,7 +63,9 @@ function mockEntitlement(row: LegacyEntitlement) {
 }
 
 describe("legacy rented-stream checkout containment", () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
 
   it.each([
     { sub_status: "canceled", stripe_subscription_id: "sub_old", environment: "live" },
