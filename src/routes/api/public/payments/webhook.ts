@@ -123,9 +123,22 @@ async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, delet
   const userId = subscription.metadata?.userId;
   if (!userId) return;
   const existing = await checkedWebhookQuery(
-    supabaseAdmin.from("rent_entitlements").select("source").eq("user_id", userId).maybeSingle(),
+    supabaseAdmin
+      .from("rent_entitlements")
+      .select("source,environment,stripe_subscription_id,stripe_customer_id")
+      .eq("user_id", userId)
+      .maybeSingle(),
   );
   if (existing?.source === "manual") return;
+  if (
+    existing &&
+    (existing.source !== "stripe" ||
+      existing.environment !== env ||
+      existing.stripe_subscription_id !== subscription.id ||
+      existing.stripe_customer_id !== subscription.customer)
+  ) {
+    throw new Error("Rent entitlement identity requires reconciliation");
+  }
   const items = (subscription.items?.data ?? []).map((i) => ({
     lookup: i.price?.lookup_key || i.price?.metadata?.lovable_external_id || null,
     quantity: i.quantity ?? 1,
@@ -135,24 +148,41 @@ async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, delet
   const periodEnd = end ? new Date(end * 1000) : null;
   const status: string = deleted ? "canceled" : subscription.status;
   const active = rentAccessActive(status, periodEnd, new Date());
-  await checkedWebhookQuery(
-    supabaseAdmin.from("rent_entitlements").upsert({
-      user_id: userId,
-      ...entitlementFromItems(items),
-      active,
-      source: "stripe",
-      expires_at:
-        status === "canceled" || subscription.cancel_at_period_end
-          ? (periodEnd?.toISOString() ?? null)
-          : null,
-      stripe_subscription_id: subscription.id,
-      stripe_customer_id: subscription.customer,
-      environment: env,
-      sub_status: status,
-      cancel_at_period_end: !!subscription.cancel_at_period_end,
-      updated_at: new Date().toISOString(),
-    }),
-  );
+  const projection = {
+    user_id: userId,
+    ...entitlementFromItems(items),
+    active,
+    source: "stripe" as const,
+    expires_at:
+      status === "canceled" || subscription.cancel_at_period_end
+        ? (periodEnd?.toISOString() ?? null)
+        : null,
+    stripe_subscription_id: subscription.id,
+    stripe_customer_id: subscription.customer,
+    environment: env,
+    sub_status: status,
+    cancel_at_period_end: !!subscription.cancel_at_period_end,
+    updated_at: new Date().toISOString(),
+  };
+  if (existing) {
+    // Recheck the identity and source in the write itself, not only in the earlier read.
+    const updated = await checkedWebhookQuery(
+      supabaseAdmin
+        .from("rent_entitlements")
+        .update(projection)
+        .eq("user_id", userId)
+        .eq("source", "stripe")
+        .eq("environment", env)
+        .eq("stripe_subscription_id", subscription.id)
+        .eq("stripe_customer_id", subscription.customer)
+        .select("user_id")
+        .maybeSingle(),
+    );
+    if (!updated) throw new Error("Rent entitlement changed during webhook processing");
+  } else {
+    // A concurrent grant must cause a retryable conflict, never an overwrite.
+    await checkedWebhookQuery(supabaseAdmin.from("rent_entitlements").insert(projection));
+  }
   await checkedWebhookQuery(
     supabaseAdmin
       .from("rent_channels")
