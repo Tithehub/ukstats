@@ -11,7 +11,11 @@ import {
 
 import { buildReportCheckoutParameters } from "../../src/lib/report-checkout-parameters-candidate";
 import { reconcileUnboundCheckout } from "../../src/lib/checkout-recovery-candidate";
-import { settleDailyReport, type DailySettlement } from "../../src/lib/daily-settlement-candidate";
+import {
+  settleDailyReport,
+  type DailySettlement,
+  type VerifiedEvent,
+} from "../../src/lib/daily-settlement-candidate";
 import { stripeCheckoutAdapter } from "../../src/lib/stripe-checkout-candidate";
 
 const container = process.argv[2];
@@ -198,10 +202,7 @@ const adapter = stripeCheckoutAdapter((environment) => {
     retrieve: async () => raw,
   };
 });
-await assert.rejects(
-  coordinateCheckout(dailyRequest, store, adapter),
-  /Synthetic response lost/,
-);
+await assert.rejects(coordinateCheckout(dailyRequest, store, adapter), /Synthetic response lost/);
 assert.equal(created, 1);
 const reservation = {
   id: dailyIntent,
@@ -211,7 +212,7 @@ const reservation = {
   lineItems: [{ price: "price_e2e", quantity: 1 }],
 };
 const recoveredDaily: DailySettlement = {
-  ...await adapter.retrieve("sandbox", raw.id),
+  ...(await adapter.retrieve("sandbox", raw.id)),
   customerId: reservation.customerId,
   userId: dailyUser,
   lineItems: reservation.lineItems,
@@ -223,7 +224,7 @@ const recoveredDaily: DailySettlement = {
 };
 await reconcileUnboundCheckout(reservation, raw.id, async () => recoveredDaily, store);
 const event = { id: "evt_e2e", environment: "sandbox" as const, sessionId: raw.id };
-const fulfill = async (e: typeof event, session: DailySettlement) => {
+const fulfill = async (e: VerifiedEvent, session: DailySettlement) => {
   const args = [
     q(e.environment),
     q(e.id),
@@ -252,11 +253,15 @@ assert.equal(await settle(recoveredDaily), "fulfilled");
 assert.equal(await settle(recoveredDaily), "duplicate");
 assert.equal(await settle(recoveredDaily, { ...event, id: "evt_e2e_replay" }), "duplicate");
 assert.equal(
-  await sql("SELECT count(*) FROM payment_candidate.fulfilled_reports WHERE session_id='cs_e2e' AND environment='sandbox'"),
+  await sql(
+    "SELECT count(*) FROM payment_candidate.fulfilled_reports WHERE session_id='cs_e2e' AND environment='sandbox'",
+  ),
   "1",
 );
 assert.equal(
-  await sql("SELECT count(*) FROM payment_candidate.fulfilled_reports WHERE session_id='cs_e2e' AND environment='live'"),
+  await sql(
+    "SELECT count(*) FROM payment_candidate.fulfilled_reports WHERE session_id='cs_e2e' AND environment='live'",
+  ),
   "0",
 );
 assert.equal(created, 1);
