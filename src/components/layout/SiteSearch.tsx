@@ -3,7 +3,7 @@ import { Search, X, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { NAV_GROUPS } from "./SiteHeader";
+import { NAV_GROUPS } from "./site-navigation";
 
 interface Item {
   to: string;

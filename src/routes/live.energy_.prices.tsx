@@ -3,7 +3,8 @@ import { PoundSterling } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";
-import { EnergyPrices, PRICE_VIEWS, type PriceView } from "@/components/live/EnergyPrices";
+import { EnergyPrices } from "@/components/live/EnergyPrices";
+import { PRICE_VIEWS, type PriceView } from "@/components/live/energy-price-views";
 import { PRICE_RANGES, type Fuel, type PriceRange } from "@/lib/live/energy/prices";
 
 const URL = "https://ukstats.co.uk/live/energy/prices";

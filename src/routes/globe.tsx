@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { GlobeExplorer, parseGlobeExtras, type GlobeState } from "@/components/globe/GlobeExplorer";
+import { GlobeExplorer } from "@/components/globe/GlobeExplorer";
+import { parseGlobeExtras, type GlobeState } from "@/components/globe/globe-state";
 import { worldQuery } from "@/lib/world.functions";
 import { unrestQuery } from "@/lib/unrest.functions";
 import { WORLD_INDICATORS } from "@/lib/world";

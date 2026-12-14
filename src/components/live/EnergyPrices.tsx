@@ -26,17 +26,9 @@ import {
 import { fmtMeasured, londonDay } from "@/lib/live/source";
 import { fmtDate } from "@/lib/uk-stats";
 import { SeriesChart, type ChartSeries } from "./SeriesChart";
+import { PRICE_VIEWS, type PriceView } from "./energy-price-views";
 
-export type PriceView =
-  "household" | "business" | "compare" | "consumption" | "europe" | "calculator";
-export const PRICE_VIEWS: readonly { id: PriceView; label: string }[] = [
-  { id: "household", label: "Household" },
-  { id: "business", label: "Business" },
-  { id: "compare", label: "Compare" },
-  { id: "consumption", label: "Consumption" },
-  { id: "europe", label: "Europe" },
-  { id: "calculator", label: "Cost calculator" },
-];
+export type { PriceView } from "./energy-price-views";
 
 const PILL =
   "min-h-11 rounded-md border px-3 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric";
