@@ -49,6 +49,16 @@ describe("feeds", () => {
         ],
       }),
     ).toHaveLength(1));
+  it("skips malformed OpenSky rows without losing valid positions", () => {
+    expect(
+      parseOpenSky({ states: [null, {}, ["abc", "BAW1", "UK", 100, 100, -0.5, 51.5]] }),
+    ).toHaveLength(1);
+  });
+  it("skips malformed adsb.lol rows without losing valid positions", () => {
+    expect(
+      parseAdsbLol({ ac: [null, [], "bad", { hex: "b", lat: 1, lon: 2, alt_baro: 30000 }] }),
+    ).toHaveLength(1);
+  });
   it("line ahead heads east along track 90", () =>
     expect(projectAhead(0, 0, 90, 111)[1]).toBeCloseTo(1, 1));
   it("finds the country under a point", () => {
