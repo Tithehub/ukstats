@@ -295,8 +295,21 @@ export const getHorse = createServerFn({ method: "POST" })
       starting_price_decimal: number | null;
     }[];
     const byRace = new Map(results.map((r) => [r.race_id, r]));
-    const career: CareerRun[] = ((runs ?? []) as any[])
-      .filter((r) => r.race)
+    type CareerRace = {
+      off_time: string;
+      name: string;
+      distance_yards: number | null;
+      going: string | null;
+      meeting: { course: { name: string } | null } | null;
+    };
+    type CareerRunner = {
+      race_id: string;
+      weight_lbs: number | null;
+      official_rating: number | null;
+      race: CareerRace | null;
+    };
+    const career: CareerRun[] = ((runs ?? []) as CareerRunner[])
+      .filter((r): r is CareerRunner & { race: CareerRace } => Boolean(r.race))
       .map((r) => {
         const x = byRace.get(r.race_id);
         return {
@@ -459,8 +472,19 @@ export const getPerson = createServerFn({ method: "POST" })
         r.position,
       ]),
     );
-    const rows = ((runs ?? []) as any[])
-      .filter((r) => r.race)
+    type PersonRace = {
+      off_time: string;
+      name: string;
+      meeting: { course: { name: string } | null } | null;
+    };
+    type PersonRunner = {
+      race_id: string;
+      horse_id: string;
+      horse: { name: string } | null;
+      race: PersonRace | null;
+    };
+    const rows = ((runs ?? []) as PersonRunner[])
+      .filter((r): r is PersonRunner & { race: PersonRace } => Boolean(r.race))
       .map((r) => ({
         off_time: r.race.off_time as string,
         race: r.race.name as string,
@@ -525,7 +549,7 @@ export const peopleQuery = (q: string) =>
 export const racingAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const s = context.supabase as any;
+    const s = context.supabase;
     const { data: ok } = await s.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (ok !== true) return { allowed: false as const };
     const [src, logs, audit] = await Promise.all([
