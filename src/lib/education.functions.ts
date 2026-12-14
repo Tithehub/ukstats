@@ -5,7 +5,7 @@ import { searchPattern } from "./education";
 // Server-only reads of public reference data; tables have no anon/authenticated read policy.
 async function publicDb() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin as unknown as { from: (t: string) => any };
+  return supabaseAdmin;
 }
 
 export const getEducationSummary = createServerFn({ method: "POST" }).handler(async () => {
@@ -63,7 +63,7 @@ export const searchInstitutions = createServerFn({ method: "POST" })
         error: "The school register could not be read just now.",
       };
     return {
-      rows: (rows ?? []) as InstitutionListRow[],
+      rows: (rows ?? []) as unknown as InstitutionListRow[],
       total: count ?? 0,
       page: data.page,
       size,
@@ -87,7 +87,7 @@ export const getInstitution = createServerFn({ method: "POST" })
       .select("*")
       .eq("id", data.id)
       .maybeSingle();
-    return (row ?? null) as InstitutionRow | null;
+    return (row ?? null) as unknown as InstitutionRow | null;
   });
 export const institutionQuery = (id: string) =>
   queryOptions({
