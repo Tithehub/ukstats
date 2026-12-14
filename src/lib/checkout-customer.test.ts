@@ -103,13 +103,14 @@ describe("commercial billing portal ownership", () => {
   });
 
   it("rejects deleted, mismatched, unclaimed or wrong-environment customer records", async () => {
-    for (const record of [
-      { id: customerId, deleted: true as const },
+    const records: PortalCustomer[] = [
+      { id: customerId, deleted: true },
       { ...customer, id: "cus_other" },
       { ...customer, metadata: { userId: "user-b" } },
       { ...customer, metadata: {} },
       { ...customer, livemode: true },
-    ]) {
+    ];
+    for (const record of records) {
       const stripe = fixture();
       stripe.customers.retrieve.mockResolvedValue(record);
       await expect(
