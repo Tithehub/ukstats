@@ -225,3 +225,13 @@ Phase 56 final commit 0855b0cf8a34f03f5c86c52b0ee9c2d4640f8983 passed workflows 
 - No new schema evidence has been supplied. Existing founder requirements remain controlling. No repeated speculative schema searches or production access.
 
 Release decision HOLD: **0/6 P0 blockers closed**. New tests and exact-source validation require final CI. No merge, publication, real payment, spending or Lovable AI prompt authorized.
+
+## Phase 58 implementation checkpoint
+
+Phase 57 final commit edfcad984963825b22799b4632fd6ffac54676ca synchronized to Lovable; all four commits inspected. Workflows 49220935606, 49220935624 and 49220935771 verified 919 tests in 159 files, zero TypeScript errors, zero known dependency vulnerabilities and 33 PostgreSQL PASS groups. Exact-source and bundle lint found the same single formatting issue in rent-channel.functions.ts; independent formatted validation passed. The precise formatting correction is committed.
+
+- Active report checkout now reuses the existing tested report checkout parameter builder instead of duplicating parameter assembly. Before customer resolution or session creation, require exactly one provider price, matching environment, lookup key, active flag, GBP amount and recurring interval/count. Reject impossible calendar dates at input validation. The existing builder still validates the return URL and daily publication date. No provider calls were executed during development.
+- Shared report subscription catalogue rules now bind recurring current combined plans to global edition and retired monthly/yearly plans to their original edition. Active report webhook and existing commercial reconciliation candidate both reuse this rule. Unrelated products, one-off daily prices, missing keys and mismatched editions require reconciliation; opaque legacy price identifiers may require verified mapping, including cancellation events. Existing legacy access fixture uses the correct retired price key. One targeted regression covers mismatches. This does not establish authoritative provider identity or atomic settlement.
+- Sandbox rent checkout/webhook containment, unsafe replacement checkout protection and conditional manual-grant fencing are unchanged. Atomic channel projection and safe subscription replacement remain dependent on the existing transactional candidate and authoritative migration acceptance. No parallel architecture or speculative schema reconstruction.
+
+Release decision HOLD: **0/6 P0 blockers closed**. Phase 58 exact-source CI and final synchronization must be verified. No production access, secrets, real payments, merge, publication, spending or Lovable AI prompt authorized.
