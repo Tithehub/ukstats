@@ -60,6 +60,24 @@ const LINE = "UK net debt. £2.8tn. Source: ONS.";
 describe("one place voices a line", () => {
   it("simultaneous requests for the same line voice it once", async () => {
     const s = studio();
+    // Keep generation pending until every concurrent request has checked the ledger.
+    // A timer alone cannot guarantee this when asynchronous hashing is slow on CI.
+    let release!: () => void;
+    const allClaimed = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let claims = 0;
+    const claim = s.deps.claim;
+    s.deps.claim = async (...args) => {
+      const result = await claim(...args);
+      if (++claims === 12) release();
+      return result;
+    };
+    const generate = s.deps.generate;
+    s.deps.generate = async (line) => {
+      await allClaimed;
+      return generate(line);
+    };
     const out = await Promise.all(
       Array.from({ length: 12 }, (_, i) =>
         voiceOnce(s.deps, S, NOW, LINE, i % 2 ? "job" : "stream"),
