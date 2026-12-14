@@ -386,9 +386,13 @@ export function BroadcastView({
   useEffect(() => {
     if (seg?.id) audio.current?.sting();
   }, [seg?.id]);
+  const lastLayerSegment = useRef<string | undefined>(undefined);
   useEffect(() => {
+    // Apply defaults once per segment transition, not every clock tick.
+    if (lastLayerSegment.current === seg?.id) return;
+    lastLayerSegment.current = seg?.id;
     if (seg) setS((o) => ({ ...o, c: seg.country, ...seg.layers, fl: seg.layers.fl || o.fl }));
-  }, [seg?.id]);
+  }, [seg]);
 
   const latest = [
     ...(unrest?.warnings ?? [])
