@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { channelIdFrom, cleanLink, type Journalist } from "./citizen-journalists";
 
@@ -10,7 +12,7 @@ async function publicClient() {
   const { createClient } = await import("@supabase/supabase-js");
   const url = process.env["SUPABASE_URL"]!;
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  return createClient(url, key, {
+  return createClient<Database>(url, key, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: {
       fetch: (input, init) => {
@@ -21,7 +23,7 @@ async function publicClient() {
         return fetch(input, { ...init, headers: h });
       },
     },
-  }) as unknown as { from: (t: string) => any };
+  });
 }
 
 export interface VideoItem {
@@ -127,7 +129,7 @@ export const applyCitizenJournalist = createServerFn({ method: "POST" })
   .inputValidator((d: ApplicationInput) => d)
   .handler(async ({ data, context }) => {
     const row = clean(data);
-    const { error } = await (context.supabase as any)
+    const { error } = await context.supabase
       .from("citizen_journalists")
       .insert({ ...row, user_id: context.userId, status: "pending" });
     if (error) throw new Error("Could not send your application");
@@ -137,7 +139,7 @@ export const applyCitizenJournalist = createServerFn({ method: "POST" })
 export const myCitizenApplications = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await (context.supabase as any)
+    const { data } = await context.supabase
       .from("citizen_journalists")
       .select("id,name,status,review_note,created_at")
       .eq("user_id", context.userId)
@@ -151,7 +153,7 @@ export const myCitizenApplications = createServerFn({ method: "POST" })
     }[];
   });
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
+async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
     _role: "admin",
@@ -163,7 +165,7 @@ export const adminCitizenList = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    const { data } = await (context.supabase as any)
+    const { data } = await context.supabase
       .from("citizen_journalists")
       .select(`${COLS},status,review_note,created_at`)
       .order("created_at", { ascending: false });
@@ -179,7 +181,7 @@ export const adminAddCitizen = createServerFn({ method: "POST" })
   .inputValidator((d: ApplicationInput) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { error } = await (context.supabase as any)
+    const { error } = await context.supabase
       .from("citizen_journalists")
       .insert({ ...clean(data), status: "approved" });
     if (error) throw new Error("Could not add");
@@ -193,7 +195,7 @@ export const adminReviewCitizen = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const t = (context.supabase as any).from("citizen_journalists");
+    const t = context.supabase.from("citizen_journalists");
     const { error } =
       data.status === "delete"
         ? await t.delete().eq("id", data.id)
