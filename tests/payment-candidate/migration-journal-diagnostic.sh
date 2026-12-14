@@ -21,6 +21,13 @@ for (const [index, entry] of journal.entries.entries()) {
 echo "Migration files checked: $(wc -l < "$workdir/files")"
 # Roles already exist in the disposable cluster from the legacy test.
 docker exec "$container" createdb -U postgres journal_candidate
+# Apply the original checked-in predecessor migrations, not reconstructed tables.
+for file in \
+  supabase/migrations/20260903014127_341e6771-e270-43fb-bd8e-3ea2610c43b9.sql \
+  supabase/migrations/20260903022944_b7addf68-61d3-4aa2-8360-329abf27d821.sql; do
+  docker exec -i "$container" psql -X -1 -v ON_ERROR_STOP=1 -U postgres -d journal_candidate < "$file"
+  echo "Original baseline applied: $file"
+done
 applied=0
 while IFS= read -r file; do
   if docker exec -i "$container" psql -X -1 -v ON_ERROR_STOP=1 -U postgres -d journal_candidate < "$file" > "$workdir/log" 2>&1; then
@@ -30,12 +37,12 @@ while IFS= read -r file; do
     cat "$workdir/log"
     echo "FULL JOURNAL REPLAY BLOCKED after $applied migrations: $file"
     # This diagnostic asserts the known missing pre-journal baseline, not compatibility.
-    if [[ "$file" == "drizzle/migrations/0001_lock_public_logs_behind_functions.sql" ]] &&
-      grep -q 'relation "public.daily_briefings" does not exist' "$workdir/log"; then
-      echo "DIAGNOSTIC: required pre-journal daily_briefings schema is absent"
+    if [[ "$file" == "drizzle/migrations/0003_lock_payload_cache.sql" ]] &&
+      grep -q 'relation "public.payload_cache" does not exist' "$workdir/log" && [[ "$applied" -eq 3 ]]; then
+      echo "DIAGNOSTIC: original briefing and metric baseline restored; payload_cache predecessor remains missing"
       exit 0
     fi
     exit 1
   fi
 done < "$workdir/files"
-echo "Full journal replay completed: $applied migrations (empty baseline only)"
+echo "Full journal replay completed: $applied migrations (selected original baseline only)"
