@@ -34,7 +34,7 @@ function crc32(bytes: Buffer): number {
 function readChunks(data: Buffer) {
   if (!data.subarray(0, 8).equals(signature)) throw new Error("Invalid presenter PNG");
   const chunks: { tag: string; payload: Buffer; raw: Buffer }[] = [];
-  for (let pos = 8; pos < data.length; ) {
+  for (let pos = 8; pos < data.length;) {
     const length = data.readUInt32BE(pos);
     const end = pos + length + 12;
     if (end > data.length) throw new Error("Truncated presenter PNG");
@@ -60,15 +60,16 @@ function packIdat(payload: Buffer) {
   return chunk;
 }
 
-/** Reproduce the verified artifact without changing the tracked originals or image metadata. */
+/** Compress approved PNG data without changing pixels or metadata across zlib versions. */
 function reproduce(original: Buffer, asset: (typeof approved)[number]) {
   if (digest(original) !== asset.original) return null;
   const chunks = readChunks(original);
   const pixels = imageData(chunks);
   if (digest(pixels) !== asset.pixels) throw new Error("Presenter pixel digest mismatch");
+  let best = original;
   for (const strategy of [constants.Z_DEFAULT_STRATEGY, constants.Z_FILTERED, constants.Z_RLE]) {
     const packed = packIdat(deflateSync(pixels, { level: 9, memLevel: 9, strategy }));
-    const parts = [signature];
+    const parts: Buffer[] = [signature];
     let written = false;
     for (const chunk of chunks) {
       if (chunk.tag !== "IDAT") parts.push(chunk.raw);
@@ -78,12 +79,17 @@ function reproduce(original: Buffer, asset: (typeof approved)[number]) {
       }
     }
     const candidate = Buffer.concat(parts);
-    if (candidate.length >= original.length || digest(candidate) !== asset.candidate) continue;
-    if (!imageData(readChunks(candidate)).equals(pixels))
+    if (candidate.length >= best.length) continue;
+    const verified = readChunks(candidate);
+    if (!imageData(verified).equals(pixels))
       throw new Error("Presenter compression changed pixel data");
-    return candidate;
+    const metadata = (rows: ReturnType<typeof readChunks>) =>
+      Buffer.concat(rows.filter((c) => c.tag !== "IDAT").map((c) => c.raw));
+    if (!metadata(verified).equals(metadata(chunks)))
+      throw new Error("Presenter compression changed metadata");
+    best = candidate;
   }
-  return null;
+  return best.length < original.length ? best : null;
 }
 
 export function presenterAssets(): Plugin {
@@ -98,7 +104,7 @@ export function presenterAssets(): Plugin {
       for (const asset of approved) {
         const original = join(root, "src", "assets", "stream", asset.file);
         const candidate = reproduce(readFileSync(original), asset);
-        // Keep the approved originals if this build cannot reproduce the exact verified bytes.
+        // Keep the approved originals if lossless compression cannot reduce their size.
         if (!candidate) {
           console.info(`[presenter-assets] using original ${asset.file}`);
           continue;
