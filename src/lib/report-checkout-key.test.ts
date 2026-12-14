@@ -21,7 +21,9 @@ describe("report checkout retry identity", () => {
   });
 
   it("rejects malformed attempt IDs and ambiguous account identifiers", () => {
-    expect(() => reportCheckoutKey("user-a", "live", "invalid")).toThrow("Invalid checkout attempt");
+    expect(() => reportCheckoutKey("user-a", "live", "invalid")).toThrow(
+      "Invalid checkout attempt",
+    );
     expect(() => reportCheckoutKey("user:a", "live", attempt)).toThrow("Invalid user ID");
   });
 });
