@@ -74,10 +74,13 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.3.5'
+      - name: Install locked dependencies for integration
+        run: bun install --frozen-lockfile
       - name: Validate isolated payment database candidate
         env:
           CANDIDATE_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           bash tests/payment-candidate/run.sh "$CANDIDATE_CONTAINER"
           docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/application-projection.sql
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/commercial-projection.sql
           bun tests/payment-candidate/application-integration.ts "$CANDIDATE_CONTAINER"
