@@ -99,8 +99,10 @@ function labelTexture(text: string) {
 export default function OrbitGlobe({ country }: { country: string }) {
   const host = useRef<HTMLDivElement>(null);
   const target = useRef(targetFor(country));
+  const currentCountry = useRef(country);
   const focus = useRef<((c: string) => void) | null>(null);
   useEffect(() => {
+    currentCountry.current = country;
     target.current = targetFor(country);
     focus.current?.(country);
   }, [country]);
@@ -303,7 +305,7 @@ export default function OrbitGlobe({ country }: { country: string }) {
       label.material.needsUpdate = true;
       arrivedAt = -1;
     };
-    focus.current(country);
+    focus.current(currentCountry.current);
     // Decorative city network (no data): thin glowing great-circle arcs with travelling lights and gold city blooms.
     const CITIES: [number, number][] = [
       [-0.13, 51.5],
