@@ -28,7 +28,8 @@ describe("commercial checkout customer ownership", () => {
   });
 
   it("rejects a matching email belonging to another account or an unclaimed legacy customer", async () => {
-    for (const metadata of [{ userId: "user-b" }, {}]) {
+    const legacyMetadata: Record<string, string>[] = [{ userId: "user-b" }, {}];
+    for (const metadata of legacyMetadata) {
       const stripe = fixture();
       stripe.customers.list.mockResolvedValue(page([{ id: "cus_legacy", metadata }]));
       await expect(resolveCheckoutCustomer(stripe, "user-a", "a@example.test")).rejects.toThrow(
