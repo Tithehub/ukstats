@@ -21,6 +21,7 @@ import {
 import type { StripeEnv } from "@/lib/stripe.server";
 import { signOwnedLogo } from "./rent-logo";
 import { assertReturnUrl } from "@/lib/safe-url";
+import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
 
 export type ChannelStatus = "draft" | "pending" | "active" | "paused";
 export interface PublicChannel extends ChannelSettings {
@@ -292,22 +293,24 @@ export const createRentCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<{ clientSecret: string } | { error: string }> => {
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     try {
-      const { data: ent } = await context.supabase
+      const entitlementResult = await context.supabase
         .from("rent_entitlements")
         .select("sub_status,stripe_subscription_id,environment")
         .eq("user_id", context.userId)
         .maybeSingle();
+      const ent = checkedCheckoutValue(entitlementResult);
       if (
         ent?.stripe_subscription_id &&
         ent.environment === data.environment &&
         ["active", "trialing", "past_due"].includes(ent.sub_status ?? "")
       )
         return { error: "You already have a stream plan — use Manage billing to change it." };
-      const { data: ch } = await context.supabase
+      const channelResult = await context.supabase
         .from("rent_channels")
         .select("slug")
         .eq("user_id", context.userId)
         .maybeSingle();
+      const ch = checkedCheckoutValue(channelResult);
       if (!ch) return { error: "Save your channel first." };
 
       const stripe = createStripeClient(data.environment);
@@ -319,13 +322,13 @@ export const createRentCheckout = createServerFn({ method: "POST" })
 
       // Founding offer: 25% off for the first ten rented streams.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { count } = await supabaseAdmin
+      const countResult = await supabaseAdmin
         .from("rent_entitlements")
         .select("user_id", { count: "exact", head: true })
         .eq("source", "stripe")
         .eq("environment", data.environment);
       let discounts: { coupon: string }[] | undefined;
-      if ((count ?? 0) < FOUNDING_RENT_SLOTS) {
+      if (checkedCheckoutCount(countResult) < FOUNDING_RENT_SLOTS) {
         const id = "rent_founding_25";
         try {
           await stripe.coupons.retrieve(id);
