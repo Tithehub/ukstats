@@ -10,6 +10,7 @@ import { countryKey, type AcledEvent, type UnrestKind } from "@/lib/unrest";
 import { mapName } from "@/lib/migration-flows";
 import type { CountryOutlineFeature } from "@/lib/flights";
 import { sunPosition } from "@/lib/globe-sun";
+import { listenForContextLoss } from "@/lib/context-loss";
 
 export interface GlobeMarker {
   id: string;
@@ -463,6 +464,17 @@ export default function EarthGlobe({
   // Desktop graphics drivers can drop the 3D context (GPU switch, sleep); rebuild the globe up to twice.
   const [gen, setGen] = useState(0);
   const lost = useRef(0);
+  useEffect(() => {
+    const canvas = ref.current?.renderer().domElement;
+    if (!gl0 || !canvas) return;
+    return listenForContextLoss(canvas, () => {
+      if (lost.current < 2) {
+        lost.current++;
+        setGl0(false);
+        setGen((n) => n + 1);
+      }
+    });
+  }, [gl0, gen]);
   // Blank-globe guard: if the renderer never reports ready, rebuild once in light mode (no smoothing, pixel ratio 1, no clouds).
   useEffect(() => {
     if (gl0 || gen > 1) return;
@@ -772,18 +784,6 @@ export default function EarthGlobe({
         onGlobeReady={() => {
           const r = ref.current?.renderer();
           r?.setPixelRatio(gen > 0 ? 1 : Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
-          r?.domElement.addEventListener(
-            "webglcontextlost",
-            (e) => {
-              e.preventDefault();
-              if (lost.current < 2) {
-                lost.current++;
-                setGl0(false);
-                setGen((n) => n + 1);
-              }
-            },
-            { once: true },
-          );
           setGl0(true);
         }}
         rendererConfig={{ antialias: !coarse && gen === 0, powerPreference: "default" }}
