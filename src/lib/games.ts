@@ -262,6 +262,9 @@ export const GAME_DEFS = {
   },
 } as const;
 export type GameId = keyof typeof GAME_DEFS;
+export type BoardId = GameId | "overall";
+/** Picker order: Overall first, then every scored game. */
+export const BOARD_IDS: BoardId[] = ["overall", ...(Object.keys(GAME_DEFS) as GameId[])];
 export const isGameId = (g: string): g is GameId => g in GAME_DEFS;
 
 // ---- Guess the Flag: countries in the World Bank register (1m+ people), shown by their national flag ----
