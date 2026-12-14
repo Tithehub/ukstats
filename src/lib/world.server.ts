@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import { WORLD_INDICATORS, parseCountries, parseIndicator, type WorldPayload } from "./world";
 
 const API = "https://api.worldbank.org/v2";
@@ -40,14 +41,14 @@ async function collect(): Promise<WorldPayload> {
 async function readStored(): Promise<WorldPayload | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const read = supabaseAdmin.from("payload_cache")
       .select("data")
       .eq("id", ID)
       .maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),
-    ])) as { data?: { data?: WorldPayload } } | null;
+    ])) as unknown as { data?: { data?: WorldPayload } } | null;
     const p = r?.data?.data;
     return p && Array.isArray(p.countries) && p.countries.length ? p : null;
   } catch {
@@ -58,9 +59,9 @@ async function readStored(): Promise<WorldPayload | null> {
 function store(d: WorldPayload) {
   import("@/integrations/supabase/client.server")
     .then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+      supabaseAdmin.from("payload_cache").upsert({
         id: ID,
-        data: d,
+        data: d as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       }),
     )
