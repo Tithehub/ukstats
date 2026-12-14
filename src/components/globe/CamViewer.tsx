@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   CAM_SOURCES,
@@ -31,18 +31,20 @@ function LiveVideo({ src, poster, onFail }: { src: string; poster: string; onFai
           const h = new Hls({ lowLatencyMode: true });
           hls = h;
           h.on(Hls.Events.ERROR, (_e, d) => {
-            if (d.fatal) onFail();
+            if (!dead && d.fatal) onFail();
           });
           h.loadSource(src);
           h.attachMedia(el);
           void el.play().catch(() => {});
         })
-        .catch(onFail);
+        .catch(() => {
+          if (!dead) onFail();
+        });
     return () => {
       dead = true;
       hls?.destroy();
     };
-  }, [src]);
+  }, [src, onFail]);
   return (
     <video
       ref={v}
@@ -72,6 +74,7 @@ export function CamViewer({
   const [now, setNow] = useState(() => Date.now());
   const [broken, setBroken] = useState(false);
   const [liveDown, setLiveDown] = useState(false);
+  const handleLiveFail = useCallback(() => setLiveDown(true), []);
   useEffect(() => {
     setBroken(false);
     setLiveDown(false);
@@ -108,7 +111,7 @@ export function CamViewer({
         </p>
       )}
       {cam.live && !liveDown ? (
-        <LiveVideo src={cam.live} poster={camImageSrc(cam, now)} onFail={() => setLiveDown(true)} />
+        <LiveVideo src={cam.live} poster={camImageSrc(cam, now)} onFail={handleLiveFail} />
       ) : broken ? (
         <div className="mt-2 grid aspect-video place-items-center rounded bg-night text-night-muted">
           Camera not answering right now
