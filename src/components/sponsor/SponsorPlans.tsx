@@ -92,10 +92,12 @@ const field = "mt-1 w-full rounded-md border border-night-line bg-night-panel px
 
 function Checkout({ priceId, onClose }: { priceId: SponsorPriceId; onClose: () => void }) {
   const start = useServerFn(createSponsorCheckout);
+  const [attemptId] = useState(() => crypto.randomUUID());
   const fetchClientSecret = async () => {
     const r = await start({
       data: {
         priceId,
+        attemptId,
         environment: getStripeEnvironment(),
         returnUrl: `${window.location.origin}/advertise?checkout=done&session_id={CHECKOUT_SESSION_ID}`,
       },
