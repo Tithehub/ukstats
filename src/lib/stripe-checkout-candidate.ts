@@ -11,7 +11,7 @@ interface Sessions {
 }
 
 function normalize(session: Stripe.Checkout.Session, environment: Environment): CheckoutSession {
-  const reservationId = session.metadata?.checkout_reservation_id;
+  const reservationId = session.metadata?.["checkout_reservation_id"];
   if (session.livemode !== (environment === "live") || !reservationId || !session.id || !session.status) {
     throw new Error("Invalid Stripe checkout response");
   }
