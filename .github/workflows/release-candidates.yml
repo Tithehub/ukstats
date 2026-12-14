@@ -1,0 +1,83 @@
+name: Review release candidates
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/release-candidates.yml'
+      - 'scripts/prepare-lossless-assets.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lossless-assets:
+    if: github.event_name == 'pull_request' && github.head_ref == 'feature/formatting-cleanup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Prepare and verify lossless presenter candidates
+        run: python3 scripts/prepare-lossless-assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-lossless-assets
+          path: /tmp/ukstats-asset-candidates/
+          retention-days: 3
+
+  dependency-candidate:
+    if: github.event_name == 'pull_request' && github.head_ref == 'feature/formatting-cleanup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Prepare targeted same-major dependency candidate
+        id: candidate
+        run: |
+          bun -e '
+            const p = await Bun.file("package.json").json();
+            Object.assign(p.overrides ??= {}, {
+              "cross-spawn": "7.1.0",
+              "shell-quote": "1.11.0",
+              "source-map-js": "1.2.2",
+              "js-yaml": "4.3.1",
+              "nanoid": "3.3.18",
+              "ws": "8.23.0",
+              "seroval": "1.6.11",
+              "launch-editor": "2.14.2"
+            });
+            await Bun.write("package.json", JSON.stringify(p, null, 2) + "\n");
+          '
+          bun install --lockfile-only --ignore-scripts
+          bun install --frozen-lockfile
+          git diff --check -- package.json bun.lock
+          git diff -- package.json bun.lock > /tmp/ukstats-dependency-candidate.patch
+      - name: Build candidate
+        run: bun run build
+      - name: Typecheck candidate
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: bun run typecheck
+      - name: Unit test candidate
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: bun run test
+      - name: Strict lint candidate
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: bunx --no-install eslint . --max-warnings 0
+      - name: Audit candidate
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: bun audit
+      - name: Upload candidate for review
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-candidate
+          path: /tmp/ukstats-dependency-candidate.patch
+          retention-days: 3
