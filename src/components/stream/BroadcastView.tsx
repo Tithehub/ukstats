@@ -258,7 +258,7 @@ export function BroadcastView({
         reports: newsItems,
         emergencyPlanes: emergency,
         // Sample the exact clock only when the rundown is rebuilt, not every playback tick.
-        now: latestClock.current ?? new Date(0),
+        now: latestClock.current ?? new Date(tenMin * 600_000),
         featured: brand ? null : FEATURED_STORY,
         siteSections: !brand,
       }),
