@@ -36,6 +36,8 @@ export function SponsorBanner({
   );
   const links = useServerFn(getSponsorBannerLinks);
   const [rows, setRows] = useState<Row[]>(() => [...(initialRows ?? [])]);
+  // This is deliberately a mount-only fetch, matching the server-rendered banner contract.
+  const [mountInputs] = useState(() => ({ initialRows, links }));
   const [bannerLinks, setBannerLinks] = useState<Record<string, string>>({});
   const [seed, setSeed] = useState(0);
   const [tick, setTick] = useState(0);
@@ -43,7 +45,7 @@ export function SponsorBanner({
 
   useEffect(() => {
     setSeed(Math.floor(Math.random() * 1e6));
-    if (initialRows) return; // already rendered with the page — nothing to fetch
+    if (mountInputs.initialRows) return; // already rendered with the page — nothing to fetch
     const env = readPaymentsEnvironment();
     if (!env) return;
     supabase
@@ -52,10 +54,10 @@ export function SponsorBanner({
         "id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,plan,banner_url,banner_path",
       )
       .then(({ data }) => setRows(visibleSponsors((data ?? []) as Row[], env)));
-    links({ data: { environment: env } })
+    mountInputs.links({ data: { environment: env } })
       .then((r) => setBannerLinks(Object.fromEntries(r.links.map((l) => [l.id, l.url] as const))))
       .catch(() => {});
-  }, []);
+  }, [mountInputs]);
 
   const order = fairOrder(fillUnsold(sponsorsForRegion(rows, region)), seed);
   useEffect(() => {

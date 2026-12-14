@@ -16,7 +16,8 @@ import { energySources, type EnergySourceId } from "@/lib/live/energy/sources";
 import { fmtMeasured } from "@/lib/live/source";
 import { FlowTable, MixBar, MixTable } from "./EnergyMix";
 import { LiveChart } from "./LiveChart";
-import { LiveMetric, useNow, useTween } from "./live-ui";
+import { LiveMetric } from "./live-ui";
+import { useNow, useTween } from "./live-hooks";
 import { gw, gwh, hz, money, pct, whole } from "./energy-view";
 
 export type Range = "1h" | "24h" | "7d" | "30d";

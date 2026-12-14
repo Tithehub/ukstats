@@ -154,6 +154,7 @@ export function BroadcastView({
   const { data: news } = useQuery(newsReportsQuery(true));
   const { data: flights } = useQuery(flightsQuery(true));
   const [now, setNow] = useState<Date | null>(null);
+  const latestClock = useRef<Date | null>(null);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   useEffect(() => {
@@ -192,8 +193,13 @@ export function BroadcastView({
             ? Number((window as unknown as { __streamOffset?: number }).__streamOffset ?? 0)
             : 0),
       );
-    setNow(clockNow());
-    const c = setInterval(() => setNow(clockNow()), import.meta.env.DEV ? 250 : 1000);
+    const tickClock = () => {
+      const next = clockNow();
+      latestClock.current = next;
+      setNow(next);
+    };
+    tickClock();
+    const c = setInterval(tickClock, import.meta.env.DEV ? 250 : 1000);
     // Watchdog: reload every few hours, and soon after any uncaught error, so the stream never freezes.
     const r = setTimeout(() => location.reload(), RELOAD_MS);
     const onErr = () => setTimeout(() => location.reload(), 60_000);
@@ -251,7 +257,8 @@ export function BroadcastView({
         warnings: unrest?.warnings ?? [],
         reports: newsItems,
         emergencyPlanes: emergency,
-        now: now ?? new Date(0),
+        // Sample the exact clock only when the rundown is rebuilt, not every playback tick.
+        now: latestClock.current ?? new Date(0),
         featured: brand ? null : FEATURED_STORY,
         siteSections: !brand,
       }),

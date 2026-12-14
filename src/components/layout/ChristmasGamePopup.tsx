@@ -7,41 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { gameEditionQuery } from "@/lib/game-edition.functions";
 import {
-  canShowGamePopup,
+  gamePopupDue,
   GAME_PATH,
   GAME_POPUP_DELAY_MS,
   GAME_POPUP_PLAYED_KEY,
   GAME_POPUP_SEEN_KEY,
 } from "./game-popup-policy";
 
-function read(store: "localStorage" | "sessionStorage", key: string) {
-  try {
-    return window[store].getItem(key);
-  } catch {
-    return null;
-  }
-}
 function write(store: "localStorage" | "sessionStorage", key: string) {
   try {
     window[store].setItem(key, "true");
   } catch {
     /* Storage may be disabled. */
   }
-}
-
-/** True while the Christmas game invitation is due on this page; the Follow-on-X popup uses it to stand aside. */
-export function gamePopupDue(
-  pathname: string,
-  search: string,
-  edition: "classic" | "christmas" | undefined,
-) {
-  return canShowGamePopup(
-    pathname,
-    search,
-    edition,
-    read("localStorage", GAME_POPUP_PLAYED_KEY),
-    read("sessionStorage", GAME_POPUP_SEEN_KEY),
-  );
 }
 
 function PageGamePrompt({ pathname, search }: { pathname: string; search: string }) {

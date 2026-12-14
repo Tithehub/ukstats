@@ -4,7 +4,8 @@ import { getArcadeLeaderboard } from "@/lib/arcade.functions";
 import { LeaderboardConsent } from "./Leaderboard";
 import { EARLIER_LEVELS, LEVELS } from "@/lib/lowes-mission";
 import { PRIZE_LEVEL, prizeClosed } from "@/lib/christmas-prize";
-import { ChristmasPrizeNotice, useFestive, useLondonDay } from "./ChristmasPrizeNotice";
+import { ChristmasPrizeNotice } from "./ChristmasPrizeNotice";
+import { useFestive, useLondonDay } from "./christmas-prize-hooks";
 
 type Row = { player: string; best: number; runs: number };
 const GAME = "aim-high-vote-lowe";

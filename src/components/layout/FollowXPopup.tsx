@@ -5,7 +5,7 @@ import { BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { gameEditionQuery } from "@/lib/game-edition.functions";
-import { gamePopupDue } from "./ChristmasGamePopup";
+import { gamePopupDue } from "./game-popup-policy";
 import { XIcon } from "./XIcon";
 import { canShowFollowX, FOLLOW_X_DELAY_MS, FOLLOW_X_STORAGE_KEY } from "./follow-x-policy";
 

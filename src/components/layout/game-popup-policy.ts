@@ -32,3 +32,26 @@ export function canShowGamePopup(
   // Same sign-in, advertise and checkout exclusions as the Follow-on-X popup.
   return canShowFollowX(pathname, search, null);
 }
+
+function read(store: "localStorage" | "sessionStorage", key: string) {
+  try {
+    return window[store].getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** True while the Christmas game invitation is due on this page; the Follow-on-X popup uses it to stand aside. */
+export function gamePopupDue(
+  pathname: string,
+  search: string,
+  edition: "classic" | "christmas" | undefined,
+) {
+  return canShowGamePopup(
+    pathname,
+    search,
+    edition,
+    read("localStorage", GAME_POPUP_PLAYED_KEY),
+    read("sessionStorage", GAME_POPUP_SEEN_KEY),
+  );
+}
