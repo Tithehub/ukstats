@@ -51,11 +51,11 @@ export const getPredictionReasoning = createServerFn({ method: "POST" })
     const version = p.ranked.map((r) => r.runner.id).join(",");
     const id = `racing-predict-v1:${data.raceId}`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const from = supabaseAdmin.from as unknown as (t: string) => any;
     try {
-      const { data: row } = await from("payload_cache").select("data").eq("id", id).maybeSingle();
-      if (row?.data?.version === version)
-        return { text: row.data.text, generatedAt: row.data.generatedAt };
+      const { data: row } = await supabaseAdmin.from("payload_cache").select("data").eq("id", id).maybeSingle();
+      const cached = row?.data as unknown as (Reasoning & { version: string }) | null | undefined;
+      if (cached?.version === version)
+        return { text: cached.text, generatedAt: cached.generatedAt };
     } catch {
       /* no cache */
     }
@@ -75,7 +75,7 @@ export const getPredictionReasoning = createServerFn({ method: "POST" })
       });
       const res = { version, text: out.text.slice(0, 600), generatedAt: new Date().toISOString() };
       try {
-        await from("payload_cache").upsert({ id, data: res, updated_at: res.generatedAt });
+        await supabaseAdmin.from("payload_cache").upsert({ id, data: res, updated_at: res.generatedAt });
       } catch {
         /* memory only */
       }
