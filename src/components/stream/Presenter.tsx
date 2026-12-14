@@ -32,9 +32,10 @@ export function Presenter({
   queue.current = upcoming;
   const recent = useRef<string[]>([]);
 
+  const upcomingKey = JSON.stringify(upcoming);
   useEffect(() => {
-    if (voice) upcoming.forEach((t) => t && fetchLine(t));
-  }, [voice, upcoming.join("|")]);
+    if (voice) queue.current.forEach((t) => t && fetchLine(t));
+  }, [voice, upcomingKey]);
 
   useEffect(() => {
     if (!line) return;
