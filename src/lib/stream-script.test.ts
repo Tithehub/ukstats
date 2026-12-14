@@ -34,8 +34,7 @@ describe("scriptForCard", () => {
 import { yoyLine } from "./stream-script";
 import { yearEarlierLabel } from "./uk-stats.functions";
 describe("year-on-year line", () => {
-  const card = (metric: any) =>
-    ({
+  const card = (metric: Pick<NonNullable<StreamCard["metric"]>, "yearAgo" | "annualChange">): StreamCard => ({
       kicker: "",
       title: "Debt",
       value: "£2.9tn",
@@ -44,8 +43,25 @@ describe("year-on-year line", () => {
       period: null,
       asOf: null,
       nextDue: null,
-      metric,
-    }) as any;
+      metric: {
+        id: "debt",
+        category: "Finance",
+        title: "Debt",
+        source: "ONS",
+        sourceUrl: "",
+        value: "£2.9tn",
+        sub: null,
+        period: null,
+        asOf: null,
+        nextDue: null,
+        cadence: "",
+        change: null,
+        spark: [],
+        status: "ok",
+        note: null,
+        ...metric,
+      },
+    });
   it("says up with last year's figure", () =>
     expect(
       yoyLine(
