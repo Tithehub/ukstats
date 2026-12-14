@@ -11,6 +11,7 @@ import { fundingPaymentError } from "@/lib/funding-policy";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
+import { resolveCheckoutCustomer } from "@/lib/checkout-customer";
 import {
   assertAdmin,
   saveSponsorDetailsImpl,
@@ -18,38 +19,6 @@ import {
 } from "@/lib/sponsor-review.server";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
-
-async function resolveOrCreateCustomer(
-  stripe: ReturnType<typeof createStripeClient>,
-  options: { email?: string | undefined; userId?: string | undefined },
-): Promise<string> {
-  if (options.userId && !/^[a-zA-Z0-9_-]+$/.test(options.userId)) throw new Error("Invalid userId");
-  if (options.userId) {
-    const found = await stripe.customers.search({
-      query: `metadata['userId']:'${options.userId}'`,
-      limit: 1,
-    });
-    const hit = found.data[0];
-    if (hit) return hit.id;
-  }
-  if (options.email) {
-    const existing = await stripe.customers.list({ email: options.email, limit: 1 });
-    const customer = existing.data[0];
-    if (customer) {
-      if (options.userId && customer.metadata?.["userId"] !== options.userId) {
-        await stripe.customers.update(customer.id, {
-          metadata: { ...customer.metadata, userId: options.userId },
-        });
-      }
-      return customer.id;
-    }
-  }
-  const created = await stripe.customers.create({
-    ...(options.email && { email: options.email }),
-    ...(options.userId && { metadata: { userId: options.userId } }),
-  });
-  return created.id;
-}
 
 export const createSponsorCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -100,10 +69,11 @@ export const createSponsorCheckout = createServerFn({ method: "POST" })
       const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
       const price = prices.data[0];
       if (!price) return { error: "Plan not found" };
-      const customerId = await resolveOrCreateCustomer(stripe, {
-        email: u.user?.email ?? undefined,
-        userId: context.userId,
-      });
+      const customerId = await resolveCheckoutCustomer(
+        stripe,
+        context.userId,
+        u.user?.email ?? undefined,
+      );
       const session = await stripe.checkout.sessions.create(
         {
           line_items: [{ price: price.id, quantity: 1 }],
