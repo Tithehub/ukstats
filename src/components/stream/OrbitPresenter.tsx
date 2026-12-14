@@ -44,9 +44,10 @@ export function OrbitPresenter({
   const recent = useRef<string[]>([]);
   statusRef.current = status;
 
+  const upcomingKey = JSON.stringify(upcoming);
   useEffect(() => {
-    if (voice) upcoming.forEach((t) => t && fetchLine(t));
-  }, [voice, upcoming.join("|")]);
+    if (voice) queue.current.forEach((t) => t && fetchLine(t));
+  }, [voice, upcomingKey]);
 
   // Drive the mouth every frame from the analyser (voice) or a speech-like rhythm (no voice).
   useEffect(() => {
