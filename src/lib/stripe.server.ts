@@ -102,6 +102,9 @@ export async function verifyWebhook(
     throw new Error("Invalid signature format");
   }
 
+  if (!/^\d+$/.test(timestamp) || !Number.isSafeInteger(Number(timestamp))) {
+    throw new Error("Invalid webhook timestamp");
+  }
   const age = Math.abs(Date.now() / 1000 - Number(timestamp));
   if (age > 300) {
     throw new Error("Webhook timestamp too old");
