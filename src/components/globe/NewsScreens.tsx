@@ -44,7 +44,7 @@ export function NewsScreens({
 }) {
   const area = useRef<HTMLDivElement>(null);
   const [list, setList] = useState<NewsScreen[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [narrow, setNarrow] = useState(false);
   const size = () => {
     const r = area.current?.getBoundingClientRect();
@@ -53,11 +53,12 @@ export function NewsScreens({
 
   useEffect(() => {
     setList(parseStored(localStorage.getItem(storageKey)));
-    setLoaded(true);
-  }, []);
+    setLoadedKey(storageKey);
+  }, [storageKey]);
   useEffect(() => {
-    if (loaded) localStorage.setItem(storageKey, JSON.stringify(list));
-  }, [list, loaded]);
+    // Do not write the previous layout into a newly selected storage namespace.
+    if (loadedKey === storageKey) localStorage.setItem(storageKey, JSON.stringify(list));
+  }, [list, loadedKey, storageKey]);
   useEffect(() => {
     const el = area.current;
     if (!el) return;
