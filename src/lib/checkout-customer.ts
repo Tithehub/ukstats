@@ -65,13 +65,12 @@ interface BillingProvider {
 }
 
 /** A stored customer ID alone is not proof of current provider ownership. */
-export async function createVerifiedBillingPortal(
-  stripe: BillingProvider,
+export async function verifyCheckoutCustomer(
+  stripe: Pick<BillingProvider, "customers">,
   userId: string,
   customerId: string,
   environment: "sandbox" | "live",
-  returnUrl: string,
-): Promise<{ url: string }> {
+): Promise<{ customerOwner: string; customerEnvironment: "sandbox" | "live" }> {
   if (!userId || !customerId) throw new Error("Customer ownership requires reconciliation");
   const customer = await stripe.customers.retrieve(customerId);
   if (
@@ -82,5 +81,19 @@ export async function createVerifiedBillingPortal(
   ) {
     throw new Error("Customer ownership requires reconciliation");
   }
+  return {
+    customerOwner: customer.metadata["userId"],
+    customerEnvironment: customer.livemode ? "live" : "sandbox",
+  };
+}
+
+export async function createVerifiedBillingPortal(
+  stripe: BillingProvider,
+  userId: string,
+  customerId: string,
+  environment: "sandbox" | "live",
+  returnUrl: string,
+): Promise<{ url: string }> {
+  await verifyCheckoutCustomer(stripe, userId, customerId, environment);
   return stripe.billingPortal.sessions.create({ customer: customerId, return_url: returnUrl });
 }
