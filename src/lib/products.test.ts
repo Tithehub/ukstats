@@ -23,7 +23,7 @@ describe("product list", () => {
   it("covers every sponsorship plan the checkout accepts, at the price the plan cards show", () => {
     expect(Object.keys(SPONSOR_POUNDS).sort()).toEqual([...SPONSOR_PRICE_IDS].sort());
     const cards = readFileSync("src/components/sponsor/SponsorPlans.tsx", "utf8");
-    for (const [frag] of [["monthly: 5, yearly: 50"], ["monthly: 10, yearly: 100"], ["monthly: 299"], ["monthly: 99"], ["monthly: 49"]]) expect(cards).toContain(frag);
+    for (const [frag] of [["monthly: 5, yearly: 50"], ["monthly: 10, yearly: 100"], ["monthly: 299"], ["monthly: 99"], ["monthly: 49"]]) expect(cards.replace(/\s+/g, " ")).toContain(frag);
   });
   it("only products with an online checkout are marked as such", () => {
     expect(PRODUCTS.filter((p) => p.buy === "enquiry").map((p) => p.id)).toEqual(["widgets", "dashboard", "api_small", "api_large"]);
