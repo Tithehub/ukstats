@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  reconcileUnboundCheckout,
-  type RecoveredSession,
-} from "./checkout-recovery-candidate";
+import { reconcileUnboundCheckout, type RecoveredSession } from "./checkout-recovery-candidate";
 
 const reservation = {
   id: "reservation",
