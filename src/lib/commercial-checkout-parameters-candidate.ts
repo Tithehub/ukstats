@@ -78,7 +78,31 @@ function verifiedPrice(price: Price | undefined, key: string, amount: number, in
   return price.id;
 }
 
-/** Isolated candidate; account and price data must originate from trusted server lookups. */
+/** Validate the provider catalogue before resolving a customer or creating a session. */
+export function verifySponsorCheckoutPrice(priceId: string, price: Price): void {
+  if (!(SPONSOR_PRICE_IDS as readonly string[]).includes(priceId)) {
+    throw new Error("Invalid sponsorship plan");
+  }
+  verifiedPrice(
+    price,
+    priceId,
+    sponsorAmounts[priceId]!,
+    priceId.endsWith("_yearly") ? "year" : "month",
+  );
+}
+
+export function verifyRentCheckoutPrices(plan: RentPlan, prices: readonly Price[]) {
+  return rentLineItems(plan).map((item) => {
+    const matches = prices.filter((price) => price.lookupKey === item.price);
+    if (matches.length !== 1) throw new Error("Ambiguous rented stream price");
+    return {
+      price: verifiedPrice(matches[0], item.price, rentAmounts[item.price]!, "month"),
+      quantity: item.quantity,
+    };
+  });
+}
+
+/** Account and price data must originate from trusted server lookups. */
 export function buildSponsorParameters(
   priceId: string,
   returnUrl: string,
@@ -87,17 +111,9 @@ export function buildSponsorParameters(
 ): Record<string, unknown> {
   if (fundingPaymentError()) throw new Error("Sponsorship payments paused");
   authorize(account);
-  if (!(SPONSOR_PRICE_IDS as readonly string[]).includes(priceId)) {
-    throw new Error("Invalid sponsorship plan");
-  }
-  const id = verifiedPrice(
-    price,
-    priceId,
-    sponsorAmounts[priceId]!,
-    priceId.endsWith("_yearly") ? "year" : "month",
-  );
+  verifySponsorCheckoutPrice(priceId, price);
   return {
-    line_items: [{ price: id, quantity: 1 }],
+    line_items: [{ price: price.id, quantity: 1 }],
     mode: "subscription",
     ui_mode: "embedded_page",
     return_url: assertReturnUrl(returnUrl),
@@ -131,14 +147,7 @@ export function buildRentParameters(
   ) {
     throw new Error("Invalid rented stream plan");
   }
-  const line_items = rentLineItems(plan).map((item) => {
-    const matches = prices.filter((price) => price.lookupKey === item.price);
-    if (matches.length !== 1) throw new Error("Ambiguous rented stream price");
-    return {
-      price: verifiedPrice(matches[0], item.price, rentAmounts[item.price]!, "month"),
-      quantity: item.quantity,
-    };
-  });
+  const line_items = verifyRentCheckoutPrices(plan, prices);
   return {
     line_items,
     mode: "subscription",
