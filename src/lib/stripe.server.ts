@@ -128,5 +128,9 @@ export async function verifyWebhook(
     throw new Error("Invalid webhook signature");
   }
 
-  return JSON.parse(body);
+  const event = JSON.parse(body);
+  if (event?.livemode !== (env === "live")) {
+    throw new Error("Webhook environment mismatch");
+  }
+  return event;
 }
