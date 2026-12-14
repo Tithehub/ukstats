@@ -20,7 +20,11 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
       - name: Apply formatting in isolated runner
-        run: bunx --no-install prettier --write src
+        run: |
+          git ls-files -z -- src | xargs -0 bunx --no-install prettier --write --ignore-unknown
+          git restore -- src/routeTree.gen.ts
+          git diff -- src > /tmp/ukstats-formatting.patch
+          git diff --stat -- src
       - name: Build and generate routes
         run: bun run build
       - name: Typecheck
@@ -32,12 +36,6 @@ jobs:
       - name: Lint
         if: ${{ !cancelled() }}
         run: bun run lint
-      - name: Prepare formatting-only patch
-        if: ${{ !cancelled() }}
-        run: |
-          bunx --no-install prettier --write src
-          git diff -- src > /tmp/ukstats-formatting.patch
-          git diff --stat -- src
       - name: Upload formatting patch for review
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
