@@ -52,3 +52,26 @@ jobs:
           name: formatting-review
           path: /tmp/ukstats-formatting.patch
           retention-days: 3
+
+  payment-database-candidate:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: payment_candidate
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-ci-only
+        options: >-
+          --health-cmd "pg_isready -U postgres -d payment_candidate"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate isolated payment database candidate
+        env:
+          CANDIDATE_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash tests/payment-candidate/run.sh "$CANDIDATE_CONTAINER"
