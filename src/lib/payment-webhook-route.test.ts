@@ -96,6 +96,24 @@ describe("sponsorship webhook environment isolation", () => {
     expect(from).not.toHaveBeenCalled();
   });
 
+  it("rejects sandbox rent updates and cancellation before touching shared storage", async () => {
+    for (const type of ["customer.subscription.updated", "customer.subscription.deleted"]) {
+      verifyWebhook.mockResolvedValue({
+        type,
+        data: {
+          object: {
+            id: "sub_synthetic",
+            customer: "cus_synthetic",
+            status: "active",
+            metadata: { kind: "rent", userId: "synthetic-user" },
+          },
+        },
+      });
+      expect((await post({ request: request() })).status).toBe(500);
+    }
+    expect(from).not.toHaveBeenCalled();
+  });
+
   it("scopes cancellation writes to the verified environment", async () => {
     verifyWebhook.mockResolvedValue({
       type: "customer.subscription.deleted",
