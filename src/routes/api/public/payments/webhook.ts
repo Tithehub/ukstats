@@ -58,6 +58,10 @@ function validPaymentEvent(type: string, value: unknown): boolean {
     payment_status?: unknown;
     customer?: unknown;
     status?: unknown;
+    items?: unknown;
+    current_period_start?: unknown;
+    current_period_end?: unknown;
+    cancel_at_period_end?: unknown;
   };
   const nonempty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
   if (!nonempty(object.id)) return false;
@@ -75,7 +79,38 @@ function validPaymentEvent(type: string, value: unknown): boolean {
     const metadata = object.metadata as PaymentMetadata | null | undefined;
     if (metadata?.kind !== "rent" && metadata?.kind !== "report_sub") return true;
   }
-  return nonempty(object.customer) && nonempty(object.status);
+  const timestampOk = (v: unknown) =>
+    v === undefined ||
+    (typeof v === "number" && Number.isSafeInteger(v) && v >= 0 && v <= 8_640_000_000_000);
+  if (
+    !nonempty(object.customer) ||
+    !nonempty(object.status) ||
+    !timestampOk(object.current_period_start) ||
+    !timestampOk(object.current_period_end) ||
+    (object.cancel_at_period_end !== undefined && typeof object.cancel_at_period_end !== "boolean")
+  ) {
+    return false;
+  }
+  if (object.items === undefined) return true;
+  if (!object.items || typeof object.items !== "object" || Array.isArray(object.items)) return false;
+  const items = object.items as { data?: unknown };
+  if (!Array.isArray(items.data)) return false;
+  return items.data.every((value: unknown) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const item = value as {
+      quantity?: unknown;
+      current_period_start?: unknown;
+      current_period_end?: unknown;
+    };
+    return (
+      (item.quantity == null ||
+        (typeof item.quantity === "number" &&
+          Number.isSafeInteger(item.quantity) &&
+          item.quantity >= 0)) &&
+      timestampOk(item.current_period_start) &&
+      timestampOk(item.current_period_end)
+    );
+  });
 }
 
 /** Rented streams: Stripe drives rent_entitlements (source 'stripe'); manual grants are never overwritten. */
