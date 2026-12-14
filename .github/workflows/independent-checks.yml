@@ -91,6 +91,7 @@ jobs:
           bun tests/payment-candidate/checkout-integration.ts "$CANDIDATE_CONTAINER"
           docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/capacity-fulfillment.sql
           bash tests/payment-candidate/capacity-race.sh "$CANDIDATE_CONTAINER"
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/legacy-capacity-regression.sql
           docker exec "$CANDIDATE_CONTAINER" createdb -U postgres legacy_candidate
           for file in tests/payment-candidate/legacy-prerequisites.sql \
             drizzle/migrations/0015_rent_channels.sql \
