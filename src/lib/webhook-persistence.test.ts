@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { checkedWebhookQuery } from "./webhook-persistence";
+import { checkedWebhookQuery, reportCancellationIdentity } from "./webhook-persistence";
 
 describe("payment webhook persistence", () => {
   it("rejects resolved database errors before acknowledging a payment", async () => {
@@ -21,5 +21,22 @@ describe("payment webhook persistence", () => {
     await expect(
       checkedWebhookQuery(Promise.resolve({ data: null, error: null })),
     ).resolves.toBeNull();
+  });
+});
+
+describe("report cancellation identity", () => {
+  it("preserves all ownership dimensions without relying on subscription items", () => {
+    expect(reportCancellationIdentity("sub_a", "cus_a", "user-a", "live")).toEqual({
+      subscriptionId: "sub_a",
+      customerId: "cus_a",
+      userId: "user-a",
+      environment: "live",
+    });
+  });
+
+  it("rejects missing ownership identifiers", () => {
+    expect(() => reportCancellationIdentity("sub_a", "", "user-a", "live")).toThrow(
+      "Report cancellation identity requires reconciliation",
+    );
   });
 });
