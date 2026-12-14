@@ -32,6 +32,10 @@ jobs:
     if: github.event_name == 'pull_request' && github.head_ref == 'feature/formatting-cleanup'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: [zod, brace-expansion]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -39,18 +43,23 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.3.5'
-      - name: Prepare targeted same-major dependency candidate
+      - name: Prepare isolated dependency candidate
         id: candidate
         run: |
           bun -e '
             const p = await Bun.file("package.json").json();
-            Object.assign(p.overrides ??= {}, {
-              "cross-spawn": "7.1.1",
-              "js-yaml": "4.3.2"
-            });
-            p.devDependencies.vite = "8.1.6";
+            const candidate = process.argv[1];
+            if (candidate === "zod") {
+              p.dependencies.zod = "4.6.6";
+              (p.overrides ??= {}).zod = "4.6.6";
+            } else if (candidate === "brace-expansion") {
+              // Keep the 1.x and 5.x dependency families separate.
+              p.devDependencies["brace-expansion"] = "1.1.17";
+            } else {
+              throw new Error("Unknown candidate");
+            }
             await Bun.write("package.json", JSON.stringify(p, null, 2) + "\n");
-          '
+          ' "${{ matrix.candidate }}"
           bun install --lockfile-only --ignore-scripts
           bun install --frozen-lockfile
           git diff --check -- package.json bun.lock
@@ -73,6 +82,6 @@ jobs:
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
-          name: dependency-candidate
+          name: dependency-candidate-${{ matrix.candidate }}
           path: /tmp/ukstats-dependency-candidate.patch
           retention-days: 3
