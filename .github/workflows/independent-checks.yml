@@ -30,3 +30,16 @@ jobs:
       - name: Lint
         if: ${{ !cancelled() }}
         run: bun run lint
+      - name: Prepare formatting-only patch
+        if: ${{ !cancelled() }}
+        run: |
+          bunx --no-install prettier --write src
+          git diff -- src > /tmp/ukstats-formatting.patch
+          git diff --stat -- src
+      - name: Upload formatting patch for review
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: formatting-review
+          path: /tmp/ukstats-formatting.patch
+          retention-days: 3
