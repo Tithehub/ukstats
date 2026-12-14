@@ -23,7 +23,7 @@ import { signOwnedLogo } from "./rent-logo";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
-import { resolveCheckoutCustomer } from "@/lib/checkout-customer";
+import { createVerifiedBillingPortal, resolveCheckoutCustomer } from "@/lib/checkout-customer";
 
 export type ChannelStatus = "draft" | "pending" | "active" | "paused";
 export interface PublicChannel extends ChannelSettings {
@@ -378,10 +378,13 @@ export const createRentPortal = createServerFn({ method: "POST" })
     if (!ent?.stripe_customer_id || ent.environment !== data.environment)
       return { error: "No stream plan found" };
     try {
-      const portal = await createStripeClient(data.environment).billingPortal.sessions.create({
-        customer: ent.stripe_customer_id,
-        return_url: data.returnUrl,
-      });
+      const portal = await createVerifiedBillingPortal(
+        createStripeClient(data.environment),
+        context.userId,
+        ent.stripe_customer_id,
+        data.environment,
+        data.returnUrl,
+      );
       return { url: portal.url };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
