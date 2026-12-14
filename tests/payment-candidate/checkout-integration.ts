@@ -159,7 +159,11 @@ console.log(
 const dailyUser = id(161);
 const dailyIntent = id(162);
 const dailyParams = buildReportCheckoutParameters(
-  { priceId: "report_combined_daily", date: "2026-12-14", returnUrl: "https://ukstats.co.uk/reports" },
+  {
+    priceId: "report_combined_daily",
+    date: "2026-12-14",
+    returnUrl: "https://ukstats.co.uk/reports",
+  },
   dailyUser,
   "cus_e2e",
   {
@@ -265,4 +269,6 @@ assert.equal(
   "0",
 );
 assert.equal(created, 1);
-console.log("PASS: report checkout builder, SDK adapter, lost response recovery and verified atomic settlement");
+console.log(
+  "PASS: report checkout builder, SDK adapter, lost response recovery and verified atomic settlement",
+);
