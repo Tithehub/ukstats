@@ -284,12 +284,17 @@ export const createRentCheckout = createServerFn({ method: "POST" })
         .eq("user_id", context.userId)
         .maybeSingle();
       const ent = checkedCheckoutValue(entitlementResult);
-      if (
-        ent?.stripe_subscription_id &&
-        ent.environment === data.environment &&
-        ["active", "trialing", "past_due"].includes(ent.sub_status ?? "")
-      )
-        return { error: "You already have a stream plan — use Manage billing to change it." };
+      if (ent) {
+        if (
+          ent.stripe_subscription_id &&
+          ent.environment === data.environment &&
+          ["active", "trialing", "past_due"].includes(ent.sub_status ?? "")
+        ) {
+          return { error: "You already have a stream plan — use Manage billing to change it." };
+        }
+        // The legacy webhook cannot safely replace an existing entitlement identity.
+        return { error: "Your existing stream entitlement requires reconciliation before checkout." };
+      }
       const channelResult = await context.supabase
         .from("rent_channels")
         .select("slug")
