@@ -9,6 +9,7 @@ import { SPONSOR_PRICE_IDS, SPONSOR_SLOT_CAPS, slotFull } from "@/lib/sponsor-pl
 import { BANNER_BUCKET, BANNER_URL_SECONDS, isOwnBannerPath } from "@/lib/banner-paths";
 import { fundingPaymentError } from "@/lib/funding-policy";
 import { assertReturnUrl } from "@/lib/safe-url";
+import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
 import {
   assertAdmin,
   saveSponsorDetailsImpl,
@@ -61,23 +62,24 @@ export const createSponsorCheckout = createServerFn({ method: "POST" })
     const paused = fundingPaymentError();
     if (paused) return { error: paused };
     try {
-      const { data: existing } = await context.supabase
+      const existingResult = await context.supabase
         .from("subscriptions")
         .select("status,current_period_end")
         .eq("user_id", context.userId)
         .eq("environment", data.environment)
         .in("status", ["active", "trialing", "past_due"]);
+      const existing = checkedCheckoutValue(existingResult);
       if (existing && existing.length)
         return { error: "You already have an active plan — use Manage subscription to change it." };
       if (SPONSOR_SLOT_CAPS[data.priceId] != null) {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { count } = await supabaseAdmin
+        const countResult = await supabaseAdmin
           .from("subscriptions")
           .select("id", { count: "exact", head: true })
           .eq("price_id", data.priceId)
           .eq("environment", data.environment)
           .in("status", ["active", "trialing", "past_due"]);
-        if (slotFull(data.priceId, count ?? 0))
+        if (slotFull(data.priceId, checkedCheckoutCount(countResult)))
           return {
             error: "All slots for this plan are taken. Please choose another plan or contact us.",
           };
