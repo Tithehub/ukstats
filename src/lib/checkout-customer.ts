@@ -48,3 +48,39 @@ export async function resolveCheckoutCustomer(
   }
   return created.id;
 }
+
+type PortalCustomer =
+  | Pick<Stripe.Customer, "id" | "metadata" | "livemode">
+  | Pick<Stripe.DeletedCustomer, "id" | "deleted">;
+
+interface BillingProvider {
+  customers: {
+    retrieve(id: string): Promise<PortalCustomer>;
+  };
+  billingPortal: {
+    sessions: {
+      create(params: Stripe.BillingPortal.SessionCreateParams): Promise<{ url: string }>;
+    };
+  };
+}
+
+/** A stored customer ID alone is not proof of current provider ownership. */
+export async function createVerifiedBillingPortal(
+  stripe: BillingProvider,
+  userId: string,
+  customerId: string,
+  environment: "sandbox" | "live",
+  returnUrl: string,
+): Promise<{ url: string }> {
+  if (!userId || !customerId) throw new Error("Customer ownership requires reconciliation");
+  const customer = await stripe.customers.retrieve(customerId);
+  if (
+    !("metadata" in customer) ||
+    customer.id !== customerId ||
+    customer.metadata?.["userId"] !== userId ||
+    customer.livemode !== (environment === "live")
+  ) {
+    throw new Error("Customer ownership requires reconciliation");
+  }
+  return stripe.billingPortal.sessions.create({ customer: customerId, return_url: returnUrl });
+}
