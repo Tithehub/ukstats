@@ -174,6 +174,7 @@ describe("sponsorship webhook environment isolation", () => {
           customer: "cus_synthetic",
           status: "active",
           metadata: { kind: "rent", userId: "synthetic-user" },
+          items: { data: [{ price: { lookup_key: "rent_stream_base_monthly" }, quantity: 1 }] },
         },
       },
     });
@@ -189,6 +190,40 @@ describe("sponsorship webhook environment isolation", () => {
       stripe_subscription_id: "sub_synthetic",
       stripe_customer_id: "cus_synthetic",
     });
+    expect(from).not.toHaveBeenCalledWith("rent_channels");
+  });
+
+  it("does not grant rent access from an unrelated or zero-quantity base product", async () => {
+    const insert = vi.fn();
+    const query = {
+      select: () => query,
+      eq: () => query,
+      maybeSingle: async () => ({ data: null, error: null }),
+      insert,
+    };
+    from.mockReturnValue(query);
+    for (const item of [
+      { price: { lookup_key: "sponsor_monthly" }, quantity: 1 },
+      { price: { lookup_key: "rent_stream_base_monthly" }, quantity: 0 },
+    ]) {
+      verifyWebhook.mockResolvedValue({
+        type: "customer.subscription.updated",
+        data: {
+          object: {
+            id: "sub_synthetic",
+            customer: "cus_synthetic",
+            status: "active",
+            metadata: { kind: "rent", userId: "synthetic-user" },
+            items: { data: [item] },
+          },
+        },
+      });
+      const liveRequest = new Request("https://example.test/api/public/payments/webhook?env=live", {
+        method: "POST",
+      });
+      expect((await post({ request: liveRequest })).status).toBe(500);
+    }
+    expect(insert).not.toHaveBeenCalled();
     expect(from).not.toHaveBeenCalledWith("rent_channels");
   });
 
