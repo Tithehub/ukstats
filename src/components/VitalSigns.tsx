@@ -3,7 +3,7 @@ import { ageLabel, dueLabel, type Metric } from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
 
 /** The figures pinned to the top of every page, in the publisher's own wording. */
-export const VITAL_IDS = [
+const VITAL_IDS = [
   "uk-national-debt",
   "uk-cpi",
   "uk-population",

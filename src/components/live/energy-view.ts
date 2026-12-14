@@ -1,3 +1,5 @@
+import type { Flow } from "@/lib/live/energy/calc";
+
 /** Display helpers for Energy LIVE. Formatting is fixed to en-GB so the server and the browser print the same text. */
 
 export const FUEL_BG: Record<string, string> = {
@@ -29,3 +31,5 @@ export const hz = (v: number) => F3.format(v);
 export const gwh = (v: number) => F1.format(v);
 export const money = (v: number) => F2.format(v);
 export const whole = (v: number) => F0.format(v);
+
+export const flowWord = (f: Flow) => (f.mw > 0 ? "Importing" : f.mw < 0 ? "Exporting" : "No flow");

@@ -1,23 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Pause, Play, X } from "lucide-react";
 import type { BroadcastKind } from "@/lib/broadcast-channels.data";
-import { ago, filterFeed, type FeedAge, type FeedItem, type FeedPayload } from "@/lib/video-feed";
-import { fmtDate } from "@/lib/uk-stats";
+import { ago, filterFeed, fmtTime, type FeedAge, type FeedItem, type FeedPayload } from "@/lib/video-feed";
 
 const KIND_LABEL: Record<BroadcastKind, { t: string; cls: string }> = {
   official: { t: "Official", cls: "border-fresh/60 text-fresh" },
   msm: { t: "MSM", cls: "border-electric-soft/60 text-electric-soft" },
   alt: { t: "Alternative", cls: "border-ageing/60 text-ageing" },
 };
-export function fmtTime(iso: string) {
-  const t = new Date(iso).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/London",
-  });
-  return `${fmtDate(iso)}, ${t} UK`;
-}
-
 function Player({ v, onClose }: { v: FeedItem; onClose: () => void }) {
   return (
     <div className="mt-2 rounded border border-night-line bg-night p-2">

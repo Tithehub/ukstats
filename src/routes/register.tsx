@@ -6,7 +6,8 @@ import { CATEGORIES, COST_GROUPS, freshnessOf, fmtDate, type StatsPayload } from
 import { VitalSigns } from "@/components/VitalSigns";
 import { ShareRow } from "@/components/ShareRow";
 import { MetricCard } from "@/components/MetricCard";
-import { ThreatBoard, isStatusMetric } from "@/components/ThreatBoard";
+import { ThreatBoard } from "@/components/ThreatBoard";
+import { isStatusMetric } from "@/lib/uk-stats";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Input } from "@/components/ui/input";

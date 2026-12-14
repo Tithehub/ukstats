@@ -215,3 +215,8 @@ export function fmtDate(iso: string | null): string {
     timeZone: "Europe/London",
   });
 }
+
+/** True for metrics that publish a status on an official scale. */
+export function isStatusMetric(m: Metric): boolean {
+  return Boolean(m.scale);
+}

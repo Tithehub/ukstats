@@ -1,5 +1,5 @@
 import type { Flow, Mix } from "@/lib/live/energy/calc";
-import { FUEL_BG, gw, mwText, pct } from "./energy-view";
+import { FUEL_BG, flowWord, gw, mwText, pct } from "./energy-view";
 
 /** Stacked bar of everything supplying the system right now; widths animate only when a new reading arrives. */
 export function MixBar({ mix, tall = false }: { mix: Mix; tall?: boolean }) {
@@ -63,8 +63,6 @@ export function MixTable({ mix }: { mix: Mix }) {
     </table>
   );
 }
-
-export const flowWord = (f: Flow) => (f.mw > 0 ? "Importing" : f.mw < 0 ? "Exporting" : "No flow");
 
 export function FlowTable({ flows }: { flows: Flow[] }) {
   return (

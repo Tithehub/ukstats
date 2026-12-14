@@ -733,3 +733,8 @@ export const PHASES = [
   "Middle deemed secondary",
   "Not applicable",
 ] as const;
+
+export const fmtNum = (n: number | null | undefined, digits = 0) =>
+  n == null
+    ? null
+    : n.toLocaleString("en-GB", { maximumFractionDigits: digits, minimumFractionDigits: digits });

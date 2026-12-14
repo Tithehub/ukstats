@@ -13,7 +13,7 @@ import {
 import { SEGMENT_MS, buildSegments, type SegmentKind } from "@/lib/globe-broadcast";
 import type { OfficialWarning } from "@/lib/unrest";
 import type { FeedItem } from "@/lib/video-feed";
-import { fmtTime } from "@/components/globe/LiveFeed";
+import { fmtTime } from "@/lib/video-feed";
 import type { BroadcastChannel } from "@/lib/broadcast-channels.data";
 import { fmtDate } from "@/lib/uk-stats";
 

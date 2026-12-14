@@ -1,4 +1,4 @@
-import { ageLabel, fmtDate, type AlertTone, type Metric } from "@/lib/uk-stats";
+import { ageLabel, fmtDate, isStatusMetric, type AlertTone, type Metric } from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
 
 const toneBg: Record<AlertTone, string> = {
@@ -17,11 +17,6 @@ const toneText: Record<AlertTone, string> = {
   red: "text-alert-red",
   crimson: "text-alert-crimson",
 };
-
-/** True for metrics that publish a status on an official scale. */
-export function isStatusMetric(m: Metric): boolean {
-  return Boolean(m.scale);
-}
 
 export function ThreatTile({ metric, compact = false }: { metric: Metric; compact?: boolean }) {
   const scale = metric.scale;

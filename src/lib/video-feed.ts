@@ -1,6 +1,7 @@
 // Pure helpers for the globe's live video feed. Items come only from the verified channels in
 // broadcast-channels.data.ts; titles are kept exactly as published. Never creates warnings or figures.
 import type { BroadcastKind } from "./broadcast-channels.data";
+import { fmtDate } from "./uk-stats";
 
 export interface FeedItem {
   id: string;
@@ -185,4 +186,13 @@ export function ago(iso: string, now: Date): string {
       : m < 1440
         ? `${Math.floor(m / 60)} h ago`
         : `${Math.floor(m / 1440)} d ago`;
+}
+
+export function fmtTime(iso: string) {
+  const t = new Date(iso).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/London",
+  });
+  return `${fmtDate(iso)}, ${t} UK`;
 }

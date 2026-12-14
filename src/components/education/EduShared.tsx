@@ -33,11 +33,6 @@ export function EduNav() {
   );
 }
 
-export const fmtNum = (n: number | null | undefined, digits = 0) =>
-  n == null
-    ? null
-    : n.toLocaleString("en-GB", { maximumFractionDigits: digits, minimumFractionDigits: digits });
-
 export function Figure({ value, suffix }: { value: string | null; suffix?: string }) {
   return value == null ? (
     <span className="text-night-muted">Not published</span>
