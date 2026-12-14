@@ -25,7 +25,7 @@ BEGIN
   SELECT * INTO STRICT intent FROM payment_candidate.checkout_intents
     WHERE intent_id = p_intent FOR UPDATE;
   IF p_kind IS NULL OR p_kind NOT IN ('rent', 'sponsor', 'report_sub')
-    OR intent.product <> CASE WHEN p_kind = 'report_sub' THEN 'report' ELSE p_kind END
+    OR intent.product <> (CASE WHEN p_kind = 'report_sub' THEN 'report' ELSE p_kind END)
     OR intent.environment IS DISTINCT FROM p_env
     OR intent.user_id IS DISTINCT FROM p_user
     OR intent.state NOT IN ('open', 'completed')
