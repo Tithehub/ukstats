@@ -2,16 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import type Stripe from "stripe";
 import { stripeCheckoutAdapter } from "./stripe-checkout-candidate";
 
-const response = {
+const response: Pick<
+  Stripe.Checkout.Session,
+  "id" | "livemode" | "metadata" | "status" | "client_secret"
+> = {
   id: "cs_synthetic",
   livemode: false,
   metadata: { checkout_reservation_id: "reservation" },
   status: "open",
   client_secret: "synthetic",
-} satisfies Pick<
-  Stripe.Checkout.Session,
-  "id" | "livemode" | "metadata" | "status" | "client_secret"
->;
+};
 
 function fixture() {
   const create = vi.fn(async () => response);
