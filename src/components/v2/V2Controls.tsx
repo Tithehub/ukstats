@@ -5,7 +5,8 @@ import { Link } from "@tanstack/react-router";
 import type { ViewChoice } from "@/lib/v2-layout";
 import { V2Menu } from "@/components/v2/V2Menu";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useV2Sound, V2Sound } from "@/components/v2/V2Sound";
+import { V2Sound } from "@/components/v2/V2Sound";
+import { useV2Sound } from "@/components/v2/useV2Sound";
 import { V2NowNext } from "@/components/v2/V2NowNext";
 import { setVoiceVolume, voiceVolume } from "@/lib/voice-channel";
 
