@@ -94,6 +94,7 @@ jobs:
           bun tests/payment-candidate/checkout-integration.ts "$CANDIDATE_CONTAINER"
           docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/subscription-settlement.sql
           bun tests/payment-candidate/subscription-settlement-integration.ts "$CANDIDATE_CONTAINER"
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/subscription-ordering-regression.sql
           bash tests/payment-candidate/capacity-race.sh "$CANDIDATE_CONTAINER"
           docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/legacy-capacity-regression.sql
           docker exec "$CANDIDATE_CONTAINER" createdb -U postgres legacy_candidate
@@ -110,3 +111,4 @@ jobs:
             tests/payment-candidate/legacy-report-regression.sql; do
             docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d legacy_candidate < "$file"
           done
+          bash tests/payment-candidate/migration-journal-diagnostic.sh "$CANDIDATE_CONTAINER"
