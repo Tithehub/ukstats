@@ -30,7 +30,12 @@ export interface CheckoutStore {
 }
 
 export interface CheckoutProvider {
-  create(request: CheckoutRequest, key: string, reservationId: string): Promise<CheckoutSession>;
+  create(
+    environment: Environment,
+    parameters: Record<string, unknown>,
+    key: string,
+    reservationId: string,
+  ): Promise<CheckoutSession>;
   retrieve(environment: Environment, sessionId: string): Promise<CheckoutSession>;
 }
 
@@ -42,11 +47,11 @@ export async function coordinateCheckout(
   request: CheckoutRequest,
   store: CheckoutStore,
   provider: CheckoutProvider,
-  now: Date,
+  clock: () => Date = () => new Date(),
 ): Promise<CheckoutSession> {
   const reservation = await store.reserve(request);
   const created = Date.parse(reservation.createdAt);
-  const age = now.getTime() - created;
+  const age = clock().getTime() - created;
   if (!Number.isFinite(age) || age < 0) throw new Error("Invalid reservation clock");
   if (!reservation.sessionId && age >= RETRY_WINDOW_MS) {
     throw new Error("Unbound checkout requires reconciliation");
@@ -54,7 +59,7 @@ export async function coordinateCheckout(
   const key = `checkout:${request.environment}:${reservation.id}`;
   const session = reservation.sessionId
     ? await provider.retrieve(request.environment, reservation.sessionId)
-    : await provider.create(request, key, reservation.id);
+    : await provider.create(request.environment, request.parameters, key, reservation.id);
   if (
     !session.id ||
     session.environment !== request.environment ||
