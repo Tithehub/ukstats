@@ -156,7 +156,9 @@ export const getPublicChannel = createServerFn({ method: "POST" })
     if (!channel) return null;
     const { data: ent, error: entitlementError } = await supabaseAdmin
       .from("rent_entitlements")
-      .select("*")
+      .select(
+        "source,environment,active,expires_at,max_countries,all_countries,ai_presenter,no_sponsor_box",
+      )
       .eq("user_id", channel.user_id)
       .maybeSingle();
     if (entitlementError) throw new Error("Channel entitlement lookup failed");
