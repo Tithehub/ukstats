@@ -23,6 +23,7 @@ import { signOwnedLogo } from "./rent-logo";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
+import { resolveCheckoutCustomer } from "@/lib/checkout-customer";
 
 export type ChannelStatus = "draft" | "pending" | "active" | "paused";
 export interface PublicChannel extends ChannelSettings {
@@ -266,24 +267,6 @@ export const adminSetEntitlement = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-async function resolveCustomer(stripe: Stripe, userId: string, email?: string): Promise<string> {
-  if (!/^[a-zA-Z0-9_-]+$/.test(userId)) throw new Error("Invalid userId");
-  const found = await stripe.customers.search({
-    query: `metadata['userId']:'${userId}'`,
-    limit: 1,
-  });
-  if (found.data[0]) return found.data[0].id;
-  if (email) {
-    const existing = (await stripe.customers.list({ email, limit: 1 })).data[0];
-    if (existing) {
-      if (existing.metadata?.["userId"] !== userId)
-        await stripe.customers.update(existing.id, { metadata: { ...existing.metadata, userId } });
-      return existing.id;
-    }
-  }
-  return (await stripe.customers.create({ ...(email && { email }), metadata: { userId } })).id;
-}
-
 /** Monthly rented-stream subscription built from the plan choices. */
 export const createRentCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -354,7 +337,11 @@ export const createRentCheckout = createServerFn({ method: "POST" })
       }
 
       const { data: u } = await context.supabase.auth.getUser();
-      const customer = await resolveCustomer(stripe, context.userId, u.user?.email ?? undefined);
+      const customer = await resolveCheckoutCustomer(
+        stripe,
+        context.userId,
+        u.user?.email ?? undefined,
+      );
       const session = await stripe.checkout.sessions.create(
         {
           line_items,
