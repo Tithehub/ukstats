@@ -3,6 +3,7 @@ import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import { isPaidStatus, planFromPriceId } from "@/lib/sponsor-plans";
 import { entitlementFromItems, rentAccessActive } from "@/lib/rent-checkout";
 import { checkedWebhookQuery } from "@/lib/webhook-persistence";
+import { isSettledReportPayment } from "@/lib/report-payment-status";
 
 // The projections below describe the fields used by the existing handlers.
 // Webhook signatures are verified before dispatch; these types do not change validation or writes.
@@ -119,7 +120,7 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
 async function recordReportPurchase(session: CheckoutPayload, env: StripeEnv) {
   const m = session.metadata ?? {};
   if (
-    session.payment_status === "unpaid" ||
+    !isSettledReportPayment(session.payment_status) ||
     !m.userId ||
     !/^\d{4}-\d{2}-\d{2}$/.test(m.reportDate ?? "") ||
     (m.edition !== "uk" && m.edition !== "global")
