@@ -141,6 +141,57 @@ describe("sponsorship webhook environment isolation", () => {
     expect(from).not.toHaveBeenCalled();
   });
 
+  it("does not overwrite a manual grant created between the entitlement read and write", async () => {
+    const filters: Record<string, string> = {};
+    const existing = {
+      source: "stripe",
+      environment: "live",
+      stripe_subscription_id: "sub_synthetic",
+      stripe_customer_id: "cus_synthetic",
+    };
+    const update = vi.fn();
+    const query = {
+      select: () => query,
+      eq: (key: string, value: string) => {
+        filters[key] = value;
+        return query;
+      },
+      update: () => {
+        update();
+        return query;
+      },
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValueOnce({ data: existing, error: null })
+        .mockResolvedValueOnce({ data: null, error: null }),
+    };
+    from.mockReturnValue(query);
+    verifyWebhook.mockResolvedValue({
+      type: "customer.subscription.updated",
+      data: {
+        object: {
+          id: "sub_synthetic",
+          customer: "cus_synthetic",
+          status: "active",
+          metadata: { kind: "rent", userId: "synthetic-user" },
+        },
+      },
+    });
+    const liveRequest = new Request("https://example.test/api/public/payments/webhook?env=live", {
+      method: "POST",
+    });
+    expect((await post({ request: liveRequest })).status).toBe(500);
+    expect(update).toHaveBeenCalledOnce();
+    expect(filters).toEqual({
+      user_id: "synthetic-user",
+      source: "stripe",
+      environment: "live",
+      stripe_subscription_id: "sub_synthetic",
+      stripe_customer_id: "cus_synthetic",
+    });
+    expect(from).not.toHaveBeenCalledWith("rent_channels");
+  });
+
   it("scopes cancellation writes to the verified environment", async () => {
     verifyWebhook.mockResolvedValue({
       type: "customer.subscription.deleted",
