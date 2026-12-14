@@ -7,7 +7,7 @@ export interface DailySettlement extends RecoveredSession {
   currency: string | null;
 }
 
-interface VerifiedEvent {
+export interface VerifiedEvent {
   id: string;
   environment: UnboundCheckout["environment"];
   sessionId: string;
@@ -37,7 +37,7 @@ export async function settleDailyReport(
     !expected?.price ||
     actual?.price !== expected.price ||
     expected.quantity !== 1 ||
-    actual.quantity !== 1 ||
+    actual?.quantity !== 1 ||
     session.mode !== "payment" ||
     session.status !== "complete" ||
     session.paymentStatus !== "paid" ||
