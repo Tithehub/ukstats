@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   canDownload,
+  hasDailyReportPurchase,
   isReportPriceId,
   REPORT_PRICES,
   reportFileName,
@@ -135,12 +136,12 @@ export const createReportCheckout = createServerFn({ method: "POST" })
         if (date > (await today())) return { error: "That report has not been published yet." };
         const ownedResult = await context.supabase
           .from("report_purchases")
-          .select("edition")
+          .select("edition,report_date")
           .eq("user_id", context.userId)
           .eq("environment", data.environment)
           .eq("report_date", date);
         const owned = checkedCheckoutValue(ownedResult);
-        if ((owned ?? []).some((o) => o.edition === plan.edition || o.edition === "global"))
+        if (hasDailyReportPurchase(owned ?? [], date))
           return { error: "You already own this report — download it below." };
       } else {
         const subsResult = await context.supabase
