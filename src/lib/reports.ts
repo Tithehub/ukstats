@@ -58,6 +58,15 @@ export const LEGACY_REPORT_LABELS: Record<string, string> = {
 export type ReportPriceId = keyof typeof REPORT_PRICES;
 export const isReportPriceId = (s: unknown): s is ReportPriceId =>
   typeof s === "string" && Object.hasOwn(REPORT_PRICES, s);
+/** Bind subscription catalogue keys to their original edition, including retired recurring plans. */
+export function isReportSubscriptionPrice(priceId: string, edition: ReportEdition): boolean {
+  if (isReportPriceId(priceId)) {
+    const plan = REPORT_PRICES[priceId];
+    return plan.interval !== null && plan.edition === edition;
+  }
+  return priceId === `report_${edition}_monthly` || priceId === `report_${edition}_yearly`;
+}
+
 export const reportPlanLabel = (id: string | null | undefined) =>
   (id && (REPORT_PRICES as Record<string, { label: string }>)[id]?.label) ??
   (id && LEGACY_REPORT_LABELS[id]) ??
