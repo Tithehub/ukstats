@@ -52,7 +52,7 @@ function AuthPage() {
 
   useEffect(() => {
     if (!loading && signedIn) void navigate({ to: dest as "/my-pages" });
-  }, [loading, signedIn, navigate]);
+  }, [loading, signedIn, navigate, dest]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
