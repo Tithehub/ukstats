@@ -72,7 +72,6 @@ function ForeignAidPage() {
       d += `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)} `;
     });
     return { w, h, padL, padB, padT, max, x, y, line: d.trim() };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usable, mode]);
 
   function csv() {
