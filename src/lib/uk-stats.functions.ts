@@ -3794,7 +3794,7 @@ async function modPersonnelByService(): Promise<Metric[]> {
       },
     ];
     const out: Metric[] = [];
-    let services: { label: string; value: number }[] = [];
+    const services: { label: string; value: number }[] = [];
     for (const d of defs) {
       const pts = series(d.sheet, d.row);
       if (!pts) continue;
