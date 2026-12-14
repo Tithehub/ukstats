@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveCheckoutCustomer } from "./checkout-customer";
+import { createVerifiedBillingPortal, resolveCheckoutCustomer } from "./checkout-customer";
 
 type Customer = { id: string; metadata: Record<string, string> };
 const owned = { id: "cus_owned", metadata: { userId: "user-a" } };
@@ -74,5 +74,57 @@ describe("commercial checkout customer ownership", () => {
       email: "a@example.test",
       metadata: { userId: "user-a" },
     });
+  });
+});
+
+describe("commercial billing portal ownership", () => {
+  const customerId = "cus_owned";
+  const userId = "user-a";
+  const returnUrl = "https://ukstats.co.uk/reports";
+  const customer = { id: customerId, metadata: { userId }, livemode: false };
+  type PortalCustomer = Awaited<
+    ReturnType<Parameters<typeof createVerifiedBillingPortal>[0]["customers"]["retrieve"]>
+  >;
+  const fixture = () => ({
+    customers: { retrieve: vi.fn(async (): Promise<PortalCustomer> => customer) },
+    billingPortal: { sessions: { create: vi.fn(async () => ({ url: "https://example.test" })) } },
+  });
+
+  it("opens the portal only for a verified customer in the selected environment", async () => {
+    const stripe = fixture();
+    await expect(
+      createVerifiedBillingPortal(stripe, userId, customerId, "sandbox", returnUrl),
+    ).resolves.toEqual({ url: "https://example.test" });
+    expect(stripe.customers.retrieve).toHaveBeenCalledWith(customerId);
+    expect(stripe.billingPortal.sessions.create).toHaveBeenCalledWith({
+      customer: customerId,
+      return_url: returnUrl,
+    });
+  });
+
+  it("rejects deleted, mismatched, unclaimed or wrong-environment customer records", async () => {
+    for (const record of [
+      { id: customerId, deleted: true as const },
+      { ...customer, id: "cus_other" },
+      { ...customer, metadata: { userId: "user-b" } },
+      { ...customer, metadata: {} },
+      { ...customer, livemode: true },
+    ]) {
+      const stripe = fixture();
+      stripe.customers.retrieve.mockResolvedValue(record);
+      await expect(
+        createVerifiedBillingPortal(stripe, userId, customerId, "sandbox", returnUrl),
+      ).rejects.toThrow("Customer ownership requires reconciliation");
+      expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
+    }
+  });
+
+  it("fails closed when provider verification is unavailable", async () => {
+    const stripe = fixture();
+    stripe.customers.retrieve.mockRejectedValue(new Error("Provider unavailable"));
+    await expect(
+      createVerifiedBillingPortal(stripe, userId, customerId, "sandbox", returnUrl),
+    ).rejects.toThrow("Provider unavailable");
+    expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
   });
 });
