@@ -15,9 +15,9 @@ describe("payment webhook persistence", () => {
 
   it("preserves successful reads and writes without returned rows", async () => {
     const row = { id: "synthetic" };
-    await expect(
-      checkedWebhookQuery(Promise.resolve({ data: row, error: null })),
-    ).resolves.toBe(row);
+    await expect(checkedWebhookQuery(Promise.resolve({ data: row, error: null }))).resolves.toBe(
+      row,
+    );
     await expect(
       checkedWebhookQuery(Promise.resolve({ data: null, error: null })),
     ).resolves.toBeNull();
