@@ -13,6 +13,7 @@ export interface CheckoutReservation {
   id: string;
   createdAt: string;
   sessionId: string | null;
+  parameters: Record<string, unknown>;
 }
 
 export interface CheckoutSession {
@@ -56,10 +57,17 @@ export async function coordinateCheckout(
   if (!reservation.sessionId && age >= RETRY_WINDOW_MS) {
     throw new Error("Unbound checkout requires reconciliation");
   }
+  if (
+    !reservation.parameters ||
+    typeof reservation.parameters !== "object" ||
+    Array.isArray(reservation.parameters)
+  ) {
+    throw new Error("Missing persisted checkout parameters");
+  }
   const key = `checkout:${request.environment}:${reservation.id}`;
   const session = reservation.sessionId
     ? await provider.retrieve(request.environment, reservation.sessionId)
-    : await provider.create(request.environment, request.parameters, key, reservation.id);
+    : await provider.create(request.environment, reservation.parameters, key, reservation.id);
   if (
     !session.id ||
     session.environment !== request.environment ||
