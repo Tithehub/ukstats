@@ -11,7 +11,7 @@ import { fundingPaymentError } from "@/lib/funding-policy";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
-import { resolveCheckoutCustomer } from "@/lib/checkout-customer";
+import { createVerifiedBillingPortal, resolveCheckoutCustomer } from "@/lib/checkout-customer";
 import {
   assertAdmin,
   saveSponsorDetailsImpl,
@@ -111,10 +111,13 @@ export const createSponsorPortal = createServerFn({ method: "POST" })
     if (!sub?.stripe_customer_id) return { error: "No subscription found" };
     try {
       const stripe = createStripeClient(data.environment);
-      const portal = await stripe.billingPortal.sessions.create({
-        customer: sub.stripe_customer_id,
-        return_url: data.returnUrl,
-      });
+      const portal = await createVerifiedBillingPortal(
+        stripe,
+        context.userId,
+        sub.stripe_customer_id,
+        data.environment,
+        data.returnUrl,
+      );
       return { url: portal.url };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
