@@ -220,3 +220,15 @@ export function fmtDate(iso: string | null): string {
 export function isStatusMetric(m: Metric): boolean {
   return Boolean(m.scale);
 }
+
+/** The figures pinned to the top of every page, in the publisher's own wording. */
+export const VITAL_IDS = [
+  "uk-national-debt",
+  "uk-cpi",
+  "uk-population",
+  "uk-net-migration",
+  "uk-unemployment",
+  "uk-house-prices",
+  "uk-irregular-arrivals-ytd",
+  "uk-terror-threat",
+];

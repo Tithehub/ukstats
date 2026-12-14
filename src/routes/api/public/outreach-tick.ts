@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 import { refreshUkStatsNow } from "@/lib/uk-stats.functions";
 import { versionRows } from "@/lib/metric-versions";
-import { VITAL_IDS } from "@/components/VitalSigns";
+import { VITAL_IDS } from "@/lib/uk-stats";
 import { composeBriefing, londonDate, londonDayBounds, type DailyFigure } from "@/lib/daily";
 
 /**

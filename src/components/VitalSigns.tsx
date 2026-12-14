@@ -1,18 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ageLabel, dueLabel, type Metric } from "@/lib/uk-stats";
+import { ageLabel, dueLabel, VITAL_IDS, type Metric } from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
-
-/** The figures pinned to the top of every page, in the publisher's own wording. */
-const VITAL_IDS = [
-  "uk-national-debt",
-  "uk-cpi",
-  "uk-population",
-  "uk-net-migration",
-  "uk-unemployment",
-  "uk-house-prices",
-  "uk-irregular-arrivals-ytd",
-  "uk-terror-threat",
-];
 
 export function VitalSigns({ metrics }: { metrics: Metric[] }) {
   const byId = new Map(metrics.map((m) => [m.id, m]));

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { getUkStats } from "@/lib/uk-stats.functions";
-import { VITAL_IDS } from "@/components/VitalSigns";
+import { VITAL_IDS } from "@/lib/uk-stats";
 import { draftDigest, draftForMetric, type Draft, type DraftInput } from "@/lib/outreach";
 
 export interface ChangeRow {
