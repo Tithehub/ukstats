@@ -1,0 +1,21 @@
+# UKStats release-blocker register — Phase 40
+
+Decision: HOLD production release of transactional payment candidates. Development preview is not a production acceptance environment. Evidence is scoped to tested commits and synthetic data; no production schema or payment provider was accessed.
+
+| Priority | Blocker | Evidence and exit criterion |
+| --- | --- | --- |
+| P0 | Rented-stream environment isolation | Original repository RPC joins entitlements by user alone; existing webhook also writes one user-level row. Verify scoped backfill, trusted provider reconciliation of ambiguous rows, explicit live/manual precedence and every reader/writer before cutover. |
+| P0 | Transactional webhook integration | Isolated PostgreSQL/application candidates pass through Phase 39. Integrate actual server-side RPCs, atomic receipt and business writes, provider error handling, safe retries and cross-product identity binding. Include one-off reports and sponsorship moderation fields. |
+| P0 | Durable checkout integration | Concurrent reservation ID reuse passes in isolated CI. Persist immutable provider parameters, reconcile lost responses and expired sessions, enforce capacity and prove concurrent purchases do not create duplicate payable sessions. |
+| P0 | Authoritative provider adapter and legacy identity | Synthetic Stripe-shaped responses pass. Validate actual API version and shapes, price mappings, customer ownership, missing metadata, deleted subscriptions and failures with isolated sandbox credentials. No real transactions. |
+| P0 | Migration and permission compatibility | Phase 40 tests selected original migrations 0015, 0017 and 0044 with synthetic prerequisites and a transactional shadow backfill. Full migration history, actual Supabase auth/RLS, generated types, production row inventory, backup/restore and cutover/rollback rehearsal remain required. No automatic migration. |
+| P0 | Sandbox end-to-end payment acceptance | Exercise all commercial flows with verified isolated test credentials, including refund/cancellation, replay, expiry, manual grants and environment isolation. Confirm production is inaccessible to the harness. |
+| P1 | Browser and broadcast reliability | Verify development preview commit, mobile/desktop functionality, WebGL recovery and GPU memory, playback/cache behavior, network failures and extended broadcast endurance. |
+| P1 | Performance and operational acceptance | Compare identical production bundle and initial route metrics; profile real browser latency/memory, observability, recovery and operational readiness. |
+| P1 | Final release review | Require exact-source CI, audits, migration gates, sandbox results, signed-off business rules and explicit release approval. No merge or publish in this phase. |
+
+## Phase 40 evidence baseline
+
+Phase 39: all 874 application tests, 151 test files, zero TypeScript errors, zero exact-source lint findings, zero known dependency vulnerabilities and nine PostgreSQL regression groups passed. The new shadow migration test is a candidate, not a production migration. It deliberately leaves ambiguous rows in quarantine and does not choose a manual/live precedence rule. Structural classification is not verification of provider ownership or payment state. No actual production database inventory is available.
+
+Phase 40 SQL test validates a selection of checked-in migrations, not a complete production-equivalent database. Synthetic prerequisites are not a substitute for Supabase authentication. The shadow candidate does not replace the existing public RPC or active payment handlers.
