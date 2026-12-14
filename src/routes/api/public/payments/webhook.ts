@@ -52,7 +52,13 @@ function validPaymentEvent(type: string, value: unknown): boolean {
     return true;
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const object = value as Record<string, unknown>;
+  const object = value as {
+    id?: unknown;
+    metadata?: unknown;
+    payment_status?: unknown;
+    customer?: unknown;
+    status?: unknown;
+  };
   const nonempty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
   if (!nonempty(object.id)) return false;
   if (object.metadata != null) {
