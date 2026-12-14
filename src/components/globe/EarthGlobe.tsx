@@ -396,8 +396,7 @@ export const GLOBE_COUNTRIES = FEATURES.map((f) => ({
 })).sort((a, b) => a.name.localeCompare(b.name));
 
 /** Zoomed out, draw every live camera but only a share of the others — full detail returns as you zoom in. */
-function thinCams<T extends { live?: string | undefined }>(cams: T[], alt: number): T[] {
-  const step = alt > 1.5 ? 6 : alt > 0.8 ? 2 : 1;
+function thinCams<T extends { live?: string | undefined }>(cams: T[], step: number): T[] {
   return step === 1 ? cams : cams.filter((c, i) => c.live || i % step === 0);
 }
 
@@ -718,14 +717,15 @@ export default function EarthGlobe({
     [sats],
   );
   const allPaths = useMemo(() => [...planePaths, ...satPaths], [planePaths, satPaths]);
+  const cameraStep = alt > 1.5 ? 6 : alt > 0.8 ? 2 : 1;
   const pts = useMemo(
     () => [
       ...events.map((e) => ({ ...e, _k: "acled" as const })),
       ...quakes.map((q) => ({ ...q, _k: "quake" as const })),
       ...wx.map((w) => ({ ...w, _k: "wx" as const })),
-      ...thinCams(cams, alt).map((c) => ({ ...c, _k: "cam" as const })),
+      ...thinCams(cams, cameraStep).map((c) => ({ ...c, _k: "cam" as const })),
     ],
-    [events, quakes, wx, cams, alt > 1.5 ? 3 : alt > 0.8 ? 2 : 1],
+    [events, quakes, wx, cams, cameraStep],
   );
 
   return (
