@@ -40,6 +40,38 @@ type CheckoutPayload = {
   metadata?: PaymentMetadata | null;
 };
 
+// Validate the identity and fields consumed by each supported event before any write.
+function validPaymentEvent(type: string, value: unknown): boolean {
+  if (
+    type !== "customer.subscription.created" &&
+    type !== "customer.subscription.updated" &&
+    type !== "customer.subscription.deleted" &&
+    type !== "checkout.session.completed" &&
+    type !== "checkout.session.async_payment_succeeded"
+  ) {
+    return true;
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const object = value as Record<string, unknown>;
+  const nonempty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+  if (!nonempty(object.id)) return false;
+  if (object.metadata != null) {
+    if (typeof object.metadata !== "object" || Array.isArray(object.metadata)) return false;
+    const metadata = object.metadata as Record<string, unknown>;
+    for (const key of ["kind", "userId", "edition", "reportDate"]) {
+      if (metadata[key] !== undefined && !nonempty(metadata[key])) return false;
+    }
+  }
+  if (type.startsWith("checkout.session.")) {
+    return object.payment_status === undefined || typeof object.payment_status === "string";
+  }
+  if (type === "customer.subscription.deleted") {
+    const metadata = object.metadata as PaymentMetadata | null | undefined;
+    if (metadata?.kind !== "rent" && metadata?.kind !== "report_sub") return true;
+  }
+  return nonempty(object.customer) && nonempty(object.status);
+}
+
 /** Rented streams: Stripe drives rent_entitlements (source 'stripe'); manual grants are never overwritten. */
 async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, deleted = false) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -242,6 +274,9 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         let event: Awaited<ReturnType<typeof verifyWebhook>>;
         try {
           event = await verifyWebhook(request, env);
+          if (!validPaymentEvent(event.type, event.data.object)) {
+            return new Response("Invalid payment event", { status: 400 });
+          }
         } catch (e) {
           console.error("Webhook verification error:", e);
           return new Response("Webhook error", { status: 400 });
