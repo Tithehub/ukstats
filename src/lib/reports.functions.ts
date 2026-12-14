@@ -15,6 +15,7 @@ import {
 import type { StripeEnv } from "@/lib/stripe.server";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutValue } from "@/lib/checkout-lookup";
+import { reportCheckoutKey } from "@/lib/report-checkout-key";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
 const dateOk = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -108,12 +109,16 @@ export const createReportCheckout = createServerFn({ method: "POST" })
     (d: {
       priceId: ReportPriceId;
       date?: string | undefined;
+      attemptId?: string;
       returnUrl: string;
       environment: StripeEnv;
     }) => {
       if (!envOk(d.environment)) throw new Error("Invalid environment");
       if (!isReportPriceId(d.priceId)) throw new Error("Invalid plan");
       if (d.date !== undefined && !dateOk(d.date)) throw new Error("Invalid date");
+      if (d.attemptId !== undefined && typeof d.attemptId !== "string") {
+        throw new Error("Invalid checkout attempt");
+      }
       return { ...d, returnUrl: assertReturnUrl(d.returnUrl) };
     },
   )
@@ -122,6 +127,10 @@ export const createReportCheckout = createServerFn({ method: "POST" })
     const plan = REPORT_PRICES[data.priceId];
     const date = data.date ?? (await today());
     try {
+      const idempotencyKey =
+        data.attemptId === undefined
+          ? undefined
+          : reportCheckoutKey(context.userId, data.environment, data.attemptId);
       if (!plan.interval) {
         if (date > (await today())) return { error: "That report has not been published yet." };
         const ownedResult = await context.supabase
@@ -172,6 +181,7 @@ export const createReportCheckout = createServerFn({ method: "POST" })
       };
       const session = await stripe.checkout.sessions.create(
         params as unknown as Stripe.Checkout.SessionCreateParams,
+        idempotencyKey ? { idempotencyKey } : undefined,
       );
       return { clientSecret: session.client_secret ?? "" };
     } catch (error) {
