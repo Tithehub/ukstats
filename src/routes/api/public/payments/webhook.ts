@@ -3,8 +3,43 @@ import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import { isPaidStatus, planFromPriceId } from "@/lib/sponsor-plans";
 import { entitlementFromItems, rentAccessActive } from "@/lib/rent-checkout";
 
+// The projections below describe the fields used by the existing handlers.
+// Webhook signatures are verified before dispatch; these types do not change validation or writes.
+type PaymentMetadata = {
+  kind?: string;
+  userId?: string;
+  edition?: string;
+  reportDate?: string;
+};
+type SubscriptionItem = {
+  price?: {
+    id?: string;
+    lookup_key?: string | null;
+    metadata?: { lovable_external_id?: string };
+    product?: string;
+  };
+  quantity?: number | null;
+  current_period_start?: number;
+  current_period_end?: number;
+};
+type SubscriptionPayload = {
+  id: string;
+  customer: string;
+  status: string;
+  metadata?: PaymentMetadata;
+  items?: { data?: SubscriptionItem[] };
+  current_period_start?: number;
+  current_period_end?: number;
+  cancel_at_period_end?: boolean;
+};
+type CheckoutPayload = {
+  id: string;
+  payment_status?: string;
+  metadata?: PaymentMetadata | null;
+};
+
 /** Rented streams: Stripe drives rent_entitlements (source 'stripe'); manual grants are never overwritten. */
-async function syncRent(subscription: any, env: StripeEnv, deleted = false) {
+async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, deleted = false) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const userId = subscription.metadata?.userId;
   if (!userId) return;
@@ -14,7 +49,7 @@ async function syncRent(subscription: any, env: StripeEnv, deleted = false) {
     .eq("user_id", userId)
     .maybeSingle();
   if (existing?.source === "manual") return;
-  const items = (subscription.items?.data ?? []).map((i: any) => ({
+  const items = (subscription.items?.data ?? []).map((i) => ({
     lookup: i.price?.lookup_key || i.price?.metadata?.lovable_external_id || null,
     quantity: i.quantity ?? 1,
   }));
@@ -46,7 +81,7 @@ async function syncRent(subscription: any, env: StripeEnv, deleted = false) {
 }
 
 /** Paid PDF reports: subscriptions unlock every edition until the paid period ends. */
-async function syncReportSub(subscription: any, env: StripeEnv, deleted = false) {
+async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, deleted = false) {
   const userId = subscription.metadata?.userId;
   const edition = subscription.metadata?.edition;
   if (!userId || (edition !== "uk" && edition !== "global")) return;
@@ -76,7 +111,7 @@ async function syncReportSub(subscription: any, env: StripeEnv, deleted = false)
   );
 }
 
-async function recordReportPurchase(session: any, env: StripeEnv) {
+async function recordReportPurchase(session: CheckoutPayload, env: StripeEnv) {
   const m = session.metadata ?? {};
   if (
     session.payment_status === "unpaid" ||
@@ -92,7 +127,7 @@ async function recordReportPurchase(session: any, env: StripeEnv) {
       {
         user_id: m.userId,
         edition: m.edition,
-        report_date: m.reportDate,
+        report_date: m.reportDate!,
         stripe_session_id: session.id,
         environment: env,
       },
@@ -100,7 +135,7 @@ async function recordReportPurchase(session: any, env: StripeEnv) {
     );
 }
 
-async function upsertSubscription(subscription: any, env: StripeEnv) {
+async function upsertSubscription(subscription: SubscriptionPayload, env: StripeEnv) {
   if (subscription.metadata?.kind === "rent") return syncRent(subscription, env);
   if (subscription.metadata?.kind === "report_sub") return syncReportSub(subscription, env);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -118,8 +153,8 @@ async function upsertSubscription(subscription: any, env: StripeEnv) {
         user_id: userId,
         stripe_subscription_id: subscription.id,
         stripe_customer_id: subscription.customer,
-        product_id: item?.price?.product,
-        price_id: priceId,
+        product_id: item?.price?.product as string,
+        price_id: priceId as string,
         status,
         current_period_start: periodStart ? new Date(periodStart * 1000).toISOString() : null,
         current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
@@ -160,7 +195,7 @@ async function upsertSubscription(subscription: any, env: StripeEnv) {
   }
 }
 
-async function markCanceled(subscription: any, env: StripeEnv) {
+async function markCanceled(subscription: SubscriptionPayload, env: StripeEnv) {
   if (subscription.metadata?.kind === "rent") return syncRent(subscription, env, true);
   if (subscription.metadata?.kind === "report_sub") return syncReportSub(subscription, env, true);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -188,16 +223,18 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
           switch (event.type) {
             case "customer.subscription.created":
             case "customer.subscription.updated":
-              await upsertSubscription(event.data.object, env);
+              await upsertSubscription(event.data.object as SubscriptionPayload, env);
               break;
             case "customer.subscription.deleted":
-              await markCanceled(event.data.object, env);
+              await markCanceled(event.data.object as SubscriptionPayload, env);
               break;
             case "checkout.session.completed":
-            case "checkout.session.async_payment_succeeded":
-              if (event.data.object?.metadata?.kind === "report")
-                await recordReportPurchase(event.data.object, env);
+            case "checkout.session.async_payment_succeeded": {
+              const session = event.data.object as CheckoutPayload | null;
+              if (session?.metadata?.kind === "report")
+                await recordReportPurchase(session, env);
               break;
+            }
             default:
               break;
           }
