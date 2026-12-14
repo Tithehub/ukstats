@@ -370,9 +370,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
     if (full) {
       setFull(false);
       if (d.fullscreenElement || d.webkitFullscreenElement)
-        await Promise.resolve((d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d)).catch(
-          () => {},
-        );
+        await Promise.resolve((d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d)).catch(() => {});
       return;
     }
     setFull(true);
