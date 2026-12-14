@@ -74,12 +74,17 @@ const read = () =>
     "SELECT entitlement FROM payment_candidate.subscription_observations WHERE environment='live' AND subscription_id='sub_app'",
   );
 const access = () =>
-  sql(`SELECT count(*) FROM payment_candidate.rent_public_access WHERE user_id=${quote(uid)}::uuid`);
+  sql(
+    `SELECT count(*) FROM payment_candidate.rent_public_access WHERE user_id=${quote(uid)}::uuid`,
+  );
 const reconcile = (e: ReconciliationEvent, s: ProviderSnapshot) =>
   reconcileRentSubscription(e, async () => s, store, now);
 
 assert.equal(await reconcile(event, snapshot), "applied");
-assert.equal(await reconcile(event, { ...snapshot, status: "canceled", periodEnd: null }), "duplicate");
+assert.equal(
+  await reconcile(event, { ...snapshot, status: "canceled", periodEnd: null }),
+  "duplicate",
+);
 const features = JSON.parse(await read());
 assert.equal(features.max_countries, 3);
 assert.equal(features.ai_presenter, true);
@@ -100,7 +105,9 @@ await assert.rejects(
   /provider offline/,
 );
 assert.equal(
-  await sql("SELECT count(*) FROM payment_candidate.webhook_receipts WHERE event_id='evt_app_retry'"),
+  await sql(
+    "SELECT count(*) FROM payment_candidate.webhook_receipts WHERE event_id='evt_app_retry'",
+  ),
   "0",
 );
 assert.equal(await reconcile(failing, snapshot), "applied");
@@ -144,7 +151,9 @@ assert.equal(
   "applied",
 );
 assert.equal(await access(), "0");
-await sql(`INSERT INTO payment_candidate.entitlements VALUES (${quote(uid)}::uuid, 'manual', true)`);
+await sql(
+  `INSERT INTO payment_candidate.entitlements VALUES (${quote(uid)}::uuid, 'manual', true)`,
+);
 assert.equal(await access(), "1");
 await reconcile({ ...event, eventId: "evt_app_manual" }, canceled);
 assert.equal(await access(), "1");
