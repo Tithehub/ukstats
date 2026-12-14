@@ -12,6 +12,13 @@ describe("parseStreamId", () => {
     expect(parseStreamId("https://m.youtube.com/shorts/cB8_dNZp5kA")).toBe("cB8_dNZp5kA");
     expect(parseStreamId("cB8_dNZp5kA")).toBe("cB8_dNZp5kA");
   });
+  it("rejects overlong path identifiers instead of truncating them", () => {
+    for (const type of ["live", "shorts", "embed"]) {
+      expect(parseStreamId(`https://youtube.com/${type}/5To5U1Ccx-8EXTRA`)).toBeNull();
+      expect(parseStreamId(`https://youtube.com/${type}/5To5U1Ccx-8/`)).toBe("5To5U1Ccx-8");
+      expect(parseStreamId(`https://youtube.com/${type}/5To5U1Ccx-8?si=track`)).toBe("5To5U1Ccx-8");
+    }
+  });
   it("rejects other sites and junk", () => {
     expect(parseStreamId("https://vimeo.com/live/5To5U1Ccx-8")).toBeNull();
     expect(parseStreamId("hello")).toBeNull();
