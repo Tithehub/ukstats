@@ -22,6 +22,7 @@ import type { StripeEnv } from "@/lib/stripe.server";
 import { signOwnedLogo } from "./rent-logo";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
+import { reportCheckoutKey } from "@/lib/report-checkout-key";
 
 export type ChannelStatus = "draft" | "pending" | "active" | "paused";
 export interface PublicChannel extends ChannelSettings {
@@ -286,13 +287,22 @@ async function resolveCustomer(stripe: Stripe, userId: string, email?: string): 
 /** Monthly rented-stream subscription built from the plan choices. */
 export const createRentCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { plan: RentPlan; returnUrl: string; environment: StripeEnv }) => {
-    if (!envOk(d.environment)) throw new Error("Invalid environment");
-    return { ...d, returnUrl: assertReturnUrl(d.returnUrl), plan: normalisePlan(d.plan) };
-  })
+  .inputValidator(
+    (d: { plan: RentPlan; returnUrl: string; environment: StripeEnv; attemptId?: string }) => {
+      if (!envOk(d.environment)) throw new Error("Invalid environment");
+      if (d.attemptId !== undefined && typeof d.attemptId !== "string") {
+        throw new Error("Invalid checkout attempt");
+      }
+      return { ...d, returnUrl: assertReturnUrl(d.returnUrl), plan: normalisePlan(d.plan) };
+    },
+  )
   .handler(async ({ data, context }): Promise<{ clientSecret: string } | { error: string }> => {
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     try {
+      const idempotencyKey =
+        data.attemptId === undefined
+          ? undefined
+          : reportCheckoutKey(context.userId, data.environment, data.attemptId, "rent");
       const entitlementResult = await context.supabase
         .from("rent_entitlements")
         .select("sub_status,stripe_subscription_id,environment")
@@ -345,17 +355,20 @@ export const createRentCheckout = createServerFn({ method: "POST" })
 
       const { data: u } = await context.supabase.auth.getUser();
       const customer = await resolveCustomer(stripe, context.userId, u.user?.email ?? undefined);
-      const session = await stripe.checkout.sessions.create({
-        line_items,
-        mode: "subscription",
-        ui_mode: "embedded_page",
-        return_url: data.returnUrl,
-        customer,
-        managed_payments: { enabled: true },
-        ...(discounts && { discounts }),
-        metadata: { userId: context.userId, kind: "rent", managed_payments: "true" },
-        subscription_data: { metadata: { userId: context.userId, kind: "rent", slug: ch.slug } },
-      } as Stripe.Checkout.SessionCreateParams);
+      const session = await stripe.checkout.sessions.create(
+        {
+          line_items,
+          mode: "subscription",
+          ui_mode: "embedded_page",
+          return_url: data.returnUrl,
+          customer,
+          managed_payments: { enabled: true },
+          ...(discounts && { discounts }),
+          metadata: { userId: context.userId, kind: "rent", managed_payments: "true" },
+          subscription_data: { metadata: { userId: context.userId, kind: "rent", slug: ch.slug } },
+        } as Stripe.Checkout.SessionCreateParams,
+        idempotencyKey ? { idempotencyKey } : undefined,
+      );
       return { clientSecret: session.client_secret ?? "" };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
