@@ -202,6 +202,9 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
   const edition = subscription.metadata?.edition;
   if (!userId || (edition !== "uk" && edition !== "global")) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if ((subscription.items?.data?.length ?? 0) !== 1) {
+    throw new Error("Report subscription item identity requires reconciliation");
+  }
   const item = subscription.items?.data?.[0];
   const start = item?.current_period_start ?? subscription.current_period_start;
   const end = item?.current_period_end ?? subscription.current_period_end;
