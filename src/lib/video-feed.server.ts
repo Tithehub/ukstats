@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import { BROADCAST_CHANNELS } from "./broadcast-channels.data";
 import {
   orderFeed,
@@ -97,14 +98,14 @@ async function collect(prev: FeedPayload | null): Promise<FeedPayload> {
 async function readStored(): Promise<FeedPayload | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const read = supabaseAdmin.from("payload_cache")
       .select("data")
       .eq("id", ID)
       .maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),
-    ])) as { data?: { data?: FeedPayload } } | null;
+    ])) as unknown as { data?: { data?: FeedPayload } } | null;
     return r?.data?.data?.fetchedAt ? r.data.data : null;
   } catch {
     return null;
@@ -118,9 +119,9 @@ function refresh(prev: FeedPayload | null): Promise<FeedPayload> {
       mem = d;
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+        await supabaseAdmin.from("payload_cache").upsert({
           id: ID,
-          data: d,
+          data: d as unknown as NonNullable<Json>,
           updated_at: d.fetchedAt,
         });
       } catch {
