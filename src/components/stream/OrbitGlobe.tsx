@@ -6,6 +6,7 @@ import dayUrl from "@/assets/earth-blue-marble.jpg";
 import nightUrl from "@/assets/earth-night-lights.jpg";
 import cloudsUrl from "@/assets/earth-clouds-alpha.jpg";
 import { countryKey } from "@/lib/unrest";
+import { createDisposer } from "@/lib/dispose-once";
 
 const outlines = (
   feature(topo as never, topo.objects.countries as never) as unknown as {
@@ -543,6 +544,7 @@ export default function OrbitGlobe({ country }: { country: string }) {
       focus.current = null;
       cancelAnimationFrame(raf);
       observer.disconnect();
+      const dispose = createDisposer();
       scene.traverse((o) => {
         if (
           o instanceof THREE.Mesh ||
@@ -550,17 +552,17 @@ export default function OrbitGlobe({ country }: { country: string }) {
           o instanceof THREE.Points ||
           o instanceof THREE.Sprite
         ) {
-          if (!(o instanceof THREE.Sprite)) o.geometry.dispose();
+          if (!(o instanceof THREE.Sprite)) dispose(o.geometry);
           const mats = Array.isArray(o.material) ? o.material : [o.material];
           mats.forEach((m) => {
-            (m as THREE.SpriteMaterial).map?.dispose();
-            m.dispose();
+            dispose((m as THREE.SpriteMaterial).map);
+            dispose(m);
           });
         }
       });
-      day.dispose();
-      night.dispose();
-      clouds.dispose();
+      dispose(day);
+      dispose(night);
+      dispose(clouds);
       renderer.dispose();
       renderer.domElement.remove();
     };
