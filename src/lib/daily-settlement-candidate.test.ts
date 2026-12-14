@@ -52,9 +52,9 @@ describe("isolated daily report settlement", () => {
 
   it("preserves replay semantics and propagates provider failure", async () => {
     const fulfill = vi.fn(async () => false);
-    await expect(
-      settleDailyReport(event, reservation, async () => paid, fulfill),
-    ).resolves.toBe("duplicate");
+    await expect(settleDailyReport(event, reservation, async () => paid, fulfill)).resolves.toBe(
+      "duplicate",
+    );
     fulfill.mockClear();
     const retrieve = async () => {
       throw new Error("Provider unavailable");
