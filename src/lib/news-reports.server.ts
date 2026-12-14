@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import {
   mergeReports,
   parsePoliceScotland,
@@ -93,14 +94,14 @@ async function collect(): Promise<ReportsPayload> {
 async function readStored(): Promise<ReportsPayload | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const read = supabaseAdmin.from("payload_cache")
       .select("data")
       .eq("id", ID)
       .maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),
-    ])) as { data?: { data?: ReportsPayload } } | null;
+    ])) as unknown as { data?: { data?: ReportsPayload } } | null;
     return r?.data?.data?.fetchedAt ? r.data.data : null;
   } catch {
     return null;
@@ -109,9 +110,9 @@ async function readStored(): Promise<ReportsPayload | null> {
 function store(d: ReportsPayload) {
   import("@/integrations/supabase/client.server")
     .then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+      supabaseAdmin.from("payload_cache").upsert({
         id: ID,
-        data: d,
+        data: d as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       }),
     )
