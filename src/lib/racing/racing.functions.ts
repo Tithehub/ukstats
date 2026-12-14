@@ -14,7 +14,7 @@ import {
 // Server-only reads of public reference data; tables have no anon/authenticated read policy.
 async function db() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin as unknown as { from: (t: string) => any };
+  return supabaseAdmin;
 }
 
 export interface Source {
@@ -135,7 +135,7 @@ export const getRacecards = createServerFn({ method: "POST" })
           .order("captured_at", { ascending: false })
           .limit(1),
       ]);
-      const meetings = ((mt.data ?? []) as MeetingRow[]).map((m) => ({
+      const meetings = ((mt.data ?? []) as unknown as MeetingRow[]).map((m) => ({
         ...m,
         races: [...m.races].sort((a, b) => a.off_time.localeCompare(b.off_time)),
       }));
@@ -213,7 +213,7 @@ export const getResults = createServerFn({ method: "POST" }).handler(async () =>
       .order("recorded_at", { ascending: false })
       .limit(300);
     return {
-      rows: (data ?? []) as ResultRow[],
+      rows: (data ?? []) as unknown as ResultRow[],
       error: error ? "Results unavailable" : null,
       demo: false,
       planNote: null,
@@ -308,7 +308,7 @@ export const getHorse = createServerFn({ method: "POST" })
       official_rating: number | null;
       race: CareerRace | null;
     };
-    const career: CareerRun[] = ((runs ?? []) as CareerRunner[])
+    const career: CareerRun[] = ((runs ?? []) as unknown as CareerRunner[])
       .filter((r): r is CareerRunner & { race: CareerRace } => Boolean(r.race))
       .map((r) => {
         const x = byRace.get(r.race_id);
@@ -330,7 +330,7 @@ export const getHorse = createServerFn({ method: "POST" })
     return {
       demo: false,
       entries: [] as Entry[],
-      horse: h as {
+      horse: h as unknown as {
         id: string;
         name: string;
         foaled: string | null;
@@ -395,7 +395,7 @@ export const searchHorses = createServerFn({ method: "POST" })
       if (data.q) q = q.ilike("name", `%${data.q}%`);
       const { data: rows, error } = await q;
       return {
-        rows: (rows ?? []) as {
+        rows: (rows ?? []) as unknown as {
           id: string;
           name: string;
           sex: string | null;
@@ -483,7 +483,7 @@ export const getPerson = createServerFn({ method: "POST" })
       horse: { name: string } | null;
       race: PersonRace | null;
     };
-    const rows = ((runs ?? []) as PersonRunner[])
+    const rows = ((runs ?? []) as unknown as PersonRunner[])
       .filter((r): r is PersonRunner & { race: PersonRace } => Boolean(r.race))
       .map((r) => ({
         off_time: r.race.off_time as string,
@@ -527,7 +527,7 @@ export const searchPeople = createServerFn({ method: "POST" })
     if (USE_DEMO_FALLBACK) return { ...demoPeople(data.q), error: null, demo: true };
     try {
       const c = await db();
-      const run = (t: string) => {
+      const run = (t: "trainers" | "jockeys") => {
         let q = c.from(t).select("id,name").order("name").limit(60);
         if (data.q) q = q.ilike("name", `%${data.q}%`);
         return q;
