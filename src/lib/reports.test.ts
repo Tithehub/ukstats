@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDownload, kindsFor, REPORT_PRICES, savingPercent } from "./reports";
+import { canDownload, isReportPriceId, kindsFor, REPORT_PRICES, savingPercent } from "./reports";
 
 const now = new Date("2026-11-07T12:00:00Z");
 
@@ -10,6 +10,14 @@ describe("report prices", () => {
     expect(REPORT_PRICES.report_combined_monthly.pence).toBe(999);
     expect(REPORT_PRICES.report_combined_yearly.pence).toBe(9900);
     expect(Object.keys(REPORT_PRICES)).toHaveLength(4);
+  });
+  it("accepts only own catalogue entries, not inherited object properties", () => {
+    for (const id of ["constructor", "toString", "__proto__", "report_uk_daily", null]) {
+      expect(isReportPriceId(id)).toBe(false);
+    }
+    for (const id of Object.keys(REPORT_PRICES)) {
+      expect(isReportPriceId(id)).toBe(true);
+    }
   });
   it("savings versus buying every day", () => {
     expect(savingPercent("report_combined_weekly")).toBe(53);
