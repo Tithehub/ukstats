@@ -47,7 +47,7 @@ jobs:
         run: bun audit
       - name: Upload formatting patch for review
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: formatting-review
           path: /tmp/ukstats-formatting.patch
