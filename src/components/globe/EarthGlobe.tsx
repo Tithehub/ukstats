@@ -339,13 +339,19 @@ type Feat = CountryOutlineFeature;
 const atlas = topo as unknown as Parameters<typeof feature>[0];
 const FEATURES = (feature(atlas, atlas.objects["countries"]!) as unknown as { features: Feat[] })
   .features;
+const featuresByKey = new Map<string, Feat>();
+for (const feature of FEATURES) {
+  const key = countryKey(feature.properties.name);
+  // Retain the first matching outline, as the previous linear lookup did.
+  if (!featuresByKey.has(key)) featuresByKey.set(key, feature);
+}
 
 // WebGL needs plain colours; these mirror the site's overdue and highlight tokens.
 const COLORS = { hot: "rgba(214,72,52,0.85)", sel: "rgba(242,246,255,0.28)" };
 
 /** Rough centre of a country's largest outline, for camera moves. */
 function centre(key: string): { lat: number; lng: number } | null {
-  const f = FEATURES.find((x) => countryKey(x.properties.name) === key);
+  const f = featuresByKey.get(key);
   if (!f) return null;
   const g = f.geometry;
   const polys: number[][][][] =
@@ -499,6 +505,7 @@ export default function EarthGlobe({
     () => [...markers, ...boats.map((b) => ({ ...b, boat: true }))],
     [markers, boats],
   );
+  const rings = useMemo(() => markers.filter((m) => !m.research), [markers]);
   const arcs = useMemo(
     () =>
       flows.flatMap((f) => {
@@ -896,7 +903,7 @@ export default function EarthGlobe({
         arcDashGap={0.15}
         arcDashAnimateTime={still ? 0 : 2600}
         arcLabel={(a) => (a as GlobeFlow).label}
-        ringsData={markers.filter((m) => !m.research)}
+        ringsData={rings}
         ringLat={(m) => (m as GlobeMarker).lat}
         ringLng={(m) => (m as GlobeMarker).lng}
         ringColor={(m: object) => {

@@ -1,6 +1,8 @@
 """Prepare lossless PNG candidates; never modify tracked source images."""
 import hashlib
 import json
+import shutil
+import subprocess
 import struct
 import zlib
 from pathlib import Path
@@ -76,6 +78,45 @@ def optimize(data):
     return best, hashlib.sha256(raw).hexdigest()
 
 
+def globe_candidates():
+    """Only accept JPEG entropy optimizations with identical decoded RGB bytes."""
+    if not shutil.which("jpegtran") or not shutil.which("djpeg"):
+        print(json.dumps({"globe_textures": "skipped", "reason": "JPEG tools unavailable"}))
+        return []
+    rows = []
+    for name in ("earth-blue-marble.jpg", "earth-clouds-alpha.jpg", "earth-night-lights.jpg"):
+        path = Path("src/assets") / name
+        original = path.read_bytes()
+        optimized = subprocess.run(
+            ["jpegtran", "-copy", "all", "-optimize"],
+            input=original, capture_output=True, check=True,
+        ).stdout
+        def decode(data):
+            return subprocess.run(
+                ["djpeg", "-rgb"], input=data, capture_output=True, check=True,
+            ).stdout
+        before = decode(original)
+        after = decode(optimized)
+        if before != after:
+            raise ValueError(f"JPEG decoded pixels changed: {name}")
+        if len(optimized) >= len(original):
+            optimized = original
+        else:
+            dest = OUT / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(optimized)
+        row = {
+            "path": str(path), "before_bytes": len(original),
+            "after_bytes": len(optimized), "saved_bytes": len(original) - len(optimized),
+            "decoded_rgb_sha256": hashlib.sha256(before).hexdigest(),
+            "candidate_sha256": hashlib.sha256(optimized).hexdigest(),
+            "decoded_rgb_identical": True,
+        }
+        print(json.dumps(row), flush=True)
+        rows.append(row)
+    return rows
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -99,6 +140,7 @@ def main():
             dest.write_bytes(after)
         rows.append(row)
         print(json.dumps(row), flush=True)
+    rows.extend(globe_candidates())
     (OUT / "report.json").write_text(json.dumps(rows, indent=2) + "\n")
 
 

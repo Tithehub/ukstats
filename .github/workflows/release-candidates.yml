@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        candidate: [zod, brace-expansion]
+        candidate: [brace-expansion, minimatch, esbuild]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -49,12 +49,14 @@ jobs:
           bun -e '
             const p = await Bun.file("package.json").json();
             const candidate = process.argv[1];
-            if (candidate === "zod") {
-              p.dependencies.zod = "4.6.6";
-              (p.overrides ??= {}).zod = "4.6.6";
-            } else if (candidate === "brace-expansion") {
-              // Keep the 1.x and 5.x dependency families separate.
-              p.devDependencies["brace-expansion"] = "1.1.17";
+            if (candidate === "brace-expansion") {
+              // Pin the legacy line without forcing modern consumers onto 1.x.
+              p.devDependencies["brace-expansion"] = "1.1.21";
+            } else if (candidate === "minimatch") {
+              // Compatibility experiment only; the existing lockfile remains unchanged.
+              (p.overrides ??= {}).minimatch = "11.0.8";
+            } else if (candidate === "esbuild") {
+              (p.overrides ??= {}).esbuild = "0.28.2";
             } else {
               throw new Error("Unknown candidate");
             }
