@@ -97,9 +97,7 @@ async function fixture(kind: SubscriptionCheckout["kind"], n: number, env: "live
   };
   const store: Parameters<typeof settleSubscriptionCheckout>[4] = {
     begin: (e) =>
-      sql(
-        `SELECT payment_candidate.begin_observation(${q(e.environment)},${q(e.subscriptionId)})`,
-      ),
+      sql(`SELECT payment_candidate.begin_observation(${q(e.environment)},${q(e.subscriptionId)})`),
     apply: async (e, generation, user, projection) => {
       const args = [
         q(intentId),
@@ -123,7 +121,9 @@ async function fixture(kind: SubscriptionCheckout["kind"], n: number, env: "live
   const state = () =>
     sql(`SELECT state FROM payment_candidate.checkout_intents WHERE intent_id=${q(intentId)}`);
   const receipt = () =>
-    sql(`SELECT count(*) FROM payment_candidate.webhook_receipts WHERE event_id=${q(event.eventId)}`);
+    sql(
+      `SELECT count(*) FROM payment_candidate.webhook_receipts WHERE event_id=${q(event.eventId)}`,
+    );
   const run = (response = source, e = event) =>
     settleSubscriptionCheckout(e, reservation, sessionId, async () => response, store, now);
   return { reservation, event, source, store, state, receipt, run };
@@ -148,12 +148,19 @@ console.log("PASS: reproduced projection-only settlement leaving checkout open")
 await sql(
   `INSERT INTO payment_candidate.entitlements VALUES (${q(rent.reservation.userId)},'manual',true)`,
 );
-for (const f of [rent, await fixture("sponsor", 203, "live"), await fixture("report_sub", 205, "sandbox")]) {
+for (const f of [
+  rent,
+  await fixture("sponsor", 203, "live"),
+  await fixture("report_sub", 205, "sandbox"),
+]) {
   const source = f.source;
   for (const invalid of [
     { ...source, session: { ...source.session, paymentStatus: "unpaid" } },
     { ...source, subscription: { ...source.subscription, customer: "other" } },
-    { ...source, subscription: { ...source.subscription, livemode: !source.subscription.livemode } },
+    {
+      ...source,
+      subscription: { ...source.subscription, livemode: !source.subscription.livemode },
+    },
   ]) {
     await assert.rejects(f.run(invalid), /Unverified subscription settlement/);
   }
@@ -163,29 +170,39 @@ for (const f of [rent, await fixture("sponsor", 203, "live"), await fixture("rep
   assert.equal(await f.state(), "completed");
   assert.equal(await f.receipt(), "1");
   assert.equal(await f.run(), "duplicate");
-  assert.equal(await f.run(source, { ...f.event, eventId: f.event.eventId + "_again" }), "duplicate");
+  assert.equal(
+    await f.run(source, { ...f.event, eventId: f.event.eventId + "_again" }),
+    "duplicate",
+  );
 }
+assert.equal(await sql("SELECT count(*) FROM payment_candidate.subscription_settlements"), "3");
 assert.equal(
-  await sql("SELECT count(*) FROM payment_candidate.subscription_settlements"),
+  await sql(
+    "SELECT entitlement->>'max_countries' FROM payment_candidate.subscription_observations WHERE environment='live' AND subscription_id='sub_checkout_201'",
+  ),
   "3",
 );
 assert.equal(
-  await sql("SELECT entitlement->>'max_countries' FROM payment_candidate.subscription_observations WHERE environment='live' AND subscription_id='sub_checkout_201'"),
-  "3",
-);
-assert.equal(
-  await sql("SELECT projection->>'sponsorPlan' FROM payment_candidate.commercial_projections WHERE environment='live' AND subscription_id='sub_checkout_203'"),
+  await sql(
+    "SELECT projection->>'sponsorPlan' FROM payment_candidate.commercial_projections WHERE environment='live' AND subscription_id='sub_checkout_203'",
+  ),
   "sponsor",
 );
 assert.equal(
-  await sql("SELECT count(*) FROM payment_candidate.commercial_projections WHERE environment='live' AND subscription_id='sub_checkout_205'"),
+  await sql(
+    "SELECT count(*) FROM payment_candidate.commercial_projections WHERE environment='live' AND subscription_id='sub_checkout_205'",
+  ),
   "0",
 );
 assert.equal(
-  await sql(`SELECT active FROM payment_candidate.entitlements WHERE user_id=${q(rent.reservation.userId)} AND scope='manual'`),
+  await sql(
+    `SELECT active FROM payment_candidate.entitlements WHERE user_id=${q(rent.reservation.userId)} AND scope='manual'`,
+  ),
   "t",
 );
-console.log("PASS: atomic rent, sponsor and report subscription settlement, replays, ownership and environment isolation");
+console.log(
+  "PASS: atomic rent, sponsor and report subscription settlement, replays, ownership and environment isolation",
+);
 
 // Inject failure after existing projection/receipt write, before checkout completion.
 const rollback = await fixture("rent", 207, "sandbox");
@@ -199,7 +216,9 @@ await assert.rejects(rollback.run(), /Synthetic settlement insert failure/);
 assert.equal(await rollback.state(), "open");
 assert.equal(await rollback.receipt(), "0");
 assert.equal(
-  await sql("SELECT count(*) FROM payment_candidate.subscription_observations WHERE subscription_id='sub_checkout_207' AND entitlement IS NOT NULL"),
+  await sql(
+    "SELECT count(*) FROM payment_candidate.subscription_observations WHERE subscription_id='sub_checkout_207' AND entitlement IS NOT NULL",
+  ),
   "0",
 );
 await sql("DROP TRIGGER reject_test_settlement ON payment_candidate.subscription_settlements");
@@ -207,4 +226,6 @@ await sql("DROP FUNCTION payment_candidate.reject_test_settlement()");
 assert.equal(await rollback.run(), "applied");
 assert.equal(await rollback.state(), "completed");
 assert.equal(await rollback.receipt(), "1");
-console.log("PASS: subscription settlement failure rolls back receipt, projection and checkout; retry succeeds");
+console.log(
+  "PASS: subscription settlement failure rolls back receipt, projection and checkout; retry succeeds",
+);
