@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import { isPaidStatus, planFromPriceId } from "@/lib/sponsor-plans";
 import { entitlementFromItems, rentAccessActive } from "@/lib/rent-checkout";
+import { checkedWebhookQuery } from "@/lib/webhook-persistence";
 
 // The projections below describe the fields used by the existing handlers.
 // Webhook signatures are verified before dispatch; these types do not change validation or writes.
@@ -43,11 +44,9 @@ async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, delet
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const userId = subscription.metadata?.userId;
   if (!userId) return;
-  const { data: existing } = await supabaseAdmin
-    .from("rent_entitlements")
-    .select("source")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const existing = await checkedWebhookQuery(
+    supabaseAdmin.from("rent_entitlements").select("source").eq("user_id", userId).maybeSingle(),
+  );
   if (existing?.source === "manual") return;
   const items = (subscription.items?.data ?? []).map((i) => ({
     lookup: i.price?.lookup_key || i.price?.metadata?.lovable_external_id || null,
@@ -58,26 +57,30 @@ async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, delet
   const periodEnd = end ? new Date(end * 1000) : null;
   const status: string = deleted ? "canceled" : subscription.status;
   const active = rentAccessActive(status, periodEnd, new Date());
-  await supabaseAdmin.from("rent_entitlements").upsert({
-    user_id: userId,
-    ...entitlementFromItems(items),
-    active,
-    source: "stripe",
-    expires_at:
-      status === "canceled" || subscription.cancel_at_period_end
-        ? (periodEnd?.toISOString() ?? null)
-        : null,
-    stripe_subscription_id: subscription.id,
-    stripe_customer_id: subscription.customer,
-    environment: env,
-    sub_status: status,
-    cancel_at_period_end: !!subscription.cancel_at_period_end,
-    updated_at: new Date().toISOString(),
-  });
-  await supabaseAdmin
-    .from("rent_channels")
-    .update({ status: active ? "active" : "paused" })
-    .eq("user_id", userId);
+  await checkedWebhookQuery(
+    supabaseAdmin.from("rent_entitlements").upsert({
+      user_id: userId,
+      ...entitlementFromItems(items),
+      active,
+      source: "stripe",
+      expires_at:
+        status === "canceled" || subscription.cancel_at_period_end
+          ? (periodEnd?.toISOString() ?? null)
+          : null,
+      stripe_subscription_id: subscription.id,
+      stripe_customer_id: subscription.customer,
+      environment: env,
+      sub_status: status,
+      cancel_at_period_end: !!subscription.cancel_at_period_end,
+      updated_at: new Date().toISOString(),
+    }),
+  );
+  await checkedWebhookQuery(
+    supabaseAdmin
+      .from("rent_channels")
+      .update({ status: active ? "active" : "paused" })
+      .eq("user_id", userId),
+  );
 }
 
 /** Paid PDF reports: subscriptions unlock every edition until the paid period ends. */
@@ -89,25 +92,27 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
   const item = subscription.items?.data?.[0];
   const start = item?.current_period_start ?? subscription.current_period_start;
   const end = item?.current_period_end ?? subscription.current_period_end;
-  await supabaseAdmin.from("report_subscriptions").upsert(
-    {
-      user_id: userId,
-      edition,
-      price_id:
-        item?.price?.lookup_key ||
-        item?.price?.metadata?.lovable_external_id ||
-        item?.price?.id ||
-        "unknown",
-      stripe_subscription_id: subscription.id,
-      stripe_customer_id: subscription.customer,
-      status: deleted ? "canceled" : subscription.status,
-      current_period_start: start ? new Date(start * 1000).toISOString() : null,
-      current_period_end: end ? new Date(end * 1000).toISOString() : null,
-      cancel_at_period_end: !!subscription.cancel_at_period_end,
-      environment: env,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "stripe_subscription_id" },
+  await checkedWebhookQuery(
+    supabaseAdmin.from("report_subscriptions").upsert(
+      {
+        user_id: userId,
+        edition,
+        price_id:
+          item?.price?.lookup_key ||
+          item?.price?.metadata?.lovable_external_id ||
+          item?.price?.id ||
+          "unknown",
+        stripe_subscription_id: subscription.id,
+        stripe_customer_id: subscription.customer,
+        status: deleted ? "canceled" : subscription.status,
+        current_period_start: start ? new Date(start * 1000).toISOString() : null,
+        current_period_end: end ? new Date(end * 1000).toISOString() : null,
+        cancel_at_period_end: !!subscription.cancel_at_period_end,
+        environment: env,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "stripe_subscription_id" },
+    ),
   );
 }
 
@@ -121,15 +126,17 @@ async function recordReportPurchase(session: CheckoutPayload, env: StripeEnv) {
   )
     return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  await supabaseAdmin.from("report_purchases").upsert(
-    {
-      user_id: m.userId,
-      edition: m.edition,
-      report_date: m.reportDate!,
-      stripe_session_id: session.id,
-      environment: env,
-    },
-    { onConflict: "stripe_session_id" },
+  await checkedWebhookQuery(
+    supabaseAdmin.from("report_purchases").upsert(
+      {
+        user_id: m.userId,
+        edition: m.edition,
+        report_date: m.reportDate!,
+        stripe_session_id: session.id,
+        environment: env,
+      },
+      { onConflict: "stripe_session_id" },
+    ),
   );
 }
 
@@ -146,50 +153,58 @@ async function upsertSubscription(subscription: SubscriptionPayload, env: Stripe
   const status: string = subscription.status;
 
   if (userId) {
-    await supabaseAdmin.from("subscriptions").upsert(
-      {
-        user_id: userId,
-        stripe_subscription_id: subscription.id,
-        stripe_customer_id: subscription.customer,
-        product_id: item?.price?.product as string,
-        price_id: priceId as string,
-        status,
-        current_period_start: periodStart ? new Date(periodStart * 1000).toISOString() : null,
-        current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-        cancel_at_period_end: subscription.cancel_at_period_end || false,
-        environment: env,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "stripe_subscription_id" },
+    await checkedWebhookQuery(
+      supabaseAdmin.from("subscriptions").upsert(
+        {
+          user_id: userId,
+          stripe_subscription_id: subscription.id,
+          stripe_customer_id: subscription.customer,
+          product_id: item?.price?.product as string,
+          price_id: priceId as string,
+          status,
+          current_period_start: periodStart ? new Date(periodStart * 1000).toISOString() : null,
+          current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+          cancel_at_period_end: subscription.cancel_at_period_end || false,
+          environment: env,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "stripe_subscription_id" },
+      ),
     );
   }
 
   const plan = planFromPriceId(priceId);
   const paid = isPaidStatus(status);
-  const { data: existing } = await supabaseAdmin
-    .from("sponsors")
-    .select("id")
-    .eq("stripe_subscription_id", subscription.id)
-    .maybeSingle();
+  const existing = await checkedWebhookQuery(
+    supabaseAdmin
+      .from("sponsors")
+      .select("id")
+      .eq("stripe_subscription_id", subscription.id)
+      .maybeSingle(),
+  );
   if (existing) {
     // Plan changes apply immediately; downgrading to Supporter drops the tagline.
-    await supabaseAdmin
-      .from("sponsors")
-      .update({ paid, plan, kind: "paying", ...(plan === "supporter" ? { tagline: null } : {}) })
-      .eq("id", existing.id);
+    await checkedWebhookQuery(
+      supabaseAdmin
+        .from("sponsors")
+        .update({ paid, plan, kind: "paying", ...(plan === "supporter" ? { tagline: null } : {}) })
+        .eq("id", existing.id),
+    );
   } else if (userId && plan) {
-    await supabaseAdmin.from("sponsors").insert({
-      name: "Pending details",
-      url: "https://ukstats.co.uk",
-      user_id: userId,
-      plan,
-      stripe_subscription_id: subscription.id,
-      environment: env,
-      paid,
-      approved: false,
-      active: false,
-      placement: "footer",
-    });
+    await checkedWebhookQuery(
+      supabaseAdmin.from("sponsors").insert({
+        name: "Pending details",
+        url: "https://ukstats.co.uk",
+        user_id: userId,
+        plan,
+        stripe_subscription_id: subscription.id,
+        environment: env,
+        paid,
+        approved: false,
+        active: false,
+        placement: "footer",
+      }),
+    );
   }
 }
 
@@ -197,15 +212,19 @@ async function markCanceled(subscription: SubscriptionPayload, env: StripeEnv) {
   if (subscription.metadata?.kind === "rent") return syncRent(subscription, env, true);
   if (subscription.metadata?.kind === "report_sub") return syncReportSub(subscription, env, true);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  await supabaseAdmin
-    .from("subscriptions")
-    .update({ status: "canceled", updated_at: new Date().toISOString() })
-    .eq("stripe_subscription_id", subscription.id)
-    .eq("environment", env);
-  await supabaseAdmin
-    .from("sponsors")
-    .update({ paid: false })
-    .eq("stripe_subscription_id", subscription.id);
+  await checkedWebhookQuery(
+    supabaseAdmin
+      .from("subscriptions")
+      .update({ status: "canceled", updated_at: new Date().toISOString() })
+      .eq("stripe_subscription_id", subscription.id)
+      .eq("environment", env),
+  );
+  await checkedWebhookQuery(
+    supabaseAdmin
+      .from("sponsors")
+      .update({ paid: false })
+      .eq("stripe_subscription_id", subscription.id),
+  );
 }
 
 export const Route = createFileRoute("/api/public/payments/webhook")({
@@ -216,8 +235,14 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         if (rawEnv !== "sandbox" && rawEnv !== "live")
           return Response.json({ received: true, ignored: "invalid env" });
         const env: StripeEnv = rawEnv;
+        let event: Awaited<ReturnType<typeof verifyWebhook>>;
         try {
-          const event = await verifyWebhook(request, env);
+          event = await verifyWebhook(request, env);
+        } catch (e) {
+          console.error("Webhook verification error:", e);
+          return new Response("Webhook error", { status: 400 });
+        }
+        try {
           switch (event.type) {
             case "customer.subscription.created":
             case "customer.subscription.updated":
@@ -237,8 +262,8 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
           }
           return Response.json({ received: true });
         } catch (e) {
-          console.error("Webhook error:", e);
-          return new Response("Webhook error", { status: 400 });
+          console.error("Webhook processing error:", e);
+          return new Response("Webhook processing failed", { status: 500 });
         }
       },
     },
