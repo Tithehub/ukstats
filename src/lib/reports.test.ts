@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canDownload, isReportPriceId, kindsFor, REPORT_PRICES, savingPercent } from "./reports";
+import {
+  canDownload,
+  hasDailyReportPurchase,
+  isReportPriceId,
+  kindsFor,
+  REPORT_PRICES,
+  savingPercent,
+} from "./reports";
 
 const now = new Date("2026-11-07T12:00:00Z");
 
@@ -27,6 +34,17 @@ describe("report prices", () => {
 });
 
 describe("report access", () => {
+  it("prevents repeat checkout for retired UK and global daily purchases", () => {
+    for (const edition of ["uk", "global"]) {
+      const purchases = [{ edition, report_date: "2026-11-07" }];
+      expect(hasDailyReportPurchase(purchases, "2026-11-07")).toBe(true);
+      expect(hasDailyReportPurchase(purchases, "2026-11-08")).toBe(false);
+    }
+    expect(hasDailyReportPurchase([], "2026-11-07")).toBe(false);
+    expect(
+      hasDailyReportPurchase([{ edition: "unknown", report_date: "2026-11-07" }], "2026-11-07"),
+    ).toBe(false);
+  });
   it("a single-day purchase unlocks only that day", () => {
     const p = [{ edition: "global" as const, report_date: "2026-11-07" }];
     expect(canDownload({ edition: "global", kind: "daily", date: "2026-11-07" }, p, [], now)).toBe(
