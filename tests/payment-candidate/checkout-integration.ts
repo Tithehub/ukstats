@@ -14,8 +14,18 @@ assert.ok(container && /^[a-f0-9]{12,64}$/.test(container));
 const exec = promisify(execFile);
 const sql = async (query: string) => {
   const { stdout } = await exec("docker", [
-    "exec", container, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1",
-    "-U", "postgres", "-d", "payment_candidate", "-c", query,
+    "exec",
+    container,
+    "psql",
+    "-XqAt",
+    "-v",
+    "ON_ERROR_STOP=1",
+    "-U",
+    "postgres",
+    "-d",
+    "payment_candidate",
+    "-c",
+    query,
   ]);
   return stdout.trim();
 };
@@ -23,15 +33,22 @@ const q = (s: string) => "'" + s.replaceAll("'", "''") + "'";
 const store: CheckoutStore = {
   reserve: async (r) => {
     const args = [
-      q(r.intentId), q(r.userId), q(r.environment), q(r.product), q(r.scope),
+      q(r.intentId),
+      q(r.userId),
+      q(r.environment),
+      q(r.product),
+      q(r.scope),
       q(JSON.stringify(r.parameters)) + "::jsonb",
     ];
-    return JSON.parse(await sql(`SELECT payment_candidate.checkout_reservation(${args.join(",")})`));
+    const result = await sql(`SELECT payment_candidate.checkout_reservation(${args.join(",")})`);
+    return JSON.parse(result);
   },
   bind: (id, env, session) =>
     sql(`SELECT payment_candidate.bind_checkout_session(${q(id)},${q(env)},${q(session)})`),
   abandonExpired: async (id, env, session) => {
-    await sql(`SELECT payment_candidate.abandon_expired_checkout(${q(id)},${q(env)},${q(session)})`);
+    await sql(
+      `SELECT payment_candidate.abandon_expired_checkout(${q(id)},${q(env)},${q(session)})`,
+    );
   },
 };
 const uid = "00000000-0000-4000-8000-000000000121";
@@ -112,7 +129,9 @@ assert.equal((await run(request(130, "lost"))).id, replacement.id);
 
 const unbound = request(131, "old-unbound");
 await store.reserve(unbound);
-await sql(`UPDATE payment_candidate.checkout_intents SET created_at = now() - interval '2 hours' WHERE intent_id = ${q(unbound.intentId)}`);
+await sql(
+  `UPDATE payment_candidate.checkout_intents SET created_at = now() - interval '2 hours' WHERE intent_id = ${q(unbound.intentId)}`,
+);
 const beforeOld = createCalls;
 await assert.rejects(run(request(132, "old-unbound")), /requires reconciliation/);
 assert.equal(createCalls, beforeOld);
@@ -124,4 +143,6 @@ await assert.rejects(
   store.bind(concurrent[0]!.reservationId, "live", replacement.id),
   /binding conflict|duplicate key/,
 );
-console.log("PASS: application checkout concurrency, lost response, immutable parameters, duplicate binding, expiry, completed sessions and bounded retry");
+console.log(
+  "PASS: application checkout concurrency, lost response, immutable parameters, duplicate binding, expiry, completed sessions and bounded retry",
+);
