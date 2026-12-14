@@ -10,7 +10,7 @@ import {
   setPlayerName,
 } from "@/lib/games.functions";
 import { LEADERBOARD_CONSENT } from "@/lib/profile";
-import { GAME_DEFS, type GameId } from "@/lib/games";
+import { BOARD_IDS, GAME_DEFS, type BoardId, type GameId } from "@/lib/games";
 import { useAuth } from "@/lib/useAuth";
 
 const MEDAL = [
@@ -18,9 +18,7 @@ const MEDAL = [
   "text-[oklch(0.8_0.01_250)]",
   "text-[oklch(0.65_0.12_50)]",
 ];
-export type BoardId = GameId | "overall";
-/** Picker order: Overall first, then every scored game. */
-export const BOARD_IDS: BoardId[] = ["overall", ...(Object.keys(GAME_DEFS) as GameId[])];
+export type { BoardId } from "@/lib/games";
 const boardTitle = (b: BoardId) => (b === "overall" ? "Overall" : GAME_DEFS[b].title);
 type Row = { player: string; total: number; games: number; best: number };
 
