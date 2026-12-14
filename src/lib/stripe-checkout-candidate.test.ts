@@ -8,7 +8,10 @@ const response = {
   metadata: { checkout_reservation_id: "reservation" },
   status: "open",
   client_secret: "synthetic",
-} as Stripe.Checkout.Session;
+} satisfies Pick<
+  Stripe.Checkout.Session,
+  "id" | "livemode" | "metadata" | "status" | "client_secret"
+>;
 
 function fixture() {
   const create = vi.fn(async () => response);
