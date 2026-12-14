@@ -203,7 +203,12 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
   if (!userId || (edition !== "uk" && edition !== "global")) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (deleted) {
-    const identity = reportCancellationIdentity(subscription.id, subscription.customer, userId, env);
+    const identity = reportCancellationIdentity(
+      subscription.id,
+      subscription.customer,
+      userId,
+      env,
+    );
     const canceled = await checkedWebhookQuery(
       supabaseAdmin
         .from("report_subscriptions")
