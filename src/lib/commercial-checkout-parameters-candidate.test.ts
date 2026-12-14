@@ -32,7 +32,9 @@ const prices = [
 
 describe("isolated commercial purchase authorization", () => {
   it("preserves the network sponsorship price and trusted customer", () => {
-    expect(buildSponsorParameters(sponsorPrice.lookupKey, url, account, sponsorPrice)).toMatchObject({
+    expect(
+      buildSponsorParameters(sponsorPrice.lookupKey, url, account, sponsorPrice),
+    ).toMatchObject({
       line_items: [{ price: sponsorPrice.id, quantity: 1 }],
       customer: account.customerId,
       mode: "subscription",
