@@ -91,6 +91,9 @@ jobs:
             drizzle/migrations/0015_rent_channels.sql \
             drizzle/migrations/0017_rent_status_and_logos.sql \
             drizzle/migrations/0044_arcade_replay_proof_and_safe_public_logos.sql \
-            tests/payment-candidate/legacy-migration-regression.sql; do
+            tests/payment-candidate/legacy-migration-regression.sql \
+            tests/payment-candidate/scoped-shadow-fixtures.sql \
+            tests/payment-candidate/scoped-shadow-migration.sql \
+            tests/payment-candidate/scoped-shadow-regression.sql; do
             docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d legacy_candidate < "$file"
           done
