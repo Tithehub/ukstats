@@ -272,9 +272,10 @@ export function parseUnhcr(items: unknown, year: number): UnhcrData | null {
   if (!Array.isArray(items) || !items.length) return null;
   const n = (v: unknown) => (typeof v === "number" ? v : /^\d+$/.test(String(v)) ? Number(v) : 0);
   const pairs = items
-    .flatMap((i: any) => {
+    .flatMap((item: unknown) => {
+      if (!item || typeof item !== "object") return [];
+      const i = item as Record<string, unknown>;
       if (
-        !i ||
         i.coo === i.coa ||
         !mapName(String(i.coo_name ?? "")) ||
         !mapName(String(i.coa_name ?? ""))
