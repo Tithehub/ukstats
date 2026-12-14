@@ -2,17 +2,26 @@ import type Stripe from "stripe";
 import type { CheckoutProvider, CheckoutSession } from "./checkout-coordination-candidate";
 
 type Environment = "live" | "sandbox";
+type SessionFields = Pick<
+  Stripe.Checkout.Session,
+  "id" | "livemode" | "metadata" | "status" | "client_secret"
+>;
 interface Sessions {
   create(
     params: Stripe.Checkout.SessionCreateParams,
     options: Stripe.RequestOptions,
-  ): Promise<Stripe.Checkout.Session>;
-  retrieve(id: string): Promise<Stripe.Checkout.Session>;
+  ): Promise<SessionFields>;
+  retrieve(id: string): Promise<SessionFields>;
 }
 
-function normalize(session: Stripe.Checkout.Session, environment: Environment): CheckoutSession {
+function normalize(session: SessionFields, environment: Environment): CheckoutSession {
   const reservationId = session.metadata?.["checkout_reservation_id"];
-  if (session.livemode !== (environment === "live") || !reservationId || !session.id || !session.status) {
+  if (
+    session.livemode !== (environment === "live") ||
+    !reservationId ||
+    !session.id ||
+    !session.status
+  ) {
     throw new Error("Invalid Stripe checkout response");
   }
   return {
