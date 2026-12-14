@@ -72,6 +72,7 @@ import {
   BROADCAST_CHANNELS,
   BROADCAST_CHECKED,
   type BroadcastChannel,
+  type BroadcastKind,
 } from "@/lib/broadcast-channels.data";
 import { countryDestinations, type Destination } from "@/lib/globe-destinations";
 import { fmtDate } from "@/lib/uk-stats";
