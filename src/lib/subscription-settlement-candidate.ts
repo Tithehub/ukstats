@@ -51,7 +51,9 @@ function matches(
     items.map((item) => JSON.stringify([item.price, item.quantity])).sort();
   return (
     expected.length > 0 &&
-    actual.every((item) => item.price && Number.isSafeInteger(item.quantity) && item.quantity > 0) &&
+    actual.every(
+      (item) => item.price && Number.isSafeInteger(item.quantity) && item.quantity > 0,
+    ) &&
     JSON.stringify(keys(expected)) === JSON.stringify(keys(actual))
   );
 }
