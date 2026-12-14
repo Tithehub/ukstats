@@ -56,16 +56,15 @@ export async function generateEdition(
   date: string,
 ): Promise<string> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const from = (supabaseAdmin.from as (t: string) => any).bind(supabaseAdmin);
   const [{ data: uk }, { data: world }, { data: travel }, { data: news }, { data: sponsorRows }] =
     await Promise.all([
-      from("payload_cache").select("data").eq("id", "uk-stats").maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", "uk-stats").maybeSingle(),
       edition === "global"
-        ? from("payload_cache").select("data").eq("id", "world-bank-v2").maybeSingle()
+        ? supabaseAdmin.from("payload_cache").select("data").eq("id", "world-bank-v2").maybeSingle()
         : Promise.resolve({ data: null }),
-      from("payload_cache").select("data").eq("id", "unrest-v1").maybeSingle(),
-      from("payload_cache").select("data").eq("id", "news-reports-v1").maybeSingle(),
-      from("sponsors")
+      supabaseAdmin.from("payload_cache").select("data").eq("id", "unrest-v1").maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", "news-reports-v1").maybeSingle(),
+      supabaseAdmin.from("sponsors")
         .select(
           "id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,banner_path",
         )
@@ -89,7 +88,7 @@ export async function generateEdition(
       }
     }),
   );
-  const stats = (uk?.data ?? null) as StatsPayload | null;
+  const stats = (uk?.data ?? null) as unknown as StatsPayload | null;
   if (!stats?.metrics?.length) throw new Error("No saved UK figures to build a report from");
   const { bytes, pages } = await buildReportPdf({
     edition,
@@ -97,9 +96,9 @@ export async function generateEdition(
     date,
     metrics: paidSafe(stats.metrics),
     ukSavedAt: stats.fetchedAt ?? null,
-    world: (world?.data ?? null) as WorldPayload | null,
-    travel: (travel?.data ?? null) as UnrestPayload | null,
-    headlines: PAID_HEADLINES ? ((news?.data ?? null) as ReportsPayload | null) : null,
+    world: (world?.data ?? null) as unknown as WorldPayload | null,
+    travel: (travel?.data ?? null) as unknown as UnrestPayload | null,
+    headlines: PAID_HEADLINES ? ((news?.data ?? null) as unknown as ReportsPayload | null) : null,
     sponsors,
     fonts: getFonts(),
   });
