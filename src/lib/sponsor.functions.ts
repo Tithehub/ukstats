@@ -11,7 +11,15 @@ import { fundingPaymentError } from "@/lib/funding-policy";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
-import { createVerifiedBillingPortal, resolveCheckoutCustomer } from "@/lib/checkout-customer";
+import {
+  createVerifiedBillingPortal,
+  resolveCheckoutCustomer,
+  verifyCheckoutCustomer,
+} from "@/lib/checkout-customer";
+import {
+  buildSponsorParameters,
+  verifySponsorCheckoutPrice,
+} from "@/lib/commercial-checkout-parameters-candidate";
 import {
   assertAdmin,
   saveSponsorDetailsImpl,
@@ -66,25 +74,54 @@ export const createSponsorCheckout = createServerFn({ method: "POST" })
 
       const { data: u } = await context.supabase.auth.getUser();
       const stripe = createStripeClient(data.environment);
-      const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
+      const prices = await stripe.prices.list({ lookup_keys: [data.priceId], limit: 2 });
       const price = prices.data[0];
-      if (!price) return { error: "Plan not found" };
+      if (
+        prices.has_more ||
+        prices.data.length !== 1 ||
+        !price ||
+        price.livemode !== (data.environment === "live") ||
+        !price.lookup_key ||
+        price.unit_amount === null ||
+        !price.recurring
+      ) {
+        return { error: "Sponsorship price requires reconciliation." };
+      }
+      const verifiedPrice = {
+        id: price.id,
+        lookupKey: price.lookup_key,
+        currency: price.currency,
+        amount: price.unit_amount,
+        active: price.active,
+        interval: price.recurring.interval,
+        intervalCount: price.recurring.interval_count,
+      };
+      verifySponsorCheckoutPrice(data.priceId, verifiedPrice);
       const customerId = await resolveCheckoutCustomer(
         stripe,
         context.userId,
         u.user?.email ?? undefined,
       );
-      const session = await stripe.checkout.sessions.create(
+      const identity = await verifyCheckoutCustomer(
+        stripe,
+        context.userId,
+        customerId,
+        data.environment,
+      );
+      const params = buildSponsorParameters(
+        data.priceId,
+        data.returnUrl,
         {
-          line_items: [{ price: price.id, quantity: 1 }],
-          mode: "subscription",
-          ui_mode: "embedded_page",
-          return_url: data.returnUrl,
-          customer: customerId,
-          managed_payments: { enabled: true },
-          metadata: { userId: context.userId, managed_payments: "true" },
-          subscription_data: { metadata: { userId: context.userId } },
-        } as Stripe.Checkout.SessionCreateParams,
+          userId: context.userId,
+          customerId,
+          environment: data.environment,
+          existingStatus: null,
+          ...identity,
+        },
+        verifiedPrice,
+      );
+      const session = await stripe.checkout.sessions.create(
+        params as unknown as Stripe.Checkout.SessionCreateParams,
         idempotencyKey ? { idempotencyKey } : undefined,
       );
       return { clientSecret: session.client_secret ?? "" };
