@@ -8,3 +8,16 @@ export async function checkedWebhookQuery<T>(
   }
   return result.data;
 }
+
+/** Cancellation may revoke only an existing subscription with matching ownership. */
+export function reportCancellationIdentity(
+  subscriptionId: string,
+  customerId: string,
+  userId: string,
+  environment: "sandbox" | "live",
+) {
+  if (!subscriptionId || !customerId || !userId) {
+    throw new Error("Report cancellation identity requires reconciliation");
+  }
+  return { subscriptionId, customerId, userId, environment };
+}
