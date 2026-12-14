@@ -96,6 +96,33 @@ describe("sponsorship webhook environment isolation", () => {
     expect(from).not.toHaveBeenCalled();
   });
 
+  it("rejects malformed subscription projections before accessing persistence", async () => {
+    for (const fields of [
+      { items: { data: {} } },
+      { items: { data: [null] } },
+      { items: { data: [{ quantity: -1 }] } },
+      { items: { data: [{ quantity: "2" }] } },
+      { items: { data: [{ current_period_end: 1e15 }] } },
+      { current_period_start: "1800000000" },
+      { cancel_at_period_end: "false" },
+    ]) {
+      verifyWebhook.mockResolvedValue({
+        type: "customer.subscription.updated",
+        data: {
+          object: {
+            id: "sub_synthetic",
+            customer: "cus_synthetic",
+            status: "active",
+            metadata: { userId: "synthetic-user" },
+            ...fields,
+          },
+        },
+      });
+      expect((await post({ request: request() })).status).toBe(400);
+    }
+    expect(from).not.toHaveBeenCalled();
+  });
+
   it("rejects sandbox rent updates and cancellation before touching shared storage", async () => {
     for (const type of ["customer.subscription.updated", "customer.subscription.deleted"]) {
       verifyWebhook.mockResolvedValue({
