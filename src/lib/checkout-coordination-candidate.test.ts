@@ -55,6 +55,24 @@ describe("isolated checkout coordination", () => {
     expect(store.bind).toHaveBeenCalledWith("reservation", "sandbox", "session");
   });
 
+  it("sends the persisted discount allocation rather than the incoming parameters", async () => {
+    const { store, provider } = fixtures();
+    const parameters = { ...request.parameters, discounts: [{ coupon: "rent_founding_25" }] };
+    store.reserve.mockResolvedValue({
+      id: "reservation",
+      createdAt: clock().toISOString(),
+      sessionId: null,
+      parameters,
+    });
+    await coordinateCheckout(request, store, provider, clock);
+    expect(provider.create).toHaveBeenCalledWith(
+      "sandbox",
+      parameters,
+      "checkout:sandbox:reservation",
+      "reservation",
+    );
+  });
+
   it("retrieves a bound session without creating another session", async () => {
     const { store, provider } = fixtures("session");
     await coordinateCheckout(request, store, provider, clock);
