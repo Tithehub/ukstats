@@ -8,7 +8,10 @@ interface CustomerPage {
 interface Customers {
   search(params: Stripe.CustomerSearchParams): Promise<CustomerPage>;
   list(params: Stripe.CustomerListParams): Promise<CustomerPage>;
-  create(params: Stripe.CustomerCreateParams): Promise<CustomerIdentity>;
+  create(
+    params: Stripe.CustomerCreateParams,
+    options: Stripe.RequestOptions,
+  ): Promise<CustomerIdentity>;
 }
 
 /** Email is a lookup hint, not proof of ownership. Never overwrite legacy metadata. */
@@ -39,10 +42,12 @@ export async function resolveCheckoutCustomer(
     const existing = select(await stripe.customers.list({ email, limit: 2 }));
     if (existing) return existing;
   }
-  const created = await stripe.customers.create({
-    ...(email && { email }),
-    metadata: { userId },
-  });
+  // Keep creation parameters stable across products and email changes. Email is only a lookup hint.
+  // Provider idempotency is bounded; durable ownership reconciliation is still required.
+  const created = await stripe.customers.create(
+    { metadata: { userId } },
+    { idempotencyKey: `ukstats-customer-v1:${userId}` },
+  );
   if (!created.id || created.metadata?.["userId"] !== userId) {
     throw new Error("Customer ownership requires reconciliation");
   }
