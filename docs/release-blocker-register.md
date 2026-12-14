@@ -98,3 +98,26 @@ Phase 47 exact-source CI passed: 899 application tests, 157 test files, zero Typ
 - Extended the isolated CI harness to export deduplicated synthetic purchase keys from the original report schema, import them into the durable checkout reservation store and reject repeat reservations across alternate scopes. Import and guard tests are pending CI confirmation. Unknown environments are not promoted to valid keys; production cutover requires verified inventory, an explicit reconciliation policy and synchronization with checkout writers. Actual legacy payment reconciliation, provider API verification, production wiring, full migration and sandbox acceptance remain outstanding.
 
 Release decision HOLD: **0/6 P0 closed**. Active legacy report protection improved; ordering/recovery and migration diagnostics advanced. New results require exact-commit CI evidence. No real payments, production database access or release authorized.
+
+## Phase 49 implementation checkpoint
+
+Phase 48 exact-source CI passed: 900 application tests, 157 test files, zero TypeScript and strict lint findings, zero known dependency vulnerabilities, and 33 PostgreSQL PASS groups.
+
+- Located the original checked-in Supabase migrations `20260903014127_341e6771-e270-43fb-bd8e-3ea2610c43b9.sql` (metric snapshots and changes) and `20260903022944_b7addf68-61d3-4aa2-8360-329abf27d821.sql` (daily briefings). The diagnostic now applies these unmodified SQL files before ordered journal replay in disposable PostgreSQL. It still does not certify the full baseline: migration 0003 requires the original payload_cache schema, not found in the examined source searches. GitHub search results were limited and several historical branch refs were unavailable in the Lovable source view. Obtain a sanitized authoritative baseline, exact migration lineage and required Supabase system objects; do not invent placeholder application tables or apply migrations to production.
+- Reproduced the active email-fallback ownership defect in all three commercial checkout resolvers: a matching Stripe customer could be reassigned to the current user by overwriting metadata even if already owned by someone else. Shared resolver now validates returned userId metadata, rejects multiple/ambiguous matches and never overwrites another customer's metadata. Correctly mapped customers retain their existing ID. Unmapped legacy email-only customers fail closed and require verified reconciliation rather than automatic adoption; this deliberate security tradeoff may temporarily prevent checkout for those users. Five synthetic regression tests added. Actual Stripe API behavior and legacy account mappings remain unverified.
+- No new production-compatible settlement migration or activation of the transactional RPC candidates. Durable legacy inventory still requires verified source records, nonoverlapping backfill and synchronized writers.
+
+### External prerequisites and founder sign-off
+
+| Gate | Required external input or explicit approval | Remaining engineering |
+| --- | --- | --- |
+| P0 environment isolation | Sanitized entitlement inventory and approval of manual/live precedence and ambiguous-row quarantine policy | Verify all readers/writers and isolated scoped cutover |
+| P0 transactional webhook integration | Isolated sandbox webhook signing configuration and provider API access; separate activation approval | Route verified events to production-compatible atomic RPCs and test rollback/replay |
+| P0 durable checkout integration | Verified sanitized legacy purchase, sponsor and founding inventory; approval of ambiguous attempt/reconciliation and expiry rules | Integrate reservation RPCs with existing handlers, capacity accounting and completed-session recovery |
+| P0 authoritative provider identity | Authorized Stripe sandbox connection and test customer/price/coupon fixtures; explicit approval for verified legacy identity reconciliation | Validate API version, gateway response shapes and environment-specific ownership; no automatic metadata reassignment |
+| P0 migration/permissions | Existing sanitized schema-only baseline or approved export supplied by authorized owner, exact migration lineage, isolated Supabase auth/storage prerequisites; separate cutover/rollback approval | Complete 49-entry replay and generated type/RLS comparison, rehearse backup and restore outside production |
+| P0 sandbox E2E | Verified isolated Stripe and Supabase test environment and explicit authorization for synthetic sandbox payment simulations only | Run all product flows, refunds, cancellations, expiry, duplicate events and manual-grant acceptance |
+
+Never paste secrets into chat, repository files, or CI logs. Configure credentials only through approved secret management after isolation is verified. No production database access is authorized by this phase. Do not activate a migration, merge or publish without separate explicit approval.
+
+Release decision HOLD: **0/6 P0 closed**. Actual checkout ownership correction and original migration provenance advance provider identity and migration gates, but no production release gate is fully satisfied. New exact-commit CI must be confirmed.
