@@ -1,0 +1,42 @@
+name: Isolated safe engineering candidate
+
+on:
+  push:
+    branches: [feature/audit-002-safe-engineering]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Assert narrow release scope
+        run: |
+          git diff --name-only f738c8260d298e5b0d8efb297095129d383b4c37 HEAD > /tmp/actual
+          printf '%s\n' .github/workflows/safe-engineering-candidate.yml src/lib/browser-security-headers.test.ts src/lib/browser-security-headers.ts src/server.ts | sort > /tmp/expected
+          sort /tmp/actual > /tmp/sorted
+          diff -u /tmp/expected /tmp/sorted
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Typecheck
+        if: ${{ !cancelled() }}
+        run: bun run typecheck
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: bun run test
+      - name: Strict lint
+        if: ${{ !cancelled() }}
+        run: bunx --no-install eslint . --max-warnings 0
+      - name: Dependency audit
+        if: ${{ !cancelled() }}
+        run: bun audit
