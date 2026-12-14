@@ -111,4 +111,5 @@ jobs:
             tests/payment-candidate/legacy-report-regression.sql; do
             docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d legacy_candidate < "$file"
           done
+          bash tests/payment-candidate/legacy-report-checkout-integration.sh "$CANDIDATE_CONTAINER"
           bash tests/payment-candidate/migration-journal-diagnostic.sh "$CANDIDATE_CONTAINER"
