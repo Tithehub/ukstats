@@ -17,6 +17,7 @@ import type { StripeEnv } from "@/lib/stripe.server";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
+import { resolveCheckoutCustomer } from "@/lib/checkout-customer";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
 const dateOk = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -86,24 +87,6 @@ export const getMyReportAccess = createServerFn({ method: "POST" })
     };
   });
 
-async function resolveCustomer(stripe: Stripe, userId: string, email?: string): Promise<string> {
-  if (!/^[a-zA-Z0-9_-]+$/.test(userId)) throw new Error("Invalid userId");
-  const found = await stripe.customers.search({
-    query: `metadata['userId']:'${userId}'`,
-    limit: 1,
-  });
-  if (found.data[0]) return found.data[0].id;
-  if (email) {
-    const existing = (await stripe.customers.list({ email, limit: 1 })).data[0];
-    if (existing) {
-      if (existing.metadata?.["userId"] !== userId)
-        await stripe.customers.update(existing.id, { metadata: { ...existing.metadata, userId } });
-      return existing.id;
-    }
-  }
-  return (await stripe.customers.create({ ...(email && { email }), metadata: { userId } })).id;
-}
-
 export const createReportCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(
@@ -161,7 +144,11 @@ export const createReportCheckout = createServerFn({ method: "POST" })
       const price = prices.data[0];
       if (!price) return { error: "Report prices are not set up yet." };
       const { data: u } = await context.supabase.auth.getUser();
-      const customer = await resolveCustomer(stripe, context.userId, u.user?.email ?? undefined);
+      const customer = await resolveCheckoutCustomer(
+        stripe,
+        context.userId,
+        u.user?.email ?? undefined,
+      );
       const meta = {
         userId: context.userId,
         kind: plan.interval ? "report_sub" : "report",
