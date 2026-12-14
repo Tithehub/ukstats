@@ -26,7 +26,12 @@ const clock = () => new Date("2026-12-14T12:00:00Z");
 
 function fixtures(sessionId: string | null = null, createdAt = clock().toISOString()) {
   const store = {
-    reserve: vi.fn(async () => ({ id: "reservation", createdAt, sessionId })),
+    reserve: vi.fn(async () => ({
+      id: "reservation",
+      createdAt,
+      sessionId,
+      parameters: request.parameters,
+    })),
     bind: vi.fn(async () => session.id),
     abandonExpired: vi.fn(async () => {}),
   } satisfies CheckoutStore;
