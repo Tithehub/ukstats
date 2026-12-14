@@ -14,6 +14,7 @@ import {
 } from "@/lib/reports";
 import type { StripeEnv } from "@/lib/stripe.server";
 import { assertReturnUrl } from "@/lib/safe-url";
+import { checkedCheckoutValue } from "@/lib/checkout-lookup";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
 const dateOk = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -123,20 +124,22 @@ export const createReportCheckout = createServerFn({ method: "POST" })
     try {
       if (!plan.interval) {
         if (date > (await today())) return { error: "That report has not been published yet." };
-        const { data: owned } = await context.supabase
+        const ownedResult = await context.supabase
           .from("report_purchases")
           .select("edition")
           .eq("user_id", context.userId)
           .eq("environment", data.environment)
           .eq("report_date", date);
+        const owned = checkedCheckoutValue(ownedResult);
         if ((owned ?? []).some((o) => o.edition === plan.edition || o.edition === "global"))
           return { error: "You already own this report — download it below." };
       } else {
-        const { data: subs } = await context.supabase
+        const subsResult = await context.supabase
           .from("report_subscriptions")
           .select("status,current_period_end,edition")
           .eq("user_id", context.userId)
           .eq("environment", data.environment);
+        const subs = checkedCheckoutValue(subsResult);
         if ((subs ?? []).some((s) => ["active", "trialing", "past_due"].includes(s.status)))
           return {
             error:
