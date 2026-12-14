@@ -35,6 +35,7 @@ export function parseOpenSky(json: unknown): Plane[] {
   if (!Array.isArray(states)) return [];
   const out: Plane[] = [];
   for (const s of states) {
+    if (!Array.isArray(s)) continue;
     const lng = num(s[5]),
       lat = num(s[6]);
     if (lat === null || lng === null || s[8] === true) continue;
@@ -64,6 +65,7 @@ export function parseAdsbLol(json: unknown): Plane[] {
   const now = Math.round((j!.now ?? 0) / 1000);
   const out: Plane[] = [];
   for (const a of j!.ac) {
+    if (!a || typeof a !== "object" || Array.isArray(a)) continue;
     const lat = num(a["lat"]),
       lng = num(a["lon"]);
     if (lat === null || lng === null || a["alt_baro"] === "ground") continue;
@@ -161,6 +163,10 @@ export function projectAhead(
 }
 
 type Ring = number[][];
+export interface CountryOutlineFeature {
+  properties: { name: string };
+  geometry: { type: string; coordinates: unknown };
+}
 export interface Area {
   key: string;
   box: [number, number, number, number];
@@ -181,15 +187,15 @@ function inRing(x: number, y: number, ring: Ring) {
 
 /** Country outlines with bounding boxes, for fast lookups. */
 export function buildAreas(
-  features: { properties: { name: string }; geometry: { type: string; coordinates: any } }[],
+  features: CountryOutlineFeature[],
   keyOf: (n: string) => string,
 ): Area[] {
   return features.flatMap((f) => {
     const polys: Ring[][] =
       f.geometry.type === "Polygon"
-        ? [f.geometry.coordinates]
+        ? [f.geometry.coordinates as Ring[]]
         : f.geometry.type === "MultiPolygon"
-          ? f.geometry.coordinates
+          ? (f.geometry.coordinates as Ring[][])
           : [];
     if (!polys.length) return [];
     let a = 180,
