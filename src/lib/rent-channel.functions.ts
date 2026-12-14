@@ -15,7 +15,6 @@ import {
   FOUNDING_RENT_SLOTS,
   normalisePlan,
   RENT_PRICE_IDS,
-  rentLineItems,
   type RentPlan,
 } from "@/lib/rent-checkout";
 import type { StripeEnv } from "@/lib/stripe.server";
@@ -23,7 +22,15 @@ import { signOwnedLogo } from "./rent-logo";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
-import { createVerifiedBillingPortal, resolveCheckoutCustomer } from "@/lib/checkout-customer";
+import {
+  createVerifiedBillingPortal,
+  resolveCheckoutCustomer,
+  verifyCheckoutCustomer,
+} from "@/lib/checkout-customer";
+import {
+  buildRentParameters,
+  verifyRentCheckoutPrices,
+} from "@/lib/commercial-checkout-parameters-candidate";
 
 export type ChannelStatus = "draft" | "pending" | "active" | "paused";
 export interface PublicChannel extends ChannelSettings {
@@ -306,11 +313,28 @@ export const createRentCheckout = createServerFn({ method: "POST" })
       if (!ch) return { error: "Save your channel first." };
 
       const stripe = createStripeClient(data.environment);
-      const items = rentLineItems(data.plan);
       const prices = await stripe.prices.list({ lookup_keys: RENT_PRICE_IDS, limit: 10 });
-      const byKey = new Map(prices.data.map((p) => [p.lookup_key, p.id]));
-      const line_items = items.map((i) => ({ price: byKey.get(i.price)!, quantity: i.quantity }));
-      if (line_items.some((l) => !l.price)) return { error: "Plan prices are not set up yet." };
+      if (prices.has_more) return { error: "Stream prices require reconciliation." };
+      const verifiedPrices = prices.data.map((price) => {
+        if (
+          price.livemode !== (data.environment === "live") ||
+          !price.lookup_key ||
+          price.unit_amount === null ||
+          !price.recurring
+        ) {
+          throw new Error("Stream price requires reconciliation");
+        }
+        return {
+          id: price.id,
+          lookupKey: price.lookup_key,
+          currency: price.currency,
+          amount: price.unit_amount,
+          active: price.active,
+          interval: price.recurring.interval,
+          intervalCount: price.recurring.interval_count,
+        };
+      });
+      verifyRentCheckoutPrices(data.plan, verifiedPrices);
 
       // Founding offer: 25% off for the first ten rented streams.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -341,18 +365,32 @@ export const createRentCheckout = createServerFn({ method: "POST" })
         context.userId,
         u.user?.email ?? undefined,
       );
+      const identity = await verifyCheckoutCustomer(
+        stripe,
+        context.userId,
+        customer,
+        data.environment,
+      );
+      const params = buildRentParameters(
+        data.plan,
+        data.returnUrl,
+        {
+          userId: context.userId,
+          customerId: customer,
+          environment: data.environment,
+          existingStatus: null,
+          ...identity,
+        },
+        { ownerId: context.userId, slug: ch.slug },
+        verifiedPrices,
+        false,
+      );
+      // Preserve the legacy offer separately; its count is not a durable allocation.
       const session = await stripe.checkout.sessions.create(
         {
-          line_items,
-          mode: "subscription",
-          ui_mode: "embedded_page",
-          return_url: data.returnUrl,
-          customer,
-          managed_payments: { enabled: true },
+          ...params,
           ...(discounts && { discounts }),
-          metadata: { userId: context.userId, kind: "rent", managed_payments: "true" },
-          subscription_data: { metadata: { userId: context.userId, kind: "rent", slug: ch.slug } },
-        } as Stripe.Checkout.SessionCreateParams,
+        } as unknown as Stripe.Checkout.SessionCreateParams,
         idempotencyKey ? { idempotencyKey } : undefined,
       );
       return { clientSecret: session.client_secret ?? "" };
