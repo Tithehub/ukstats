@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import { isPaidStatus, planFromPriceId } from "@/lib/sponsor-plans";
-import { entitlementFromItems, rentAccessActive } from "@/lib/rent-checkout";
+import { entitlementFromItems, rentAccessActive, RENT_PRICE } from "@/lib/rent-checkout";
 import { checkedWebhookQuery } from "@/lib/webhook-persistence";
 import { isSettledReportPayment } from "@/lib/report-payment-status";
 
@@ -148,6 +148,10 @@ async function syncRent(subscription: SubscriptionPayload, env: StripeEnv, delet
   const periodEnd = end ? new Date(end * 1000) : null;
   const status: string = deleted ? "canceled" : subscription.status;
   const active = rentAccessActive(status, periodEnd, new Date());
+  // Metadata alone must not turn an unrelated subscription into a paid stream.
+  if (active && !items.some((item) => item.lookup === RENT_PRICE.base && item.quantity > 0)) {
+    throw new Error("Rent subscription base product requires reconciliation");
+  }
   const projection = {
     user_id: userId,
     ...entitlementFromItems(items),
