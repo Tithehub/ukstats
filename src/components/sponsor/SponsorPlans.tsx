@@ -3,7 +3,7 @@ import { ReviewLinksForm } from "./ReviewLinksForm";
 import { PictureUpload } from "./PictureUpload";
 import { QRCodeSVG } from "qrcode.react";
 import { rowRegions } from "@/lib/sponsor-regions";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
@@ -137,13 +137,16 @@ export function MySponsorship({ environment }: { environment?: "live" | "sandbox
   const [streamPath, setStreamPath] = useState<string | null | undefined>(undefined);
   const [qrUrl, setQrUrl] = useState<string | undefined>(undefined);
   const [loadError, setLoadError] = useState(false);
-  const refresh = () =>
-    load({ data: { environment: env } })
-      .then((result) => {
-        setData(result);
-        setLoadError(false);
-      })
-      .catch(() => setLoadError(true));
+  const refresh = useCallback(
+    () =>
+      load({ data: { environment: env } })
+        .then((result) => {
+          setData(result);
+          setLoadError(false);
+        })
+        .catch(() => setLoadError(true)),
+    [env, load],
+  );
   useEffect(() => {
     refresh();
     const t = setInterval(refresh, 5000);
@@ -152,7 +155,7 @@ export function MySponsorship({ environment }: { environment?: "live" | "sandbox
       clearInterval(t);
       clearTimeout(stop);
     };
-  }, [env]);
+  }, [refresh]);
 
   const savedPath = data?.sponsor?.banner_path ?? null;
   // The picture folder is private, so we ask for a short link to see it ourselves.
