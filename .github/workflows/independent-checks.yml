@@ -104,6 +104,9 @@ jobs:
             tests/payment-candidate/legacy-migration-regression.sql \
             tests/payment-candidate/scoped-shadow-fixtures.sql \
             tests/payment-candidate/scoped-shadow-migration.sql \
-            tests/payment-candidate/scoped-shadow-regression.sql; do
+            tests/payment-candidate/scoped-shadow-regression.sql \
+            drizzle/migrations/0018_daily_pdf_reports.sql \
+            drizzle/migrations/0019_migration.sql \
+            tests/payment-candidate/legacy-report-regression.sql; do
             docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d legacy_candidate < "$file"
           done
