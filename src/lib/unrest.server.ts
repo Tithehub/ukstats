@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import {
   FCDO_INDEX,
   STATE_DEPT_FEED,
@@ -137,14 +138,14 @@ async function collect(prev: UnrestPayload | null): Promise<UnrestPayload> {
 async function readStored(): Promise<UnrestPayload | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const read = supabaseAdmin.from("payload_cache")
       .select("data")
       .eq("id", ID)
       .maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),
-    ])) as { data?: { data?: UnrestPayload } } | null;
+    ])) as unknown as { data?: { data?: UnrestPayload } } | null;
     return r?.data?.data?.warnings?.length ? r.data.data : null;
   } catch {
     return null;
@@ -156,9 +157,9 @@ function refresh(prev: UnrestPayload | null): Promise<UnrestPayload> {
     mem = d;
     import("@/integrations/supabase/client.server")
       .then(({ supabaseAdmin }) =>
-        (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+        supabaseAdmin.from("payload_cache").upsert({
           id: ID,
-          data: d,
+          data: d as unknown as NonNullable<Json>,
           updated_at: d.fetchedAt,
         }),
       )
