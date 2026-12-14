@@ -37,14 +37,17 @@ export function VoicePanel() {
   const d = q.data;
   const [form, setForm] = useState({ firstDayLimit: "40", dailyLimit: "8", monthlyLimit: "150" });
   const [msg, setMsg] = useState<string | null>(null);
+  const firstDayLimit = d?.settings.firstDayLimit;
+  const dailyLimit = d?.settings.dailyLimit;
+  const monthlyLimit = d?.settings.monthlyLimit;
   useEffect(() => {
-    if (d)
+    if (firstDayLimit !== undefined && dailyLimit !== undefined && monthlyLimit !== undefined)
       setForm({
-        firstDayLimit: String(d.settings.firstDayLimit),
-        dailyLimit: String(d.settings.dailyLimit),
-        monthlyLimit: String(d.settings.monthlyLimit),
+        firstDayLimit: String(firstDayLimit),
+        dailyLimit: String(dailyLimit),
+        monthlyLimit: String(monthlyLimit),
       });
-  }, [d?.settings.firstDayLimit, d?.settings.dailyLimit, d?.settings.monthlyLimit]);
+  }, [firstDayLimit, dailyLimit, monthlyLimit]);
   const done = (text: string) => {
     setMsg(text);
     void qc.invalidateQueries({ queryKey: voiceDashboardQuery.queryKey });
