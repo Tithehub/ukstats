@@ -243,3 +243,112 @@ describe("sponsorship webhook environment isolation", () => {
     });
   });
 });
+
+describe("report subscription webhook ownership", () => {
+  const owner = {
+    user_id: "synthetic-user",
+    stripe_customer_id: "cus_synthetic",
+    environment: "sandbox",
+    status: "active",
+  };
+  const request = () =>
+    new Request("https://example.test/api/public/payments/webhook?env=sandbox", {
+      method: "POST",
+    });
+
+  function event(type: string, metadata: Record<string, string>) {
+    verifyWebhook.mockResolvedValue({
+      type,
+      data: {
+        object: {
+          id: "sub_synthetic",
+          customer: "cus_synthetic",
+          status: "active",
+          metadata,
+          items: { data: [{ price: { lookup_key: "report_global_monthly" } }] },
+        },
+      },
+    });
+  }
+
+  function persistence(existing: unknown, updated: unknown = null) {
+    const filters: Record<string, string> = {};
+    const update = vi.fn();
+    const insert = vi.fn();
+    const query = {
+      select: () => query,
+      eq: (key: string, value: string) => {
+        filters[key] = value;
+        return query;
+      },
+      update: (projection: unknown) => {
+        update(projection);
+        return query;
+      },
+      insert,
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValueOnce({ data: existing, error: null })
+        .mockResolvedValueOnce({ data: updated, error: null }),
+    };
+    from.mockReturnValue(query);
+    return { filters, update, insert };
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const metadata = { kind: "report_sub", userId: "synthetic-user", edition: "global" };
+
+  it("rejects conflicting report ownership without writing", async () => {
+    const { update, insert } = persistence({ ...owner, user_id: "other-user" });
+    event("customer.subscription.updated", metadata);
+    expect((await post({ request: request() })).status).toBe(500);
+    expect(update).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("cancels a matching report subscription without edition metadata", async () => {
+    const { update, filters, insert } = persistence({ stripe_subscription_id: "sub_synthetic" });
+    event("customer.subscription.deleted", { kind: "report_sub", userId: "synthetic-user" });
+    expect((await post({ request: request() })).status).toBe(200);
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ status: "canceled" }));
+    expect(filters).toEqual({
+      stripe_subscription_id: "sub_synthetic",
+      stripe_customer_id: "cus_synthetic",
+      user_id: "synthetic-user",
+      environment: "sandbox",
+    });
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("rejects report cancellation without user metadata before persistence", async () => {
+    event("customer.subscription.deleted", { kind: "report_sub" });
+    expect((await post({ request: request() })).status).toBe(500);
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it("rejects stale updates that would reactivate a canceled report", async () => {
+    const { update, insert } = persistence({ ...owner, status: "canceled" });
+    event("customer.subscription.updated", metadata);
+    expect((await post({ request: request() })).status).toBe(500);
+    expect(update).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("rejects a report update when status changes between read and write", async () => {
+    const { update, filters, insert } = persistence(owner);
+    event("customer.subscription.updated", metadata);
+    expect((await post({ request: request() })).status).toBe(500);
+    expect(update).toHaveBeenCalledOnce();
+    expect(filters).toEqual({
+      stripe_subscription_id: "sub_synthetic",
+      user_id: "synthetic-user",
+      stripe_customer_id: "cus_synthetic",
+      environment: "sandbox",
+      status: "active",
+    });
+    expect(insert).not.toHaveBeenCalled();
+  });
+});
