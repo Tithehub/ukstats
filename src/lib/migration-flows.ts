@@ -276,14 +276,14 @@ export function parseUnhcr(items: unknown, year: number): UnhcrData | null {
       if (!item || typeof item !== "object") return [];
       const i = item as Record<string, unknown>;
       if (
-        i.coo === i.coa ||
-        !mapName(String(i.coo_name ?? "")) ||
-        !mapName(String(i.coa_name ?? ""))
+        i["coo"] === i["coa"] ||
+        !mapName(String(i["coo_name"] ?? "")) ||
+        !mapName(String(i["coa_name"] ?? ""))
       )
         return [];
-      const value = n(i.refugees) + n(i.asylum_seekers);
+      const value = n(i["refugees"]) + n(i["asylum_seekers"]);
       return value > 0
-        ? [{ from: String(i.coo_name).trim(), to: String(i.coa_name).trim(), value }]
+        ? [{ from: String(i["coo_name"]).trim(), to: String(i["coa_name"]).trim(), value }]
         : [];
     })
     .sort((a, b) => b.value - a.value)
