@@ -272,3 +272,73 @@ assert.equal(created, 1);
 console.log(
   "PASS: report checkout builder, SDK adapter, lost response recovery and verified atomic settlement",
 );
+
+await assert.rejects(
+  coordinateCheckout({ ...dailyRequest, intentId: id(185) }, store, adapter),
+  /one_daily_report_purchase/,
+);
+assert.equal(created, 1);
+console.log("PASS: repeat fulfilled report checkout blocked before provider creation");
+
+// One existing synthetic sandbox allocation plus eight legacy allocations leaves one slot.
+await sql("UPDATE payment_candidate.founding_inventory SET legacy_count=8 WHERE environment='sandbox'");
+const foundingStore: CheckoutStore = {
+  ...store,
+  reserve: async (r) => {
+    assert.equal(r.product, "rent");
+    assert.equal(r.scope, "subscription");
+    const args = [
+      q(r.intentId),
+      q(r.userId),
+      q(r.environment),
+      q(JSON.stringify(r.parameters)) + "::jsonb",
+    ];
+    const result = await sql(
+      `SELECT payment_candidate.founding_checkout_reservation(${args.join(",")})`,
+    );
+    return JSON.parse(result);
+  },
+};
+const observed = new Map<string, Record<string, unknown>>();
+const foundingProvider: CheckoutProvider = {
+  ...provider,
+  create: async (env, params, key, reservationId) => {
+    observed.set(reservationId, params);
+    return provider.create(env, params, key, reservationId);
+  },
+};
+const foundingRequest = (n: number, user: number): CheckoutRequest => ({
+  intentId: id(n),
+  userId: id(user),
+  environment: "sandbox",
+  product: "rent",
+  scope: "subscription",
+  parameters: { mode: "subscription", line_items: [{ price: "synthetic-rent", quantity: 1 }] },
+});
+const firstFounding = foundingRequest(186, 188);
+const secondFounding = foundingRequest(187, 189);
+const founding = await Promise.all([
+  coordinateCheckout(firstFounding, foundingStore, foundingProvider),
+  coordinateCheckout(secondFounding, foundingStore, foundingProvider),
+]);
+assert.equal(observed.size, 2);
+const discounted = [...observed.values()].filter((params) => "discounts" in params);
+assert.equal(discounted.length, 1);
+assert.deepEqual(discounted[0]?.["discounts"], [{ coupon: "rent_founding_25" }]);
+const beforeFoundingRetry = createCalls;
+assert.equal(
+  (await coordinateCheckout(
+    { ...firstFounding, intentId: id(190) },
+    foundingStore,
+    foundingProvider,
+  )).id,
+  founding[0]!.id,
+);
+assert.equal(createCalls, beforeFoundingRetry);
+assert.equal(
+  await sql(
+    "SELECT count(*) FROM payment_candidate.checkout_intents WHERE environment='sandbox' AND product='rent' AND state <> 'abandoned' AND request_parameters->'discounts' = '[{\"coupon\":\"rent_founding_25\"}]'::jsonb",
+  ),
+  "2",
+);
+console.log("PASS: concurrent founding allocation and persisted provider parameters");
