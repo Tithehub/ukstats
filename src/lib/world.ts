@@ -202,10 +202,18 @@ export interface WorldPayload {
 
 /** Keeps only real economies; World Bank aggregates (regions, income groups) carry region id "NA". */
 export function parseCountries(json: unknown): WorldCountry[] {
-  const rows = (Array.isArray(json) ? json[1] : null) as any[] | null;
+  const rows = Array.isArray(json) ? (json[1] as unknown) : null;
   if (!Array.isArray(rows)) return [];
-  return rows
-    .filter((r) => r?.region?.id && r.region.id !== "NA" && r.id)
+  type CountryRow = {
+    id: string;
+    iso2Code: string;
+    name: string;
+    region: { id: string; value?: unknown };
+    incomeLevel?: { value?: unknown };
+    capitalCity?: string;
+  };
+  return (rows as (CountryRow | null)[])
+    .filter((r): r is CountryRow => Boolean(r?.region?.id && r.region.id !== "NA" && r.id))
     .map((r) => ({
       iso3: r.id,
       iso2: r.iso2Code,
@@ -221,11 +229,13 @@ export function parseIndicator(
   keep: Set<string>,
 ): { values: Record<string, WorldValue>; updated: string | null } {
   const meta = Array.isArray(json) ? (json[0] as { lastupdated?: string }) : null;
-  const rows = (Array.isArray(json) ? json[1] : null) as any[] | null;
+  const rows = Array.isArray(json) ? (json[1] as unknown) : null;
   const values: Record<string, WorldValue> = {};
-  for (const r of rows ?? []) {
+  type IndicatorRow = { countryiso3code?: unknown; date?: unknown; value?: unknown };
+  for (const r of Array.isArray(rows) ? (rows as (IndicatorRow | null)[]) : []) {
     const iso = r?.countryiso3code;
-    if (!keep.has(iso) || typeof r.value !== "number" || !Number.isFinite(r.value)) continue;
+    if (typeof iso !== "string" || !keep.has(iso) || typeof r?.value !== "number") continue;
+    if (!Number.isFinite(r.value)) continue;
     const year = Number(r.date);
     if (!Number.isInteger(year)) continue;
     values[iso] = { value: r.value, year };
