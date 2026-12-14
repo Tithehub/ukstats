@@ -10,6 +10,7 @@ import { BANNER_BUCKET, BANNER_URL_SECONDS, isOwnBannerPath } from "@/lib/banner
 import { fundingPaymentError } from "@/lib/funding-policy";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutCount, checkedCheckoutValue } from "@/lib/checkout-lookup";
+import { reportCheckoutKey } from "@/lib/report-checkout-key";
 import {
   assertAdmin,
   saveSponsorDetailsImpl,
@@ -52,16 +53,25 @@ async function resolveOrCreateCustomer(
 
 export const createSponsorCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { priceId: string; returnUrl: string; environment: StripeEnv }) => {
-    if (!(SPONSOR_PRICE_IDS as readonly string[]).includes(d.priceId))
-      throw new Error("Invalid plan");
-    if (!envOk(d.environment)) throw new Error("Invalid environment");
-    return { ...d, returnUrl: assertReturnUrl(d.returnUrl) };
-  })
+  .inputValidator(
+    (d: { priceId: string; returnUrl: string; environment: StripeEnv; attemptId?: string }) => {
+      if (!(SPONSOR_PRICE_IDS as readonly string[]).includes(d.priceId))
+        throw new Error("Invalid plan");
+      if (!envOk(d.environment)) throw new Error("Invalid environment");
+      if (d.attemptId !== undefined && typeof d.attemptId !== "string") {
+        throw new Error("Invalid checkout attempt");
+      }
+      return { ...d, returnUrl: assertReturnUrl(d.returnUrl) };
+    },
+  )
   .handler(async ({ data, context }): Promise<{ clientSecret: string } | { error: string }> => {
     const paused = fundingPaymentError();
     if (paused) return { error: paused };
     try {
+      const idempotencyKey =
+        data.attemptId === undefined
+          ? undefined
+          : reportCheckoutKey(context.userId, data.environment, data.attemptId, "sponsor");
       const existingResult = await context.supabase
         .from("subscriptions")
         .select("status,current_period_end")
@@ -94,16 +104,19 @@ export const createSponsorCheckout = createServerFn({ method: "POST" })
         email: u.user?.email ?? undefined,
         userId: context.userId,
       });
-      const session = await stripe.checkout.sessions.create({
-        line_items: [{ price: price.id, quantity: 1 }],
-        mode: "subscription",
-        ui_mode: "embedded_page",
-        return_url: data.returnUrl,
-        customer: customerId,
-        managed_payments: { enabled: true },
-        metadata: { userId: context.userId, managed_payments: "true" },
-        subscription_data: { metadata: { userId: context.userId } },
-      } as Stripe.Checkout.SessionCreateParams);
+      const session = await stripe.checkout.sessions.create(
+        {
+          line_items: [{ price: price.id, quantity: 1 }],
+          mode: "subscription",
+          ui_mode: "embedded_page",
+          return_url: data.returnUrl,
+          customer: customerId,
+          managed_payments: { enabled: true },
+          metadata: { userId: context.userId, managed_payments: "true" },
+          subscription_data: { metadata: { userId: context.userId } },
+        } as Stripe.Checkout.SessionCreateParams,
+        idempotencyKey ? { idempotencyKey } : undefined,
+      );
       return { clientSecret: session.client_secret ?? "" };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
