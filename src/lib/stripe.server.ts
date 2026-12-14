@@ -115,22 +115,33 @@ export async function verifyWebhook(
     new TextEncoder().encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
-    ["sign"],
+    ["verify"],
   );
-  const signed = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(`${timestamp}.${body}`),
-  );
-  const expected = Buffer.from(new Uint8Array(signed)).toString("hex");
-
-  if (!v1Signatures.includes(expected)) {
-    throw new Error("Invalid webhook signature");
+  const message = new TextEncoder().encode(`${timestamp}.${body}`);
+  let verified = false;
+  for (const signature of v1Signatures) {
+    if (!/^[a-fA-F0-9]{64}$/.test(signature)) continue;
+    const bytes = Uint8Array.from(Buffer.from(signature, "hex"));
+    if (await crypto.subtle.verify("HMAC", key, bytes, message)) {
+      verified = true;
+      break;
+    }
   }
+  if (!verified) throw new Error("Invalid webhook signature");
 
   const event = JSON.parse(body);
   if (event?.livemode !== (env === "live")) {
     throw new Error("Webhook environment mismatch");
+  }
+  if (
+    typeof event.type !== "string" ||
+    !event.type.trim() ||
+    !event.data ||
+    typeof event.data.object !== "object" ||
+    event.data.object === null ||
+    Array.isArray(event.data.object)
+  ) {
+    throw new Error("Invalid webhook event envelope");
   }
   return event;
 }
