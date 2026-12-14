@@ -30,3 +30,12 @@ Phase 40 exact-source CI is green: 874 application tests, 151 test files, zero T
 - Full Supabase migration history, generated types, actual provider/customer reconciliation, verified isolated Stripe access and browser acceptance remain open. The shadow resolver is not the deployed RPC; the shadow schema is not in the migration journal.
 
 Release decision remains HOLD: **0 of 6 P0 blockers fully closed; 6 remain open**. Two blockers have new implementation candidates and the related migration compatibility gate has additional regression coverage. New Phase 41 results must be checked against exact commit CI before updating any gate. No production database access or changes authorized.
+
+## Phase 42 implementation checkpoint
+
+Phase 41 exact-source CI: 874 application tests, zero TypeScript and strict lint findings, zero known dependency vulnerabilities and 16 PostgreSQL PASS groups. The release decision remains HOLD.
+
+- Durable checkout: isolated application service now reserves the logical purchase in PostgreSQL, derives a stable provider key from the durable reservation, retrieves bound sessions and validates returned reservation identity and environment. Confirmed expired sessions can be released; completed sessions remain reserved pending fulfillment. Old unbound attempts fail closed after a conservative one-hour candidate retry window and require reconciliation. This is a candidate policy, not a verified provider retention guarantee.
+- New tests exercise independent checkout callers, a lost creation response, parameter conflicts, session identity conflicts, expiration and recovery against synthetic provider responses and isolated PostgreSQL. Five unit regressions also cover key derivation, bound retrieval, retry limits, environment validation and expiry. Final CI results must be checked before declaring them passed.
+- The provider is a synthetic test double, not Stripe. Server-side parameter authorization, actual provider idempotency semantics, ambiguous-result reconciliation, capacity rules, completed-session fulfillment and production integration remain open. No changes to active webhook handlers or deployed entitlement functions.
+- P0 status: **0/6 fully closed**; durable checkout advanced, other five gates retain their prior status. No release, real payments or production migration authorized.
