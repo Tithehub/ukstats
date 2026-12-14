@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import { isPaidStatus, planFromPriceId } from "@/lib/sponsor-plans";
 import { entitlementFromItems, rentAccessActive, RENT_PRICE } from "@/lib/rent-checkout";
-import { checkedWebhookQuery } from "@/lib/webhook-persistence";
+import { checkedWebhookQuery, reportCancellationIdentity } from "@/lib/webhook-persistence";
 import { isSettledReportPayment } from "@/lib/report-payment-status";
 import { isReportSubscriptionPrice } from "@/lib/reports";
 
@@ -202,6 +202,22 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
   const edition = subscription.metadata?.edition;
   if (!userId || (edition !== "uk" && edition !== "global")) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if (deleted) {
+    const identity = reportCancellationIdentity(subscription.id, subscription.customer, userId, env);
+    const canceled = await checkedWebhookQuery(
+      supabaseAdmin
+        .from("report_subscriptions")
+        .update({ status: "canceled", updated_at: new Date().toISOString() })
+        .eq("stripe_subscription_id", identity.subscriptionId)
+        .eq("stripe_customer_id", identity.customerId)
+        .eq("user_id", identity.userId)
+        .eq("environment", identity.environment)
+        .select("stripe_subscription_id")
+        .maybeSingle(),
+    );
+    if (!canceled) throw new Error("Report cancellation identity requires reconciliation");
+    return;
+  }
   if ((subscription.items?.data?.length ?? 0) !== 1) {
     throw new Error("Report subscription item identity requires reconciliation");
   }
@@ -221,7 +237,7 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
         price_id: priceId,
         stripe_subscription_id: subscription.id,
         stripe_customer_id: subscription.customer,
-        status: deleted ? "canceled" : subscription.status,
+        status: subscription.status,
         current_period_start: start ? new Date(start * 1000).toISOString() : null,
         current_period_end: end ? new Date(end * 1000).toISOString() : null,
         cancel_at_period_end: !!subscription.cancel_at_period_end,
