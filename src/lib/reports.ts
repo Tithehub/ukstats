@@ -57,7 +57,7 @@ export const LEGACY_REPORT_LABELS: Record<string, string> = {
 
 export type ReportPriceId = keyof typeof REPORT_PRICES;
 export const isReportPriceId = (s: unknown): s is ReportPriceId =>
-  typeof s === "string" && s in REPORT_PRICES;
+  typeof s === "string" && Object.hasOwn(REPORT_PRICES, s);
 export const reportPlanLabel = (id: string | null | undefined) =>
   (id && (REPORT_PRICES as Record<string, { label: string }>)[id]?.label) ??
   (id && LEGACY_REPORT_LABELS[id]) ??
