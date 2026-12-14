@@ -747,7 +747,7 @@ export function GlobeExplorer({
   };
   useEffect(() => {
     setSheetOpen(false);
-    if (panel === "search") setPanel(null);
+    setPanel((previous) => (previous === "search" ? null : previous));
   }, [s.c]);
   useEffect(() => {
     if (sheetOpen) setPanel(null);
