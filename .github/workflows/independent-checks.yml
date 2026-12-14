@@ -19,6 +19,8 @@ jobs:
           bun-version: '1.3.5'
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+      - name: Apply formatting in isolated runner
+        run: bunx --no-install prettier --write src
       - name: Build and generate routes
         run: bun run build
       - name: Typecheck
