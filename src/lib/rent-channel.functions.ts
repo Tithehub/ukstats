@@ -263,7 +263,7 @@ export const createRentCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { createRentCheckoutImpl } = await import("./rent-checkout.server");
     return createRentCheckoutImpl({ data, context });
-  });;
+  });
 
 export const createRentPortal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

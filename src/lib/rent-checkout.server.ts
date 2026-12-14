@@ -16,7 +16,7 @@ export async function createRentCheckoutImpl({
   data,
   context,
 }: {
-  data: { plan: RentPlan; returnUrl: string; environment: StripeEnv; attemptId?: string };
+  data: { plan: RentPlan; returnUrl: string; environment: StripeEnv; attemptId?: string | undefined };
   context: { supabase: SupabaseClient<Database>; userId: string };
 }): Promise<{ clientSecret: string } | { error: string }> {
   // Sandbox webhook fulfillment is blocked until scoped entitlement storage is accepted.

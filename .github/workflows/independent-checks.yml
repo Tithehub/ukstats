@@ -113,3 +113,8 @@ jobs:
           done
           bash tests/payment-candidate/legacy-report-checkout-integration.sh "$CANDIDATE_CONTAINER"
           bash tests/payment-candidate/migration-journal-diagnostic.sh "$CANDIDATE_CONTAINER"
+          docker exec "$CANDIDATE_CONTAINER" createdb -U postgres sponsor_security_candidate
+          cat tests/security-candidate/sponsor-acl-fixture.sql \
+            tests/security-candidate/sponsor-read-privileges.sql \
+            tests/security-candidate/sponsor-acl-regression.sql | \
+            docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d sponsor_security_candidate
