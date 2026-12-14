@@ -125,7 +125,9 @@ function ReportsPage() {
     }
     const attemptId = crypto.randomUUID();
     setBuying((current) =>
-      current?.priceId === priceId && current.date === date ? current : { priceId, date, attemptId },
+      current?.priceId === priceId && current.date === date
+        ? current
+        : { priceId, date, attemptId },
     );
     setTimeout(
       () =>
