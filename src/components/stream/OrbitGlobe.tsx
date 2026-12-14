@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { feature } from "topojson-client";
 import topo from "world-atlas/countries-110m.json";
@@ -98,14 +98,15 @@ function labelTexture(text: string) {
 /** Draft newsroom globe: real Earth textures, cinematic night lighting, no statistical layers. */
 export default function OrbitGlobe({ country }: { country: string }) {
   const host = useRef<HTMLDivElement>(null);
-  const target = useRef(targetFor(country));
+  const countryTarget = useMemo(() => targetFor(country), [country]);
+  const target = useRef(countryTarget);
   const currentCountry = useRef(country);
   const focus = useRef<((c: string) => void) | null>(null);
   useEffect(() => {
     currentCountry.current = country;
-    target.current = targetFor(country);
+    target.current = countryTarget;
     focus.current?.(country);
-  }, [country]);
+  }, [country, countryTarget]);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -420,7 +421,13 @@ export default function OrbitGlobe({ country }: { country: string }) {
     sunGlow.scale.setScalar(1.1);
     sunGlow.position.set(0.7, 0.72, -0.4);
     scene.add(sunGlow);
-    const rings: { group: THREE.Group; head: THREE.Sprite; radius: number; speed: number }[] = [];
+    const rings: {
+      streak: THREE.Mesh;
+      glow: THREE.Mesh;
+      head: THREE.Sprite;
+      radius: number;
+      speed: number;
+    }[] = [];
     for (let i = 0; i < 4; i++) {
       const radius = 1.16 + i * 0.13;
       const points = Array.from({ length: 241 }, (_, j) => {
@@ -473,7 +480,7 @@ export default function OrbitGlobe({ country }: { country: string }) {
       head.scale.setScalar(0.11);
       ring.add(head);
       scene.add(ring);
-      rings.push({ group: ring, head, radius, speed: (0.16 + i * 0.05) * (i % 2 ? -1 : 1) });
+      rings.push({ streak, glow, head, radius, speed: (0.16 + i * 0.05) * (i % 2 ? -1 : 1) });
     }
     const resize = () => {
       const w = el.clientWidth,
@@ -495,11 +502,12 @@ export default function OrbitGlobe({ country }: { country: string }) {
       group.quaternion.slerp(target.current, reduced ? 1 : 1 - Math.exp(-delta * 1.8));
       if (!reduced) cloudShell.rotation.y += delta * 0.008;
       const sec = t / 1000;
-      rings.forEach(({ group: ring, head, radius, speed }) => {
+      rings.forEach(({ streak, glow, head, radius, speed }) => {
         const a = reduced ? 0 : sec * speed;
         const tip = speed > 0 ? a + 1.1 : a;
         head.position.set(Math.cos(tip) * radius, Math.sin(tip) * radius, 0);
-        for (const streak of ring.children.slice(1, 3)) streak.rotation.z = a;
+        streak.rotation.z = a;
+        glow.rotation.z = a;
       });
       // Pulse, pin and label land once the globe has arrived at the country.
       const near = group.quaternion.angleTo(target.current) < 0.06;
