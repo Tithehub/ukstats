@@ -540,9 +540,10 @@ export default function EarthGlobe({
     [planes],
   );
   const [planeSize, setPlaneSize] = useState(1);
+  const hasPlanes = planes.length > 0;
   // Phones: shrink plane icons if the frame rate drops while many planes are shown.
   useEffect(() => {
-    if (!planes.length) return;
+    if (!hasPlanes) return;
     let n = 0,
       raf = 0;
     const t0 = performance.now();
@@ -553,7 +554,7 @@ export default function EarthGlobe({
     };
     raf = requestAnimationFrame(f);
     return () => cancelAnimationFrame(raf);
-  }, [planes.length > 0]);
+  }, [hasPlanes]);
 
   useEffect(() => {
     const el = wrap.current;
