@@ -72,3 +72,31 @@ BEGIN
 END $$;
 \echo PASS: concurrent event and checkout claims, intent lifecycle and environment separation
 SQL
+
+psql_ci < tests/payment-candidate/reconciliation.sql
+psql_ci < tests/payment-candidate/reconciliation-regression.sql
+
+# The two callers must receive the same reservation ID, not merely avoid duplicate rows.
+workdir="$(mktemp -d)"
+trap 'rm -rf "$workdir"' EXIT
+reserve_worker() {
+  local intent_id="$1"
+  docker exec -i "$container_id" psql -X -qAt -v ON_ERROR_STOP=1 -U postgres -d payment_candidate <<SQL
+BEGIN;
+SELECT payment_candidate.reserve_checkout(
+  '$intent_id', '00000000-0000-4000-8000-000000000039', 'live', 'sponsor', 'subscription'
+);
+SELECT pg_sleep(0.4);
+COMMIT;
+SQL
+}
+reserve_worker 00000000-0000-4000-8000-000000000039 > "$workdir/first" &
+first=$!
+reserve_worker 00000000-0000-4000-8000-000000000040 > "$workdir/second" &
+second=$!
+wait "$first"
+wait "$second"
+first_id="$(grep -E '^[0-9a-f-]{36}$' "$workdir/first")"
+second_id="$(grep -E '^[0-9a-f-]{36}$' "$workdir/second")"
+test "$first_id" = "$second_id"
+echo "PASS: independent concurrent callers received the same checkout reservation"
