@@ -492,9 +492,11 @@ export async function refreshEducation(stage: EduStage = "all"): Promise<Educati
       (h) => heads.find((x) => x.key === h.key) ?? prev?.headlines.find((x) => x.key === h.key),
     ).filter((x): x is EesHeadline => !!x);
   }
-  await db
-    .from("payload_cache")
-    .upsert({ id: EDU_CACHE_ID, data: summary as unknown as NonNullable<Json>, updated_at: summary.fetchedAt });
+  await db.from("payload_cache").upsert({
+    id: EDU_CACHE_ID,
+    data: summary as unknown as NonNullable<Json>,
+    updated_at: summary.fetchedAt,
+  });
   return summary;
 }
 
