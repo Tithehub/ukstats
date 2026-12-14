@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 /**
  * Shared cache for LIVE sources: one saved copy per source for every viewer.
  * Order: this server's memory, the saved snapshot, then the publisher. A publisher
@@ -30,14 +31,14 @@ const fresh = (h: Held<unknown> | null | undefined, ttl: number) =>
 async function readStored(id: string): Promise<Held<unknown> | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const read = (supabaseAdmin.from as (t: string) => any)("payload_cache")
+    const read = supabaseAdmin.from("payload_cache")
       .select("data")
       .eq("id", id)
       .maybeSingle();
     const r = (await Promise.race([
       read,
       new Promise((ok) => setTimeout(() => ok(null), 2_000)),
-    ])) as { data?: { data?: Held<unknown> } } | null;
+    ])) as unknown as { data?: { data?: Held<unknown> } } | null;
     const d = r?.data?.data;
     return d && typeof d.fetchedAt === "string" && "data" in d ? d : null;
   } catch {
@@ -48,9 +49,9 @@ async function readStored(id: string): Promise<Held<unknown> | null> {
 async function store(id: string, h: Held<unknown>) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+    await supabaseAdmin.from("payload_cache").upsert({
       id,
-      data: h,
+      data: h as unknown as NonNullable<Json>,
       updated_at: new Date().toISOString(),
     });
   } catch {
