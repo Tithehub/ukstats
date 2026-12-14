@@ -4,6 +4,7 @@ import { isPaidStatus, planFromPriceId } from "@/lib/sponsor-plans";
 import { entitlementFromItems, rentAccessActive, RENT_PRICE } from "@/lib/rent-checkout";
 import { checkedWebhookQuery } from "@/lib/webhook-persistence";
 import { isSettledReportPayment } from "@/lib/report-payment-status";
+import { isReportSubscriptionPrice } from "@/lib/reports";
 
 // The projections below describe the fields used by the existing handlers.
 // Webhook signatures are verified before dispatch; these types do not change validation or writes.
@@ -204,16 +205,17 @@ async function syncReportSub(subscription: SubscriptionPayload, env: StripeEnv, 
   const item = subscription.items?.data?.[0];
   const start = item?.current_period_start ?? subscription.current_period_start;
   const end = item?.current_period_end ?? subscription.current_period_end;
+  const priceId =
+    item?.price?.lookup_key || item?.price?.metadata?.lovable_external_id || item?.price?.id;
+  if (!priceId || !isReportSubscriptionPrice(priceId, edition)) {
+    throw new Error("Report subscription catalogue requires reconciliation");
+  }
   await checkedWebhookQuery(
     supabaseAdmin.from("report_subscriptions").upsert(
       {
         user_id: userId,
         edition,
-        price_id:
-          item?.price?.lookup_key ||
-          item?.price?.metadata?.lovable_external_id ||
-          item?.price?.id ||
-          "unknown",
+        price_id: priceId,
         stripe_subscription_id: subscription.id,
         stripe_customer_id: subscription.customer,
         status: deleted ? "canceled" : subscription.status,
