@@ -260,3 +260,8 @@ Release decision HOLD: **0/6 P0 blockers closed**. Atomic channel/entitlement pr
 
 - `a572dda` rejects missing report metadata, allows ownership-matched cancellation without edition, prevents canceled subscription reactivation and conditions updates on observed status. `0dff3cf` adds five route-level mocked persistence regressions. PR merge-ref `1839db7` passed 928 application tests (12 webhook route tests), exact-source lint, typecheck, dependency audit and all 33 isolated PostgreSQL groups in workflows 49320636177 and 49320636094. Bundle candidate passed; separate lossless-assets job 151762615022 failed.
 - These safeguards do not establish full event ordering, legacy identity reconciliation or atomic cross-product settlement. Authoritative payload_cache DDL, full migration replay, sandbox acceptance and Lovable synchronization remain outstanding. No P0 gate is closed.
+
+### Phase 84 verified legacy cancellation checkpoint
+
+- `d1e1b71` resolves missing user metadata for explicitly identified report cancellations through the existing subscription/customer/environment tuple; `d84a495` covers matching and missing ownership. PR merge-ref `49b790c` passed 929 application tests, including 13 webhook route tests, exact-source lint, typecheck, dependency audit and 33 isolated PostgreSQL regression groups. Workflows 49335601500, 49335601531 and 49335601421 all succeeded, including lossless-assets validation after `9bc1860`.
+- Missing product metadata, atomic event receipt and ordering, authoritative payload_cache schema, complete migration replay and isolated provider acceptance remain unresolved. Lovable exact revision synchronization is not verified. No P0 gate is closed.
