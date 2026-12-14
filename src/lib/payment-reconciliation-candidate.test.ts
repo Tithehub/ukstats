@@ -73,8 +73,8 @@ describe("isolated subscription reconciliation", () => {
 
   it("reports duplicate receipts without a second successful application", async () => {
     const store = { begin: vi.fn(async () => "2"), apply: vi.fn(async () => false) };
-    await expect(
-      reconcileRentSubscription(event, async () => snapshot, store, now),
-    ).resolves.toBe("duplicate");
+    await expect(reconcileRentSubscription(event, async () => snapshot, store, now)).resolves.toBe(
+      "duplicate",
+    );
   });
 });
