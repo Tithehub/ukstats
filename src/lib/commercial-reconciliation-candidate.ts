@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { subActive, type ReportSub } from "./reports";
+import { isReportSubscriptionPrice, subActive, type ReportSub } from "./reports";
 import { isPaidStatus, planFromPriceId } from "./sponsor-plans";
 import type { ReconciliationEvent, ReconciliationStore } from "./payment-reconciliation-candidate";
 
@@ -92,7 +92,8 @@ export async function reconcileCommercialSubscription(
   const edition = source.metadata.edition ?? null;
   const sponsorPlan = kind === "sponsor" ? planFromPriceId(priceId) : null;
   if (
-    (kind === "report_sub" && (source.metadata.kind !== kind || !edition)) ||
+    (kind === "report_sub" &&
+      (source.metadata.kind !== kind || !edition || !isReportSubscriptionPrice(priceId, edition))) ||
     (kind === "sponsor" &&
       (!sponsorPlan || source.metadata.kind === "rent" || source.metadata.kind === "report_sub"))
   ) {
