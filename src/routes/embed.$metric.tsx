@@ -6,11 +6,12 @@ import {
   dueLabel,
   fmtDate,
   freshnessOf,
+  isStatusMetric,
   type Freshness,
   type Metric,
 } from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
-import { ThreatTile, isStatusMetric } from "@/components/ThreatBoard";
+import { ThreatTile } from "@/components/ThreatBoard";
 
 interface EmbedSearch {
   ids?: string | undefined;

@@ -3,12 +3,11 @@ import { BusinessPrompt } from "@/components/business/ProductGrid";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { getUkStats } from "@/lib/uk-stats.functions";
-import { CATEGORIES, type StatsPayload } from "@/lib/uk-stats";
+import { CATEGORIES, isStatusMetric, type StatsPayload } from "@/lib/uk-stats";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Eye, Copy, Check } from "lucide-react";
 import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";
-import { isStatusMetric } from "@/components/ThreatBoard";
 
 const statsQuery = queryOptions<StatsPayload>({
   queryKey: ["uk-stats"],
