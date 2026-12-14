@@ -122,7 +122,8 @@ export function createMusic(festive = false): Music {
   return {
     start() {
       if (!ctx) {
-        const AC = window.AudioContext ?? (window as any).webkitAudioContext;
+        const AC =
+          window.AudioContext ?? (window as Window & { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         ctx = new AC();
         gain = ctx.createGain();
         gain.gain.value = 0.6;
