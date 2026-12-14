@@ -17,7 +17,7 @@ import type { StripeEnv } from "@/lib/stripe.server";
 import { assertReturnUrl } from "@/lib/safe-url";
 import { checkedCheckoutValue } from "@/lib/checkout-lookup";
 import { reportCheckoutKey } from "@/lib/report-checkout-key";
-import { resolveCheckoutCustomer } from "@/lib/checkout-customer";
+import { createVerifiedBillingPortal, resolveCheckoutCustomer } from "@/lib/checkout-customer";
 
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
 const dateOk = (d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -254,10 +254,13 @@ export const createReportPortal = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!sub?.stripe_customer_id) return { error: "No subscription found" };
     try {
-      const portal = await createStripeClient(data.environment).billingPortal.sessions.create({
-        customer: sub.stripe_customer_id,
-        return_url: data.returnUrl,
-      });
+      const portal = await createVerifiedBillingPortal(
+        createStripeClient(data.environment),
+        context.userId,
+        sub.stripe_customer_id,
+        data.environment,
+        data.returnUrl,
+      );
       return { url: portal.url };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
