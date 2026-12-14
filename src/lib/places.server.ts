@@ -12,6 +12,7 @@ import {
   type Place,
   type PlacesPayload,
 } from "./places";
+import type { Json } from "@/integrations/supabase/types";
 
 export const PLACES_CACHE_ID = "places-v1";
 const UA = { "user-agent": "UKStats/1.0 (+https://ukstats.co.uk)" };
@@ -21,7 +22,7 @@ const HPI_SPARQL = "https://landregistry.data.gov.uk/landregistry/query";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin as unknown as { from: (t: string) => any; rpc: (f: string) => any };
+  return supabaseAdmin;
 }
 async function get(url: string, init?: RequestInit) {
   const r = await fetch(url, { ...init, headers: { ...UA, ...(init?.headers ?? {}) } });
@@ -287,7 +288,7 @@ export async function refreshPlaces(): Promise<PlacesPayload> {
   if (places.length)
     await db
       .from("payload_cache")
-      .upsert({ id: PLACES_CACHE_ID, data: payload, updated_at: payload.fetchedAt });
+      .upsert({ id: PLACES_CACHE_ID, data: payload as unknown as NonNullable<Json>, updated_at: payload.fetchedAt });
   return payload;
 }
 
@@ -298,7 +299,7 @@ export async function readPlaces(): Promise<PlacesPayload | null> {
     .select("data")
     .eq("id", PLACES_CACHE_ID)
     .maybeSingle();
-  return (data?.data as PlacesPayload | undefined) ?? null;
+  return (data?.data as unknown as PlacesPayload | undefined) ?? null;
 }
 
 /** Stored snapshot first; only a cold cache waits on the publishers. */
