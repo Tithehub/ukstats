@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { releaseNativeVideo } from "@/lib/release-native-video";
 import {
   CAM_SOURCES,
   camImageSrc,
@@ -17,7 +18,8 @@ function LiveVideo({ src, poster, onFail }: { src: string; poster: string; onFai
     if (!el) return;
     let hls: { destroy: () => void } | null = null;
     let dead = false;
-    if (el.canPlayType("application/vnd.apple.mpegurl")) {
+    const native = el.canPlayType("application/vnd.apple.mpegurl");
+    if (native) {
       el.src = src;
       void el.play().catch(() => {});
     } else
@@ -43,6 +45,7 @@ function LiveVideo({ src, poster, onFail }: { src: string; poster: string; onFai
     return () => {
       dead = true;
       hls?.destroy();
+      if (native) releaseNativeVideo(el);
     };
   }, [src, onFail]);
   return (
