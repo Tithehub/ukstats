@@ -81,6 +81,9 @@ async function liveMeetings() {
   return m ? await m.loadLiveCards() : null;
 }
 
+// Keep the existing demo fallback while the database feed is not enabled.
+const USE_DEMO_FALLBACK = true;
+
 const RACE_SEL =
   "id,off_time,name,race_type,distance_yards,class,prize_gbp,going,field_size,status,runners(id,cloth_number,draw,age,weight_lbs,official_rating,form,headgear,non_runner,horse:horses(id,name,sex),trainer:trainers(id,name),jockey:jockeys(id,name))";
 
@@ -103,7 +106,7 @@ export const getRacecards = createServerFn({ method: "POST" })
         fetchedAt: live.fetchedAt,
         provider: "The Racing API",
       };
-    if (true)
+    if (USE_DEMO_FALLBACK)
       return {
         sources: [],
         meetings: demoMeetings(w0.from, w0.to),
@@ -197,7 +200,7 @@ export const getResults = createServerFn({ method: "POST" }).handler(async () =>
       planNote:
         "Results need The Racing API Standard plan; the current plan covers racecards only.",
     };
-  if (true) return { rows: demoResults(), error: null, demo: true, planNote: null };
+  if (USE_DEMO_FALLBACK) return { rows: demoResults(), error: null, demo: true, planNote: null };
   try {
     const c = await db();
     const since = londonDate(new Date(), -7);
@@ -285,7 +288,13 @@ export const getHorse = createServerFn({ method: "POST" })
         .select("race_id,position,status,starting_price_decimal")
         .eq("horse_id", data.id),
     ]);
-    const byRace = new Map(((res ?? []) as any[]).map((r) => [r.race_id, r]));
+    const results = (res ?? []) as {
+      race_id: string;
+      position: number | null;
+      status: string | null;
+      starting_price_decimal: number | null;
+    }[];
+    const byRace = new Map(results.map((r) => [r.race_id, r]));
     const career: CareerRun[] = ((runs ?? []) as any[])
       .filter((r) => r.race)
       .map((r) => {
@@ -362,7 +371,7 @@ export const searchHorses = createServerFn({ method: "POST" })
         demo: false,
       };
     }
-    if (true) return { rows: demoHorseList(data.q), error: null, demo: true };
+    if (USE_DEMO_FALLBACK) return { rows: demoHorseList(data.q), error: null, demo: true };
     try {
       const c = await db();
       let q = c
@@ -437,7 +446,7 @@ export const getPerson = createServerFn({ method: "POST" })
       )
       .eq(col, data.id)
       .limit(2000);
-    const ids = [...new Set(((runs ?? []) as any[]).map((r) => r.race_id))];
+    const ids = [...new Set(((runs ?? []) as { race_id: string }[]).map((r) => r.race_id))];
     const { data: res } = ids.length
       ? await c
           .from("race_results")
@@ -445,9 +454,9 @@ export const getPerson = createServerFn({ method: "POST" })
           .in("race_id", ids.slice(0, 500))
       : { data: [] };
     const pos = new Map(
-      ((res ?? []) as any[]).map((r) => [
+      ((res ?? []) as { race_id: string; horse_id: string; position: number | null }[]).map((r) => [
         `${r.race_id}|${r.horse_id}`,
-        r.position as number | null,
+        r.position,
       ]),
     );
     const rows = ((runs ?? []) as any[])
@@ -491,7 +500,7 @@ export const searchPeople = createServerFn({ method: "POST" })
           .sort((a, b) => a.name.localeCompare(b.name));
       return { trainers: f(t), jockeys: f(j), error: null, demo: false };
     }
-    if (true) return { ...demoPeople(data.q), error: null, demo: true };
+    if (USE_DEMO_FALLBACK) return { ...demoPeople(data.q), error: null, demo: true };
     try {
       const c = await db();
       const run = (t: string) => {
