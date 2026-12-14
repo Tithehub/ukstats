@@ -33,3 +33,15 @@ Status: Phase 32 proposal only. Not an executable migration. Do not apply to the
 An isolated in-memory SQLite key model reproduced the existing user-only overwrite and validated the proposed composite-scope uniqueness, coexistence and cancellation isolation. This is a model of the key invariant, not a PostgreSQL migration or RLS test. No SQL migration has been added to the automatic migration directory and no shared database has been modified.
 
 References: Stripe Event object (https://docs.stripe.com/api/events/object) and webhook event delivery behavior (https://docs.stripe.com/webhooks#event-delivery-behaviors).
+
+## Phase 36 transactional interface candidate
+
+The isolated PostgreSQL suite now includes begin_observation, apply_observation and reserve_checkout RPC candidates. None is installed in the application database or invoked by existing payment handlers.
+
+The intended server flow is: verify signature and mode, reserve an observation generation for the provider subscription ID, fetch current subscription state from the matching Stripe environment, validate identity and derive the existing access policy, then apply the observation and webhook receipt in one database transaction. A stale generation returns a retryable failure; do not acknowledge it. A duplicate committed event may be acknowledged without repeating business writes. A failed provider read must not apply state or record a receipt. Event timestamps are not used as provider versions.
+
+The generation fences concurrent observations, but does not establish provider consistency. Test authoritative reads, provider outages, missing/deleted subscriptions, same-second events and concurrent updates against a synthetic provider before integration. Production projection must retain expiry, feature limits, subscription identity, ownership, sponsor/report behavior and explicit manual grant policy; the candidate public_access view is only a boolean-access model.
+
+reserve_checkout returns the existing open reservation UUID for the same user, environment, product and logical purchase scope. The server must define scope, persist immutable request parameters and reconcile the provider session before releasing an abandoned reservation. No automatic expiry or new Stripe requests are enabled by this candidate.
+
+All SQL remains under tests/payment-candidate. No production migration, generated type changes or Supabase grants have been applied. A rollback of the development candidate requires only reverting the candidate files; actual deployment rollback/backfill is still a separate release gate.
