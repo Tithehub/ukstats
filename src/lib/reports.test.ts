@@ -21,20 +21,49 @@ describe("report prices", () => {
 describe("report access", () => {
   it("a single-day purchase unlocks only that day", () => {
     const p = [{ edition: "global" as const, report_date: "2026-11-07" }];
-    expect(canDownload({ edition: "global", kind: "daily", date: "2026-11-07" }, p, [], now)).toBe(true);
-    expect(canDownload({ edition: "global", kind: "daily", date: "2026-11-06" }, p, [], now)).toBe(false);
-    expect(canDownload({ edition: "global", kind: "weekly", date: "2026-11-07" }, p, [], now)).toBe(false);
+    expect(canDownload({ edition: "global", kind: "daily", date: "2026-11-07" }, p, [], now)).toBe(
+      true,
+    );
+    expect(canDownload({ edition: "global", kind: "daily", date: "2026-11-06" }, p, [], now)).toBe(
+      false,
+    );
+    expect(canDownload({ edition: "global", kind: "weekly", date: "2026-11-07" }, p, [], now)).toBe(
+      false,
+    );
   });
   it("old UK-only buyers and subscribers get the combined report", () => {
     const p = [{ edition: "uk" as const, report_date: "2026-11-07" }];
-    expect(canDownload({ edition: "global", kind: "daily", date: "2026-11-07" }, p, [], now)).toBe(true);
-    const sub = { edition: "uk" as const, status: "active", current_period_start: null, current_period_end: "2026-11-30T00:00:00Z" };
-    expect(canDownload({ edition: "global", kind: "monthly", date: "2026-11-01" }, [], [sub], now)).toBe(true);
+    expect(canDownload({ edition: "global", kind: "daily", date: "2026-11-07" }, p, [], now)).toBe(
+      true,
+    );
+    const sub = {
+      edition: "uk" as const,
+      status: "active",
+      current_period_start: null,
+      current_period_end: "2026-11-30T00:00:00Z",
+    };
+    expect(
+      canDownload({ edition: "global", kind: "monthly", date: "2026-11-01" }, [], [sub], now),
+    ).toBe(true);
   });
   it("subscribers keep access until the paid period ends, even after cancelling", () => {
-    const sub = { edition: "global" as const, status: "canceled", current_period_start: null, current_period_end: "2026-11-30T00:00:00Z" };
-    expect(canDownload({ edition: "global", kind: "monthly", date: "2026-11-01" }, [], [sub], now)).toBe(true);
-    expect(canDownload({ edition: "global", kind: "daily", date: "2026-11-07" }, [], [sub], new Date("2026-12-01"))).toBe(false);
+    const sub = {
+      edition: "global" as const,
+      status: "canceled",
+      current_period_start: null,
+      current_period_end: "2026-11-30T00:00:00Z",
+    };
+    expect(
+      canDownload({ edition: "global", kind: "monthly", date: "2026-11-01" }, [], [sub], now),
+    ).toBe(true);
+    expect(
+      canDownload(
+        { edition: "global", kind: "daily", date: "2026-11-07" },
+        [],
+        [sub],
+        new Date("2026-12-01"),
+      ),
+    ).toBe(false);
   });
 });
 
@@ -49,7 +78,18 @@ describe("schedule", () => {
 import { debtPanel } from "./report-pdf";
 import type { Metric } from "./uk-stats";
 describe("UK debt panel", () => {
-  const m = (o: Partial<Metric>) => ({ id: "uk-national-debt", value: "£2,900bn", period: "September 2026", asOf: "2026-10-21", nextDue: "2026-11-21", source: "ONS", sourceUrl: "https://ons.gov.uk", change: { label: "+£20bn", dir: "up" }, ...o }) as Metric;
+  const m = (o: Partial<Metric>) =>
+    ({
+      id: "uk-national-debt",
+      value: "£2,900bn",
+      period: "September 2026",
+      asOf: "2026-10-21",
+      nextDue: "2026-11-21",
+      source: "ONS",
+      sourceUrl: "https://ons.gov.uk",
+      change: { label: "+£20bn", dir: "up" },
+      ...o,
+    }) as Metric;
   it("copies the published debt figure and counts its age in days", () => {
     const d = debtPanel([m({})], "2026-11-11");
     expect(d.value).toBe("£2,900bn");
@@ -65,7 +105,21 @@ describe("UK debt panel", () => {
 });
 describe("UK debt change wording", () => {
   it("spells out the direction instead of an arrow symbol", () => {
-    const d = debtPanel([{ id: "uk-national-debt", value: "£3,005bn", period: "2026 SEP", asOf: "2026-10-20", nextDue: null, source: "ONS", sourceUrl: "x", change: { label: "▲ 23.8bn vs previous", dir: "up" } } as Metric], "2026-11-11");
+    const d = debtPanel(
+      [
+        {
+          id: "uk-national-debt",
+          value: "£3,005bn",
+          period: "2026 SEP",
+          asOf: "2026-10-20",
+          nextDue: null,
+          source: "ONS",
+          sourceUrl: "x",
+          change: { label: "▲ 23.8bn vs previous", dir: "up" },
+        } as Metric,
+      ],
+      "2026-11-11",
+    );
     expect(d.change).toBe("Up £23.8bn vs previous");
   });
 });

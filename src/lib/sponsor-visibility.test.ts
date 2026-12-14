@@ -23,7 +23,10 @@ const names = (rows: SponsorVisibilityRow[]) => rows.map((r) => r.name);
 
 describe("sponsor visibility", () => {
   it("never shows a test-mode line on the live site", () => {
-    const rows = [row({ name: "Real", environment: "live" }), row({ name: "Test", environment: "sandbox" })];
+    const rows = [
+      row({ name: "Real", environment: "live" }),
+      row({ name: "Test", environment: "sandbox" }),
+    ];
     expect(names(visibleSponsors(rows, "live", NOW))).toEqual(["Real"]);
     expect(names(visibleSponsors(rows, "sandbox", NOW))).toEqual(["Test"]);
   });
@@ -40,17 +43,31 @@ describe("sponsor visibility", () => {
   });
 
   it("keeps a line only inside its own window", () => {
-    expect(names(visibleSponsors([row({ starts_at: "2026-11-01T00:00:00.000Z" })], "live", NOW))).toEqual([]);
-    expect(names(visibleSponsors([row({ ends_at: "2026-10-01T00:00:00.000Z" })], "live", NOW))).toEqual([]);
     expect(
-      names(visibleSponsors([row({ starts_at: "2026-10-01T00:00:00.000Z", ends_at: "2026-11-01T00:00:00.000Z" })], "live", NOW)),
+      names(visibleSponsors([row({ starts_at: "2026-11-01T00:00:00.000Z" })], "live", NOW)),
+    ).toEqual([]);
+    expect(
+      names(visibleSponsors([row({ ends_at: "2026-10-01T00:00:00.000Z" })], "live", NOW)),
+    ).toEqual([]);
+    expect(
+      names(
+        visibleSponsors(
+          [row({ starts_at: "2026-10-01T00:00:00.000Z", ends_at: "2026-11-01T00:00:00.000Z" })],
+          "live",
+          NOW,
+        ),
+      ),
     ).toEqual(["Acme"]);
   });
 });
 
 import { sponsorsForRegion, regionFromPath, rotationWindow } from "./sponsor-visibility";
 describe("regional sponsors", () => {
-  const rows = [{ id: "a", region: "all" }, { id: "f", region: "fr" }, { id: "u", region: "uk" }];
+  const rows = [
+    { id: "a", region: "all" },
+    { id: "f", region: "fr" },
+    { id: "u", region: "uk" },
+  ];
   it("France page shows site-wide and French sponsors only", () => {
     expect(sponsorsForRegion(rows, "fr").map((r) => r.id)).toEqual(["a", "f"]);
   });
@@ -90,4 +107,3 @@ describe("banner board", () => {
     ]);
   });
 });
-

@@ -1,6 +1,9 @@
 /** Server-only: one streamed Lovable AI Gateway Responses call returning strict JSON. */
 export class AiBlockedError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -15,7 +18,11 @@ export async function aiJson<T>(opts: {
   if (!key) throw new AiBlockedError(401, "AI key not configured");
   const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Lovable-API-Key": key, "X-Lovable-AIG-SDK": "fetch" },
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": key,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
     body: JSON.stringify({
       model: "openai/gpt-6-astra",
       instructions: opts.instructions,
@@ -23,7 +30,9 @@ export async function aiJson<T>(opts: {
       stream: true,
       store: false,
       reasoning: { effort: "low" },
-      text: { format: { type: "json_schema", name: opts.schemaName, strict: true, schema: opts.schema } },
+      text: {
+        format: { type: "json_schema", name: opts.schemaName, strict: true, schema: opts.schema },
+      },
     }),
   });
   if (!res.ok || !res.body) {
@@ -58,7 +67,8 @@ export async function aiJson<T>(opts: {
         if (ev.type === "response.output_text.delta" && ev.delta) text += ev.delta;
         if (ev.type === "response.completed" || ev.type === "response.incomplete") finished = true;
         if (ev.type === "response.refusal.delta") refused = true;
-        if (ev.type === "response.failed" || ev.type === "error") throw new AiBlockedError(500, "AI response failed");
+        if (ev.type === "response.failed" || ev.type === "error")
+          throw new AiBlockedError(500, "AI response failed");
       } catch (e) {
         if (e instanceof AiBlockedError) throw e;
       }

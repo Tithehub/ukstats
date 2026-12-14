@@ -1,7 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { clampChannel, isChannelLive, NO_ENTITLEMENT, RENT_COUNTRY_CODES, type ChannelSettings } from "./rent-entitlements";
+import {
+  clampChannel,
+  isChannelLive,
+  NO_ENTITLEMENT,
+  RENT_COUNTRY_CODES,
+  type ChannelSettings,
+} from "./rent-entitlements";
 
-const req: ChannelSettings = { slug: "my-chan", display_name: "My", logo_url: null, accent: "#ff0000", presented_by: null, layout: "classic", countries: ["gb", "fr", "de"], all_countries: true, presenter: "ai", show_sponsor_box: false };
+const req: ChannelSettings = {
+  slug: "my-chan",
+  display_name: "My",
+  logo_url: null,
+  accent: "#ff0000",
+  presented_by: null,
+  layout: "classic",
+  countries: ["gb", "fr", "de"],
+  all_countries: true,
+  presenter: "ai",
+  show_sponsor_box: false,
+};
 const base = { ...NO_ENTITLEMENT, active: true };
 
 describe("rent entitlements", () => {
@@ -10,7 +27,9 @@ describe("rent entitlements", () => {
   });
   it("all countries only when granted", () => {
     expect(clampChannel(req, base).all_countries).toBe(false);
-    expect(clampChannel(req, { ...base, all_countries: true }).countries).toEqual(RENT_COUNTRY_CODES);
+    expect(clampChannel(req, { ...base, all_countries: true }).countries).toEqual(
+      RENT_COUNTRY_CODES,
+    );
   });
   it("AI presenter only when granted", () => {
     expect(clampChannel(req, base).presenter).toBe("self");

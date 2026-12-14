@@ -1,25 +1,57 @@
 import { createServerFn } from "@tanstack/react-start";
 import type Stripe from "stripe";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { clampChannel, isChannelLive, NO_ENTITLEMENT, WISH_ENTITLEMENT, slugify, validSlug, type ChannelSettings, type Entitlement } from "@/lib/rent-entitlements";
-import { FOUNDING_RENT_SLOTS, normalisePlan, RENT_PRICE_IDS, rentLineItems, type RentPlan } from "@/lib/rent-checkout";
+import {
+  clampChannel,
+  isChannelLive,
+  NO_ENTITLEMENT,
+  WISH_ENTITLEMENT,
+  slugify,
+  validSlug,
+  type ChannelSettings,
+  type Entitlement,
+} from "@/lib/rent-entitlements";
+import {
+  FOUNDING_RENT_SLOTS,
+  normalisePlan,
+  RENT_PRICE_IDS,
+  rentLineItems,
+  type RentPlan,
+} from "@/lib/rent-checkout";
 import type { StripeEnv } from "@/lib/stripe.server";
 import { signOwnedLogo } from "./rent-logo";
 import { assertReturnUrl } from "@/lib/safe-url";
 
 export type ChannelStatus = "draft" | "pending" | "active" | "paused";
-export interface PublicChannel extends ChannelSettings { live: boolean; preview?: boolean }
+export interface PublicChannel extends ChannelSettings {
+  live: boolean;
+  preview?: boolean;
+}
 
 const LOGO_BUCKET = "rent-logos";
 const envOk = (e: unknown): e is StripeEnv => e === "sandbox" || e === "live";
 
 const pickEnt = (e: Partial<Entitlement> | null | undefined): Entitlement => ({
-  active: !!e?.active, max_countries: e?.max_countries ?? 1, all_countries: !!e?.all_countries,
-  ai_presenter: !!e?.ai_presenter, no_sponsor_box: !!e?.no_sponsor_box, expires_at: e?.expires_at ?? null,
+  active: !!e?.active,
+  max_countries: e?.max_countries ?? 1,
+  all_countries: !!e?.all_countries,
+  ai_presenter: !!e?.ai_presenter,
+  no_sponsor_box: !!e?.no_sponsor_box,
+  expires_at: e?.expires_at ?? null,
 });
 
 /** Uploaded logos are stored as "storage:<uid>/<file>" and served as a signed link. */
-async function signLogo(sb: { storage: { from: (b: string) => { createSignedUrl: (p: string, s: number) => Promise<{ data: { signedUrl: string } | null }> } } }, v: string | null, ownerId: string): Promise<string | null> {
+async function signLogo(
+  sb: {
+    storage: {
+      from: (b: string) => {
+        createSignedUrl: (p: string, s: number) => Promise<{ data: { signedUrl: string } | null }>;
+      };
+    };
+  },
+  v: string | null,
+  ownerId: string,
+): Promise<string | null> {
   return signOwnedLogo(v, ownerId, async (path) => {
     const { data } = await sb.storage.from(LOGO_BUCKET).createSignedUrl(path, 3600);
     return data?.signedUrl ?? null;
@@ -37,10 +69,27 @@ export const getMyChannel = createServerFn({ method: "POST" })
       supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
     ]);
     const e = pickEnt(ent);
-    const channel = ch ? { ...(ch as unknown as ChannelSettings), status: (ch.status as ChannelStatus), logo_preview: await signLogo(supabase as never, ch.logo_url, userId) } : null;
+    const channel = ch
+      ? {
+          ...(ch as unknown as ChannelSettings),
+          status: ch.status as ChannelStatus,
+          logo_preview: await signLogo(supabase as never, ch.logo_url, userId),
+        }
+      : null;
     return {
-      channel, entitlement: e, live: isChannelLive(e, new Date()), isAdmin: !!isAdmin,
-      billing: ent ? { source: ent.source, status: ent.sub_status, cancelAtPeriodEnd: ent.cancel_at_period_end, hasStripe: !!ent.stripe_customer_id, environment: ent.environment } : null,
+      channel,
+      entitlement: e,
+      live: isChannelLive(e, new Date()),
+      isAdmin: !!isAdmin,
+      billing: ent
+        ? {
+            source: ent.source,
+            status: ent.sub_status,
+            cancelAtPeriodEnd: ent.cancel_at_period_end,
+            hasStripe: !!ent.stripe_customer_id,
+            environment: ent.environment,
+          }
+        : null,
     };
   });
 
@@ -48,7 +97,8 @@ export const checkSlug = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { slug: string }) => ({ slug: slugify(String(d?.slug ?? "")) }))
   .handler(async ({ data, context }) => {
-    if (!validSlug(data.slug)) return { slug: data.slug, ok: false, reason: "Use 3–40 letters, numbers or dashes" };
+    if (!validSlug(data.slug))
+      return { slug: data.slug, ok: false, reason: "Use 3–40 letters, numbers or dashes" };
     const { data: free } = await context.supabase.rpc("rent_slug_available", { _slug: data.slug });
     return { slug: data.slug, ok: !!free, reason: free ? "Available" : "Already taken" };
   });
@@ -56,17 +106,27 @@ export const checkSlug = createServerFn({ method: "POST" })
 export const saveMyChannel = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: ChannelSettings) => {
-    if (!d || typeof d.display_name !== "string" || !Array.isArray(d.countries)) throw new Error("Invalid settings");
+    if (!d || typeof d.display_name !== "string" || !Array.isArray(d.countries))
+      throw new Error("Invalid settings");
     const slug = slugify(d.slug || d.display_name);
-    if (!validSlug(slug)) throw new Error("Choose a web address of 3–40 letters, numbers or dashes");
+    if (!validSlug(slug))
+      throw new Error("Choose a web address of 3–40 letters, numbers or dashes");
     return { ...d, slug };
   })
   .handler(async ({ data, context }): Promise<{ ok: true; slug: string } | { error: string }> => {
     const { supabase, userId } = context;
     // Store the customer's wishes; the live stream is clamped to what they've paid for on every read.
     const s = clampChannel(data, WISH_ENTITLEMENT, userId);
-    const { error } = await supabase.from("rent_channels").upsert({ ...s, user_id: userId }, { onConflict: "user_id" });
-    if (error) return { error: error.code === "23505" ? "That web address is taken — try another." : "Could not save your channel." };
+    const { error } = await supabase
+      .from("rent_channels")
+      .upsert({ ...s, user_id: userId }, { onConflict: "user_id" });
+    if (error)
+      return {
+        error:
+          error.code === "23505"
+            ? "That web address is taken — try another."
+            : "Could not save your channel.",
+      };
     return { ok: true, slug: s.slug };
   });
 
@@ -74,9 +134,11 @@ export const saveMyChannel = createServerFn({ method: "POST" })
 export const requestActivation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { error } = await context.supabase.from("rent_channels")
+    const { error } = await context.supabase
+      .from("rent_channels")
       .update({ status: "pending", requested_at: new Date().toISOString() })
-      .eq("user_id", context.userId).in("status", ["draft", "paused"]);
+      .eq("user_id", context.userId)
+      .in("status", ["draft", "paused"]);
     return error ? { error: "Could not send request" } : { ok: true };
   });
 
@@ -89,16 +151,33 @@ export const getPublicChannel = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<PublicChannel | null> => {
     // The lookup returns live channels only and is callable by the server alone.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabaseAdmin.rpc("get_public_rent_channel", { _slug: data.slug });
+    const { data: rows, error } = await supabaseAdmin.rpc("get_public_rent_channel", {
+      _slug: data.slug,
+    });
     if (error) throw new Error("Channel lookup failed");
     const r = rows?.[0];
     if (!r) return null;
-    const e = pickEnt({ active: r.active, expires_at: r.expires_at, max_countries: r.max_countries, all_countries: r.ent_all_countries, ai_presenter: r.ai_presenter, no_sponsor_box: r.no_sponsor_box });
-    const { data: owner } = await supabaseAdmin.from("rent_channels").select("user_id").eq("slug", data.slug).maybeSingle();
+    const e = pickEnt({
+      active: r.active,
+      expires_at: r.expires_at,
+      max_countries: r.max_countries,
+      all_countries: r.ent_all_countries,
+      ai_presenter: r.ai_presenter,
+      no_sponsor_box: r.no_sponsor_box,
+    });
+    const { data: owner } = await supabaseAdmin
+      .from("rent_channels")
+      .select("user_id")
+      .eq("slug", data.slug)
+      .maybeSingle();
     if (!owner) return null;
     const s = clampChannel(r as unknown as ChannelSettings, e, owner.user_id);
     // Logos are private; sign only this channel's own logo server-side.
-    return { ...s, logo_url: await signLogo(supabaseAdmin as never, s.logo_url, owner.user_id), live: isChannelLive(e, new Date()) };
+    return {
+      ...s,
+      logo_url: await signLogo(supabaseAdmin as never, s.logo_url, owner.user_id),
+      live: isChannelLive(e, new Date()),
+    };
   });
 
 /** Owner/admin preview of a channel that is not live yet. Checked through the caller's session. */
@@ -109,19 +188,35 @@ export const getPreviewChannel = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data, context }): Promise<PublicChannel | null> => {
-    const { data: ch } = await context.supabase.from("rent_channels").select("*").eq("slug", data.slug).maybeSingle();
+    const { data: ch } = await context.supabase
+      .from("rent_channels")
+      .select("*")
+      .eq("slug", data.slug)
+      .maybeSingle();
     if (!ch) return null; // RLS: only the owner or an admin can read it
-    const { data: ent } = await context.supabase.from("rent_entitlements").select("*").eq("user_id", ch.user_id).maybeSingle();
+    const { data: ent } = await context.supabase
+      .from("rent_entitlements")
+      .select("*")
+      .eq("user_id", ch.user_id)
+      .maybeSingle();
     const e = pickEnt(ent);
     const s = clampChannel(ch as unknown as ChannelSettings, WISH_ENTITLEMENT, ch.user_id);
-    return { ...s, logo_url: await signLogo(context.supabase as never, s.logo_url, ch.user_id), live: isChannelLive(e, new Date()), preview: true };
+    return {
+      ...s,
+      logo_url: await signLogo(context.supabase as never, s.logo_url, ch.user_id),
+      live: isChannelLive(e, new Date()),
+      preview: true,
+    };
   });
 
 /** Admin: every channel with owner email, status and entitlement. */
 export const adminListChannels = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!isAdmin) throw new Error("Forbidden");
     const [{ data: chans }, { data: ents }] = await Promise.all([
       context.supabase.rpc("admin_rent_channels"),
@@ -144,27 +239,43 @@ export const adminSetEntitlement = createServerFn({ method: "POST" })
     return { ...d, max_countries: n };
   })
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (!isAdmin) throw new Error("Forbidden");
     const active = data.status ? data.status === "active" : !!data.active;
     const { error } = await context.supabase.from("rent_entitlements").upsert({
-      user_id: data.userId, active, max_countries: data.max_countries, all_countries: !!data.all_countries,
-      ai_presenter: !!data.ai_presenter, no_sponsor_box: !!data.no_sponsor_box, expires_at: data.expires_at || null,
-      source: "manual", updated_at: new Date().toISOString(),
+      user_id: data.userId,
+      active,
+      max_countries: data.max_countries,
+      all_countries: !!data.all_countries,
+      ai_presenter: !!data.ai_presenter,
+      no_sponsor_box: !!data.no_sponsor_box,
+      expires_at: data.expires_at || null,
+      source: "manual",
+      updated_at: new Date().toISOString(),
     });
     if (error) return { error: "Could not save" };
-    await context.supabase.from("rent_channels").update({ status: active ? "active" : "paused" }).eq("user_id", data.userId);
+    await context.supabase
+      .from("rent_channels")
+      .update({ status: active ? "active" : "paused" })
+      .eq("user_id", data.userId);
     return { ok: true };
   });
 
 async function resolveCustomer(stripe: Stripe, userId: string, email?: string): Promise<string> {
   if (!/^[a-zA-Z0-9_-]+$/.test(userId)) throw new Error("Invalid userId");
-  const found = await stripe.customers.search({ query: `metadata['userId']:'${userId}'`, limit: 1 });
+  const found = await stripe.customers.search({
+    query: `metadata['userId']:'${userId}'`,
+    limit: 1,
+  });
   if (found.data[0]) return found.data[0].id;
   if (email) {
     const existing = (await stripe.customers.list({ email, limit: 1 })).data[0];
     if (existing) {
-      if (existing.metadata?.["userId"] !== userId) await stripe.customers.update(existing.id, { metadata: { ...existing.metadata, userId } });
+      if (existing.metadata?.["userId"] !== userId)
+        await stripe.customers.update(existing.id, { metadata: { ...existing.metadata, userId } });
       return existing.id;
     }
   }
@@ -181,10 +292,22 @@ export const createRentCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<{ clientSecret: string } | { error: string }> => {
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     try {
-      const { data: ent } = await context.supabase.from("rent_entitlements").select("sub_status,stripe_subscription_id,environment").eq("user_id", context.userId).maybeSingle();
-      if (ent?.stripe_subscription_id && ent.environment === data.environment && ["active", "trialing", "past_due"].includes(ent.sub_status ?? ""))
+      const { data: ent } = await context.supabase
+        .from("rent_entitlements")
+        .select("sub_status,stripe_subscription_id,environment")
+        .eq("user_id", context.userId)
+        .maybeSingle();
+      if (
+        ent?.stripe_subscription_id &&
+        ent.environment === data.environment &&
+        ["active", "trialing", "past_due"].includes(ent.sub_status ?? "")
+      )
         return { error: "You already have a stream plan — use Manage billing to change it." };
-      const { data: ch } = await context.supabase.from("rent_channels").select("slug").eq("user_id", context.userId).maybeSingle();
+      const { data: ch } = await context.supabase
+        .from("rent_channels")
+        .select("slug")
+        .eq("user_id", context.userId)
+        .maybeSingle();
       if (!ch) return { error: "Save your channel first." };
 
       const stripe = createStripeClient(data.environment);
@@ -196,18 +319,35 @@ export const createRentCheckout = createServerFn({ method: "POST" })
 
       // Founding offer: 25% off for the first ten rented streams.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { count } = await supabaseAdmin.from("rent_entitlements").select("user_id", { count: "exact", head: true }).eq("source", "stripe").eq("environment", data.environment);
+      const { count } = await supabaseAdmin
+        .from("rent_entitlements")
+        .select("user_id", { count: "exact", head: true })
+        .eq("source", "stripe")
+        .eq("environment", data.environment);
       let discounts: { coupon: string }[] | undefined;
       if ((count ?? 0) < FOUNDING_RENT_SLOTS) {
         const id = "rent_founding_25";
-        try { await stripe.coupons.retrieve(id); } catch { await stripe.coupons.create({ id, percent_off: 25, duration: "forever", name: "Founding streamer — 25% off" }); }
+        try {
+          await stripe.coupons.retrieve(id);
+        } catch {
+          await stripe.coupons.create({
+            id,
+            percent_off: 25,
+            duration: "forever",
+            name: "Founding streamer — 25% off",
+          });
+        }
         discounts = [{ coupon: id }];
       }
 
       const { data: u } = await context.supabase.auth.getUser();
       const customer = await resolveCustomer(stripe, context.userId, u.user?.email ?? undefined);
       const session = await stripe.checkout.sessions.create({
-        line_items, mode: "subscription", ui_mode: "embedded_page", return_url: data.returnUrl, customer,
+        line_items,
+        mode: "subscription",
+        ui_mode: "embedded_page",
+        return_url: data.returnUrl,
+        customer,
         managed_payments: { enabled: true },
         ...(discounts && { discounts }),
         metadata: { userId: context.userId, kind: "rent", managed_payments: "true" },
@@ -227,10 +367,18 @@ export const createRentPortal = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }): Promise<{ url: string } | { error: string }> => {
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
-    const { data: ent } = await context.supabase.from("rent_entitlements").select("stripe_customer_id,environment").eq("user_id", context.userId).maybeSingle();
-    if (!ent?.stripe_customer_id || ent.environment !== data.environment) return { error: "No stream plan found" };
+    const { data: ent } = await context.supabase
+      .from("rent_entitlements")
+      .select("stripe_customer_id,environment")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (!ent?.stripe_customer_id || ent.environment !== data.environment)
+      return { error: "No stream plan found" };
     try {
-      const portal = await createStripeClient(data.environment).billingPortal.sessions.create({ customer: ent.stripe_customer_id, return_url: data.returnUrl });
+      const portal = await createStripeClient(data.environment).billingPortal.sessions.create({
+        customer: ent.stripe_customer_id,
+        return_url: data.returnUrl,
+      });
       return { url: portal.url };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };

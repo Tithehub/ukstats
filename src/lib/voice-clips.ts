@@ -10,7 +10,12 @@ let unauthorised = false;
 export const voiceUnauthorised = (): boolean => unauthorised;
 
 function hasSession(): boolean {
-  try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i) ?? "")) return true; } catch { /* storage unavailable */ }
+  try {
+    for (let i = 0; i < localStorage.length; i++)
+      if (/^sb-.+-auth-token$/.test(localStorage.key(i) ?? "")) return true;
+  } catch {
+    /* storage unavailable */
+  }
   return false;
 }
 /** Lines found to have no clip, by time: not asked for again for a minute, so a silent line costs one small request, not one per repeat. */
@@ -22,12 +27,17 @@ async function load(text: string): Promise<string | null> {
     const r = await fetch(`/api/voice/${await clipKeyFor(text)}`);
     if (r.ok) return URL.createObjectURL(await r.blob());
     await r.body?.cancel();
-  } catch { /* fall through to a fresh clip */ }
+  } catch {
+    /* fall through to a fresh clip */
+  }
   // Once refused, stop asking: this visitor can only play saved lines.
   if (unauthorised) return null;
   if (voiceKey === undefined) voiceKey = readVoiceKey();
   // Only the private stream link or an administrator can have a line made; a signed-out visitor never asks.
-  if (!voiceKey && !hasSession()) { unauthorised = true; return null; }
+  if (!voiceKey && !hasSession()) {
+    unauthorised = true;
+    return null;
+  }
   const r = await speakLine({ data: { text, voiceKey: voiceKey ?? null } }).catch(() => null);
   if (!r) return null;
   unauthorised = r.error === "Not authorised";
@@ -39,18 +49,32 @@ export function fetchVoiceLine(text: string): Promise<string | null> {
   if (!voiceGateOpen()) return Promise.resolve(null);
   const asked = currentTurn();
   // Tell the sound control when the line on air has no voice (not for lines fetched ahead while another is playing).
-  const flag = () => { if (voiceGateOpen() && isTurn(asked) && !voiceActive()) setVoiceNote("missing"); };
-  if ((missed.get(text) ?? 0) > Date.now()) { flag(); return Promise.resolve(null); }
+  const flag = () => {
+    if (voiceGateOpen() && isTurn(asked) && !voiceActive()) setVoiceNote("missing");
+  };
+  if ((missed.get(text) ?? 0) > Date.now()) {
+    flag();
+    return Promise.resolve(null);
+  }
   let p = cache.get(text);
   if (!p) {
     // One retry so a single failed clip doesn't leave a silent gap on air.
     p = load(text).then((a) => a ?? (unauthorised ? null : load(text)));
     // Watchdog: a voice request that never answers must not freeze the presenter.
     p = Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), 30_000))]);
-    p.then((a) => { if (!a) { cache.delete(text); if (missed.size > 200) missed.clear(); missed.set(text, Date.now() + 60_000); flag(); } });
+    p.then((a) => {
+      if (!a) {
+        cache.delete(text);
+        if (missed.size > 200) missed.clear();
+        missed.set(text, Date.now() + 60_000);
+        flag();
+      }
+    });
     if (cache.size > 60) {
       const oldest = cache.keys().next().value!;
-      void cache.get(oldest)?.then((u) => { if (u?.startsWith("blob:")) URL.revokeObjectURL(u); });
+      void cache.get(oldest)?.then((u) => {
+        if (u?.startsWith("blob:")) URL.revokeObjectURL(u);
+      });
       cache.delete(oldest);
     }
     cache.set(text, p);

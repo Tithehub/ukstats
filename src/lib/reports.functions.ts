@@ -1,7 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import type Stripe from "stripe";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { canDownload, isReportPriceId, REPORT_PRICES, reportFileName, type ReportEdition, type ReportKind, type ReportPriceId, type ReportPurchase, type ReportSub } from "@/lib/reports";
+import {
+  canDownload,
+  isReportPriceId,
+  REPORT_PRICES,
+  reportFileName,
+  type ReportEdition,
+  type ReportKind,
+  type ReportPriceId,
+  type ReportPurchase,
+  type ReportSub,
+} from "@/lib/reports";
 import type { StripeEnv } from "@/lib/stripe.server";
 import { assertReturnUrl } from "@/lib/safe-url";
 
@@ -11,46 +21,80 @@ const editionOk = (e: unknown): e is ReportEdition => e === "uk" || e === "globa
 const kindOk = (k: unknown): k is ReportKind => k === "daily" || k === "weekly" || k === "monthly";
 const today = async () => (await import("@/lib/daily")).londonDate();
 
-export interface ReportEditionRow { edition: ReportEdition; kind: ReportKind; report_date: string; pages: number | null }
+export interface ReportEditionRow {
+  edition: ReportEdition;
+  kind: ReportKind;
+  report_date: string;
+  pages: number | null;
+}
 
 /** Public archive of built editions (no file access). */
-export const listReportEditions = createServerFn({ method: "POST" }).handler(async (): Promise<{ editions: ReportEditionRow[]; today: string }> => {
-  const { createClient } = await import("@supabase/supabase-js");
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  const sb = createClient(process.env["SUPABASE_URL"]!, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch: (input, init) => {
-      const h = new Headers(init?.headers);
-      if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-      h.set("apikey", key);
-      return fetch(input, { ...init, headers: h });
-    } },
-  });
-  const { data } = await sb.rpc("list_report_editions", { max_rows: 120 });
-  return { editions: (data ?? []) as ReportEditionRow[], today: await today() };
-});
+export const listReportEditions = createServerFn({ method: "POST" }).handler(
+  async (): Promise<{ editions: ReportEditionRow[]; today: string }> => {
+    const { createClient } = await import("@supabase/supabase-js");
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+    const sb = createClient(process.env["SUPABASE_URL"]!, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => {
+          const h = new Headers(init?.headers);
+          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
+            h.delete("Authorization");
+          h.set("apikey", key);
+          return fetch(input, { ...init, headers: h });
+        },
+      },
+    });
+    const { data } = await sb.rpc("list_report_editions", { max_rows: 120 });
+    return { editions: (data ?? []) as ReportEditionRow[], today: await today() };
+  },
+);
 
-export interface MyReportAccess { purchases: ReportPurchase[]; subs: (ReportSub & { price_id: string; cancel_at_period_end: boolean })[] }
+export interface MyReportAccess {
+  purchases: ReportPurchase[];
+  subs: (ReportSub & { price_id: string; cancel_at_period_end: boolean })[];
+}
 
 export const getMyReportAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { environment: StripeEnv }) => { if (!envOk(d.environment)) throw new Error("Invalid environment"); return d; })
+  .inputValidator((d: { environment: StripeEnv }) => {
+    if (!envOk(d.environment)) throw new Error("Invalid environment");
+    return d;
+  })
   .handler(async ({ data, context }): Promise<MyReportAccess> => {
     const [p, s] = await Promise.all([
-      context.supabase.from("report_purchases").select("edition,report_date").eq("user_id", context.userId).eq("environment", data.environment),
-      context.supabase.from("report_subscriptions").select("edition,status,current_period_start,current_period_end,price_id,cancel_at_period_end").eq("user_id", context.userId).eq("environment", data.environment).order("created_at", { ascending: false }),
+      context.supabase
+        .from("report_purchases")
+        .select("edition,report_date")
+        .eq("user_id", context.userId)
+        .eq("environment", data.environment),
+      context.supabase
+        .from("report_subscriptions")
+        .select(
+          "edition,status,current_period_start,current_period_end,price_id,cancel_at_period_end",
+        )
+        .eq("user_id", context.userId)
+        .eq("environment", data.environment)
+        .order("created_at", { ascending: false }),
     ]);
-    return { purchases: (p.data ?? []) as ReportPurchase[], subs: (s.data ?? []) as MyReportAccess["subs"] };
+    return {
+      purchases: (p.data ?? []) as ReportPurchase[],
+      subs: (s.data ?? []) as MyReportAccess["subs"],
+    };
   });
 
 async function resolveCustomer(stripe: Stripe, userId: string, email?: string): Promise<string> {
   if (!/^[a-zA-Z0-9_-]+$/.test(userId)) throw new Error("Invalid userId");
-  const found = await stripe.customers.search({ query: `metadata['userId']:'${userId}'`, limit: 1 });
+  const found = await stripe.customers.search({
+    query: `metadata['userId']:'${userId}'`,
+    limit: 1,
+  });
   if (found.data[0]) return found.data[0].id;
   if (email) {
     const existing = (await stripe.customers.list({ email, limit: 1 })).data[0];
     if (existing) {
-      if (existing.metadata?.["userId"] !== userId) await stripe.customers.update(existing.id, { metadata: { ...existing.metadata, userId } });
+      if (existing.metadata?.["userId"] !== userId)
+        await stripe.customers.update(existing.id, { metadata: { ...existing.metadata, userId } });
       return existing.id;
     }
   }
@@ -59,12 +103,19 @@ async function resolveCustomer(stripe: Stripe, userId: string, email?: string): 
 
 export const createReportCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { priceId: ReportPriceId; date?: string | undefined; returnUrl: string; environment: StripeEnv }) => {
-    if (!envOk(d.environment)) throw new Error("Invalid environment");
-    if (!isReportPriceId(d.priceId)) throw new Error("Invalid plan");
-    if (d.date !== undefined && !dateOk(d.date)) throw new Error("Invalid date");
-    return { ...d, returnUrl: assertReturnUrl(d.returnUrl) };
-  })
+  .inputValidator(
+    (d: {
+      priceId: ReportPriceId;
+      date?: string | undefined;
+      returnUrl: string;
+      environment: StripeEnv;
+    }) => {
+      if (!envOk(d.environment)) throw new Error("Invalid environment");
+      if (!isReportPriceId(d.priceId)) throw new Error("Invalid plan");
+      if (d.date !== undefined && !dateOk(d.date)) throw new Error("Invalid date");
+      return { ...d, returnUrl: assertReturnUrl(d.returnUrl) };
+    },
+  )
   .handler(async ({ data, context }): Promise<{ clientSecret: string } | { error: string }> => {
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     const plan = REPORT_PRICES[data.priceId];
@@ -72,11 +123,25 @@ export const createReportCheckout = createServerFn({ method: "POST" })
     try {
       if (!plan.interval) {
         if (date > (await today())) return { error: "That report has not been published yet." };
-        const { data: owned } = await context.supabase.from("report_purchases").select("edition").eq("user_id", context.userId).eq("environment", data.environment).eq("report_date", date);
-        if ((owned ?? []).some((o) => o.edition === plan.edition || o.edition === "global")) return { error: "You already own this report — download it below." };
+        const { data: owned } = await context.supabase
+          .from("report_purchases")
+          .select("edition")
+          .eq("user_id", context.userId)
+          .eq("environment", data.environment)
+          .eq("report_date", date);
+        if ((owned ?? []).some((o) => o.edition === plan.edition || o.edition === "global"))
+          return { error: "You already own this report — download it below." };
       } else {
-        const { data: subs } = await context.supabase.from("report_subscriptions").select("status,current_period_end,edition").eq("user_id", context.userId).eq("environment", data.environment);
-        if ((subs ?? []).some((s) => ["active", "trialing", "past_due"].includes(s.status))) return { error: "You already have a reports subscription — use Manage subscription to change it." };
+        const { data: subs } = await context.supabase
+          .from("report_subscriptions")
+          .select("status,current_period_end,edition")
+          .eq("user_id", context.userId)
+          .eq("environment", data.environment);
+        if ((subs ?? []).some((s) => ["active", "trialing", "past_due"].includes(s.status)))
+          return {
+            error:
+              "You already have a reports subscription — use Manage subscription to change it.",
+          };
       }
       const stripe = createStripeClient(data.environment);
       const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
@@ -84,7 +149,12 @@ export const createReportCheckout = createServerFn({ method: "POST" })
       if (!price) return { error: "Report prices are not set up yet." };
       const { data: u } = await context.supabase.auth.getUser();
       const customer = await resolveCustomer(stripe, context.userId, u.user?.email ?? undefined);
-      const meta = { userId: context.userId, kind: plan.interval ? "report_sub" : "report", edition: plan.edition, ...(plan.interval ? {} : { reportDate: date }) };
+      const meta = {
+        userId: context.userId,
+        kind: plan.interval ? "report_sub" : "report",
+        edition: plan.edition,
+        ...(plan.interval ? {} : { reportDate: date }),
+      };
       const params: Record<string, unknown> = {
         line_items: [{ price: price.id, quantity: 1 }],
         mode: plan.interval ? "subscription" : "payment",
@@ -97,7 +167,9 @@ export const createReportCheckout = createServerFn({ method: "POST" })
           ? { subscription_data: { metadata: meta } }
           : { payment_intent_data: { description: `${plan.label} — ${date}` } }),
       };
-      const session = await stripe.checkout.sessions.create(params as unknown as Stripe.Checkout.SessionCreateParams);
+      const session = await stripe.checkout.sessions.create(
+        params as unknown as Stripe.Checkout.SessionCreateParams,
+      );
       return { clientSecret: session.client_secret ?? "" };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
@@ -107,47 +179,84 @@ export const createReportCheckout = createServerFn({ method: "POST" })
 /** Returns the PDF itself (base64) to a caller entitled to it — never a shareable link. */
 export const getReportDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { edition: ReportEdition; kind: ReportKind; date: string; environment: StripeEnv }) => {
-    if (!envOk(d.environment) || !editionOk(d.edition) || !kindOk(d.kind) || !dateOk(d.date)) throw new Error("Invalid request");
-    return d;
-  })
-  .handler(async ({ data, context }): Promise<{ base64: string; fileName: string } | { error: string }> => {
-    const [p, s] = await Promise.all([
-      context.supabase.from("report_purchases").select("edition,report_date").eq("user_id", context.userId).eq("environment", data.environment),
-      context.supabase.from("report_subscriptions").select("edition,status,current_period_start,current_period_end").eq("user_id", context.userId).eq("environment", data.environment),
-    ]);
-    if (!canDownload(data, (p.data ?? []) as ReportPurchase[], (s.data ?? []) as ReportSub[])) return { error: "This report isn't included in your purchases." };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin.from("report_editions").select("storage_path").eq("edition", data.edition).eq("kind", data.kind).eq("report_date", data.date).maybeSingle();
-    let path = row?.storage_path;
-    if (!path) {
-      if (data.date !== (await today())) return { error: "No report was built for that day." };
-      try {
-        const { generateEdition } = await import("@/lib/reports.server");
-        path = await generateEdition(data.edition, data.kind, data.date);
-      } catch (e) {
-        console.error("report build failed", e);
-        return { error: "Today's report is still being prepared — try again in a minute." };
+  .inputValidator(
+    (d: { edition: ReportEdition; kind: ReportKind; date: string; environment: StripeEnv }) => {
+      if (!envOk(d.environment) || !editionOk(d.edition) || !kindOk(d.kind) || !dateOk(d.date))
+        throw new Error("Invalid request");
+      return d;
+    },
+  )
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<{ base64: string; fileName: string } | { error: string }> => {
+      const [p, s] = await Promise.all([
+        context.supabase
+          .from("report_purchases")
+          .select("edition,report_date")
+          .eq("user_id", context.userId)
+          .eq("environment", data.environment),
+        context.supabase
+          .from("report_subscriptions")
+          .select("edition,status,current_period_start,current_period_end")
+          .eq("user_id", context.userId)
+          .eq("environment", data.environment),
+      ]);
+      if (!canDownload(data, (p.data ?? []) as ReportPurchase[], (s.data ?? []) as ReportSub[]))
+        return { error: "This report isn't included in your purchases." };
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: row } = await supabaseAdmin
+        .from("report_editions")
+        .select("storage_path")
+        .eq("edition", data.edition)
+        .eq("kind", data.kind)
+        .eq("report_date", data.date)
+        .maybeSingle();
+      let path = row?.storage_path;
+      if (!path) {
+        if (data.date !== (await today())) return { error: "No report was built for that day." };
+        try {
+          const { generateEdition } = await import("@/lib/reports.server");
+          path = await generateEdition(data.edition, data.kind, data.date);
+        } catch (e) {
+          console.error("report build failed", e);
+          return { error: "Today's report is still being prepared — try again in a minute." };
+        }
       }
-    }
-    const fileName = reportFileName(data.edition, data.kind, data.date);
-    const { data: file, error } = await supabaseAdmin.storage.from("reports").download(path);
-    if (error || !file) return { error: "Could not prepare the download." };
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return { base64: btoa(bin), fileName };
-  });
+      const fileName = reportFileName(data.edition, data.kind, data.date);
+      const { data: file, error } = await supabaseAdmin.storage.from("reports").download(path);
+      if (error || !file) return { error: "Could not prepare the download." };
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000)
+        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return { base64: btoa(bin), fileName };
+    },
+  );
 
 export const createReportPortal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { returnUrl: string; environment: StripeEnv }) => { if (!envOk(d.environment)) throw new Error("Invalid environment"); return { ...d, returnUrl: assertReturnUrl(d.returnUrl) }; })
+  .inputValidator((d: { returnUrl: string; environment: StripeEnv }) => {
+    if (!envOk(d.environment)) throw new Error("Invalid environment");
+    return { ...d, returnUrl: assertReturnUrl(d.returnUrl) };
+  })
   .handler(async ({ data, context }): Promise<{ url: string } | { error: string }> => {
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
-    const { data: sub } = await context.supabase.from("report_subscriptions").select("stripe_customer_id").eq("user_id", context.userId).eq("environment", data.environment).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const { data: sub } = await context.supabase
+      .from("report_subscriptions")
+      .select("stripe_customer_id")
+      .eq("user_id", context.userId)
+      .eq("environment", data.environment)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
     if (!sub?.stripe_customer_id) return { error: "No subscription found" };
     try {
-      const portal = await createStripeClient(data.environment).billingPortal.sessions.create({ customer: sub.stripe_customer_id, return_url: data.returnUrl });
+      const portal = await createStripeClient(data.environment).billingPortal.sessions.create({
+        customer: sub.stripe_customer_id,
+        return_url: data.returnUrl,
+      });
       return { url: portal.url };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };

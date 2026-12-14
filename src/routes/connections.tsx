@@ -6,7 +6,11 @@ import { ExternalLink, Link2, LogIn, Plug, ShieldCheck, Trash2 } from "lucide-re
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MANUAL_ONLY, SOCIAL_PLATFORMS, type SocialPlatform } from "@/lib/social";
-import { connectSocialAccount, disconnectSocialAccount, listSocialAccounts } from "@/lib/social.functions";
+import {
+  connectSocialAccount,
+  disconnectSocialAccount,
+  listSocialAccounts,
+} from "@/lib/social.functions";
 import { useAuth } from "@/lib/useAuth";
 import { btn, btnToggle } from "@/lib/ui";
 import { fmtDate } from "@/lib/uk-stats";
@@ -23,7 +27,8 @@ export const Route = createFileRoute("/connections")({
       { property: "og:title", content: "Connect your socials to the UKStats outreach bot" },
       {
         property: "og:description",
-        content: "Attach accounts you own and post official UK figures in one tap. Credentials stay server-side.",
+        content:
+          "Attach accounts you own and post official UK figures in one tap. Credentials stay server-side.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/connections" },
@@ -48,7 +53,11 @@ function ConnectionsPage() {
 
   const spec = SOCIAL_PLATFORMS.find((p) => p.key === platform)!;
 
-  const { data: accounts, refetch, isLoading } = useQuery({
+  const {
+    data: accounts,
+    refetch,
+    isLoading,
+  } = useQuery({
     queryKey: ["social-accounts"],
     queryFn: () => list(),
     enabled: signedIn,
@@ -79,20 +88,24 @@ function ConnectionsPage() {
           <Link to="/outreach" className="text-electric-soft underline underline-offset-2">
             outreach queue
           </Link>{" "}
-          can post a newly published figure straight to them — always with the official source link. Everything is free.
+          can post a newly published figure straight to them — always with the official source link.
+          Everything is free.
         </p>
 
         <div className="mt-4 flex items-start gap-2 rounded-lg border border-night-line/60 bg-night-panel/40 p-3 text-[13px] text-night-muted">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-fresh" aria-hidden="true" />
           <p>
-            Credentials are stored server-side, never returned to the browser, and only used when you press post. Use app
-            passwords, bot tokens or webhooks — never your platform password — and revoke them on the platform at any time.
+            Credentials are stored server-side, never returned to the browser, and only used when
+            you press post. Use app passwords, bot tokens or webhooks — never your platform password
+            — and revoke them on the platform at any time.
           </p>
         </div>
 
         {!signedIn && !loading ? (
           <div className="mt-8 rounded-xl border border-night-line/60 bg-night-panel/40 p-6">
-            <p className="text-sm text-night-muted">Sign in to attach your accounts. It's free and takes a moment.</p>
+            <p className="text-sm text-night-muted">
+              Sign in to attach your accounts. It's free and takes a moment.
+            </p>
             <Link to="/auth" className={btn("primary", "md", "mt-4")}>
               <LogIn className="size-4" aria-hidden="true" />
               Sign in or create an account
@@ -119,7 +132,8 @@ function ConnectionsPage() {
                       >
                         <div className="min-w-0">
                           <p className="text-[14px] font-semibold">
-                            {s?.name ?? a.platform} · <span className="font-normal text-night-muted">{a.label}</span>
+                            {s?.name ?? a.platform} ·{" "}
+                            <span className="font-normal text-night-muted">{a.label}</span>
                           </p>
                           <p className="mt-0.5 font-mono text-[11px] text-night-muted">
                             attached {fmtDate(a.createdAt)}
@@ -166,7 +180,12 @@ function ConnectionsPage() {
               </div>
 
               <p className="mt-3 text-[13px] text-night-muted">{spec.blurb}</p>
-              <a href={spec.docsUrl} target="_blank" rel="noreferrer" className={btn("secondary", "sm", "mt-3")}>
+              <a
+                href={spec.docsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={btn("secondary", "sm", "mt-3")}
+              >
                 <ExternalLink className="size-4" aria-hidden="true" />
                 {spec.docsLabel}
               </a>
@@ -174,7 +193,9 @@ function ConnectionsPage() {
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {spec.fields.map((f) => (
                   <label key={f.key} className="block">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-night-muted">{f.label}</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-night-muted">
+                      {f.label}
+                    </span>
                     <input
                       type={f.secret ? "password" : "text"}
                       autoComplete="off"
@@ -183,14 +204,20 @@ function ConnectionsPage() {
                       onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
                       className="mt-1.5 w-full rounded-lg border border-night-line/70 bg-night px-3 py-2.5 text-sm text-night-fg outline-none focus-visible:ring-2 focus-visible:ring-electric"
                     />
-                    {f.help ? <span className="mt-1 block text-[12px] text-night-muted">{f.help}</span> : null}
+                    {f.help ? (
+                      <span className="mt-1 block text-[12px] text-night-muted">{f.help}</span>
+                    ) : null}
                   </label>
                 ))}
               </div>
 
               {error ? <p className="mt-4 font-mono text-[12px] text-overdue">{error}</p> : null}
 
-              <button onClick={() => void submit()} disabled={busy} className={btn("primary", "md", "mt-5")}>
+              <button
+                onClick={() => void submit()}
+                disabled={busy}
+                className={btn("primary", "md", "mt-5")}
+              >
                 <Link2 className="size-4" aria-hidden="true" />
                 {busy ? "Checking with the platform…" : `Connect ${spec.name}`}
               </button>
@@ -199,12 +226,15 @@ function ConnectionsPage() {
             <section className="mt-8">
               <h2 className="text-lg font-semibold tracking-tight">Posted by hand</h2>
               <p className="mt-2 max-w-2xl text-sm text-night-muted">
-                These platforms only allow automated posting through a reviewed developer app, so the queue opens their
-                composer with the copy ready instead.
+                These platforms only allow automated posting through a reviewed developer app, so
+                the queue opens their composer with the copy ready instead.
               </p>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {MANUAL_ONLY.map((m) => (
-                  <li key={m.name} className="rounded-lg border border-night-line/60 bg-night-panel/30 p-3 text-[13px]">
+                  <li
+                    key={m.name}
+                    className="rounded-lg border border-night-line/60 bg-night-panel/30 p-3 text-[13px]"
+                  >
                     <span className="font-semibold">{m.name}</span>
                     <span className="block text-night-muted">{m.why}</span>
                   </li>

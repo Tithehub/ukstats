@@ -19,11 +19,16 @@ export const Route = createFileRoute("/foreign-aid")({
       { property: "og:title", content: "UK government foreign aid spending by year" },
       {
         property: "og:description",
-        content: "Published UK official development assistance in cash terms and as a share of national income.",
+        content:
+          "Published UK official development assistance in cash terms and as a share of national income.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/foreign-aid" },
-      ...ogImageMeta("https://ukstats.co.uk", "foreign-aid", "Total UK foreign aid spend — official figure"),
+      ...ogImageMeta(
+        "https://ukstats.co.uk",
+        "foreign-aid",
+        "Total UK foreign aid spend — official figure",
+      ),
     ],
     links: [{ rel: "canonical", href: "https://ukstats.co.uk/foreign-aid" }],
   }),
@@ -88,17 +93,19 @@ function ForeignAidPage() {
       <SiteHeader />
       <main className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
         <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">Fiscal</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">UK foreign aid spend, year by year</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          UK foreign aid spend, year by year
+        </h1>
         <p className="mt-3 max-w-2xl text-night-muted">
-          Total UK official development assistance in cash pounds, and as a share of national income, for every year on
-          the public record. These are the UK government&rsquo;s own returns as published — nothing here is deflated,
-          spliced or estimated.
+          Total UK official development assistance in cash pounds, and as a share of national
+          income, for every year on the public record. These are the UK government&rsquo;s own
+          returns as published — nothing here is deflated, spliced or estimated.
         </p>
 
         {!chart ? (
           <p className="mt-8 rounded-lg border border-night-line/70 bg-night-panel p-6 font-mono text-[13px] text-overdue">
-            No live feed. The published aid series could not be read for this request. The official releases are linked
-            below.
+            No live feed. The published aid series could not be read for this request. The official
+            releases are linked below.
           </p>
         ) : (
           <>
@@ -117,7 +124,9 @@ function ForeignAidPage() {
                     setHover(null);
                   }}
                   className={`rounded px-3 py-1.5 transition-colors ${
-                    mode === m ? "bg-electric/15 text-electric-soft" : "text-night-muted hover:text-night-fg"
+                    mode === m
+                      ? "bg-electric/15 text-electric-soft"
+                      : "text-night-muted hover:text-night-fg"
                   }`}
                 >
                   {label}
@@ -167,7 +176,11 @@ function ForeignAidPage() {
                         stroke="currentColor"
                         strokeOpacity={0.12}
                       />
-                      <text x={4} y={chart.y(v) + 4} className="fill-current font-mono text-[11px] opacity-60">
+                      <text
+                        x={4}
+                        y={chart.y(v) + 4}
+                        className="fill-current font-mono text-[11px] opacity-60"
+                      >
                         {fmt(v)}
                       </text>
                     </g>
@@ -254,10 +267,11 @@ function ForeignAidPage() {
             </div>
 
             <p className="mt-6 max-w-3xl text-sm text-night-muted">
-              The measurement basis changed in 2018: from that year the headline is the grant-equivalent measure the
-              OECD DAC now uses, and earlier years are published as net disbursements. Both are the publisher&rsquo;s
-              own figures for the year concerned and are shown as such in the table — they are not spliced into a single
-              adjusted series here. The most recent year is provisional until the final release later in the year.
+              The measurement basis changed in 2018: from that year the headline is the
+              grant-equivalent measure the OECD DAC now uses, and earlier years are published as net
+              disbursements. Both are the publisher&rsquo;s own figures for the year concerned and
+              are shown as such in the table — they are not spliced into a single adjusted series
+              here. The most recent year is provisional until the final release later in the year.
             </p>
 
             <h2 className="mt-10 text-lg font-semibold">Year by year</h2>
@@ -275,7 +289,9 @@ function ForeignAidPage() {
                   {[...points].reverse().map((p) => (
                     <tr key={p.year} className="border-b border-night-line/40 last:border-0">
                       <td className="px-3 py-2 text-left tabular-nums">{p.year}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{p.gbpM !== null ? bn(p.gbpM) : "—"}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {p.gbpM !== null ? bn(p.gbpM) : "—"}
+                      </td>
                       <td className="px-3 py-2 text-right tabular-nums">
                         {p.pctGni !== null ? `${p.pctGni.toFixed(2)}%` : "—"}
                       </td>
@@ -290,7 +306,12 @@ function ForeignAidPage() {
             <ul className="mt-3 grid gap-2 font-mono text-[12px] text-night-muted">
               {AID_SOURCES.map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noreferrer" className="text-electric-soft underline">
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-electric-soft underline"
+                  >
                     {s.label}
                   </a>
                 </li>

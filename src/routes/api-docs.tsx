@@ -5,7 +5,8 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 
 const URL = "https://ukstats.co.uk/api-docs";
 const TITLE = "Open data API — UKStats register in JSON and CSV";
-const DESC = "Free, open JSON and CSV API for every figure on the UK National Data Register, with source, period, publication date and next release.";
+const DESC =
+  "Free, open JSON and CSV API for every figure on the UK National Data Register, with source, period, publication date and next release.";
 
 export const Route = createFileRoute("/api-docs")({
   head: () => ({
@@ -29,10 +30,22 @@ const EXAMPLES = [
   { label: "Every figure (CSV)", url: `${BASE}?format=csv` },
   { label: "One category", url: `${BASE}?category=Finance` },
   { label: "One figure", url: `${BASE}?id=uk-cpi` },
-  { label: "Country register (replace fr with a registered country code)", url: "https://ukstats.co.uk/api/public/v1/countries/fr/metrics" },
-  { label: "Country register CSV", url: "https://ukstats.co.uk/api/public/v1/countries/fr/metrics?format=csv" },
-  { label: "Country published history", url: "https://ukstats.co.uk/api/public/v1/countries/fr/history/hicp" },
-  { label: "Country published history CSV", url: "https://ukstats.co.uk/api/public/v1/countries/fr/history/hicp?format=csv" },
+  {
+    label: "Country register (replace fr with a registered country code)",
+    url: "https://ukstats.co.uk/api/public/v1/countries/fr/metrics",
+  },
+  {
+    label: "Country register CSV",
+    url: "https://ukstats.co.uk/api/public/v1/countries/fr/metrics?format=csv",
+  },
+  {
+    label: "Country published history",
+    url: "https://ukstats.co.uk/api/public/v1/countries/fr/history/hicp",
+  },
+  {
+    label: "Country published history CSV",
+    url: "https://ukstats.co.uk/api/public/v1/countries/fr/history/hicp?format=csv",
+  },
 ];
 
 function ApiDocs() {
@@ -43,8 +56,9 @@ function ApiDocs() {
         <header className="space-y-3">
           <h1 className="text-3xl font-bold">Open data API</h1>
           <p className="text-muted-foreground">
-            Every figure on the register, free to use, no key needed. Each record carries its official source, link, reference
-            period, publication date and next scheduled release. Values are exactly as published — nothing is estimated.
+            Every figure on the register, free to use, no key needed. Each record carries its
+            official source, link, reference period, publication date and next scheduled release.
+            Values are exactly as published — nothing is estimated.
           </p>
         </header>
         <section className="space-y-3">
@@ -53,23 +67,44 @@ function ApiDocs() {
             {EXAMPLES.map((e) => (
               <li key={e.url} className="rounded-lg border border-border bg-card p-3">
                 <div className="text-sm text-muted-foreground">{e.label}</div>
-                <a href={e.url} className="font-mono text-sm break-all text-primary underline" target="_blank" rel="noreferrer">GET {e.url}</a>
+                <a
+                  href={e.url}
+                  className="font-mono text-sm break-all text-primary underline"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GET {e.url}
+                </a>
               </li>
             ))}
           </ul>
         </section>
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Fields</h2>
-          <p className="text-sm text-muted-foreground font-mono">id, category, subcategory, title, value, sub, period, asOf, nextDue, cadence, status, source, sourceUrl, derivedFrom, note</p>
+          <p className="text-sm text-muted-foreground font-mono">
+            id, category, subcategory, title, value, sub, period, asOf, nextDue, cadence, status,
+            source, sourceUrl, derivedFrom, note
+          </p>
           <p className="text-sm text-muted-foreground">
-            <code>status</code> is <code>ok</code>, <code>unavailable</code> (source temporarily unreachable) or <code>no-feed</code> (publisher offers no machine-readable data). Responses are cached for five minutes and open to any website (CORS).
+            <code>status</code> is <code>ok</code>, <code>unavailable</code> (source temporarily
+            unreachable) or <code>no-feed</code> (publisher offers no machine-readable data).
+            Responses are cached for five minutes and open to any website (CORS).
           </p>
         </section>
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Attribution</h2>
-          <p className="text-sm text-muted-foreground">Please credit the original publisher named in <code>source</code>, and “via UKStats (ukstats.co.uk)”.</p>
+          <p className="text-sm text-muted-foreground">
+            Please credit the original publisher named in <code>source</code>, and “via UKStats
+            (ukstats.co.uk)”.
+          </p>
         </section>
-        <BusinessPrompt text="The open data here is free. A commercial data feed with a request allowance is available from £49 a month." label="See the data feed" to="/rent" product="api_small" from="/api-docs" />
+        <BusinessPrompt
+          text="The open data here is free. A commercial data feed with a request allowance is available from £49 a month."
+          label="See the data feed"
+          to="/rent"
+          product="api_small"
+          from="/api-docs"
+        />
       </main>
       <SiteFooter />
     </div>

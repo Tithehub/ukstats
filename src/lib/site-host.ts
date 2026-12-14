@@ -5,7 +5,11 @@ export type Brand = "uk" | "global";
 
 export const SITES: Record<Brand, { origin: string; name: string; tagline: string }> = {
   uk: { origin: "https://ukstats.co.uk", name: "UKStats", tagline: "UK official statistics" },
-  global: { origin: "https://stats.solutions", name: "Stats Solutions", tagline: "Official statistics from around the world" },
+  global: {
+    origin: "https://stats.solutions",
+    name: "Stats Solutions",
+    tagline: "Official statistics from around the world",
+  },
 };
 
 /** Which brand a request host belongs to. Unknown hosts (preview, lovable.app) are UK. */

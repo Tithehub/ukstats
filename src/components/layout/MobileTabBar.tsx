@@ -14,11 +14,21 @@ const TABS = [
 /** Phone-only bottom bar; hidden on full-screen surfaces (broadcast, studio, embeds, globe). */
 export function MobileTabBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  if ((path === "/" && currentBrand() === "uk") || /^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(path) || path.includes("/broadcast") || isWatchPath(path) || path.includes("/embed/")) return null;
+  if (
+    (path === "/" && currentBrand() === "uk") ||
+    /^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(path) ||
+    path.includes("/broadcast") ||
+    isWatchPath(path) ||
+    path.includes("/embed/")
+  )
+    return null;
   return (
     <>
       <div className="h-16 md:hidden" aria-hidden="true" />
-      <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-night-line/60 bg-night/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+      <nav
+        aria-label="Quick links"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-night-line/60 bg-night/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
         {TABS.map((t) => (
           <Link
             key={t.to}

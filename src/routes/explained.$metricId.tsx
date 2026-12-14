@@ -1,7 +1,16 @@
 import { ogImageMeta } from "@/lib/og-card";
 import { useState } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Copy, Download, ExternalLink, TrendingUp } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  TrendingUp,
+} from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ShareRow } from "@/components/ShareRow";
@@ -41,7 +50,8 @@ export const Route = createFileRoute("/explained/$metricId")({
   // A figure the publisher renamed or folded into another keeps its old address working.
   beforeLoad: ({ params }) => {
     const to = movedExplainer(params.metricId);
-    if (to) throw redirect({ to: "/explained/$metricId", params: { metricId: to }, statusCode: 301 });
+    if (to)
+      throw redirect({ to: "/explained/$metricId", params: { metricId: to }, statusCode: 301 });
   },
   loader: async ({ params }) => {
     const stats = await getUkStats();
@@ -51,12 +61,38 @@ export const Route = createFileRoute("/explained/$metricId")({
       // No longer in the live register: show the last figure recorded for it, said plainly, rather than a dead page.
       const old = await getArchivedFigure({ data: { id: params.metricId } }).catch(() => null);
       if (!old) throw notFound();
-      metric = { id: old.id, category: old.category as Category, title: old.title, source: old.source, sourceUrl: old.sourceUrl, value: old.value, sub: null, period: old.period, asOf: old.asOf ?? old.recordedAt, nextDue: null, cadence: "No longer published in the current table", change: null, spark: [], status: old.value ? "ok" : "unavailable", note: ARCHIVED_NOTE };
+      metric = {
+        id: old.id,
+        category: old.category as Category,
+        title: old.title,
+        source: old.source,
+        sourceUrl: old.sourceUrl,
+        value: old.value,
+        sub: null,
+        period: old.period,
+        asOf: old.asOf ?? old.recordedAt,
+        nextDue: null,
+        cadence: "No longer published in the current table",
+        change: null,
+        spark: [],
+        status: old.value ? "ok" : "unavailable",
+        note: ARCHIVED_NOTE,
+      };
     }
     const extras = await getMetricExtras({ data: { id: params.metricId } });
-    const ai = !written && extras.approved && metric
-      ? { id: metric.id, title: extras.approved.title, summary: extras.approved.summary, sections: extras.approved.sections, methodology: { label: `${metric.source} — original publication`, url: metric.sourceUrl } }
-      : null;
+    const ai =
+      !written && extras.approved && metric
+        ? {
+            id: metric.id,
+            title: extras.approved.title,
+            summary: extras.approved.summary,
+            sections: extras.approved.sections,
+            methodology: {
+              label: `${metric.source} — original publication`,
+              url: metric.sourceUrl,
+            },
+          }
+        : null;
     const explainer = written ?? ai ?? genericExplainer(metric!);
     const revisions = extras.revisions;
     let changes: ReturnType<typeof computeChanges> = [];
@@ -76,7 +112,8 @@ export const Route = createFileRoute("/explained/$metricId")({
   },
   head: ({ loaderData, params }) => {
     const title = loaderData?.explainer.title ?? "Explained";
-    const desc = loaderData?.explainer.summary ?? "A plain-English explainer of an official UK statistic.";
+    const desc =
+      loaderData?.explainer.summary ?? "A plain-English explainer of an official UK statistic.";
     return {
       meta: [
         { title: `${title} | UKStats` },
@@ -85,7 +122,11 @@ export const Route = createFileRoute("/explained/$metricId")({
         { property: "og:description", content: desc },
         { property: "og:type", content: "article" },
         { property: "og:url", content: `https://ukstats.co.uk/explained/${params.metricId}` },
-        ...ogImageMeta("https://ukstats.co.uk", params.metricId, `${title} — latest official figure`),
+        ...ogImageMeta(
+          "https://ukstats.co.uk",
+          params.metricId,
+          `${title} — latest official figure`,
+        ),
       ],
       links: [{ rel: "canonical", href: `https://ukstats.co.uk/explained/${params.metricId}` }],
     };
@@ -97,7 +138,11 @@ export const Route = createFileRoute("/explained/$metricId")({
       <main className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6">
         <h1 className="text-2xl font-semibold">No explainer for that figure yet</h1>
         <p className="mt-2 text-night-muted">
-          Browse the <Link to="/register" className="text-electric-soft underline">full register</Link> instead.
+          Browse the{" "}
+          <Link to="/register" className="text-electric-soft underline">
+            full register
+          </Link>{" "}
+          instead.
         </p>
       </main>
       <SiteFooter />
@@ -116,7 +161,9 @@ function CopyBox({ label, text }: { label: string; text: string }) {
     <div>
       <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">{label}</p>
       <div className="mt-2 flex items-start gap-2">
-        <code className="block flex-1 overflow-x-auto rounded border border-night-line/70 bg-night p-3 text-[12px]">{text}</code>
+        <code className="block flex-1 overflow-x-auto rounded border border-night-line/70 bg-night p-3 text-[12px]">
+          {text}
+        </code>
         <button
           type="button"
           onClick={() => {
@@ -161,7 +208,11 @@ function downloadCardPng(id: string) {
 function ExplainedPage() {
   const { explainer, metric, changes, unit, revisions } = Route.useLoaderData();
   const origin = typeof window === "undefined" ? "https://ukstats.co.uk" : window.location.origin;
-  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const today = new Date().toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const citation = metric
     ? `${metric.source}, "${metric.title}"${metric.period ? `, ${metric.period}` : ""}. Via UKStats (ukstats.co.uk/explained/${metric.id}), accessed ${today}. Original: ${metric.sourceUrl}`
     : "";
@@ -173,30 +224,45 @@ function ExplainedPage() {
     <div className="min-h-dvh bg-night text-night-fg">
       <SiteHeader />
       <main className="mx-auto max-w-[820px] px-4 py-10 sm:px-6">
-        <Link to="/register" className="inline-flex items-center gap-1.5 font-mono text-[12px] text-night-muted hover:text-electric-soft">
+        <Link
+          to="/register"
+          className="inline-flex items-center gap-1.5 font-mono text-[12px] text-night-muted hover:text-electric-soft"
+        >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Full register
         </Link>
 
         <p className="mt-4 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">
           <BookOpen className="h-3.5 w-3.5 text-electric" aria-hidden /> Explained
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{explainer.title}</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          {explainer.title}
+        </h1>
         <p className="mt-3 text-lg leading-relaxed text-night-muted">{explainer.summary}</p>
 
         {metric ? (
           <div className="mt-8">
-            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">The live figure</p>
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">
+              The live figure
+            </p>
             <div id="metric-card-capture" className="mt-2 max-w-sm">
               <MetricCard metric={metric} origin={origin} />
             </div>
             <div className="mt-3 flex flex-wrap gap-4">
               {metric.hasHistory ? (
-                <Link to="/history/$metricId" params={{ metricId: metric.id }} className="inline-flex items-center gap-1.5 text-[13px] text-electric-soft hover:underline">
+                <Link
+                  to="/history/$metricId"
+                  params={{ metricId: metric.id }}
+                  className="inline-flex items-center gap-1.5 text-[13px] text-electric-soft hover:underline"
+                >
                   See every published observation <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               ) : null}
               {metric.spark.length > 1 ? (
-                <button type="button" onClick={() => downloadCardPng(metric.id)} className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-electric-soft hover:underline">
+                <button
+                  type="button"
+                  onClick={() => downloadCardPng(metric.id)}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-electric-soft hover:underline"
+                >
                   <Download className="h-3.5 w-3.5" aria-hidden /> Download chart (PNG)
                 </button>
               ) : null}
@@ -213,19 +279,32 @@ function ExplainedPage() {
             </h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               {changes.map((c) => (
-                <div key={c.label} className="rounded-lg border border-night-line/70 bg-night-panel p-4">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-night-muted">{c.label}</p>
+                <div
+                  key={c.label}
+                  className="rounded-lg border border-night-line/70 bg-night-panel p-4"
+                >
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-night-muted">
+                    {c.label}
+                  </p>
                   <p className="mt-1 text-xl font-semibold">
-                    {c.diff > 0 ? "+" : ""}{fmt(c.diff)}{unit === "%" ? " pts" : unit ? ` ${unit}` : ""}
+                    {c.diff > 0 ? "+" : ""}
+                    {fmt(c.diff)}
+                    {unit === "%" ? " pts" : unit ? ` ${unit}` : ""}
                   </p>
                   {c.pct !== null && unit !== "%" ? (
-                    <p className="text-[13px] text-night-muted">{c.pct > 0 ? "+" : ""}{c.pct.toFixed(1)}%</p>
+                    <p className="text-[13px] text-night-muted">
+                      {c.pct > 0 ? "+" : ""}
+                      {c.pct.toFixed(1)}%
+                    </p>
                   ) : null}
                   <p className="mt-1 text-[12px] text-night-muted">vs {c.fromLabel}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-[12px] text-night-muted">Worked out from published values only. Missing comparisons mean that period was not published.</p>
+            <p className="mt-2 text-[12px] text-night-muted">
+              Worked out from published values only. Missing comparisons mean that period was not
+              published.
+            </p>
           </section>
         ) : null}
 
@@ -240,13 +319,29 @@ function ExplainedPage() {
 
         {revisions.length ? (
           <section className="mt-10" aria-labelledby="revisions-h">
-            <h2 id="revisions-h" className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">Publisher revisions</h2>
-            <p className="mt-1 text-[13px] text-night-muted">Times the publisher changed an already-published value for the same period, as detected by our overnight checks.</p>
+            <h2
+              id="revisions-h"
+              className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted"
+            >
+              Publisher revisions
+            </h2>
+            <p className="mt-1 text-[13px] text-night-muted">
+              Times the publisher changed an already-published value for the same period, as
+              detected by our overnight checks.
+            </p>
             <ul className="mt-3 divide-y divide-night-line rounded-lg border border-night-line">
               {revisions.map((r) => (
-                <li key={r.detected_at + r.period} className="flex flex-wrap justify-between gap-2 px-4 py-3 text-[14px]">
-                  <span>{r.period}: <span className="line-through text-night-muted">{r.old_value}</span> → <strong>{r.new_value}</strong></span>
-                  <span className="font-mono text-[12px] text-night-muted">detected {r.detected_at.slice(0, 10)}</span>
+                <li
+                  key={r.detected_at + r.period}
+                  className="flex flex-wrap justify-between gap-2 px-4 py-3 text-[14px]"
+                >
+                  <span>
+                    {r.period}: <span className="line-through text-night-muted">{r.old_value}</span>{" "}
+                    → <strong>{r.new_value}</strong>
+                  </span>
+                  <span className="font-mono text-[12px] text-night-muted">
+                    detected {r.detected_at.slice(0, 10)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -254,12 +349,20 @@ function ExplainedPage() {
         ) : null}
 
         <div className="mt-10 rounded-lg border border-night-line/70 bg-night-panel p-5">
-          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">Methodology</p>
-          <a href={explainer.methodology.url} className="mt-2 inline-flex items-center gap-1.5 text-[14px] text-electric-soft underline" rel="noreferrer" target="_blank">
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">
+            Methodology
+          </p>
+          <a
+            href={explainer.methodology.url}
+            className="mt-2 inline-flex items-center gap-1.5 text-[14px] text-electric-soft underline"
+            rel="noreferrer"
+            target="_blank"
+          >
             {explainer.methodology.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
           </a>
           <p className="mt-2 text-[13px] text-night-muted">
-            UKStats reproduces the published figure exactly; the publisher's own methodology notes are the authoritative description of how it is compiled.
+            UKStats reproduces the published figure exactly; the publisher's own methodology notes
+            are the authoritative description of how it is compiled.
           </p>
         </div>
 

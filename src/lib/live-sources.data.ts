@@ -3,8 +3,14 @@
 // checks (HTTP 403) but are the bodies' own published domains.
 export const LIVE_SOURCES_CHECKED = "2026-11-03";
 
-export interface LiveLink { label: string; url: string }
-export interface LiveSources { official: LiveLink[]; news: LiveLink[] }
+export interface LiveLink {
+  label: string;
+  url: string;
+}
+export interface LiveSources {
+  official: LiveLink[];
+  news: LiveLink[];
+}
 
 export const GLOBAL_NEWS: LiveLink[] = [
   { label: "Reuters — World", url: "https://www.reuters.com/world/" },
@@ -32,7 +38,10 @@ export const LIVE_SOURCES: Record<string, LiveSources> = {
   },
   poland: {
     official: [
-      { label: "Ministry of Interior and Administration (MSWiA)", url: "https://www.gov.pl/web/mswia" },
+      {
+        label: "Ministry of Interior and Administration (MSWiA)",
+        url: "https://www.gov.pl/web/mswia",
+      },
       { label: "Policja", url: "https://www.policja.pl/" },
       { label: "Polska Policja on X", url: "https://x.com/PolskaPolicja" },
     ],

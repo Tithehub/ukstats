@@ -18,11 +18,15 @@ export const Route = createFileRoute("/history/$metricId")({
   head: ({ params, loaderData }) => {
     const url = `https://ukstats.co.uk/history/${params.metricId}`;
     if (!loaderData) {
-      return { meta: [{ title: "Series unavailable — UKStats" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [{ title: "Series unavailable — UKStats" }, { name: "robots", content: "noindex" }],
+      };
     }
     const title = `${loaderData.title} by year — full official UK history`;
     const last = loaderData.points[loaderData.points.length - 1];
-    const lead = last?.formatted ? `Most recent figure in this series: ${last.formatted} (${last.label}). ` : "";
+    const lead = last?.formatted
+      ? `Most recent figure in this series: ${last.formatted} (${last.label}). `
+      : "";
     const description = `${lead}Every published observation of ${loaderData.title.toLowerCase()} from ${
       loaderData.points[0]?.label ?? "the first release"
     } to ${loaderData.points[loaderData.points.length - 1]?.label ?? "today"}, straight from ${loaderData.source}.`;
@@ -34,7 +38,11 @@ export const Route = createFileRoute("/history/$metricId")({
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
-        ...ogImageMeta("https://ukstats.co.uk", params.metricId, `${loaderData.title} — latest official figure`),
+        ...ogImageMeta(
+          "https://ukstats.co.uk",
+          params.metricId,
+          `${loaderData.title} — latest official figure`,
+        ),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -48,10 +56,20 @@ export const Route = createFileRoute("/history/$metricId")({
             url,
             isAccessibleForFree: true,
             license: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-            creator: { "@type": "Organization", name: loaderData.source, url: loaderData.sourceUrl },
+            creator: {
+              "@type": "Organization",
+              name: loaderData.source,
+              url: loaderData.sourceUrl,
+            },
             temporalCoverage: `${loaderData.points[0]?.label ?? ""}/${loaderData.points[loaderData.points.length - 1]?.label ?? ""}`,
             spatialCoverage: "United Kingdom",
-            distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `https://ukstats.co.uk/api/public/v1/metrics?format=csv` }],
+            distribution: [
+              {
+                "@type": "DataDownload",
+                encodingFormat: "text/csv",
+                contentUrl: `https://ukstats.co.uk/api/public/v1/metrics?format=csv`,
+              },
+            ],
           }),
         },
       ],
@@ -66,12 +84,18 @@ function MissingSeries() {
     <div className="min-h-screen bg-night font-sans text-night-fg">
       <SiteHeader />
       <main className="mx-auto max-w-[900px] px-4 py-16 sm:px-6">
-        <h1 className="text-2xl font-semibold tracking-tight">No published series for this figure</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          No published series for this figure
+        </h1>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-night-muted text-pretty">
-          Full history is available where the issuing body publishes a machine-readable time series. This figure does
-          not have one here — the register shows it with its source, period and next release instead.
+          Full history is available where the issuing body publishes a machine-readable time series.
+          This figure does not have one here — the register shows it with its source, period and
+          next release instead.
         </p>
-        <Link to="/register" className="mt-6 inline-block font-mono text-[12px] text-electric hover:underline">
+        <Link
+          to="/register"
+          className="mt-6 inline-block font-mono text-[12px] text-electric hover:underline"
+        >
           Back to the full register →
         </Link>
       </main>
@@ -130,8 +154,12 @@ function HistoryPage() {
           </section>
 
           <aside className="rounded-xl border border-night-line/60 bg-night-panel/60 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">Latest published</p>
-            <p className="mt-1 font-mono text-3xl font-semibold tabular-nums">{latest?.formatted ?? "—"}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">
+              Latest published
+            </p>
+            <p className="mt-1 font-mono text-3xl font-semibold tabular-nums">
+              {latest?.formatted ?? "—"}
+            </p>
             <p className="font-mono text-[11px] text-night-muted">{latest?.label}</p>
             <dl className="mt-4 space-y-2 border-t border-night-line/50 pt-4 font-mono text-[11px] text-night-muted">
               <div className="flex justify-between gap-3">
@@ -144,7 +172,9 @@ function HistoryPage() {
               </div>
               <div className="flex justify-between gap-3">
                 <dt>Observations</dt>
-                <dd className="text-right text-night-fg">{data.points.length.toLocaleString("en-GB")}</dd>
+                <dd className="text-right text-night-fg">
+                  {data.points.length.toLocaleString("en-GB")}
+                </dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt>Cadence</dt>
@@ -158,7 +188,9 @@ function HistoryPage() {
               </div>
               <div className="flex justify-between gap-3">
                 <dt>Pulled</dt>
-                <dd className="text-right text-night-fg">{new Date(data.fetchedAt).toLocaleString("en-GB")}</dd>
+                <dd className="text-right text-night-fg">
+                  {new Date(data.fetchedAt).toLocaleString("en-GB")}
+                </dd>
               </div>
             </dl>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -228,8 +260,12 @@ function HistoryPage() {
                 {rows.map((p) => (
                   <tr key={p.label} className="border-t border-night-line/40">
                     <td className="px-3 py-1.5">{p.label}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-night-fg">{p.formatted}</td>
-                    <td className="px-3 py-1.5 text-right text-night-muted">{p.updated ? fmtDate(p.updated) : "—"}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums text-night-fg">
+                      {p.formatted}
+                    </td>
+                    <td className="px-3 py-1.5 text-right text-night-muted">
+                      {p.updated ? fmtDate(p.updated) : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -276,12 +312,21 @@ function HistoryPage() {
                 </li>
               ))}
             </ul>
-            <Link to="/calendar" className="mt-3 inline-block font-mono text-[11px] text-night-muted hover:text-electric-soft">
+            <Link
+              to="/calendar"
+              className="mt-3 inline-block font-mono text-[11px] text-night-muted hover:text-electric-soft"
+            >
               See upcoming official release dates →
             </Link>
           </section>
         )}
-        <BusinessPrompt text="Want every figure and its history in one document each morning?" label="See the PDF reports" to="/reports" product="reports" from="/history" />
+        <BusinessPrompt
+          text="Want every figure and its history in one document each morning?"
+          label="See the PDF reports"
+          to="/reports"
+          product="reports"
+          from="/history"
+        />
       </main>
       <SiteFooter fetchedAt={data.fetchedAt} />
     </div>

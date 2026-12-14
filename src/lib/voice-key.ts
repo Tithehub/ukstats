@@ -22,5 +22,7 @@ export function readVoiceKey(): string | null {
       return k;
     }
     return sessionStorage.getItem(STORE);
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

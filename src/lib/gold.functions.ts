@@ -6,4 +6,5 @@ export const getGold = createServerFn({ method: "POST" }).handler(async () => {
   return goldReserves();
 });
 
-export const goldQuery = () => queryOptions({ queryKey: ["gold"], queryFn: () => getGold(), staleTime: 60 * 60_000 });
+export const goldQuery = () =>
+  queryOptions({ queryKey: ["gold"], queryFn: () => getGold(), staleTime: 60 * 60_000 });

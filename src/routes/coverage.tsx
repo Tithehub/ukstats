@@ -42,17 +42,30 @@ function MentionCard({ m }: { m: MediaMention }) {
       className="group flex flex-col overflow-hidden rounded-xl border border-night-line/60 bg-night-panel/40 transition-colors hover:border-electric"
     >
       {m.image_url ? (
-        <img src={m.image_url} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+        <img
+          src={m.image_url}
+          alt=""
+          loading="lazy"
+          className="aspect-[16/9] w-full object-cover"
+        />
       ) : (
         <div className="flex aspect-[16/9] w-full items-center justify-center bg-night-panel">
           <Newspaper className="h-8 w-8 text-night-muted" />
         </div>
       )}
       <div className="flex flex-1 flex-col gap-1.5 p-4">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">{m.outlet}</span>
-        <span className="line-clamp-3 text-[14px] font-semibold leading-snug group-hover:underline">{m.title}</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">
+          {m.outlet}
+        </span>
+        <span className="line-clamp-3 text-[14px] font-semibold leading-snug group-hover:underline">
+          {m.title}
+        </span>
         <span className="mt-auto inline-flex items-center gap-1 pt-1 text-[12px] text-night-muted">
-          {new Date(m.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+          {new Date(m.created_at).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })}
           <ExternalLink className="h-3 w-3" />
         </span>
       </div>
@@ -84,17 +97,26 @@ function SubmitForm({ onDone }: { onDone: () => void }) {
   if (state === "sent") {
     return (
       <div className="rounded-xl border border-electric/40 bg-night-panel/40 p-5 text-[14px]">
-        <p className="flex items-center gap-2 font-semibold"><Check className="h-4 w-4 text-electric" /> Thank you — submission received.</p>
-        <p className="mt-1 text-night-muted">It will appear here once our team has checked it. Usually within a day.</p>
+        <p className="flex items-center gap-2 font-semibold">
+          <Check className="h-4 w-4 text-electric" /> Thank you — submission received.
+        </p>
+        <p className="mt-1 text-night-muted">
+          It will appear here once our team has checked it. Usually within a day.
+        </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-xl border border-night-line/60 bg-night-panel/40 p-5">
+    <form
+      onSubmit={submit}
+      className="grid gap-3 rounded-xl border border-night-line/60 bg-night-panel/40 p-5"
+    >
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-[13px]">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">Outlet name</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">
+            Outlet name
+          </span>
           <input
             required
             value={outlet}
@@ -104,7 +126,9 @@ function SubmitForm({ onDone }: { onDone: () => void }) {
           />
         </label>
         <label className="grid gap-1 text-[13px]">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">Article title</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">
+            Article title
+          </span>
           <input
             required
             value={title}
@@ -115,7 +139,9 @@ function SubmitForm({ onDone }: { onDone: () => void }) {
         </label>
       </div>
       <label className="grid gap-1 text-[13px]">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">Link to the article</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">
+          Link to the article
+        </span>
         <input
           required
           type="url"
@@ -134,8 +160,8 @@ function SubmitForm({ onDone }: { onDone: () => void }) {
         <Send className="h-4 w-4" /> {state === "busy" ? "Submitting…" : "Submit coverage"}
       </button>
       <p className="text-[12px] text-night-muted">
-        We fetch the article's thumbnail automatically. Submissions are reviewed before appearing — no spam, no
-        self-promotion unrelated to UKStats.
+        We fetch the article's thumbnail automatically. Submissions are reviewed before appearing —
+        no spam, no self-promotion unrelated to UKStats.
       </p>
     </form>
   );
@@ -168,10 +194,15 @@ function AdminQueue() {
       <h2 className="mb-4 text-xl font-semibold">Awaiting review</h2>
       <div className="grid gap-3">
         {pending.map((m) => (
-          <div key={m.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-night-line/60 bg-night-panel/40 p-4">
+          <div
+            key={m.id}
+            className="flex flex-wrap items-center gap-3 rounded-xl border border-night-line/60 bg-night-panel/40 p-4"
+          >
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14px] font-semibold">{m.title}</p>
-              <p className="truncate text-[12px] text-night-muted">{m.outlet} — {m.url}</p>
+              <p className="truncate text-[12px] text-night-muted">
+                {m.outlet} — {m.url}
+              </p>
             </div>
             <button
               type="button"
@@ -208,7 +239,10 @@ function CoveragePage() {
     void load();
     void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      const { data: ok } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+      const { data: ok } = await supabase.rpc("has_role", {
+        _user_id: data.user.id,
+        _role: "admin",
+      });
       setIsAdmin(ok === true);
     });
   }, [load]);
@@ -217,11 +251,13 @@ function CoveragePage() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <main className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-electric">In the news</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-electric">
+          In the news
+        </p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Media coverage</h1>
         <p className="mt-4 max-w-2xl text-night-muted">
-          Where mainstream and alternative media have cited UKStats. Published something that uses our figures?
-          Submit it below and it will appear here once reviewed.
+          Where mainstream and alternative media have cited UKStats. Published something that uses
+          our figures? Submit it below and it will appear here once reviewed.
         </p>
 
         <section className="mt-10">

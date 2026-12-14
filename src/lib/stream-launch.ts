@@ -37,8 +37,16 @@ export function shareIntents(text: string, link: string): ShareIntent[] {
   const both = encodeURIComponent(`${text}\n${link}`);
   return [
     { key: "x", label: "X", url: `https://x.com/intent/post?text=${t}&url=${l}` },
-    { key: "facebook", label: "Facebook", url: `https://www.facebook.com/sharer/sharer.php?u=${l}` },
-    { key: "linkedin", label: "LinkedIn", url: `https://www.linkedin.com/sharing/share-offsite/?url=${l}` },
+    {
+      key: "facebook",
+      label: "Facebook",
+      url: `https://www.facebook.com/sharer/sharer.php?u=${l}`,
+    },
+    {
+      key: "linkedin",
+      label: "LinkedIn",
+      url: `https://www.linkedin.com/sharing/share-offsite/?url=${l}`,
+    },
     { key: "reddit", label: "Reddit", url: `https://www.reddit.com/submit?url=${l}&title=${t}` },
     { key: "whatsapp", label: "WhatsApp", url: `https://wa.me/?text=${both}` },
     { key: "telegram", label: "Telegram", url: `https://t.me/share/url?url=${l}&text=${t}` },

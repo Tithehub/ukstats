@@ -10,7 +10,13 @@ export const Route = createFileRoute("/api/public/voice-tick")({
         if (denied) return denied;
         const { voiceTick } = await import("@/lib/voice-rundown.server");
         const r = await voiceTick();
-        return Response.json({ ok: true, needed: r.needed, ready: r.ready, voiced: r.voiced, stopped: r.stopped });
+        return Response.json({
+          ok: true,
+          needed: r.needed,
+          ready: r.ready,
+          voiced: r.voiced,
+          stopped: r.stopped,
+        });
       },
     },
   },

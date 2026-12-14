@@ -2,7 +2,12 @@
 
 export const GAME_SHARE_PATH = "/games/aim-high-vote-lowe";
 
-export interface ScoreShare { score: number; won: boolean; stage: string; festive: boolean }
+export interface ScoreShare {
+  score: number;
+  won: boolean;
+  stage: string;
+  festive: boolean;
+}
 
 function outcome(s: ScoreShare) {
   return s.won ? "made it to Manchester!" : `reached ${s.stage}`;

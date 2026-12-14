@@ -1,7 +1,14 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { getUkStats } from "@/lib/uk-stats.functions";
-import { ageLabel, dueLabel, fmtDate, freshnessOf, type Freshness, type Metric } from "@/lib/uk-stats";
+import {
+  ageLabel,
+  dueLabel,
+  fmtDate,
+  freshnessOf,
+  type Freshness,
+  type Metric,
+} from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
 import { ThreatTile, isStatusMetric } from "@/components/ThreatBoard";
 
@@ -24,7 +31,12 @@ export const Route = createFileRoute("/embed/$metric")({
     const data = await getUkStats();
     const wanted = [
       ...(params.metric === "board" || params.metric === "multi" ? [] : [params.metric]),
-      ...(deps.ids ? deps.ids.split(",").map((s) => s.trim()).filter(Boolean) : []),
+      ...(deps.ids
+        ? deps.ids
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : []),
     ];
     let metrics: Metric[];
     if (params.metric === "board") {
@@ -80,15 +92,27 @@ const freshBg: Record<Freshness, string> = {
   unknown: "bg-steel/40",
 };
 
-function Row({ metric, compact, provenance }: { metric: Metric; compact: boolean; provenance: boolean }) {
+function Row({
+  metric,
+  compact,
+  provenance,
+}: {
+  metric: Metric;
+  compact: boolean;
+  provenance: boolean;
+}) {
   const tone = freshnessOf(metric);
   return (
     <article className="relative overflow-hidden rounded-[14px] bg-card/70 p-4 ring-1 ring-ink/10">
       <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/60 to-transparent" />
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel/60">{metric.category}</p>
-          <h2 className="mt-0.5 text-[14px] font-semibold tracking-tight text-balance">{metric.title}</h2>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel/60">
+            {metric.category}
+          </p>
+          <h2 className="mt-0.5 text-[14px] font-semibold tracking-tight text-balance">
+            {metric.title}
+          </h2>
         </div>
         <span className="shrink-0 rounded-md bg-ink/5 px-2 py-1 font-mono text-[10px] text-steel">
           {metric.source.split(" · ")[0]}
@@ -101,7 +125,9 @@ function Row({ metric, compact, provenance }: { metric: Metric; compact: boolean
       >
         {metric.value ?? (metric.status === "no-feed" ? "No live feed" : "Unavailable")}
       </p>
-      {compact ? null : <p className="mt-1 font-mono text-[11px] text-steel/70">{metric.period ?? metric.sub}</p>}
+      {compact ? null : (
+        <p className="mt-1 font-mono text-[11px] text-steel/70">{metric.period ?? metric.sub}</p>
+      )}
       {provenance ? (
         <>
           <div className="mt-3 flex items-center justify-between border-t border-ink/10 pt-2 font-mono text-[10px]">
@@ -109,7 +135,9 @@ function Row({ metric, compact, provenance }: { metric: Metric; compact: boolean
               <span className={`size-1.5 rounded-full ${freshBg[tone]}`} />
               as of {fmtDate(metric.asOf)} · <ClockText>{ageLabel(metric.asOf)}</ClockText>
             </span>
-            <span className="text-steel/60"><ClockText>{dueLabel(metric.nextDue)}</ClockText></span>
+            <span className="text-steel/60">
+              <ClockText>{dueLabel(metric.nextDue)}</ClockText>
+            </span>
           </div>
           <a
             href={metric.sourceUrl}
@@ -151,7 +179,9 @@ function EmbedWidget() {
   }, []);
 
   return (
-    <div className={`${search.theme === "dark" ? "theme-dark dark" : "theme-light"} min-h-screen bg-ground p-3 font-sans text-ink`}>
+    <div
+      className={`${search.theme === "dark" ? "theme-dark dark" : "theme-light"} min-h-screen bg-ground p-3 font-sans text-ink`}
+    >
       <h1 className="sr-only">
         {board
           ? "UK alert and threat levels — live widget"
@@ -168,7 +198,12 @@ function EmbedWidget() {
       </div>
       <p className="mt-2 text-center font-mono text-[9px] text-steel/50">
         Live from official UK sources · pulled {new Date(fetchedAt).toLocaleTimeString("en-GB")} ·{" "}
-        <a href="/" target="_blank" rel="noreferrer" className="underline decoration-brand underline-offset-2">
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="underline decoration-brand underline-offset-2"
+        >
           UK National Data Register
         </a>
       </p>

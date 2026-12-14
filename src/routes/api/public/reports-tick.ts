@@ -16,8 +16,11 @@ export const Route = createFileRoute("/api/public/reports-tick")({
         const failed: string[] = [];
         for (const kind of kindsFor(date))
           for (const edition of ["global"] as const) {
-            try { done.push(await generateEdition(edition, kind, date)); }
-            catch (e) { failed.push(`${edition}/${kind}: ${(e as Error).message}`); }
+            try {
+              done.push(await generateEdition(edition, kind, date));
+            } catch (e) {
+              failed.push(`${edition}/${kind}: ${(e as Error).message}`);
+            }
           }
         return Response.json({ date, done, failed });
       },

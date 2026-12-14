@@ -1,9 +1,17 @@
 /** OAuth 1.0a (HMAC-SHA1) request signing for X, using Web Crypto so it runs on the edge. */
 
 export const pct = (s: string) =>
-  encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  encodeURIComponent(s).replace(
+    /[!'()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
 
-export interface XCreds { apiKey: string; apiSecret: string; accessToken: string; accessSecret: string }
+export interface XCreds {
+  apiKey: string;
+  apiSecret: string;
+  accessToken: string;
+  accessSecret: string;
+}
 
 /** Signature base string per RFC 5849 (params = oauth params + query/form params, not JSON bodies). */
 export function signatureBase(method: string, url: string, params: Record<string, string>): string {
@@ -16,7 +24,13 @@ export function signatureBase(method: string, url: string, params: Record<string
 }
 
 export async function hmacSha1(key: string, text: string): Promise<string> {
-  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const k = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(key),
+    { name: "HMAC", hash: "SHA-1" },
+    false,
+    ["sign"],
+  );
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(text)));
   let bin = "";
   for (const b of sig) bin += String.fromCharCode(b);
@@ -42,5 +56,10 @@ export async function oauthHeader(
   };
   const base = signatureBase(method, url, { ...oauth, ...extra });
   oauth["oauth_signature"] = await hmacSha1(`${pct(c.apiSecret)}&${pct(c.accessSecret)}`, base);
-  return "OAuth " + Object.entries(oauth).map(([k, v]) => `${pct(k)}="${pct(v)}"`).join(", ");
+  return (
+    "OAuth " +
+    Object.entries(oauth)
+      .map(([k, v]) => `${pct(k)}="${pct(v)}"`)
+      .join(", ")
+  );
 }

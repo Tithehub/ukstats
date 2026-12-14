@@ -17,7 +17,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { themeBootScript } from "@/components/layout/ThemeToggle";
-import { useRouterState } from '@tanstack/react-router';
+import { useRouterState } from "@tanstack/react-router";
 
 function NotFoundComponent() {
   return (
@@ -88,12 +88,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "UK National Data Register" },
       {
         name: "description",
-        content: "Live UK official statistics in one place, with data age and next release date on every figure.",
+        content:
+          "Live UK official statistics in one place, with data age and next release date on every figure.",
       },
       { property: "og:title", content: "UK National Data Register" },
       {
         property: "og:description",
-        content: "Live UK official statistics in one place, with data age and next release date on every figure.",
+        content:
+          "Live UK official statistics in one place, with data age and next release date on every figure.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -108,7 +110,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "alternate", type: "application/rss+xml", title: "UKStats — newly published UK figures", href: "/feed.xml" },
+      {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: "UKStats — newly published UK figures",
+        href: "/feed.xml",
+      },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -129,7 +136,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="theme-dark dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
+    <html
+      lang="en"
+      className="theme-dark dark"
+      style={{ colorScheme: "dark" }}
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
@@ -144,11 +156,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const loading = useRouterState({ select: state => state.status === 'pending' });
+  const loading = useRouterState({ select: (state) => state.status === "pending" });
 
   return (
     <QueryClientProvider client={queryClient}>
-      {loading ? <div role="status" aria-label="Loading page" className="fixed inset-x-0 top-0 z-50 h-1 bg-primary motion-safe:animate-pulse" /> : null}
+      {loading ? (
+        <div
+          role="status"
+          aria-label="Loading page"
+          className="fixed inset-x-0 top-0 z-50 h-1 bg-primary motion-safe:animate-pulse"
+        />
+      ) : null}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <GameMascot />

@@ -1,7 +1,17 @@
 // Wave 2 national parsers: every one of them must return nothing rather than a
 // guessed figure when the publisher's payload is missing, blank or malformed.
 import { describe, expect, it } from "vitest";
-import { dedupeAlerts, mainWarning, noFeed, parseBls, parseEcccAlerts, parseNwsAlerts, parseSdmxCsv, parseStatCan, yoyFromIndex } from "./national";
+import {
+  dedupeAlerts,
+  mainWarning,
+  noFeed,
+  parseBls,
+  parseEcccAlerts,
+  parseNwsAlerts,
+  parseSdmxCsv,
+  parseStatCan,
+  yoyFromIndex,
+} from "./national";
 
 describe("yoyFromIndex", () => {
   it("only compares a month with the same month a year earlier", () => {
@@ -82,7 +92,13 @@ describe("parseSdmxCsv", () => {
 
 describe("noFeed", () => {
   it("states the gap instead of a figure", () => {
-    const m = noFeed("au-cpi", "Inflation", "ABS", "https://www.abs.gov.au", "No machine-readable feed");
+    const m = noFeed(
+      "au-cpi",
+      "Inflation",
+      "ABS",
+      "https://www.abs.gov.au",
+      "No machine-readable feed",
+    );
     expect(m.status).toBe("no-feed");
     expect(m.value).toBeNull();
     expect(m.period).toBeNull();
@@ -95,10 +111,14 @@ describe("parseEcccAlerts", () => {
   const feed = {
     type: "FeatureCollection",
     features: [
-      { properties: { alert_name_en: "snowfall warning", risk_colour_en: "yellow", province: "SK" } },
+      {
+        properties: { alert_name_en: "snowfall warning", risk_colour_en: "yellow", province: "SK" },
+      },
       { properties: { alert_name_en: "snowfall warning", risk_colour_en: "None", province: "SK" } },
       { properties: { alert_name_en: "fog advisory", risk_colour_en: "yellow", province: "QC" } },
-      { properties: { alert_name_en: "storm surge warning", risk_colour_en: "red", province: "NL" } },
+      {
+        properties: { alert_name_en: "storm surge warning", risk_colour_en: "red", province: "NL" },
+      },
       { properties: { alert_name_en: "   ", risk_colour_en: "yellow", province: "ON" } },
     ],
   };
@@ -112,7 +132,17 @@ describe("parseEcccAlerts", () => {
   });
 
   it("treats 'None' as no colour rather than a warning level", () => {
-    const a = parseEcccAlerts({ features: [{ properties: { alert_name_en: "special weather statement", risk_colour_en: "None", province: "MB" } }] });
+    const a = parseEcccAlerts({
+      features: [
+        {
+          properties: {
+            alert_name_en: "special weather statement",
+            risk_colour_en: "None",
+            province: "MB",
+          },
+        },
+      ],
+    });
     expect(a?.count).toBe(1);
     expect(a?.worst).toBeNull();
   });
@@ -136,11 +166,19 @@ describe("parseNwsAlerts", () => {
   };
 
   it("drops the alerting system's own test traffic", () => {
-    expect(parseNwsAlerts(page)?.map((a) => a.event)).toEqual(["Flood Warning", "High Wind Advisory", "High Wind Advisory"]);
+    expect(parseNwsAlerts(page)?.map((a) => a.event)).toEqual([
+      "Flood Warning",
+      "High Wind Advisory",
+      "High Wind Advisory",
+    ]);
   });
 
   it("counts one warning covering several states once", () => {
-    const shared = { features: [{ properties: { id: "https://api.weather.gov/alerts/b", event: "High Wind Advisory" } }] };
+    const shared = {
+      features: [
+        { properties: { id: "https://api.weather.gov/alerts/b", event: "High Wind Advisory" } },
+      ],
+    };
     const all = [...(parseNwsAlerts(page) ?? []), ...(parseNwsAlerts(shared) ?? [])];
     expect(all).toHaveLength(4);
     expect(dedupeAlerts(all)).toHaveLength(3);
@@ -178,4 +216,3 @@ describe("parseSdmxCsv against the ABS layout", () => {
     ]);
   });
 });
-

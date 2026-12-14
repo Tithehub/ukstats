@@ -14,13 +14,19 @@ describe("explainer addresses never break", () => {
     }
   });
   it("every explainer address typed into the sitemap has a written explainer, so it opens even when figures are unavailable", () => {
-    const ids = [...readFileSync("src/routes/sitemap[.]xml.ts", "utf8").matchAll(/path: "\/explained\/([a-z0-9-]+)"/g)].map((m) => m[1]!);
+    const ids = [
+      ...readFileSync("src/routes/sitemap[.]xml.ts", "utf8").matchAll(
+        /path: "\/explained\/([a-z0-9-]+)"/g,
+      ),
+    ].map((m) => m[1]!);
     expect(ids.length).toBeGreaterThan(5);
     for (const id of ids) expect(explainerById(id), id).not.toBeNull();
   });
   it("the explainer page falls back to the last recorded figure before giving up", () => {
     const src = readFileSync("src/routes/explained.$metricId.tsx", "utf8");
     expect(src.indexOf("getArchivedFigure")).toBeGreaterThan(-1);
-    expect(src.indexOf("getArchivedFigure({")).toBeLessThan(src.indexOf("if (!old) throw notFound()"));
+    expect(src.indexOf("getArchivedFigure({")).toBeLessThan(
+      src.indexOf("if (!old) throw notFound()"),
+    );
   });
 });

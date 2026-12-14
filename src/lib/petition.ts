@@ -15,7 +15,8 @@ export function parsePetition(json: unknown, checkedAt: string): PetitionCount |
   if (!a) return null;
   const n = a["signature_count"];
   const state = a["state"];
-  if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || typeof state !== "string" || !state) return null;
+  if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || typeof state !== "string" || !state)
+    return null;
   return { signatures: n, state, checkedAt };
 }
 
@@ -23,5 +24,11 @@ export function parsePetition(json: unknown, checkedAt: string): PetitionCount |
 export function fmtLondonTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short" }).format(d);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZoneName: "short",
+  }).format(d);
 }

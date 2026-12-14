@@ -23,13 +23,27 @@ describe("product list", () => {
   it("covers every sponsorship plan the checkout accepts, at the price the plan cards show", () => {
     expect(Object.keys(SPONSOR_POUNDS).sort()).toEqual([...SPONSOR_PRICE_IDS].sort());
     const cards = readFileSync("src/components/sponsor/SponsorPlans.tsx", "utf8");
-    for (const [frag] of [["monthly: 5, yearly: 50"], ["monthly: 10, yearly: 100"], ["monthly: 299"], ["monthly: 99"], ["monthly: 49"]]) expect(cards.replace(/\s+/g, " ")).toContain(frag);
+    for (const [frag] of [
+      ["monthly: 5, yearly: 50"],
+      ["monthly: 10, yearly: 100"],
+      ["monthly: 299"],
+      ["monthly: 99"],
+      ["monthly: 49"],
+    ])
+      expect(cards.replace(/\s+/g, " ")).toContain(frag);
   });
   it("only products with an online checkout are marked as such", () => {
-    expect(PRODUCTS.filter((p) => p.buy === "enquiry").map((p) => p.id)).toEqual(["widgets", "dashboard", "api_small", "api_large"]);
+    expect(PRODUCTS.filter((p) => p.buy === "enquiry").map((p) => p.id)).toEqual([
+      "widgets",
+      "dashboard",
+      "api_small",
+      "api_large",
+    ]);
   });
   it("counts monthly income only from known plans", () => {
-    expect(monthlyIncomePence(["supporter_monthly", "sponsor_yearly", "mystery_plan"])).toBe(500 + 833);
+    expect(monthlyIncomePence(["supporter_monthly", "sponsor_yearly", "mystery_plan"])).toBe(
+      500 + 833,
+    );
     expect(MONTHLY_PENCE["report_combined_daily"]).toBeUndefined();
   });
 });
@@ -42,9 +56,15 @@ describe("audience figures", () => {
     expect([AUDIENCE_QUALITY.from, AUDIENCE_QUALITY.to]).toEqual([AUDIENCE.from, AUDIENCE.to]);
     expect(Math.abs(AUDIENCE_QUALITY.visits - AUDIENCE.visits)).toBeLessThanOrEqual(5);
     // Parts never exceed the whole they are quoted against.
-    expect(AUDIENCE_QUALITY.engaged + AUDIENCE_QUALITY.noActivity + AUDIENCE_QUALITY.knownAutomated).toBeLessThanOrEqual(AUDIENCE_QUALITY.visits);
-    expect(AUDIENCE_QUALITY.uk.engaged).toBeLessThanOrEqual(Math.min(AUDIENCE_QUALITY.uk.visits, AUDIENCE_QUALITY.engaged));
-    expect(AUDIENCE_QUALITY.channels.reduce((t, [, v]) => t + v, 0)).toBe(AUDIENCE_QUALITY.visits - AUDIENCE_QUALITY.knownAutomated);
+    expect(
+      AUDIENCE_QUALITY.engaged + AUDIENCE_QUALITY.noActivity + AUDIENCE_QUALITY.knownAutomated,
+    ).toBeLessThanOrEqual(AUDIENCE_QUALITY.visits);
+    expect(AUDIENCE_QUALITY.uk.engaged).toBeLessThanOrEqual(
+      Math.min(AUDIENCE_QUALITY.uk.visits, AUDIENCE_QUALITY.engaged),
+    );
+    expect(AUDIENCE_QUALITY.channels.reduce((t, [, v]) => t + v, 0)).toBe(
+      AUDIENCE_QUALITY.visits - AUDIENCE_QUALITY.knownAutomated,
+    );
     expect(AUDIENCE.countries.reduce((s, [, n]) => s + n, 0)).toBeLessThanOrEqual(AUDIENCE.visits);
     expect(AUDIENCE.devices.reduce((s, [, n]) => s + n, 0)).toBeLessThanOrEqual(AUDIENCE.visits);
   });
@@ -52,7 +72,13 @@ describe("audience figures", () => {
 
 describe("prices quoted in page prompts", () => {
   it("match the product list", () => {
-    const quoted: [string, string, string][] = [["src/routes/api-docs.tsx", "from £49 a month", "api_small"], ["src/routes/embed.index.tsx", "£29 a month", "widgets"], ["src/routes/widget.tsx", "£29 a month", "widgets"], ["src/routes/create.tsx", "£99 a month", "dashboard"], ["src/routes/live.index.tsx", "from £9 a month", "stream"]];
+    const quoted: [string, string, string][] = [
+      ["src/routes/api-docs.tsx", "from £49 a month", "api_small"],
+      ["src/routes/embed.index.tsx", "£29 a month", "widgets"],
+      ["src/routes/widget.tsx", "£29 a month", "widgets"],
+      ["src/routes/create.tsx", "£99 a month", "dashboard"],
+      ["src/routes/live.index.tsx", "from £9 a month", "stream"],
+    ];
     for (const [file, words, id] of quoted) {
       expect(readFileSync(file, "utf8"), file).toContain(words);
       const pounds = words.match(/£(\d+)/)![1];

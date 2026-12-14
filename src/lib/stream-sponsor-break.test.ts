@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { scriptForSponsorBreak } from "./stream-script";
 import { SPONSOR_BREAK_STARTS, sponsorBreakAt } from "./stream-schedule";
 
-const rows = [{ name: "YachtFino", label: "yachtfino.com" }, { name: "SS Global", label: "ssgloballegalservices.com" }];
+const rows = [
+  { name: "YachtFino", label: "yachtfino.com" },
+  { name: "SS Global", label: "ssgloballegalservices.com" },
+];
 
 describe("sponsor break voice", () => {
   it("breaks start at :15:40 and :45:40", () => {

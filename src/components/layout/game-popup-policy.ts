@@ -12,11 +12,23 @@ export const GAME_PATH = "/games/aim-high-vote-lowe";
 export const DEDICATION_PATH = "/restore-britain";
 
 /** Whether the "Play the Christmas edition" invitation is due on this page — only ever the founder's dedication page. While it is, the Follow-on-X popup stands aside so two popups never stack. */
-export function canShowGamePopup(pathname: string, search: string, edition: GameEdition | undefined, played: string | null, seenThisVisit: string | null) {
+export function canShowGamePopup(
+  pathname: string,
+  search: string,
+  edition: GameEdition | undefined,
+  played: string | null,
+  seenThisVisit: string | null,
+) {
   if (edition !== "christmas" || played === "true" || seenThisVisit === "true") return false;
   if (!pathname.startsWith(DEDICATION_PATH)) return false;
   // Full-screen and embedded surfaces must stay clear.
-  if (/^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(pathname) || pathname.includes("/broadcast") || isWatchPath(pathname) || pathname.includes("/embed/")) return false;
+  if (
+    /^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(pathname) ||
+    pathname.includes("/broadcast") ||
+    isWatchPath(pathname) ||
+    pathname.includes("/embed/")
+  )
+    return false;
   // Same sign-in, advertise and checkout exclusions as the Follow-on-X popup.
   return canShowFollowX(pathname, search, null);
 }

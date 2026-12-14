@@ -5,7 +5,6 @@ import { versionRows } from "@/lib/metric-versions";
 import { VITAL_IDS } from "@/components/VitalSigns";
 import { composeBriefing, londonDate, londonDayBounds, type DailyFigure } from "@/lib/daily";
 
-
 /**
  * Scheduled sweep: compare every published figure against the last snapshot and
  * record genuine changes. Verifies the cron secret before touching anything.
@@ -23,8 +22,9 @@ export const Route = createFileRoute("/api/public/outreach-tick")({
         const live = stats.metrics.filter((m) => m.status === "ok" && m.value);
         const byId = new Map(stats.metrics.map((m) => [m.id, m]));
 
-
-        const { data: prior } = await supabaseAdmin.from("metric_snapshots").select("metric_id, value, period");
+        const { data: prior } = await supabaseAdmin
+          .from("metric_snapshots")
+          .select("metric_id, value, period");
         const before = new Map((prior ?? []).map((r) => [r.metric_id, r]));
 
         const changes = [];
@@ -59,11 +59,17 @@ export const Route = createFileRoute("/api/public/outreach-tick")({
           }
         }
 
-        if (snapshots.length) await supabaseAdmin.from("metric_snapshots").upsert(snapshots, { onConflict: "metric_id" });
+        if (snapshots.length)
+          await supabaseAdmin
+            .from("metric_snapshots")
+            .upsert(snapshots, { onConflict: "metric_id" });
         if (changes.length) await supabaseAdmin.from("metric_changes").insert(changes);
         // Version history: every distinct published state is kept for good; a state already recorded adds nothing.
         const versions = versionRows(stats.metrics, new Date().toISOString());
-        if (versions.length) await supabaseAdmin.from("metric_versions").upsert(versions, { onConflict: "dedupe_key", ignoreDuplicates: true });
+        if (versions.length)
+          await supabaseAdmin
+            .from("metric_versions")
+            .upsert(versions, { onConflict: "dedupe_key", ignoreDuplicates: true });
 
         // Feed health log: one row per metric per sweep, so the /status page
         // can show current state and recent reliability for every source.
@@ -140,8 +146,11 @@ export const Route = createFileRoute("/api/public/outreach-tick")({
           { onConflict: "briefing_date" },
         );
 
-        return Response.json({ tracked: snapshots.length, changed: changes.length, briefing: briefing.date });
-
+        return Response.json({
+          tracked: snapshots.length,
+          changed: changes.length,
+          briefing: briefing.date,
+        });
       },
     },
   },

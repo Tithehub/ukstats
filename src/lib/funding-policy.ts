@@ -2,8 +2,10 @@
 export const SPONSORSHIP_PAUSED = false;
 export const DONATIONS_PAUSED = true;
 
-export const SPONSORSHIP_PAUSE_MESSAGE = "New sponsorship payments are temporarily paused. UKStats remains free to use.";
-export const DONATIONS_PAUSE_MESSAGE = "Donations are temporarily paused. UKStats remains free to use.";
+export const SPONSORSHIP_PAUSE_MESSAGE =
+  "New sponsorship payments are temporarily paused. UKStats remains free to use.";
+export const DONATIONS_PAUSE_MESSAGE =
+  "Donations are temporarily paused. UKStats remains free to use.";
 
 /** Short notice shown wherever donations are mentioned. */
 export const DONATIONS_NOTICE =

@@ -7,7 +7,8 @@ describe("game theme tunes", () => {
     expect(playlist(false).map((t) => t.name)).toEqual(["Rule, Britannia!"]);
   });
   it("melody and bass of each tune are the same length, so they stay in step", () => {
-    for (const t of [RULE_BRITANNIA, JINGLE_BELLS]) expect(tuneSixteenths(t.lead)).toBe(tuneSixteenths(t.bass));
+    for (const t of [RULE_BRITANNIA, JINGLE_BELLS])
+      expect(tuneSixteenths(t.lead)).toBe(tuneSixteenths(t.bass));
     expect(tuneSixteenths(JINGLE_BELLS.lead)).toBe(32 * 16);
   });
 });

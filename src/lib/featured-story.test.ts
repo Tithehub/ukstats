@@ -3,10 +3,18 @@ import { buildRundown, countrySegment } from "./stream-rundown";
 import { readingList } from "./stream-script";
 import { FEATURED_STORY } from "./featured-story.data";
 
-const base = { metrics: [], warnings: [], reports: [], emergencyPlanes: null, now: new Date("2026-11-10T10:00:00Z") };
+const base = {
+  metrics: [],
+  warnings: [],
+  reports: [],
+  emergencyPlanes: null,
+  now: new Date("2026-11-10T10:00:00Z"),
+};
 describe("featured press story in the stream", () => {
   it("adds a UK-hour segment crediting its publisher, labelled not official", () => {
-    const seg = buildRundown({ ...base, featured: FEATURED_STORY }).find((s) => s.id === "featured");
+    const seg = buildRundown({ ...base, featured: FEATURED_STORY }).find(
+      (s) => s.id === "featured",
+    );
     expect(seg?.country).toBe("united kingdom");
     const said = readingList(seg).join(" ");
     expect(said).toContain("From Rupert Lowe MP on X");

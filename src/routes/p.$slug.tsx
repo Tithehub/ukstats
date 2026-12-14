@@ -1,7 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getSharedPage } from "@/lib/shared-pages.functions";
 import { getUkStats } from "@/lib/uk-stats.functions";
-import { ageLabel, dueLabel, fmtDate, freshnessOf, type Freshness, type Metric } from "@/lib/uk-stats";
+import {
+  ageLabel,
+  dueLabel,
+  fmtDate,
+  freshnessOf,
+  type Freshness,
+  type Metric,
+} from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
 import { countdown } from "@/lib/pages";
 import { useEffect, useState } from "react";
@@ -9,7 +16,8 @@ import { useEffect, useState } from "react";
 export const Route = createFileRoute("/p/$slug")({
   loader: async ({ params }) => {
     const { page, expired } = await getSharedPage({ data: { slug: params.slug } });
-    if (!page || expired) return { page, expired: true as const, metrics: [] as Metric[], fetchedAt: "" };
+    if (!page || expired)
+      return { page, expired: true as const, metrics: [] as Metric[], fetchedAt: "" };
     const stats = await getUkStats();
     const metrics = page.metricIds
       .map((id) => stats.metrics.find((m) => m.id === id))
@@ -18,7 +26,11 @@ export const Route = createFileRoute("/p/$slug")({
   },
   head: ({ params, loaderData }) => ({
     meta: [
-      { title: loaderData?.page ? `${loaderData.page.title} — live UK statistics` : "Live page unavailable" },
+      {
+        title: loaderData?.page
+          ? `${loaderData.page.title} — live UK statistics`
+          : "Live page unavailable",
+      },
       {
         name: "description",
         content: loaderData?.page
@@ -104,8 +116,12 @@ function Row({ metric }: { metric: Metric }) {
     <article className="break-inside-avoid rounded-[12px] bg-card/60 p-4 ring-1 ring-ink/10">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel/60">{metric.category}</p>
-          <h2 className="mt-0.5 text-[15px] font-semibold leading-snug tracking-tight text-balance">{metric.title}</h2>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel/60">
+            {metric.category}
+          </p>
+          <h2 className="mt-0.5 text-[15px] font-semibold leading-snug tracking-tight text-balance">
+            {metric.title}
+          </h2>
         </div>
         <span className="shrink-0 rounded-md bg-ink/5 px-2 py-1 font-mono text-[10px] text-steel">
           {metric.source.split(" · ")[0]}
@@ -120,7 +136,9 @@ function Row({ metric }: { metric: Metric }) {
           <span className={`size-1.5 rounded-full ${freshBg[tone]}`} />
           as of {fmtDate(metric.asOf)} · <ClockText>{ageLabel(metric.asOf)}</ClockText>
         </span>
-        <span className="text-steel/60"><ClockText>{dueLabel(metric.nextDue)}</ClockText></span>
+        <span className="text-steel/60">
+          <ClockText>{dueLabel(metric.nextDue)}</ClockText>
+        </span>
       </div>
       <a
         href={metric.sourceUrl}
@@ -144,8 +162,13 @@ function LivePage() {
       <div className="grid min-h-screen place-items-center bg-ground px-4 font-sans text-ink">
         <div className="max-w-md text-center">
           <h1 className="text-xl font-semibold tracking-tight">This live page doesn't exist</h1>
-          <p className="mt-2 text-sm text-steel">The link may have been mistyped or the page was never created.</p>
-          <Link to="/create" className="mt-5 inline-block rounded-md bg-ink px-4 py-2 text-sm text-ground">
+          <p className="mt-2 text-sm text-steel">
+            The link may have been mistyped or the page was never created.
+          </p>
+          <Link
+            to="/create"
+            className="mt-5 inline-block rounded-md bg-ink px-4 py-2 text-sm text-ground"
+          >
             Create your own
           </Link>
         </div>
@@ -158,15 +181,21 @@ function LivePage() {
       <div className="grid min-h-screen place-items-center bg-ground px-4 font-sans text-ink">
         <div className="max-w-md text-center">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-overdue">Expired</p>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight text-balance">“{page.title}” is no longer live</h1>
+          <h1 className="mt-2 text-xl font-semibold tracking-tight text-balance">
+            “{page.title}” is no longer live
+          </h1>
           <p className="mt-2 text-sm text-steel">
-            This page ran until {fmtDate(page.expiresAt)}. Keep it live again from your pages, or build a new one — both are free.
+            This page ran until {fmtDate(page.expiresAt)}. Keep it live again from your pages, or
+            build a new one — both are free.
           </p>
           <div className="mt-5 flex justify-center gap-2">
             <Link to="/my-pages" className="rounded-md bg-ink px-4 py-2 text-sm text-ground">
               Keep it live
             </Link>
-            <Link to="/create" className="rounded-md px-4 py-2 text-sm text-steel ring-1 ring-ink/10">
+            <Link
+              to="/create"
+              className="rounded-md px-4 py-2 text-sm text-steel ring-1 ring-ink/10"
+            >
               Create a new page
             </Link>
           </div>
@@ -184,10 +213,12 @@ function LivePage() {
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel/60">
                 UK National Data Register · live sheet
               </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{page.title}</h1>
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                {page.title}
+              </h1>
               <p className="mt-2 font-mono text-[11px] text-steel">
-                Data pulled {new Date(fetchedAt).toLocaleString("en-GB")} · {metrics.length} official figures ·{" "}
-                {countdown(page.expiresAt)}
+                Data pulled {new Date(fetchedAt).toLocaleString("en-GB")} · {metrics.length}{" "}
+                official figures · {countdown(page.expiresAt)}
               </p>
             </div>
             <ShareBar url={url} title={page.title} />
@@ -202,9 +233,10 @@ function LivePage() {
 
         <footer className="mt-8 border-t border-steel/15 pt-4 font-mono text-[11px] text-steel/70">
           <p className="text-pretty">
-            Every figure is reproduced exactly as published by the issuing body — ONS, Home Office, HM Land Registry,
-            Police.uk, World Bank/SIPRI and Open-Meteo. Nothing is estimated, modelled or interpolated. Each card states
-            its source, reference period, data age and next scheduled release.
+            Every figure is reproduced exactly as published by the issuing body — ONS, Home Office,
+            HM Land Registry, Police.uk, World Bank/SIPRI and Open-Meteo. Nothing is estimated,
+            modelled or interpolated. Each card states its source, reference period, data age and
+            next scheduled release.
           </p>
           <p className="no-print mt-3">
             <Link to="/" className="underline decoration-brand underline-offset-2">

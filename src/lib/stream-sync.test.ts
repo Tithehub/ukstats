@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { itemForSpoken } from "./stream-sync";
 import type { Segment } from "./stream-rundown";
 
-const seg = { cards: [{ title: "Debt" }, { title: "Boats" }], headlines: [{ text: "H1" }] } as unknown as Segment;
+const seg = {
+  cards: [{ title: "Debt" }, { title: "Boats" }],
+  headlines: [{ text: "H1" }],
+} as unknown as Segment;
 const reads = ["read debt", "read boats", "read h1"];
 
 describe("itemForSpoken", () => {

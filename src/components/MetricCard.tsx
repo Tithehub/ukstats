@@ -12,7 +12,14 @@ import {
   LineChart,
   type LucideIcon,
 } from "lucide-react";
-import { ageLabel, dueLabel, fmtDate, freshnessOf, type Freshness, type Metric } from "@/lib/uk-stats";
+import {
+  ageLabel,
+  dueLabel,
+  fmtDate,
+  freshnessOf,
+  type Freshness,
+  type Metric,
+} from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
 import { categoryIcon } from "@/lib/ui";
 
@@ -40,7 +47,6 @@ const freshIcon: Record<Freshness, LucideIcon> = {
   overdue: AlertTriangle,
   unknown: CircleHelp,
 };
-
 
 function Spark({ values, tone }: { values: number[]; tone: Freshness }) {
   if (values.length < 2) return null;
@@ -77,7 +83,9 @@ function Breakdown({ parts }: { parts: NonNullable<Metric["breakdown"]> }) {
       <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[10px] text-muted-foreground">
         {parts.map((p) => (
           <li key={p.label} className={p.highlight ? "text-ink" : undefined}>
-            <span className={`mr-1 inline-block size-1.5 rounded-full align-middle ${p.highlight ? "bg-brand" : "bg-steel/35"}`} />
+            <span
+              className={`mr-1 inline-block size-1.5 rounded-full align-middle ${p.highlight ? "bg-brand" : "bg-steel/35"}`}
+            />
             {p.label} {p.value.toLocaleString("en-GB")} · {((p.value / total) * 100).toFixed(1)}%
           </li>
         ))}
@@ -104,7 +112,9 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
             })()}
             {metric.category}
           </p>
-          <h3 className="mt-0.5 text-base font-semibold tracking-tight text-balance">{metric.title}</h3>
+          <h3 className="mt-0.5 text-base font-semibold tracking-tight text-balance">
+            {metric.title}
+          </h3>
 
           {metric.derivedFrom ? (
             <span className="mt-1 inline-block rounded bg-ageing/15 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ageing">
@@ -120,7 +130,9 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
       <div className="mt-3 flex items-end justify-between gap-3">
         <div className="leading-none">
           {metric.value ? (
-            <span className="font-mono text-[2.1rem] font-semibold tracking-tighter tabular-nums">{metric.value}</span>
+            <span className="font-mono text-[2.1rem] font-semibold tracking-tighter tabular-nums">
+              {metric.value}
+            </span>
           ) : (
             <span className="font-mono text-[1.35rem] font-semibold tracking-tight text-muted-foreground">
               {metric.emptyLabel ?? (metric.status === "no-feed" ? "No live feed" : "Unavailable")}
@@ -131,7 +143,15 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
             {metric.change ? (
               <>
                 {" · "}
-                <span className={metric.change.dir === "up" ? "text-ageing" : metric.change.dir === "down" ? "text-fresh" : "text-steel"}>
+                <span
+                  className={
+                    metric.change.dir === "up"
+                      ? "text-ageing"
+                      : metric.change.dir === "down"
+                        ? "text-fresh"
+                        : "text-steel"
+                  }
+                >
                   {metric.change.label}
                 </span>
               </>
@@ -149,10 +169,14 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
             const Icon = freshIcon[tone];
             return <Icon className="size-3.5 shrink-0" aria-hidden="true" />;
           })()}
-          <span className={`size-1.5 rounded-full ${freshBg[tone]} ${tone === "fresh" ? "pulse-dot" : ""}`} />
+          <span
+            className={`size-1.5 rounded-full ${freshBg[tone]} ${tone === "fresh" ? "pulse-dot" : ""}`}
+          />
           {freshLabel[tone]} · as of {fmtDate(metric.asOf)}
         </span>
-        <span className={tone === "overdue" ? "text-overdue/80" : "text-muted-foreground"}><ClockText>{dueLabel(metric.nextDue)}</ClockText></span>
+        <span className={tone === "overdue" ? "text-overdue/80" : "text-muted-foreground"}>
+          <ClockText>{dueLabel(metric.nextDue)}</ClockText>
+        </span>
       </div>
 
       <p className="mt-1 font-mono text-[10px] text-muted-foreground">
@@ -206,14 +230,19 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
           <CircleHelp className="size-4" aria-hidden="true" />
           Explained
         </Link>
-        <code className="ml-auto hidden font-mono text-[10px] text-muted-foreground lg:block">{metric.id}</code>
+        <code className="ml-auto hidden font-mono text-[10px] text-muted-foreground lg:block">
+          {metric.id}
+        </code>
       </div>
-
 
       {panel === "embed" ? (
         <div className="mt-3 rounded-md bg-ink p-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand">Paste anywhere</p>
-          <code className="mt-2 block break-all font-mono text-[10px] leading-relaxed text-ground/80">{snippet}</code>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand">
+            Paste anywhere
+          </p>
+          <code className="mt-2 block break-all font-mono text-[10px] leading-relaxed text-ground/80">
+            {snippet}
+          </code>
           <button
             type="button"
             onClick={() => {
@@ -223,10 +252,13 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
             }}
             className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md bg-ground/15 px-3 py-2 font-mono text-[11px] text-ground hover:bg-ground/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
-            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+            {copied ? (
+              <Check className="size-4" aria-hidden="true" />
+            ) : (
+              <Copy className="size-4" aria-hidden="true" />
+            )}
             {copied ? "Code copied" : "Copy code"}
           </button>
-
         </div>
       ) : null}
 
@@ -242,7 +274,9 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
             <span className="text-muted-foreground">Next scheduled release:</span>{" "}
             {metric.nextDue ? fmtDate(metric.nextDue) : "not announced by the publisher"}
           </p>
-          {metric.note ? <p className="mt-2 text-pretty text-muted-foreground">{metric.note}</p> : null}
+          {metric.note ? (
+            <p className="mt-2 text-pretty text-muted-foreground">{metric.note}</p>
+          ) : null}
           <a
             href={metric.sourceUrl}
             target="_blank"
@@ -257,4 +291,3 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
     </article>
   );
 }
-

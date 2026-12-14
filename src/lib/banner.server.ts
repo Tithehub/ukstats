@@ -32,11 +32,17 @@ export async function checkBannerUpload(admin: SupabaseClient, path: string): Pr
 }
 
 /** Check an uploaded logo or stream picture from its real bytes. */
-export async function checkPictureUpload(admin: SupabaseClient, path: string, kind: PictureKind): Promise<BannerCheck> {
+export async function checkPictureUpload(
+  admin: SupabaseClient,
+  path: string,
+  kind: PictureKind,
+): Promise<BannerCheck> {
   const { data } = await admin.storage.from(BANNER_BUCKET).download(path);
   if (!data) return { ok: false, message: CANT_READ_MESSAGE };
   const bytes = new Uint8Array(await data.arrayBuffer());
   const size = readImageSize(bytes);
   const problem = pictureProblem(kind, size, bytes.length);
-  return problem || !size ? { ok: false, message: problem ?? CANT_READ_MESSAGE } : { ok: true, size };
+  return problem || !size
+    ? { ok: false, message: problem ?? CANT_READ_MESSAGE }
+    : { ok: true, size };
 }

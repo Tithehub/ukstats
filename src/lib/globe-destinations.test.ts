@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { countryDestinations } from "./globe-destinations";
 
-const kinds = (a: string, b: string | null, n: string) => countryDestinations(a, b, n).map((d) => d.kind);
+const kinds = (a: string, b: string | null, n: string) =>
+  countryDestinations(a, b, n).map((d) => d.kind);
 
 describe("countryDestinations", () => {
   it("gives the UK its small boats page", () => {

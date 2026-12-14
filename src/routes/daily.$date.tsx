@@ -1,6 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, FileText, Printer } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  FileText,
+  Printer,
+} from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ShareRow } from "@/components/ShareRow";
@@ -69,7 +78,9 @@ function DailyBriefingPage() {
   if (!briefing) return null;
 
   const path = `/daily/${briefing.date}`;
-  const sources = Array.from(new Map(briefing.figures.map((f) => [f.sourceUrl, f.source])).entries());
+  const sources = Array.from(
+    new Map(briefing.figures.map((f) => [f.sourceUrl, f.source])).entries(),
+  );
 
   function copy() {
     void navigator.clipboard
@@ -117,10 +128,16 @@ function DailyBriefingPage() {
           <FileText className="size-3.5" aria-hidden="true" />
           Daily statement
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{briefing.headline}</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          {briefing.headline}
+        </h1>
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">
           <button type="button" onClick={copy} className={btn("secondary", "sm")}>
-            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+            {copied ? (
+              <Check className="size-4" aria-hidden="true" />
+            ) : (
+              <Copy className="size-4" aria-hidden="true" />
+            )}
             {copied ? "Copied" : "Copy as text"}
           </button>
           <button type="button" onClick={csv} className={btn("secondary", "sm")}>
@@ -140,7 +157,9 @@ function DailyBriefingPage() {
       </article>
 
       <section className="mt-8">
-        <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">The figures behind it</h2>
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">
+          The figures behind it
+        </h2>
         <div className="mt-3 overflow-x-auto rounded-xl border border-night-line/60">
           <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
             <thead className="bg-night-panel/50 font-mono text-[10px] uppercase tracking-[0.14em] text-night-muted">
@@ -157,13 +176,16 @@ function DailyBriefingPage() {
                   <td className="px-3 py-2">
                     <span className="block text-night-fg">{f.title}</span>
                     <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-night-muted">
-                      {f.role === "changed" ? "Published this day" : "Standing figure"} · {f.category}
+                      {f.role === "changed" ? "Published this day" : "Standing figure"} ·{" "}
+                      {f.category}
                     </span>
                   </td>
                   <td className="px-3 py-2 font-mono tabular-nums text-night-fg">
                     {f.value}
                     {f.previousValue ? (
-                      <span className="block text-[10px] text-night-muted">was {f.previousValue}</span>
+                      <span className="block text-[10px] text-night-muted">
+                        was {f.previousValue}
+                      </span>
                     ) : null}
                   </td>
                   <td className="px-3 py-2 text-night-muted">{f.period ?? "—"}</td>
@@ -186,7 +208,9 @@ function DailyBriefingPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">Official sources</h2>
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric">
+          Official sources
+        </h2>
         <ul className="mt-2 grid gap-1 text-[13px]">
           {sources.map(([url, name]) => (
             <li key={url}>

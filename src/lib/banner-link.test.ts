@@ -31,14 +31,24 @@ describe("refusing links that point inside a private network", () => {
 
   it("gives a plain reason per bad link", () => {
     expect(linkHostProblem("https://cdn.sponsor.example/banner.jpg")).toBeNull();
-    expect(linkHostProblem("http://cdn.sponsor.example/banner.jpg")).toBe("Banner image links must start with https://");
-    expect(linkHostProblem("https://localhost/banner.jpg")).toBe("That address points inside a private network, so we won't open it.");
+    expect(linkHostProblem("http://cdn.sponsor.example/banner.jpg")).toBe(
+      "Banner image links must start with https://",
+    );
+    expect(linkHostProblem("https://localhost/banner.jpg")).toBe(
+      "That address points inside a private network, so we won't open it.",
+    );
     expect(linkHostProblem("https://169.254.169.254/latest/meta-data")).toBe(
       "That address points inside a private network, so we won't open it.",
     );
-    expect(linkHostProblem("https://[::1]/banner.jpg")).toBe("That address points inside a private network, so we won't open it.");
-    expect(linkHostProblem("https://user:secret@cdn.example/banner.jpg")).toBe("Banner image links can't carry a password.");
+    expect(linkHostProblem("https://[::1]/banner.jpg")).toBe(
+      "That address points inside a private network, so we won't open it.",
+    );
+    expect(linkHostProblem("https://user:secret@cdn.example/banner.jpg")).toBe(
+      "Banner image links can't carry a password.",
+    );
     expect(linkHostProblem("cdn.example/banner.jpg")).toBe("That isn't a web address we can open.");
-    expect(linkHostProblem("ftp://cdn.example/banner.jpg")).toBe("Banner image links must start with https://");
+    expect(linkHostProblem("ftp://cdn.example/banner.jpg")).toBe(
+      "Banner image links must start with https://",
+    );
   });
 });

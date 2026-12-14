@@ -1,5 +1,13 @@
 /** Sponsor plan catalogue. Price IDs match the payment provider's lookup keys. */
-export const SPONSOR_PRICE_IDS = ["supporter_monthly", "supporter_yearly", "sponsor_monthly", "sponsor_yearly", "sponsor_network_title_monthly", "sponsor_network_monthly", "sponsor_country_monthly"] as const;
+export const SPONSOR_PRICE_IDS = [
+  "supporter_monthly",
+  "supporter_yearly",
+  "sponsor_monthly",
+  "sponsor_yearly",
+  "sponsor_network_title_monthly",
+  "sponsor_network_monthly",
+  "sponsor_country_monthly",
+] as const;
 
 /** Slot limits for network placements; null = unlimited. Country slots are one per country, checked at approval. */
 export const SPONSOR_SLOT_CAPS: Partial<Record<string, number>> = {
@@ -19,7 +27,9 @@ export function hasSponsorshipDetails(sponsor: unknown, subscription: unknown): 
   return Boolean(sponsor || subscription);
 }
 
-export function planFromPriceId(priceId: string | null | undefined): "supporter" | "sponsor" | null {
+export function planFromPriceId(
+  priceId: string | null | undefined,
+): "supporter" | "sponsor" | null {
   if (!priceId) return null;
   if (priceId.startsWith("supporter_")) return "supporter";
   if (priceId.startsWith("sponsor_")) return "sponsor";

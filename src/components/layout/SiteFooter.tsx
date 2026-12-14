@@ -1,6 +1,21 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { XIcon } from "@/components/layout/XIcon";
-import { AtSign, Bot, Github, Newspaper, CalendarDays, Building2, FileText, LayoutGrid, LifeBuoy, LogIn, Plug, PlusCircle, Rss, Table2 } from "lucide-react";
+import {
+  AtSign,
+  Bot,
+  Github,
+  Newspaper,
+  CalendarDays,
+  Building2,
+  FileText,
+  LayoutGrid,
+  LifeBuoy,
+  LogIn,
+  Plug,
+  PlusCircle,
+  Rss,
+  Table2,
+} from "lucide-react";
 import { SOCIAL_PROFILES } from "@/lib/social-profiles";
 import { SponsorStrip } from "@/components/SponsorStrip";
 import { SponsorBanner } from "@/components/sponsor/SponsorBanner";
@@ -59,8 +74,8 @@ export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }
             UK<span className="text-electric">Stats</span>
           </p>
           <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-night-muted text-pretty">
-            {FOOTER_LINE} Not a government service. Nothing on this site is
-            estimated, modelled or interpolated.
+            {FOOTER_LINE} Not a government service. Nothing on this site is estimated, modelled or
+            interpolated.
           </p>
           <a
             href="/feed.xml"
@@ -96,7 +111,9 @@ export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }
         </div>
         {COLUMNS.map((c) => (
           <div key={c.name}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">{c.name}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">
+              {c.name}
+            </p>
             <ul className="mt-3 space-y-1 text-[13px]">
               {c.links.map((l) => (
                 <li key={l.to}>
@@ -113,7 +130,9 @@ export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }
           </div>
         ))}
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">Sources</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">
+            Sources
+          </p>
           <ul className="mt-3 space-y-2 text-[13px] text-night-muted">
             <li>ONS · Home Office</li>
             <li>Police.uk · HM Land Registry</li>
@@ -131,13 +150,33 @@ export function SiteFooter({ fetchedAt }: { fetchedAt?: string | number | null }
       <div className="border-t border-night-line/50">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-4 py-4 font-mono text-[11px] text-night-muted sm:px-6">
           <span>Every figure sourced · nothing estimated</span>
-          <Link to="/about" className="hover:text-electric-soft">About UKStats</Link>
-          <Link to="/terms" className="hover:text-electric-soft">Terms &amp; Conditions</Link>
-          <Link to="/privacy" className="hover:text-electric-soft">Privacy</Link>
-          <Link to="/cookies" className="hover:text-electric-soft">Cookies</Link>
-          <Link to="/contact" className="hover:text-electric-soft">Contact</Link>
-          <Link to="/restore-britain" search={{ kind: "all", q: "", page: 1 }} className="hover:text-electric-soft">Founder&apos;s Dedication</Link>
-          {fetchedAt ? <span>Last pull {new Date(fetchedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })}</span> : null}
+          <Link to="/about" className="hover:text-electric-soft">
+            About UKStats
+          </Link>
+          <Link to="/terms" className="hover:text-electric-soft">
+            Terms &amp; Conditions
+          </Link>
+          <Link to="/privacy" className="hover:text-electric-soft">
+            Privacy
+          </Link>
+          <Link to="/cookies" className="hover:text-electric-soft">
+            Cookies
+          </Link>
+          <Link to="/contact" className="hover:text-electric-soft">
+            Contact
+          </Link>
+          <Link
+            to="/restore-britain"
+            search={{ kind: "all", q: "", page: 1 }}
+            className="hover:text-electric-soft"
+          >
+            Founder&apos;s Dedication
+          </Link>
+          {fetchedAt ? (
+            <span>
+              Last pull {new Date(fetchedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })}
+            </span>
+          ) : null}
         </div>
       </div>
     </footer>

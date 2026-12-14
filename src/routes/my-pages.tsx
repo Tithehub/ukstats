@@ -28,7 +28,10 @@ export const Route = createFileRoute("/my-pages")({
           "Manage the free live UK statistics pages you created: see how long each stays live, keep them live, share or copy the link.",
       },
       { property: "og:title", content: "My live statistics pages" },
-      { property: "og:description", content: "Manage, renew and share the free live UK statistics pages you created." },
+      {
+        property: "og:description",
+        content: "Manage, renew and share the free live UK statistics pages you created.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/my-pages" },
       { name: "twitter:card", content: "summary" },
@@ -68,7 +71,9 @@ function MyPages() {
       if (!signedIn) return local;
       const mine = await listAccount();
       const seen = new Set<string>();
-      return [...mine, ...local].filter((p) => (seen.has(p.slug) ? false : (seen.add(p.slug), true)));
+      return [...mine, ...local].filter((p) =>
+        seen.has(p.slug) ? false : (seen.add(p.slug), true),
+      );
     },
     enabled: token.length > 0 && !loading,
   });
@@ -90,7 +95,8 @@ function MyPages() {
       <main className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-semibold tracking-tight">My live pages</h1>
         <p className="mt-2 max-w-2xl text-sm text-night-muted">
-          Every page is free and stays live for a year — tap “Keep it live” to reset the clock whenever you like.
+          Every page is free and stays live for a year — tap “Keep it live” to reset the clock
+          whenever you like.
           {signedIn
             ? " Signed in, so your pages follow you to any device."
             : " Pages made in this browser show here without an account; sign in to keep them if you change device."}
@@ -118,7 +124,10 @@ function MyPages() {
               const live = new Date(p.expiresAt).getTime() > Date.now();
               const url = `${origin}/p/${p.slug}`;
               return (
-                <div key={p.slug} className="rounded-xl border border-night-line/60 bg-night-panel/40 p-4">
+                <div
+                  key={p.slug}
+                  className="rounded-xl border border-night-line/60 bg-night-panel/40 p-4"
+                >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <Link
@@ -129,7 +138,8 @@ function MyPages() {
                         {p.title}
                       </Link>
                       <p className="mt-1 font-mono text-[11px] text-night-muted">
-                        {p.metricIds.length} figures · free · created {fmtDate(p.createdAt)} · {p.viewCount} views
+                        {p.metricIds.length} figures · free · created {fmtDate(p.createdAt)} ·{" "}
+                        {p.viewCount} views
                         {p.claimed ? " · saved to your account" : ""}
                       </p>
                     </div>
@@ -154,7 +164,11 @@ function MyPages() {
                       <Copy className="size-4" aria-hidden="true" />
                       {copied === p.slug ? "Link copied" : "Copy link"}
                     </button>
-                    <button onClick={() => void keepLive(p)} disabled={renewing === p.slug} className={btn("primary", "sm")}>
+                    <button
+                      onClick={() => void keepLive(p)}
+                      disabled={renewing === p.slug}
+                      className={btn("primary", "sm")}
+                    >
                       <RefreshCw className="size-4" aria-hidden="true" />
                       {renewing === p.slug ? "Renewing…" : "Keep it live"}
                     </button>
