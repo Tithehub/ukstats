@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { statsQuery } from "@/components/stream/BroadcastView";
+import { statsQuery } from "@/lib/broadcast-queries";
 import { flightsQuery } from "@/lib/flights.functions";
 import { goldQuery } from "@/lib/gold.functions";
 import { newsReportsQuery } from "@/lib/news-reports.functions";

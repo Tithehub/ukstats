@@ -1,4 +1,4 @@
-import { countSponsorClick } from "@/components/sponsor/SponsorMeter";
+import { countSponsorClick } from "@/components/sponsor/sponsor-counts";
 import { getSponsorBannerBoard } from "@/lib/banner.functions";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
