@@ -26,10 +26,14 @@ describe("only cleared sources reach paid products", () => {
       "uk-small-boats-daily",
     ]);
   });
-  it("does not catch look-alike or missing addresses", () => {
-    expect(isFreeOnly({ sourceUrl: "https://not-open-meteo.com.example.org/" })).toBe(false);
-    expect(isFreeOnly({ sourceUrl: null })).toBe(false);
-    expect(isFreeOnly({ sourceUrl: "not a link" })).toBe(false);
+  it("holds look-alike, unknown, missing and invalid addresses out of paid products", () => {
+    expect(isFreeOnly({ sourceUrl: "https://not-open-meteo.com.example.org/" })).toBe(true);
+    expect(isFreeOnly({ sourceUrl: "https://ons.gov.uk.example.org/" })).toBe(true);
+    expect(isFreeOnly({ sourceUrl: "https://unknown.example.org/" })).toBe(true);
+    expect(isFreeOnly({ sourceUrl: "ftp://www.ons.gov.uk/" })).toBe(true);
+    expect(isFreeOnly({ sourceUrl: "https://www.ons.gov.uk/" })).toBe(false);
+    expect(isFreeOnly({ sourceUrl: null })).toBe(true);
+    expect(isFreeOnly({ sourceUrl: "not a link" })).toBe(true);
   });
   it("headlines and the gold table are not re-supplied in paid products", () => {
     expect(PAID_HEADLINES).toBe(false);
