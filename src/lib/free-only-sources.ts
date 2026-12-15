@@ -11,14 +11,19 @@ export const PAID_GOLD = LICENCE_REGISTRY.find((x) => x.id === "imf")!.paid;
 
 export function isFreeOnly(m: { id?: string; sourceUrl?: string | null }): boolean {
   if (m.id && HELD_FROM_PAID_IDS.includes(m.id)) return true;
-  if (!m.sourceUrl) return false;
+  if (!m.sourceUrl) return true;
   let host: string;
   try {
-    host = new URL(m.sourceUrl).hostname.toLowerCase();
+    const url = new URL(m.sourceUrl);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return true;
+    host = url.hostname.toLowerCase();
   } catch {
-    return false;
+    return true;
   }
-  return FREE_ONLY_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  if (FREE_ONLY_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) return true;
+  return !LICENCE_REGISTRY.some(
+    (record) => record.paid && record.hosts.some((h) => host === h || host.endsWith(`.${h}`)),
+  );
 }
 
 /** The figures that may appear in a paid product. */
