@@ -539,4 +539,4 @@ export const LICENCE_REGISTRY: readonly LicenceRecord[] = [
 export const HELD_FROM_PAID_IDS: readonly string[] = ["uk-voting-intention"];
 /** Sources not yet read at all: Public Health Scotland, the Electoral Commission, national statistics offices and central banks of the other 33 countries, US federal agencies, Statistics Canada, ABS and RBA. */
 export const NOT_YET_READ =
-  "Public Health Scotland, the Electoral Commission, national statistics offices and central banks outside the UK, US federal agencies, Statistics Canada, the Australian Bureau of Statistics and the Reserve Bank of Australia have not been read yet; they stay in paid products meanwhile because nothing read so far restricts them.";
+  "Public Health Scotland, the Electoral Commission, national statistics offices and central banks outside the UK, US federal agencies, Statistics Canada, the Australian Bureau of Statistics and the Reserve Bank of Australia have not been read yet; they remain excluded from paid products until commercial rights are established.";
