@@ -29,7 +29,12 @@ export function CommercialPanel() {
         Loading commercial figures…
       </section>
     );
-  if (isError || !data) return null;
+  if (isError || !data)
+    return (
+      <section role="alert" className="rounded-xl border border-border p-4 text-sm">
+        Commercial figures are unavailable. Revenue and subscription counts cannot be confirmed.
+      </section>
+    );
   const s = data.subscriptions;
   const rows: [string, string, string][] = [
     [
@@ -79,7 +84,7 @@ export function CommercialPanel() {
         Commercial position
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Confirmed live records only. Test payments are left out.
+        Payment figures use confirmed live records only. Test payments are left out. Audience and funnel figures are dated readings.
       </p>
       <table className="mt-3 w-full text-sm">
         <tbody>
@@ -101,10 +106,24 @@ export function CommercialPanel() {
           .join(", ") || "nothing"}
         .
       </p>
+      <h3 className="mt-5 text-sm font-semibold">Recurring income milestones</h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Targets compared with the recorded recurring income above, not forecasts or cash receipts.
+      </p>
+      <ul className="mt-2 space-y-2 text-sm">
+        {[1000, 3000, 5000, 10000, 25000].map((target) => (
+          <li key={target} className="flex flex-wrap justify-between gap-2">
+            <span>{gbp(target * 100)}/month target</span>
+            <span className="tabular-nums">
+              {gbp(Math.max(0, target * 100 - s.monthlyPence))} remaining
+            </span>
+          </li>
+        ))}
+      </ul>
       <h3 className="mt-5 text-sm font-semibold">Towards a sale, as measured</h3>
       <p className="mt-1 text-sm text-muted-foreground">
         {fmtDate(FUNNEL_READING.from)} to {fmtDate(FUNNEL_READING.readAt.slice(0, 10))}, dated
-        reading of the visit records. A step that is not listed recorded nothing in the period;
+        reading of the visit records. An unlisted step has no reported count for the period;
         product clicks, checkout starts and enquiries are only recorded from the version that
         introduced them.
       </p>
