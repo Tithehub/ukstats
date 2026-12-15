@@ -38,7 +38,9 @@ export const getCommercialSummary = createServerFn({ method: "POST" })
     ) => {
       let q = db.from(table).select("id", { count: "exact", head: true });
       if (from) q = q.gte("created_at", from);
-      return (await q).count ?? 0;
+      const result = await q;
+      if (result.error || result.count === null) throw new Error("Commercial count unavailable");
+      return result.count;
     };
     const [accounts, accounts30, enq, enq30, msg, msg30, subs, rsubs, purchases, rent, sponsors] =
       await Promise.all([
@@ -73,6 +75,14 @@ export const getCommercialSummary = createServerFn({ method: "POST" })
           .eq("environment", "live")
           .limit(500),
       ]);
+    if ([subs, rsubs, purchases, rent, sponsors].some((result) => result.error))
+      throw new Error("Commercial records unavailable");
+    if (purchases.count === null || rent.count === null)
+      throw new Error("Commercial count unavailable");
+    if ((subs.data?.length ?? 0) >= 1000 || (rsubs.data?.length ?? 0) >= 1000)
+      throw new Error("Commercial subscription results may be incomplete");
+    if ((sponsors.data?.length ?? 0) >= 500)
+      throw new Error("Commercial sponsor results may be incomplete");
     const all = [...(subs.data ?? []), ...(rsubs.data ?? [])];
     const live = all.filter((s) => PAID.includes(s.status));
     const listings: Record<string, number> = {};
