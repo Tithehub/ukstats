@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 const URL = "https://ukstats.co.uk/api-docs";
 const TITLE = "Open data API — UKStats register in JSON and CSV";
 const DESC =
-  "Free, open JSON and CSV API for every figure on the UK National Data Register, with source, period, publication date and next release.";
+  "Free JSON and CSV API for eligible figures on the UK National Data Register, with source, period, publication date and next release.";
 
 export const Route = createFileRoute("/api-docs")({
   head: () => ({
@@ -26,8 +26,8 @@ export const Route = createFileRoute("/api-docs")({
 
 const BASE = "https://ukstats.co.uk/api/public/v1/metrics";
 const EXAMPLES = [
-  { label: "Every figure (JSON)", url: BASE },
-  { label: "Every figure (CSV)", url: `${BASE}?format=csv` },
+  { label: "Eligible figures (JSON)", url: BASE },
+  { label: "Eligible figures (CSV)", url: `${BASE}?format=csv` },
   { label: "One category", url: `${BASE}?category=Finance` },
   { label: "One figure", url: `${BASE}?id=uk-cpi` },
   {
@@ -56,9 +56,9 @@ function ApiDocs() {
         <header className="space-y-3">
           <h1 className="text-3xl font-bold">Open data API</h1>
           <p className="text-muted-foreground">
-            Every figure on the register, free to use, no key needed. Each record carries its
-            official source, link, reference period, publication date and next scheduled release.
-            Values are exactly as published — nothing is estimated.
+            Eligible figures on the register are available without an API key. Each record carries
+            source information, reference period, publication date and next scheduled release where
+            available. Check the original publisher's terms before reusing data.
           </p>
         </header>
         <section className="space-y-3">
@@ -99,8 +99,8 @@ function ApiDocs() {
           </p>
         </section>
         <BusinessPrompt
-          text="The open data here is free. A commercial data feed with a request allowance is available from £49 a month."
-          label="See the data feed"
+          text="Explore commercial data feed options from £49 a month, subject to licensing and availability."
+          label="Explore business data options"
           to="/rent"
           product="api_small"
           from="/api-docs"
