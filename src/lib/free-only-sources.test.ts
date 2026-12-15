@@ -35,6 +35,16 @@ describe("only cleared sources reach paid products", () => {
     expect(isFreeOnly({ sourceUrl: null })).toBe(true);
     expect(isFreeOnly({ sourceUrl: "not a link" })).toBe(true);
   });
+  it("holds internally attributed figures until their upstream provenance is cleared", () => {
+    expect(
+      paidSafe([
+        { id: "derived-example", sourceUrl: "https://www.ukstats.co.uk/" },
+        { id: "official-example", sourceUrl: "https://www.ons.gov.uk/" },
+        { id: "uk-voting-intention", sourceUrl: "https://www.ons.gov.uk/" },
+        { id: "missing-example" },
+      ]).map((metric) => metric.id),
+    ).toEqual(["official-example"]);
+  });
   it("headlines and the gold table are not re-supplied in paid products", () => {
     expect(PAID_HEADLINES).toBe(false);
     expect(PAID_GOLD).toBe(false);
