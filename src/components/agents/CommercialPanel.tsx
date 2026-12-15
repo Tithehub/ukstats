@@ -43,7 +43,7 @@ export function CommercialPanel() {
       s.cancelling ? `${n(s.cancelling)} set to cancel` : "none set to cancel",
     ],
     [
-      "Monthly recurring income",
+      "Estimated monthly subscription value",
       gbp(s.monthlyPence),
       s.unknownPlans
         ? `${n(s.unknownPlans)} on plans with no listed price, counted as £0`
@@ -84,7 +84,8 @@ export function CommercialPanel() {
         Commercial position
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Payment figures use confirmed live records only. Test payments are left out. Audience and funnel figures are dated readings.
+        Subscription estimates use live records and catalogue prices, not cash receipts.
+        Audience and funnel figures are dated readings.
       </p>
       <table className="mt-3 w-full text-sm">
         <tbody>
@@ -108,7 +109,7 @@ export function CommercialPanel() {
       </p>
       <h3 className="mt-5 text-sm font-semibold">Recurring income milestones</h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        Targets compared with the recorded recurring income above, not forecasts or cash receipts.
+        Targets compared with the subscription estimate above, not verified MRR or cash receipts.
       </p>
       <ul className="mt-2 space-y-2 text-sm">
         {[1000, 3000, 5000, 10000, 25000].map((target) => (
@@ -123,9 +124,8 @@ export function CommercialPanel() {
       <h3 className="mt-5 text-sm font-semibold">Towards a sale, as measured</h3>
       <p className="mt-1 text-sm text-muted-foreground">
         {fmtDate(FUNNEL_READING.from)} to {fmtDate(FUNNEL_READING.readAt.slice(0, 10))}, dated
-        reading of the visit records. An unlisted step has no reported count for the period;
-        product clicks, checkout starts and enquiries are only recorded from the version that
-        introduced them.
+        reading of the visit records. Unlisted steps have no reported count. Product clicks, checkout starts and enquiries are
+        only recorded from the version that introduced them.
       </p>
       <table className="mt-2 w-full text-sm">
         <tbody>
