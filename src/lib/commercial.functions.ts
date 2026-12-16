@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { summarizeSubscriptions } from "@/lib/commercial-summary";
+import { readCommercialPages } from "@/lib/commercial-pagination";
 
 export interface CommercialSummary {
   at: string;
@@ -54,16 +55,24 @@ export const getCommercialSummary = createServerFn({ method: "POST" })
         count("sponsor_enquiries", since),
         count("contact_messages"),
         count("contact_messages", since),
-        db
-          .from("subscriptions")
-          .select("price_id,status,cancel_at_period_end")
-          .eq("environment", "live")
-          .limit(1000),
-        db
-          .from("report_subscriptions")
-          .select("price_id,status,cancel_at_period_end")
-          .eq("environment", "live")
-          .limit(1000),
+        readCommercialPages((after) => {
+          const q = db
+            .from("subscriptions")
+            .select("id,price_id,status,cancel_at_period_end")
+            .eq("environment", "live")
+            .order("id", { ascending: true })
+            .limit(500);
+          return after === undefined ? q : q.gt("id", after);
+        }),
+        readCommercialPages((after) => {
+          const q = db
+            .from("report_subscriptions")
+            .select("id,price_id,status,cancel_at_period_end")
+            .eq("environment", "live")
+            .order("id", { ascending: true })
+            .limit(500);
+          return after === undefined ? q : q.gt("id", after);
+        }),
         db
           .from("report_purchases")
           .select("id", { count: "exact", head: true })
@@ -73,23 +82,23 @@ export const getCommercialSummary = createServerFn({ method: "POST" })
           .select("user_id", { count: "exact", head: true })
           .eq("active", true)
           .eq("environment", "live"),
-        db
-          .from("sponsors")
-          .select("kind,active,approved,environment")
-          .eq("environment", "live")
-          .limit(500),
+        readCommercialPages((after) => {
+          const q = db
+            .from("sponsors")
+            .select("id,kind,active,approved,environment")
+            .eq("environment", "live")
+            .order("id", { ascending: true })
+            .limit(500);
+          return after === undefined ? q : q.gt("id", after);
+        }),
       ]);
-    if ([subs, rsubs, purchases, rent, sponsors].some((result) => result.error))
+    if ([purchases, rent].some((result) => result.error))
       throw new Error("Commercial records unavailable");
     if (purchases.count === null || rent.count === null)
       throw new Error("Commercial count unavailable");
-    if ((subs.data?.length ?? 0) >= 1000 || (rsubs.data?.length ?? 0) >= 1000)
-      throw new Error("Commercial subscription results may be incomplete");
-    if ((sponsors.data?.length ?? 0) >= 500)
-      throw new Error("Commercial sponsor results may be incomplete");
-    const all = [...(subs.data ?? []), ...(rsubs.data ?? [])];
+    const all = [...subs, ...rsubs];
     const listings: Record<string, number> = {};
-    for (const s of sponsors.data ?? [])
+    for (const s of sponsors)
       if (s.active && s.approved) listings[s.kind] = (listings[s.kind] ?? 0) + 1;
     return {
       at: new Date().toISOString(),
@@ -97,7 +106,7 @@ export const getCommercialSummary = createServerFn({ method: "POST" })
       enquiries: { sponsorship: enq, sponsorship30: enq30, contact: msg, contact30: msg30 },
       subscriptions: summarizeSubscriptions(all),
       reports: {
-        subscriptions: (rsubs.data ?? []).filter((s) => PAID.includes(s.status)).length,
+        subscriptions: rsubs.filter((s) => PAID.includes(s.status)).length,
         singlePurchases: purchases.count ?? 0,
       },
       rentedStreams: rent.count ?? 0,
