@@ -84,8 +84,8 @@ export function CommercialPanel() {
         Commercial position
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Subscription estimates use live records and catalogue prices, not cash receipts.
-        Audience and funnel figures are dated readings.
+        Subscription estimates use live records and catalogue prices, not cash receipts. Audience
+        and funnel figures are dated readings.
       </p>
       <table className="mt-3 w-full text-sm">
         <tbody>
@@ -124,8 +124,8 @@ export function CommercialPanel() {
       <h3 className="mt-5 text-sm font-semibold">Towards a sale, as measured</h3>
       <p className="mt-1 text-sm text-muted-foreground">
         {fmtDate(FUNNEL_READING.from)} to {fmtDate(FUNNEL_READING.readAt.slice(0, 10))}, dated
-        reading of the visit records. Unlisted steps have no reported count. Product clicks, checkout starts and enquiries are
-        only recorded from the version that introduced them.
+        reading of the visit records. Unlisted steps have no reported count. Product clicks,
+        checkout starts and enquiries are only recorded from the version that introduced them.
       </p>
       <table className="mt-2 w-full text-sm">
         <tbody>
