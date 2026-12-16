@@ -40,6 +40,10 @@ describe("product list", () => {
       "api_large",
     ]);
   });
+  it("does not infer recurring value for one-off purchases or unpriced enterprise plans", () => {
+    expect(monthlyIncomePence(["report_combined_daily", "enterprise_invoice", "stream"])).toBe(0);
+    expect(monthlyIncomePence([])).toBe(0);
+  });
   it("counts monthly income only from known plans", () => {
     expect(monthlyIncomePence(["supporter_monthly", "sponsor_yearly", "mystery_plan"])).toBe(
       500 + 833,
