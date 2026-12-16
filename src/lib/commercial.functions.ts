@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { monthlyIncomePence } from "@/lib/products";
+import { summarizeSubscriptions } from "@/lib/commercial-summary";
 
 export interface CommercialSummary {
   at: string;
@@ -88,9 +88,6 @@ export const getCommercialSummary = createServerFn({ method: "POST" })
     if ((sponsors.data?.length ?? 0) >= 500)
       throw new Error("Commercial sponsor results may be incomplete");
     const all = [...(subs.data ?? []), ...(rsubs.data ?? [])];
-    const live = all.filter((s) => s.status === "active");
-    const trials = all.filter((s) => s.status === "trialing");
-    const overdue = all.filter((s) => s.status === "past_due");
     const listings: Record<string, number> = {};
     for (const s of sponsors.data ?? [])
       if (s.active && s.approved) listings[s.kind] = (listings[s.kind] ?? 0) + 1;
@@ -98,17 +95,7 @@ export const getCommercialSummary = createServerFn({ method: "POST" })
       at: new Date().toISOString(),
       accounts: { total: accounts, last30: accounts30 },
       enquiries: { sponsorship: enq, sponsorship30: enq30, contact: msg, contact30: msg30 },
-      subscriptions: {
-        active: live.length,
-        cancelling: live.filter((s) => s.cancel_at_period_end).length,
-        ended: all.filter((s) => !PAID.includes(s.status)).length,
-        trialing: trials.length,
-        trialMonthlyPence: monthlyIncomePence(trials.map((s) => s.price_id)),
-        overdue: overdue.length,
-        overdueMonthlyPence: monthlyIncomePence(overdue.map((s) => s.price_id)),
-        monthlyPence: monthlyIncomePence(live.map((s) => s.price_id)),
-        unknownPlans: live.filter((s) => monthlyIncomePence([s.price_id]) === 0).length,
-      },
+      subscriptions: summarizeSubscriptions(all),
       reports: {
         subscriptions: (rsubs.data ?? []).filter((s) => PAID.includes(s.status)).length,
         singlePurchases: purchases.count ?? 0,
