@@ -12,7 +12,7 @@ export async function readCommercialPages<T extends { id: string }>(
       if (!row.id || seen.has(row.id)) throw new Error("Invalid commercial pagination");
       seen.add(row.id);
       rows.push(row);
+      after = row.id;
     }
-    after = result.data[result.data.length - 1].id;
   }
 }
