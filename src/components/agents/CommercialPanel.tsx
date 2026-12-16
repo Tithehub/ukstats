@@ -38,7 +38,7 @@ export function CommercialPanel() {
   const s = data.subscriptions;
   const rows: [string, string, string][] = [
     [
-      "Active paid subscriptions",
+      "Active subscriptions",
       n(s.active),
       s.cancelling ? `${n(s.cancelling)} set to cancel` : "none set to cancel",
     ],
@@ -49,7 +49,9 @@ export function CommercialPanel() {
         ? `${n(s.unknownPlans)} on plans with no listed price, counted as £0`
         : "yearly plans spread over 12 months",
     ],
-    ["Ended subscriptions", n(s.ended), "all time"],
+    ["Trial subscriptions", n(s.trialing), gbp(s.trialMonthlyPence) + "/month catalogue value"],
+    ["Overdue subscriptions", n(s.overdue), gbp(s.overdueMonthlyPence) + "/month catalogue value"],
+    ["Other subscription statuses", n(s.ended), "all time"],
     [
       "Report subscriptions",
       n(data.reports.subscriptions),
