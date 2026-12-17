@@ -3,7 +3,8 @@ import { statsQuery } from "@/lib/broadcast-queries";
 import { londonQuery } from "@/lib/london/london.functions";
 import { HERO_TEXT } from "@/lib/london/settings";
 import { QUALITIES, type Quality } from "@/lib/london/quality";
-import { LondonHome, type LondonSearch } from "@/components/london/LondonHome";
+import type { LondonSearch } from "@/components/london/LondonHome";
+import { LondonPhotoHome } from "@/components/london/LondonPhotoHome";
 
 // Homepage candidate, kept private: not linked from the site, not in the sitemap and marked noindex until the owner approves it.
 export const Route = createFileRoute("/london")({
@@ -38,12 +39,5 @@ export const Route = createFileRoute("/london")({
 });
 
 function LondonPage() {
-  const search = Route.useSearch();
-  const navigate = Route.useNavigate();
-  return (
-    <LondonHome
-      search={search}
-      setView={(id) => void navigate({ to: ".", search: (prev) => ({ ...prev, view: id }), replace: true })}
-    />
-  );
+  return <LondonPhotoHome />;
 }

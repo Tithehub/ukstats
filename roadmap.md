@@ -142,6 +142,7 @@
 - [ ] Checkout for widgets, dashboard and data feed in test mode — after data rights are confirmed
 
 ## Living London homepage candidate + AI readiness (plan approved 17 Dec 2026)
+- [x] Replace rejected synthetic London preview with one licensed real photograph, subtle optional parallax, existing figures and London telemetry; desktop and phone checked, motion/interface/menu controls exercised. Current home and broadcasts unchanged; /london awaits owner review.
 - [ ] Private page /london: real street layout from OpenStreetMap, hand-built landmarks, London time and lighting, MET Norway weather (shared reading), living-city motion, camera views, markers, indicator strip, quality levels, still-picture fallback
 - [ ] Admin "Living London" settings panel on Agents with labelled preview conditions
 - [ ] AI readiness: /llms.txt, data-feed description, robots for AI crawlers, figure markup, in-page tools; AI connector open to anyone without sign-in (owner chose Public, 17 Dec), public statistics only
