@@ -16,7 +16,7 @@ export function MobileTabBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   if (
     (path === "/" && currentBrand() === "uk") ||
-    /^\/(globe|embed|widget|s\/|p\/|\w+\/embed)/.test(path) ||
+    /^\/(globe|london|embed|widget|s\/|p\/|\w+\/embed)/.test(path) ||
     path.includes("/broadcast") ||
     isWatchPath(path) ||
     path.includes("/embed/")

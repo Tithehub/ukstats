@@ -140,3 +140,9 @@
 - [ ] Release for approval: accessibility pass on commercial pages; list of anything that must be held back
 - [ ] Show Me the Numbers on the ten pilot figures; search synonyms and questions; Explore control on the home broadcast (preview first)
 - [ ] Checkout for widgets, dashboard and data feed in test mode — after data rights are confirmed
+
+## Living London homepage candidate + AI readiness (plan approved 17 Dec 2026)
+- [ ] Private page /london: real street layout from OpenStreetMap, hand-built landmarks, London time and lighting, MET Norway weather (shared reading), living-city motion, camera views, markers, indicator strip, quality levels, still-picture fallback
+- [ ] Admin "Living London" settings panel on Agents with labelled preview conditions
+- [ ] AI readiness: /llms.txt, data-feed description, robots for AI crawlers, figure markup, in-page tools; AI connector open to anyone without sign-in (owner chose Public, 17 Dec), public statistics only
+- [ ] Reports in Files: asset and licence register, dependencies, running cost, quality and performance, incomplete items

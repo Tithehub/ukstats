@@ -7,7 +7,13 @@ export function canShowFollowX(pathname: string, search: string, followed: strin
   const segments = pathname.toLowerCase().split("/").filter(Boolean);
   // Full-screen broadcast pages are captured for television and streaming: nothing may sit on top of them.
   // The home page is the broadcast itself, so the same rule applies there.
-  if (segments.includes("broadcast") || isWatchPath(pathname) || segments.length === 0)
+  // The Living London page is a full-screen scene too.
+  if (
+    segments.includes("broadcast") ||
+    isWatchPath(pathname) ||
+    segments.length === 0 ||
+    segments[0] === "london"
+  )
     return false;
   if (
     segments.some((part) =>

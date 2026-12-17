@@ -41,6 +41,7 @@ import { Route as GovernmentsRouteImport } from './routes/governments'
 import { Route as GroomingGangsInquiryRouteImport } from './routes/grooming-gangs-inquiry'
 import { Route as HappiestPlacesRouteImport } from './routes/happiest-places'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as LondonRouteImport } from './routes/london'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as MoveCompareRouteImport } from './routes/move-compare'
 import { Route as MyPagesRouteImport } from './routes/my-pages'
@@ -306,6 +307,11 @@ const HappiestPlacesRoute = HappiestPlacesRouteImport.update({
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LondonRoute = LondonRouteImport.update({
+  id: '/london',
+  path: '/london',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapsRoute = MapsRouteImport.update({
@@ -878,6 +884,7 @@ export interface FileRoutesByFullPath {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -1017,6 +1024,7 @@ export interface FileRoutesByTo {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -1156,6 +1164,7 @@ export interface FileRoutesById {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -1298,6 +1307,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1437,6 +1447,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1575,6 +1586,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1716,6 +1728,7 @@ export interface RootRouteChildren {
   GroomingGangsInquiryRoute: typeof GroomingGangsInquiryRoute
   HappiestPlacesRoute: typeof HappiestPlacesRoute
   HomeRoute: typeof HomeRoute
+  LondonRoute: typeof LondonRoute
   MapsRoute: typeof MapsRoute
   MoveCompareRoute: typeof MoveCompareRoute
   MyPagesRoute: typeof MyPagesRoute
@@ -2013,6 +2026,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/london': {
+      id: '/london'
+      path: '/london'
+      fullPath: '/london'
+      preLoaderRoute: typeof LondonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maps': {
@@ -2917,6 +2937,7 @@ const rootRouteChildren: RootRouteChildren = {
   GroomingGangsInquiryRoute: GroomingGangsInquiryRoute,
   HappiestPlacesRoute: HappiestPlacesRoute,
   HomeRoute: HomeRoute,
+  LondonRoute: LondonRoute,
   MapsRoute: MapsRoute,
   MoveCompareRoute: MoveCompareRoute,
   MyPagesRoute: MyPagesRoute,

@@ -909,3 +909,31 @@ html.game-fullscreen body {
     animation: none;
   }
 }
+
+/* Living London: rain and snow laid over the still-picture version of the scene. */
+.london-fall {
+  background-image: repeating-linear-gradient(
+    100deg,
+    transparent 0 14px,
+    color-mix(in oklab, var(--night-fg) 55%, transparent) 14px 15px,
+    transparent 15px 31px
+  );
+  background-size: 180px 180px;
+}
+.london-fall.london-snow {
+  background-image: radial-gradient(circle, var(--night-fg) 0 1.2px, transparent 1.6px);
+  background-size: 46px 46px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .london-fall-move {
+    animation: london-fall 0.7s linear infinite;
+  }
+  .london-snow.london-fall-move {
+    animation-duration: 7s;
+  }
+}
+@keyframes london-fall {
+  to {
+    background-position: -40px 180px;
+  }
+}
