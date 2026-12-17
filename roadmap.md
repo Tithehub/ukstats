@@ -144,6 +144,7 @@
 ## Living London homepage candidate + AI readiness (plan approved 17 Dec 2026)
 - [x] London candidate now uses a sharp 8,195px photograph of Westminster (Domob, 2025, CC BY-SA 4.0), no wash, blur or enlargement; words sit over the water. Checked at 743x771@2x, phone and 1920x1080. Current home and broadcasts unchanged; /london awaits owner review.
 - [x] (dropped by owner, replaced by the photograph) Private page /london: real street layout from OpenStreetMap, hand-built landmarks, London time and lighting, MET Norway weather (shared reading), living-city motion, camera views, markers, indicator strip, quality levels, still-picture fallback
+- [x] London candidate is now interactive: the same real photograph with measured depth (look around by moving or dragging, zoom, moving water, three place markers opening register figures); old drawn city removed. No Google tiles or map service. Checked on desktop 1440x820 and phone 390x844.
 - [ ] Admin "Living London" settings panel on Agents with labelled preview conditions
 - [ ] AI readiness: /llms.txt, data-feed description, robots for AI crawlers, figure markup, in-page tools; AI connector open to anyone without sign-in (owner chose Public, 17 Dec), public statistics only
 - [ ] Reports in Files: asset and licence register, dependencies, running cost, quality and performance, incomplete items

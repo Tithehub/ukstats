@@ -942,7 +942,14 @@ html.game-fullscreen body {
    skyline with nothing over it; words sit over the dark water below (waterline = 54% of the picture). */
 .london-photo-home { --photo-window: max(52dvh, 380px); display: flex; flex-direction: column; }
 .london-photo-stage { height: calc(var(--photo-window) / 0.54); overflow: hidden; }
-.london-photo-image { object-position: 66% 50%; }
+.london-photo-image { object-position: 66% 50%; transform: scale(1.05); transform-origin: 66% 50%; }
+/* The depth version of the same photograph fades in over it once it is ready; without WebGL the photograph simply stays. */
+.london-depth-canvas { opacity: 0; transition: opacity 0.6s ease; }
+.london-depth-canvas[data-ready] { opacity: 1; }
+.london-photo-home { touch-action: pan-y; }
+.london-depth-pin { margin: -22px 0 0 -22px; min-height: 44px; padding-left: 15px; will-change: transform; }
+.london-depth-dot { width: 14px; height: 14px; border-radius: 9999px; background: var(--night-fg); box-shadow: 0 0 0 4px color-mix(in oklab, var(--night-fg) 30%, transparent), 0 0 14px 2px color-mix(in oklab, var(--night) 80%, transparent); }
+.london-depth-pin[aria-pressed="true"] .london-depth-dot { background: var(--electric-soft); }
 .london-photo-fade {
   background: linear-gradient(180deg, transparent 56%, color-mix(in oklab, var(--night) 55%, transparent) 78%, var(--night) 100%);
 }
@@ -951,6 +958,6 @@ html.game-fullscreen body {
 .london-photo-cards li { flex: 1; min-width: 180px; }
 .london-photo-home footer { padding-bottom: 75px; }
 @media (max-width: 600px) {
-  .london-photo-image { object-position: 60% 50%; }
+  .london-photo-image { object-position: 60% 50%; transform-origin: 60% 50%; }
   .london-photo-cards li { flex: 0 0 210px; }
 }
