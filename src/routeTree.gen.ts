@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CountryRouteImport } from './routes/$country'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as ApiRouteImport } from './routes/api'
@@ -160,6 +161,11 @@ const CountryRoute = CountryRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdvertiseRoute = AdvertiseRouteImport.update({
@@ -843,6 +849,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$country': typeof CountryRouteWithChildren
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
@@ -981,6 +988,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
@@ -1119,6 +1127,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$country': typeof CountryRouteWithChildren
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
@@ -1260,6 +1269,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$country'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
@@ -1398,6 +1408,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
@@ -1535,6 +1546,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$country'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
@@ -1675,6 +1687,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CountryRoute: typeof CountryRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
   AdvertiseRoute: typeof AdvertiseRoute
   AgentsRoute: typeof AgentsRoute
   ApiRoute: typeof ApiRouteWithChildren
@@ -1797,6 +1810,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/advertise': {
@@ -2868,6 +2888,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CountryRoute: CountryRouteWithChildren,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
   AdvertiseRoute: AdvertiseRoute,
   AgentsRoute: AgentsRoute,
   ApiRoute: ApiRouteWithChildren,
