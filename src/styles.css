@@ -938,30 +938,19 @@ html.game-fullscreen body {
   }
 }
 
-/* Photograph-first London candidate: one image, no 3D tiles or city renderer. */
-.london-photo-home { display: flex; flex-direction: column; }
-.london-photo-stage { overflow: hidden; }
-.london-photo-image {
-  object-position: 50% 58%;
-  transform: scale(1.025) translate(var(--photo-x, 0px), var(--photo-y, 0px));
-  transition: transform 1.4s ease-out;
+/* Photograph-first London candidate: one untouched photograph. The top "window" shows the
+   skyline with nothing over it; words sit over the dark water below (waterline = 54% of the picture). */
+.london-photo-home { --photo-window: max(52dvh, 380px); display: flex; flex-direction: column; }
+.london-photo-stage { height: calc(var(--photo-window) / 0.54); overflow: hidden; }
+.london-photo-image { object-position: 66% 50%; }
+.london-photo-fade {
+  background: linear-gradient(180deg, transparent 56%, color-mix(in oklab, var(--night) 55%, transparent) 78%, var(--night) 100%);
 }
-.london-photo-scrim {
-  background: linear-gradient(90deg, color-mix(in oklab, var(--night) 78%, transparent), transparent 72%),
-    linear-gradient(0deg, color-mix(in oklab, var(--night) 85%, transparent), transparent 40%, transparent 82%, color-mix(in oklab, var(--night) 55%, transparent));
-}
-.london-photo-intro { flex: 1; min-height: 470px; padding-top: clamp(35px, 7vh, 120px); padding-bottom: 70px; }
-.london-photo-cards li { flex: 1; min-width: 200px; }
+.london-photo-top { text-shadow: 0 1px 10px color-mix(in oklab, var(--night) 90%, transparent); }
+.london-photo-intro { margin-top: calc(var(--photo-window) - 150px); padding-top: 28px; padding-bottom: 30px; }
+.london-photo-cards li { flex: 1; min-width: 180px; }
 .london-photo-home footer { padding-bottom: 75px; }
-@media (min-width: 768px) and (min-height: 1100px) {
-  .london-photo-home { min-height: 100dvh; }
-  .london-photo-intro { padding-top: 14vh; }
-}
-@media (max-width: 767px) {
-  .london-photo-image { object-position: 42% 50%; }
-  .london-photo-intro { min-height: 440px; padding-top: 45px; padding-bottom: 55px; }
-  .london-photo-cards li { flex: 0 0 235px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .london-photo-image { transform: none; transition: none; }
+@media (max-width: 600px) {
+  .london-photo-image { object-position: 60% 50%; }
+  .london-photo-cards li { flex: 0 0 210px; }
 }
