@@ -1,4 +1,4 @@
-# Living London — private homepage candidate
+# Living London homepage candidate, and making UKStats AI-ready
 
 ## What you get
 
@@ -42,6 +42,26 @@ Honest expectation: a high-quality, clearly recognisable, cinematic London — c
 
 A "Living London" panel on the existing Agents page, using the same admin check as today: default view, camera speed, quality, weather refresh interval, animation intensity, landmark and effect switches, hero text, which statistics appear. A preview mode lets you try dawn, sunset, night, rain, fog and snow, with a visible "Preview — not live conditions" label. Changes take effect without any further build.
 
+## AI readiness (added at your request)
+
+Checked today: the site has a sitemap, an open robots file and an open data feed (no key needed), but no guide file for AI assistants, no machine-readable description of the data feed, no connector that AI agents can plug into, and source/date markup on only four page types.
+
+What this adds, all free to run and with no AI calls of our own:
+
+- **A guide for AI assistants** (`/llms.txt`) listing the public pages and data addresses, with the rule that every figure must be quoted with its source and date. Admin, account, sign-in and studio pages are left out.
+- **A described data feed:** a standard description file for the existing open feed, so an agent can discover figures, history and countries without guessing.
+- **A UKStats connector for AI agents** (an MCP server) with read-only tools: search figures, get a figure with its source, period, publication date and next release, get its history, list countries, and the release calendar. It returns only what the public pages already show; figures held out of paid products (weather, polls and the others in the licence register) stay out, and no account data is reachable.
+- **In-page tools for browsing agents:** search the register and open a figure, mirroring controls a visitor already has. Nothing that pays, sends or signs in.
+- **Clear markup on figure pages:** each explainer, history and section page states its value, source, period and dates in a machine-readable form, and the essential text is in the page before any script runs.
+- **Robots file:** named AI crawlers explicitly welcomed on public pages, admin and account areas excluded.
+
+Two decisions for you, asked when the build reaches them:
+
+1. Whether the connector is open to anyone without sign-in (it only carries public statistics), which I must ask before switching it on.
+2. Whether a free connector sits comfortably beside your paid commercial data feed. My default: the connector follows the same limits as today's free open feed, and the paid feed keeps its allowance and licence terms.
+
+The connector and guide only reach the live site when you publish.
+
 ## Deliverables
 
 - Working private page at `/london` in the preview.
@@ -69,4 +89,5 @@ This is a large build. I will do it in one pass as the brief asks and stop when 
 - Settings: `payload_cache` "london-settings", POST server functions gated by `has_role(admin)` like `live-stream.functions.ts`; no schema change, no new table.
 - Statistics read the existing cached `uk-stats` payload through the shared Query options; no new figures.
 - Still fallback: rendered from the scene in the sandbox (day and night versions), stored as CDN assets.
+- AI readiness: `public/llms.txt`; `src/routes/api/public/v1/openapi[.]json.ts`; `@lovable.dev/mcp-js` with `mcpPlugin()` at `/mcp`, one `defineTool` per file under `src/lib/mcp/` reading the cached payloads through `paidSafe`-style filtering (no service-role access to user tables); WebMCP tools via `use-webmcp-tool` on the register search; `Dataset`/`Observation` JSON-LD on explained, history and live section routes; per-host robots updated in `robots[.]txt.ts`; manifest extraction after each MCP change.
 - Tests for sun phases, weather mapping, settings clamping and marker → metric mapping; Playwright checks at 1920×1080, 1280×800, 768×1024 and 390×844 including a forced no-WebGL run.
