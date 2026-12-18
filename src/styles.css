@@ -938,26 +938,23 @@ html.game-fullscreen body {
   }
 }
 
-/* Photograph-first London candidate: one untouched photograph. The top "window" shows the
-   skyline with nothing over it; words sit over the dark water below (waterline = 54% of the picture). */
-.london-photo-home { --photo-window: max(52dvh, 380px); display: flex; flex-direction: column; }
-.london-photo-stage { height: calc(var(--photo-window) / 0.54); overflow: hidden; }
-.london-photo-image { object-position: 66% 50%; transform: scale(1.05); transform-origin: 66% 50%; }
-/* The depth version of the same photograph fades in over it once it is ready; without WebGL the photograph simply stays. */
-.london-depth-canvas { opacity: 0; transition: opacity 0.6s ease; }
-.london-depth-canvas[data-ready] { opacity: 1; }
-.london-photo-home { touch-action: pan-y; }
-.london-depth-pin { margin: -22px 0 0 -22px; min-height: 44px; padding-left: 15px; will-change: transform; }
-.london-depth-dot { width: 14px; height: 14px; border-radius: 9999px; background: var(--night-fg); box-shadow: 0 0 0 4px color-mix(in oklab, var(--night-fg) 30%, transparent), 0 0 14px 2px color-mix(in oklab, var(--night) 80%, transparent); }
-.london-depth-pin[aria-pressed="true"] .london-depth-dot { background: var(--electric-soft); }
+/* London candidate: a real 360° photograph fills the screen and the visitor looks around inside it.
+   Words float over it with no wash; only a narrow shadow at the very bottom keeps the figures readable. */
+.london-photo-ui { pointer-events: none; }
+.london-photo-ui :is(a, button, ul, aside, h1, p) { pointer-events: auto; }
+.london-pano-canvas { opacity: 0; transition: opacity 0.5s ease; touch-action: none; }
+.london-pano-canvas[data-ready] { opacity: 1; }
+.london-pano-pin { margin: -22px 0 0 -22px; min-height: 44px; padding-left: 15px; will-change: transform; }
+.london-pano-dot { width: 14px; height: 14px; border-radius: 9999px; background: var(--night-fg); box-shadow: 0 0 0 4px color-mix(in oklab, var(--night-fg) 30%, transparent), 0 0 14px 2px color-mix(in oklab, var(--night) 80%, transparent); }
+.london-pano-pin[aria-pressed="true"] .london-pano-dot { background: var(--electric-soft); }
 .london-photo-fade {
-  background: linear-gradient(180deg, transparent 56%, color-mix(in oklab, var(--night) 55%, transparent) 78%, var(--night) 100%);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--night) 35%, transparent) 0%, transparent 16%, transparent 52%, color-mix(in oklab, var(--night) 62%, transparent) 100%);
 }
-.london-photo-top { text-shadow: 0 1px 10px color-mix(in oklab, var(--night) 90%, transparent); }
-.london-photo-intro { margin-top: calc(var(--photo-window) - 150px); padding-top: 28px; padding-bottom: 30px; }
+.london-photo-top, .london-photo-intro { text-shadow: 0 1px 12px color-mix(in oklab, var(--night) 95%, transparent), 0 0 2px color-mix(in oklab, var(--night) 70%, transparent); }
+.london-photo-intro { padding-bottom: 22px; }
+.london-photo-intro a { text-shadow: none; }
 .london-photo-cards li { flex: 1; min-width: 180px; }
-.london-photo-home footer { padding-bottom: 75px; }
+.london-photo-home footer { padding-bottom: 72px; }
 @media (max-width: 600px) {
-  .london-photo-image { object-position: 60% 50%; transform-origin: 60% 50%; }
   .london-photo-cards li { flex: 0 0 210px; }
 }
