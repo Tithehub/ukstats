@@ -1,7 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SCREENS, MIN_H, MIN_W, canAdd, clampScreen, newScreen, parseStored, tidy, type NewsScreen } from "./news-screens";
+import {
+  MAX_SCREENS,
+  MIN_H,
+  MIN_W,
+  canAdd,
+  clampScreen,
+  newScreen,
+  parseStored,
+  tidy,
+  type NewsScreen,
+} from "./news-screens";
 
-const mk = (n: number): NewsScreen[] => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, country: "united kingdom", x: 0, y: 0, w: 300, h: 300, min: false, z: i }));
+const mk = (n: number): NewsScreen[] =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `s${i}`,
+    country: "united kingdom",
+    x: 0,
+    y: 0,
+    w: 300,
+    h: 300,
+    min: false,
+    z: i,
+  }));
 
 describe("news screens", () => {
   it("allows at most 6 screens", () => {
@@ -23,10 +43,14 @@ describe("news screens", () => {
   });
   it("tidy lays screens out without overlap", () => {
     const t = tidy(mk(4), 1200, 800);
-    for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {
-      const a = t[i]!, b = t[j]!;
-      expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
-    }
+    for (let i = 0; i < t.length; i++)
+      for (let j = i + 1; j < t.length; j++) {
+        const a = t[i]!,
+          b = t[j]!;
+        expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(
+          true,
+        );
+      }
   });
   it("ignores corrupt stored data", () => {
     expect(parseStored("nope")).toEqual([]);

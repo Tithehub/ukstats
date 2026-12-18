@@ -3,12 +3,19 @@ export function createRequestPool(limit: number) {
   let active = 0;
   const waiting: Array<() => void> = [];
   return async function run<T>(task: () => Promise<T>): Promise<T> {
-    await new Promise<void>(resolve => {
-      const enter = () => { active++; resolve(); };
+    await new Promise<void>((resolve) => {
+      const enter = () => {
+        active++;
+        resolve();
+      };
       if (active < limit) enter();
       else waiting.push(enter);
     });
-    try { return await task(); }
-    finally { active--; waiting.shift()?.(); }
+    try {
+      return await task();
+    } finally {
+      active--;
+      waiting.shift()?.();
+    }
   };
 }

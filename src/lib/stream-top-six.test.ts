@@ -2,8 +2,18 @@ import { describe, expect, it } from "vitest";
 import { topSix } from "./stream-extras";
 import type { WorldPayload } from "./world";
 
-const world = { countries: [], updated: {}, fetchedAt: "", values: { "NY.GDP.PCAP.CD": { GBR: { value: 50000, year: 2024 } } } } as unknown as WorldPayload;
-const boats = { days: [{ date: "2026-11-01", arrivals: 300, boats: 6 }, { date: "2026-11-03", arrivals: 412, boats: 7 }] };
+const world = {
+  countries: [],
+  updated: {},
+  fetchedAt: "",
+  values: { "NY.GDP.PCAP.CD": { GBR: { value: 50000, year: 2024 } } },
+} as unknown as WorldPayload;
+const boats = {
+  days: [
+    { date: "2026-11-01", arrivals: 300, boats: 6 },
+    { date: "2026-11-03", arrivals: 412, boats: 7 },
+  ],
+};
 
 describe("topSix", () => {
   it("puts irregular migration & small boats first, six boxes total", () => {

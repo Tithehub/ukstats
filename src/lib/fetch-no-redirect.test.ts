@@ -7,9 +7,14 @@ describe("credential-bearing requests", () => {
     const cancel = vi.fn().mockResolvedValue(undefined);
     const request = vi.fn().mockResolvedValue({ status: 302, body: { cancel } });
     vi.stubGlobal("fetch", request);
-    await expect(fetchNoRedirect("https://example.org", { headers: { authorization: "Bearer test" } })).rejects.toThrow("redirected");
+    await expect(
+      fetchNoRedirect("https://example.org", { headers: { authorization: "Bearer test" } }),
+    ).rejects.toThrow("redirected");
     expect(request).toHaveBeenCalledTimes(1);
-    expect(request).toHaveBeenCalledWith("https://example.org", expect.objectContaining({ redirect: "manual", signal: expect.any(AbortSignal) }));
+    expect(request).toHaveBeenCalledWith(
+      "https://example.org",
+      expect.objectContaining({ redirect: "manual", signal: expect.any(AbortSignal) }),
+    );
     expect(cancel).toHaveBeenCalledOnce();
   });
   it("returns successful responses for body consumption", async () => {

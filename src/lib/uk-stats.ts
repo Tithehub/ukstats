@@ -31,7 +31,6 @@ export interface MetricScale {
   current: number | null;
 }
 
-
 /** One observation of a published series, reproduced verbatim. */
 export interface HistoryPoint {
   label: string;
@@ -59,27 +58,37 @@ export interface HistoryPayload {
 }
 
 /** Up to `max` other series sharing the category; same-subcategory first. Never includes `id` itself. */
-export function relatedSeries<T extends { id: string; title: string; category: string; subcategory?: string | null }>(
-  defs: readonly T[],
-  id: string,
-  max = 4,
-): { id: string; title: string }[] {
+export function relatedSeries<
+  T extends { id: string; title: string; category: string; subcategory?: string | null },
+>(defs: readonly T[], id: string, max = 4): { id: string; title: string }[] {
   const self = defs.find((d) => d.id === id);
   if (!self) return [];
   const same = defs.filter((d) => d.id !== id && d.category === self.category);
   const score = (d: T) => (self.subcategory && d.subcategory === self.subcategory ? 0 : 1);
-  return [...same].sort((a, b) => score(a) - score(b)).slice(0, max).map((d) => ({ id: d.id, title: d.title }));
+  return [...same]
+    .sort((a, b) => score(a) - score(b))
+    .slice(0, max)
+    .map((d) => ({ id: d.id, title: d.title }));
 }
 
 /** Cost of living groupings, in the order they are shown. */
 export const COST_GROUPS: { name: string; blurb: string }[] = [
   { name: "Headline inflation", blurb: "The ONS's own headline consumer price measures." },
   { name: "Household shopping", blurb: "Food, drink, clothing, household goods and eating out." },
-  { name: "Energy & fuel", blurb: "Electricity, gas, motor fuels and the wider housing and fuels division." },
+  {
+    name: "Energy & fuel",
+    blurb: "Electricity, gas, motor fuels and the wider housing and fuels division.",
+  },
   { name: "Council tax", blurb: "Council tax and rates, as measured inside CPIH." },
-  { name: "Telephone & internet", blurb: "Communication services and telephone equipment price indices." },
+  {
+    name: "Telephone & internet",
+    blurb: "Communication services and telephone equipment price indices.",
+  },
   { name: "Water & sewerage", blurb: "Water supply and sewerage collection charges." },
-  { name: "House prices & rents", blurb: "Rents inside the price indices; sale prices sit under Housing." },
+  {
+    name: "House prices & rents",
+    blurb: "Rents inside the price indices; sale prices sit under Housing.",
+  },
   { name: "Travel costs", blurb: "Rail, road and air fares, plus transport as a whole." },
   { name: "Wages", blurb: "Average weekly earnings, for comparison against prices." },
 ];
@@ -132,7 +141,6 @@ export interface Metric {
   historyFrom?: string | null;
   /** Number of published observations available. */
   historyPoints?: number | null;
-
 }
 
 export interface StatsPayload {
@@ -207,3 +215,20 @@ export function fmtDate(iso: string | null): string {
     timeZone: "Europe/London",
   });
 }
+
+/** True for metrics that publish a status on an official scale. */
+export function isStatusMetric(m: Metric): boolean {
+  return Boolean(m.scale);
+}
+
+/** The figures pinned to the top of every page, in the publisher's own wording. */
+export const VITAL_IDS = [
+  "uk-national-debt",
+  "uk-cpi",
+  "uk-population",
+  "uk-net-migration",
+  "uk-unemployment",
+  "uk-house-prices",
+  "uk-irregular-arrivals-ytd",
+  "uk-terror-threat",
+];

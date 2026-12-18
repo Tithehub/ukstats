@@ -6,7 +6,8 @@ export const Route = createFileRoute("/api")({
     handlers: {
       GET: ({ request }) => {
         const u = new URL(request.url);
-        if (u.pathname.replace(/\/$/, "") !== "/api") return new Response("Not found", { status: 404 });
+        if (u.pathname.replace(/\/$/, "") !== "/api")
+          return new Response("Not found", { status: 404 });
         return Response.redirect(new URL("/api-docs", u).toString(), 301);
       },
     },

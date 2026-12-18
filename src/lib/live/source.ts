@@ -37,7 +37,12 @@ const DAY = 86_400_000;
  * Status of one reading from the time of its measurement, never from when we fetched it:
  * a source that stops answering goes Delayed on screen by itself.
  */
-export function statusOf(at: string | null | undefined, cadenceMs: number, now: number, estimated = false): LiveStatus {
+export function statusOf(
+  at: string | null | undefined,
+  cadenceMs: number,
+  now: number,
+  estimated = false,
+): LiveStatus {
   if (!at) return "unavailable";
   const age = now - Date.parse(at);
   if (!Number.isFinite(age)) return "unavailable";
@@ -47,14 +52,42 @@ export function statusOf(at: string | null | undefined, cadenceMs: number, now: 
 }
 
 /** Status of a reading from this source, allowing for the publisher's usual release delay. */
-export function sourceStatus(src: Pick<LiveSourceInfo, "cadenceMs" | "lagMs" | "estimated">, at: string | null | undefined, now: number, estimated?: boolean): LiveStatus {
+export function sourceStatus(
+  src: Pick<LiveSourceInfo, "cadenceMs" | "lagMs" | "estimated">,
+  at: string | null | undefined,
+  now: number,
+  estimated?: boolean,
+): LiveStatus {
   return statusOf(at, src.cadenceMs + src.lagMs / 2.5, now, estimated ?? src.estimated ?? false);
 }
 
-const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London", timeZoneName: "short", hour12: false });
-const TIME_S = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/London", timeZoneName: "short", hour12: false });
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Europe/London" });
-const DAY_KEY = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Europe/London" });
+const TIME = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/London",
+  timeZoneName: "short",
+  hour12: false,
+});
+const TIME_S = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  timeZone: "Europe/London",
+  timeZoneName: "short",
+  hour12: false,
+});
+const DATE = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Europe/London",
+});
+const DAY_KEY = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "Europe/London",
+});
 
 /** Calendar day in London (YYYY-MM-DD) for an instant; handles GMT/BST. */
 export function londonDay(at: string | number | Date): string {
@@ -62,7 +95,11 @@ export function londonDay(at: string | number | Date): string {
 }
 
 /** "14:45 GMT" for a reading taken on `today`, otherwise "12 Dec 2026, 14:45 GMT". Always London time. */
-export function fmtMeasured(at: string | null | undefined, today?: string, seconds = false): string {
+export function fmtMeasured(
+  at: string | null | undefined,
+  today?: string,
+  seconds = false,
+): string {
   if (!at) return "no reading";
   const d = new Date(at);
   if (Number.isNaN(d.getTime())) return "no reading";
@@ -82,8 +119,37 @@ export interface LiveModule {
 }
 
 export const LIVE_MODULES: LiveModule[] = [
-  { id: "energy", name: "Energy", summary: "Great Britain's electricity: demand, generation by source, grid frequency, imports and carbon intensity.", realtime: true, to: "/live/energy" },
-  ...["economy", "population", "property", "weather", "transport", "employment", "healthcare", "environment", "government"].map((id) => ({ id, name: id[0]!.toUpperCase() + id.slice(1), summary: "", section: id })),
-  { id: "europe", name: "Europe", summary: "Official figures for over 30 European countries from Eurostat and national publishers, each with its source and date.", to: "/countries" },
-  { id: "world", name: "World", summary: "World Bank rankings for every country: economy, population, jobs, health and energy, by year.", to: "/world" },
+  {
+    id: "energy",
+    name: "Energy",
+    summary:
+      "Great Britain's electricity: demand, generation by source, grid frequency, imports and carbon intensity.",
+    realtime: true,
+    to: "/live/energy",
+  },
+  ...[
+    "economy",
+    "population",
+    "property",
+    "weather",
+    "transport",
+    "employment",
+    "healthcare",
+    "environment",
+    "government",
+  ].map((id) => ({ id, name: id[0]!.toUpperCase() + id.slice(1), summary: "", section: id })),
+  {
+    id: "europe",
+    name: "Europe",
+    summary:
+      "Official figures for over 30 European countries from Eurostat and national publishers, each with its source and date.",
+    to: "/countries",
+  },
+  {
+    id: "world",
+    name: "World",
+    summary:
+      "World Bank rankings for every country: economy, population, jobs, health and energy, by year.",
+    to: "/world",
+  },
 ];

@@ -140,3 +140,14 @@
 - [ ] Release for approval: accessibility pass on commercial pages; list of anything that must be held back
 - [ ] Show Me the Numbers on the ten pilot figures; search synonyms and questions; Explore control on the home broadcast (preview first)
 - [ ] Checkout for widgets, dashboard and data feed in test mode — after data rights are confirmed
+
+## Living London homepage + AI readiness (plan approved 17 Dec 2026; homepage approved 18 Dec)
+- [x] Approved London panorama is the UK homepage; visitor broadcast at /broadcast; /london and /v2 redirect permanently; old viewing links keep their settings; clean OBS and rented broadcast addresses unchanged. Desktop/phone journeys and redirects checked; 91 focused tests pass. Not published.
+- [x] Cinematic statistics-first /london overhaul: figures visible immediately, saved London settings applied, compact viewing controls, all landmarks, touch/keyboard/full-screen, outage and no-WebGL checks; verified at 743×771, 390×844, 1920×1080 and 1280×1800; current home and published site unchanged.
+- [x] London candidate is now a real 360° photograph from Westminster Bridge (Domob, 2025, CC BY-SA 4.0): drag to turn all the way round, zoom, place markers with register figures. Awaits owner review before it replaces the home page.
+- [x] London candidate now uses a sharp 8,195px photograph of Westminster (Domob, 2025, CC BY-SA 4.0), no wash, blur or enlargement; words sit over the water. Checked at 743x771@2x, phone and 1920x1080. Current home and broadcasts unchanged; /london awaits owner review.
+- [x] (dropped by owner, replaced by the photograph) Private page /london: real street layout from OpenStreetMap, hand-built landmarks, London time and lighting, MET Norway weather (shared reading), living-city motion, camera views, markers, indicator strip, quality levels, still-picture fallback
+- [x] London candidate is now interactive: the same real photograph with measured depth (look around by moving or dragging, zoom, moving water, three place markers opening register figures); old drawn city removed. No Google tiles or map service. Checked on desktop 1440x820 and phone 390x844.
+- [ ] Admin "Living London" settings panel on Agents with labelled preview conditions
+- [ ] AI readiness: /llms.txt, data-feed description, robots for AI crawlers, figure markup, in-page tools; AI connector open to anyone without sign-in (owner chose Public, 17 Dec), public statistics only
+- [ ] Reports in Files: asset and licence register, dependencies, running cost, quality and performance, incomplete items

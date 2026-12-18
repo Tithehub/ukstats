@@ -18,7 +18,8 @@ export const Route = createFileRoute("/governments")({
       { property: "og:title", content: "UK statistics by government" },
       {
         property: "og:description",
-        content: "Published ONS figures at the start and end of each administration and prime ministerial term.",
+        content:
+          "Published ONS figures at the start and end of each administration and prime ministerial term.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/governments" },
@@ -45,7 +46,10 @@ function GovernmentsPage() {
   const { eras, fetchedAt } = Route.useLoaderData();
   const [view, setView] = useState<"governments" | "terms">("governments");
   const list = useMemo(
-    () => eras.filter((e) => (view === "governments" ? GOVERNMENTS.includes(e.id) : !GOVERNMENTS.includes(e.id))),
+    () =>
+      eras.filter((e) =>
+        view === "governments" ? GOVERNMENTS.includes(e.id) : !GOVERNMENTS.includes(e.id),
+      ),
     [eras, view],
   );
   const [selected, setSelected] = useState<string>(GOVERNMENTS[0]!);
@@ -58,12 +62,17 @@ function GovernmentsPage() {
     <div className="min-h-dvh bg-night text-night-fg">
       <SiteHeader />
       <main className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
-        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">Politics &amp; polling</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Key statistics by government</h1>
+        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">
+          Politics &amp; polling
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Key statistics by government
+        </h1>
         <p className="mt-3 max-w-2xl text-night-muted">
-          The published value of each headline series on the day a government took office and the day it left, straight
-          from the Office for National Statistics. Where a series is not published for a date, the nearest published
-          period on or before it is shown and labelled — nothing is interpolated.
+          The published value of each headline series on the day a government took office and the
+          day it left, straight from the Office for National Statistics. Where a series is not
+          published for a date, the nearest published period on or before it is shown and labelled —
+          nothing is interpolated.
         </p>
 
         <div className="mt-6 inline-flex rounded-md border border-night-line/70 bg-night-panel p-1 font-mono text-[12px]">
@@ -85,7 +94,9 @@ function GovernmentsPage() {
                 setCompare(null);
               }}
               className={`rounded px-3 py-1.5 transition-colors ${
-                view === v ? "bg-electric/15 text-electric-soft" : "text-night-muted hover:text-night-fg"
+                view === v
+                  ? "bg-electric/15 text-electric-soft"
+                  : "text-night-muted hover:text-night-fg"
               }`}
             >
               {label}
@@ -164,13 +175,27 @@ function GovernmentsPage() {
                   {current.rows.map((r, i) => {
                     const o = other?.rows[i];
                     return (
-                      <tr key={r.metric} className="border-b border-night-line/40 align-top last:border-0">
+                      <tr
+                        key={r.metric}
+                        className="border-b border-night-line/40 align-top last:border-0"
+                      >
                         <td className="px-3 py-3">
-                          <a href={r.sourceUrl} target="_blank" rel="noreferrer" className="text-electric-soft underline">
+                          <a
+                            href={r.sourceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-electric-soft underline"
+                          >
                             {r.metric}
                           </a>
-                          <p className="mt-1 max-w-[380px] text-[11px] text-night-muted">{r.source}</p>
-                          {r.note ? <p className="mt-1 max-w-[380px] text-[11px] text-night-muted">{r.note}</p> : null}
+                          <p className="mt-1 max-w-[380px] text-[11px] text-night-muted">
+                            {r.source}
+                          </p>
+                          {r.note ? (
+                            <p className="mt-1 max-w-[380px] text-[11px] text-night-muted">
+                              {r.note}
+                            </p>
+                          ) : null}
                         </td>
                         <td className="px-3 py-3 text-right tabular-nums">
                           {r.startValue ?? "Not published"}
@@ -181,7 +206,9 @@ function GovernmentsPage() {
                           <p className="mt-1 text-[11px] text-night-muted">{r.endLabel ?? "—"}</p>
                         </td>
                         <td className="px-3 py-3 text-right tabular-nums">{r.change ?? "—"}</td>
-                        {other ? <td className="px-3 py-3 text-right tabular-nums">{o?.change ?? "—"}</td> : null}
+                        {other ? (
+                          <td className="px-3 py-3 text-right tabular-nums">{o?.change ?? "—"}</td>
+                        ) : null}
                       </tr>
                     );
                   })}
@@ -190,10 +217,11 @@ function GovernmentsPage() {
             </div>
 
             <p className="mt-4 max-w-3xl text-sm text-night-muted">
-              Dates of each administration follow the House of Commons Library record of prime ministers and
-              governments. CPI is published only from January 1989, so earlier boundaries show no CPI value rather than
-              a substitute measure. Crime figures come from the Crime Survey for England and Wales, which began in 1981
-              and was not run every year before 2001; the published survey period used is shown next to each value.
+              Dates of each administration follow the House of Commons Library record of prime
+              ministers and governments. CPI is published only from January 1989, so earlier
+              boundaries show no CPI value rather than a substitute measure. Crime figures come from
+              the Crime Survey for England and Wales, which began in 1981 and was not run every year
+              before 2001; the published survey period used is shown next to each value.
             </p>
             <p className="mt-2 font-mono text-[11px] text-night-muted">Read {fmtDate(fetchedAt)}</p>
 

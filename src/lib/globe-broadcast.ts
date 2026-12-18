@@ -6,21 +6,35 @@ export const SEGMENT_MS = 8000;
 export const UK_KEY = "united kingdom";
 
 /** UK first, then countries with official warnings (newest first), then the rest in the given order. Unique keys. */
-export function buildRunningOrder(countries: string[], warnings: { key: string; updated: string | null }[]): string[] {
+export function buildRunningOrder(
+  countries: string[],
+  warnings: { key: string; updated: string | null }[],
+): string[] {
   const latest = new Map<string, number>();
   for (const w of warnings) {
     const t = w.updated ? Date.parse(w.updated) : NaN;
     if (!Number.isFinite(t)) continue;
     latest.set(w.key, Math.max(latest.get(w.key) ?? -Infinity, t));
   }
-  const warned = [...latest.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
-  const out: string[] = [], seen = new Set<string>();
-  for (const k of [UK_KEY, ...warned, ...countries]) if (k && !seen.has(k)) { seen.add(k); out.push(k); }
+  const warned = [...latest.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([k]) => k);
+  const out: string[] = [],
+    seen = new Set<string>();
+  for (const k of [UK_KEY, ...warned, ...countries])
+    if (k && !seen.has(k)) {
+      seen.add(k);
+      out.push(k);
+    }
   return out;
 }
 
 /** Segments that have something to show; warnings segment always shows (it states "no current warning"). */
-export function buildSegments(c: { hasStats: boolean; warningCount: number; videoCount: number }): SegmentKind[] {
+export function buildSegments(c: {
+  hasStats: boolean;
+  warningCount: number;
+  videoCount: number;
+}): SegmentKind[] {
   const s: SegmentKind[] = [];
   if (c.hasStats) s.push("stats");
   s.push("warnings");

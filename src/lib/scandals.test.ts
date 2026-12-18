@@ -20,7 +20,10 @@ describe("scandals", () => {
     expect(h[0]?.title).toBe("new");
   });
   it("official videos come first", () => {
-    const v = orderedVideos([{ id: "a", channel: "News", title: "x" }, { id: "b", channel: "Inquiry", title: "y", official: true }]);
+    const v = orderedVideos([
+      { id: "a", channel: "News", title: "x" },
+      { id: "b", channel: "Inquiry", title: "y", official: true },
+    ]);
     expect(v[0]?.id).toBe("b");
   });
   it("finds and searches", () => {

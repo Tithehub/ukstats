@@ -11,6 +11,18 @@ export function quizRound(game: QuizGame, seed: string): Question[] {
   return sample(r, bank, 10).map(([q, right, ...rest]) => {
     const [w1, w2, w3, explain, ref] = rest;
     const options = sample(r, [right, w1, w2, w3], 4);
-    return { kind: "quiz" as const, ind, q, options, answer: options.indexOf(right), explain, src: { name: "Encyclopaedia Britannica", url: `https://www.britannica.com/search?query=${encodeURIComponent(ref)}`, period: null } as SourceRef };
+    return {
+      kind: "quiz" as const,
+      ind,
+      q,
+      options,
+      answer: options.indexOf(right),
+      explain,
+      src: {
+        name: "Encyclopaedia Britannica",
+        url: `https://www.britannica.com/search?query=${encodeURIComponent(ref)}`,
+        period: null,
+      } as SourceRef,
+    };
   });
 }

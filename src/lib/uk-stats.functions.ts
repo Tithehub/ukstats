@@ -1,5 +1,12 @@
-import { groupFresh, LAYER_GROUPS, mergeLayerGroups, type LayerGroup, type SavedLayers } from "./map-layers-cache";
+import {
+  groupFresh,
+  LAYER_GROUPS,
+  mergeLayerGroups,
+  type LayerGroup,
+  type SavedLayers,
+} from "./map-layers-cache";
 import { createServerFn } from "@tanstack/react-start";
+import type { Json } from "@/integrations/supabase/types";
 import type { HistoryPayload, HistoryPoint, Metric, StatsPayload } from "./uk-stats";
 import { relatedSeries } from "./uk-stats";
 import { checkVerifiedHealthAlerts } from "./health-alerts";
@@ -40,7 +47,10 @@ async function getJson<T>(url: string, ms = 20_000): Promise<T> {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), ms);
     try {
-      const res = await fetch(url, { headers: { accept: "application/json", ...UA }, signal: ctrl.signal });
+      const res = await fetch(url, {
+        headers: { accept: "application/json", ...UA },
+        signal: ctrl.signal,
+      });
       if (!res.ok) {
         await res.body?.cancel();
         throw new Error(`${res.status} ${url}`);
@@ -178,7 +188,10 @@ async function onsMetric(opts: OnsDef): Promise<Metric> {
     hasHistory: true,
   };
   try {
-    const [series, nextDue] = await Promise.all([onsSeries(opts.uri), onsNextRelease(opts.releaseQuery)]);
+    const [series, nextDue] = await Promise.all([
+      onsSeries(opts.uri),
+      onsNextRelease(opts.releaseQuery),
+    ]);
     const points = onsPoints(series, opts.frequency);
     const last = points[points.length - 1];
     if (!last) return { ...base, note: "Source returned no observations.", hasHistory: false };
@@ -190,14 +203,26 @@ async function onsMetric(opts: OnsDef): Promise<Metric> {
     const annual = /12[- ]month|annual rate|inflation|cpi|cpih|rpi/i.test(opts.title);
     let yearAgo: Metric["yearAgo"] = null;
     if (ya && !annual && Number.isFinite(Number(ya.value))) {
-      const yv = Number(ya.value), d = v - yv;
+      const yv = Number(ya.value),
+        d = v - yv;
       const unit = opts.changeUnit.trim();
-      const diff = unit === "pp" ? `${Math.abs(d).toFixed(1)} percentage points` : unit === "pts" ? `${Math.abs(d).toFixed(1)} points` : opts.format(Math.abs(d));
-      yearAgo = { value: opts.format(yv), period: ya.label, diff, dir: d > 0 ? "up" : d < 0 ? "down" : "flat" };
+      const diff =
+        unit === "pp"
+          ? `${Math.abs(d).toFixed(1)} percentage points`
+          : unit === "pts"
+            ? `${Math.abs(d).toFixed(1)} points`
+            : opts.format(Math.abs(d));
+      yearAgo = {
+        value: opts.format(yv),
+        period: ya.label,
+        diff,
+        dir: d > 0 ? "up" : d < 0 ? "down" : "flat",
+      };
     }
     return {
       ...base,
-      yearAgo, annualChange: annual,
+      yearAgo,
+      annualChange: annual,
       value: opts.format(v),
       period: last.label,
       asOf: last.updateDate ?? null,
@@ -253,7 +278,8 @@ export const ONS_DEFS: OnsDef[] = [
     cadence: "Monthly, around the 21st",
     format: (v) => `${v < 0 ? "−" : ""}£${Math.abs(v).toLocaleString("en-GB")}m`,
     changeUnit: "m",
-    changeFormat: (d) => `${d > 0 ? "▲" : d < 0 ? "▼" : "■"} £${Math.abs(d).toLocaleString("en-GB")}m vs previous month`,
+    changeFormat: (d) =>
+      `${d > 0 ? "▲" : d < 0 ? "▼" : "■"} £${Math.abs(d).toLocaleString("en-GB")}m vs previous month`,
     unit: "£m",
     sub: "ONS series J5II, excluding public sector banks, as published. The ONS reports borrowing as −J5II, so a negative figure here is money borrowed.",
   },
@@ -635,7 +661,8 @@ export const ONS_DEFS: OnsDef[] = [
     releaseQuery: "Population estimates for the UK",
     cadence: "Annual mid-year estimate",
     format: (v) => v.toLocaleString("en-GB"),
-    changeFormat: (d) => `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString("en-GB")} vs previous year`,
+    changeFormat: (d) =>
+      `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString("en-GB")} vs previous year`,
     changeUnit: "",
     unit: "people",
     sub: "Mid-year estimate, all ages, United Kingdom",
@@ -651,7 +678,8 @@ export const ONS_DEFS: OnsDef[] = [
     releaseQuery: "Public sector finances",
     cadence: "Annual calendar-year total, revised monthly",
     format: (v) => `£${(v / 1000).toFixed(1)}bn`,
-    changeFormat: (d) => `${d > 0 ? "▲" : "▼"} £${Math.abs(d / 1000).toFixed(1)}bn vs previous year`,
+    changeFormat: (d) =>
+      `${d > 0 ? "▲" : "▼"} £${Math.abs(d / 1000).toFixed(1)}bn vs previous year`,
     changeUnit: "",
     unit: "£m",
     sub: "All taxes and other current receipts, cash terms, not seasonally adjusted",
@@ -665,7 +693,8 @@ export const ONS_DEFS: OnsDef[] = [
     releaseQuery: "Public sector finances",
     cadence: "Annual calendar-year total, revised monthly",
     format: (v) => `£${(v / 1000).toFixed(1)}bn`,
-    changeFormat: (d) => `${d > 0 ? "▲" : "▼"} £${Math.abs(d / 1000).toFixed(1)}bn vs previous year`,
+    changeFormat: (d) =>
+      `${d > 0 ? "▲" : "▼"} £${Math.abs(d / 1000).toFixed(1)}bn vs previous year`,
     changeUnit: "",
     unit: "£m",
     sub: "Public sector net social benefits paid, cash terms, not seasonally adjusted",
@@ -681,7 +710,8 @@ export const ONS_DEFS: OnsDef[] = [
     releaseQuery: "Public sector employment",
     cadence: "Quarterly, with public sector employment",
     format: (v) => `${Math.round(v * 1000).toLocaleString("en-GB")}`,
-    changeFormat: (d) => `${d > 0 ? "▲" : "▼"} ${Math.abs(Math.round(d * 1000)).toLocaleString("en-GB")} vs previous quarter`,
+    changeFormat: (d) =>
+      `${d > 0 ? "▲" : "▼"} ${Math.abs(Math.round(d * 1000)).toLocaleString("en-GB")} vs previous quarter`,
     changeUnit: "",
     unit: "thousands (FTE)",
     sub: "Full-time equivalent, UK, not seasonally adjusted",
@@ -695,7 +725,8 @@ export const ONS_DEFS: OnsDef[] = [
     releaseQuery: "Public sector employment",
     cadence: "Quarterly, with public sector employment",
     format: (v) => `${Math.round(v * 1000).toLocaleString("en-GB")}`,
-    changeFormat: (d) => `${d > 0 ? "▲" : "▼"} ${Math.abs(Math.round(d * 1000)).toLocaleString("en-GB")} vs previous quarter`,
+    changeFormat: (d) =>
+      `${d > 0 ? "▲" : "▼"} ${Math.abs(Math.round(d * 1000)).toLocaleString("en-GB")} vs previous quarter`,
     changeUnit: "",
     unit: "thousands (headcount)",
     sub: "Headcount, UK police service, seasonally adjusted",
@@ -745,9 +776,9 @@ async function housePrices(): Promise<Metric> {
     const chg = latest.percentageAnnualChange;
     return {
       ...base,
-    value: `£${latest.averagePrice.toLocaleString("en-GB")}`,
-    hasHistory: true,
-    period: new Date(Date.UTC(y!, m! - 1, 1)).toLocaleDateString("en-GB", {
+      value: `£${latest.averagePrice.toLocaleString("en-GB")}`,
+      hasHistory: true,
+      period: new Date(Date.UTC(y!, m! - 1, 1)).toLocaleDateString("en-GB", {
         month: "long",
         year: "numeric",
         timeZone: "UTC",
@@ -760,7 +791,10 @@ async function housePrices(): Promise<Metric> {
         .map((i) => i.averagePrice),
       change:
         typeof chg === "number"
-          ? { label: `${chg > 0 ? "▲" : "▼"} ${Math.abs(chg).toFixed(1)}% year on year`, dir: chg > 0 ? "up" : "down" }
+          ? {
+              label: `${chg > 0 ? "▲" : "▼"} ${Math.abs(chg).toFixed(1)}% year on year`,
+              dir: chg > 0 ? "up" : "down",
+            }
           : null,
       status: "ok",
     };
@@ -790,7 +824,9 @@ async function crime(): Promise<Metric> {
     note: null,
   };
   try {
-    const dates = await getJson<{ date: string }[]>("https://data.police.uk/api/crimes-street-dates");
+    const dates = await getJson<{ date: string }[]>(
+      "https://data.police.uk/api/crimes-street-dates",
+    );
     const latest = dates[0]?.date;
     if (!latest) return { ...base, note: "Source returned no published months." };
     const crimes = await getJson<unknown[]>(
@@ -868,7 +904,10 @@ async function smallBoats(): Promise<Metric[]> {
     const rows = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
       .map((r) =>
         [...r[1]!.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) =>
-          c[1]!.replace(/<[^>]+>/g, "").replace(/\u00a0/g, " ").trim(),
+          c[1]!
+            .replace(/<[^>]+>/g, "")
+            .replace(/\u00a0/g, " ")
+            .trim(),
         ),
       )
       .filter((cells) => cells.length >= 3 && /\d{4}$/.test(cells[0] ?? ""));
@@ -958,7 +997,12 @@ async function weather(): Promise<Metric[]> {
     status: "unavailable",
     note: null,
   });
-  const today = mk("uk-temp-today", "Central England temperature, today (weather model)", "Daily mean, 52.4°N 1.5°W", "Hourly model refresh");
+  const today = mk(
+    "uk-temp-today",
+    "Central England temperature, today (weather model)",
+    "Daily mean, 52.4°N 1.5°W",
+    "Hourly model refresh",
+  );
   const hist = mk(
     "uk-temp-history",
     "Central England temperature, 30-day mean (weather model)",
@@ -968,7 +1012,12 @@ async function weather(): Promise<Metric[]> {
   try {
     const [fc, ar] = await Promise.all([
       getJson<{
-        daily: { time: string[]; temperature_2m_mean: number[]; temperature_2m_max: number[]; temperature_2m_min: number[] };
+        daily: {
+          time: string[];
+          temperature_2m_mean: number[];
+          temperature_2m_max: number[];
+          temperature_2m_min: number[];
+        };
       }>(
         "https://api.open-meteo.com/v1/forecast?latitude=52.4&longitude=-1.5&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min&timezone=Europe%2FLondon&forecast_days=7",
       ),
@@ -1042,7 +1091,8 @@ async function nextAnnounced(query: string): Promise<string | null> {
 
 /** Detected illegal-entry arrivals + people in asylum hotels, from the Home Office HTML release. */
 async function immigrationSystem(): Promise<Metric[]> {
-  const collection = "https://www.gov.uk/government/collections/immigration-statistics-quarterly-release";
+  const collection =
+    "https://www.gov.uk/government/collections/immigration-statistics-quarterly-release";
   const base = {
     category: "Irregular immigration & cost" as const,
     source: "Home Office",
@@ -1084,7 +1134,9 @@ async function immigrationSystem(): Promise<Metric[]> {
       "https://www.gov.uk/api/search.json?q=Immigration%20system%20statistics%20year%20ending&count=10&fields=link,public_timestamp",
     );
     const release = (search.results ?? [])
-      .filter((r) => /^\/government\/statistics\/immigration-system-statistics-year-ending-/.test(r.link))
+      .filter((r) =>
+        /^\/government\/statistics\/immigration-system-statistics-year-ending-/.test(r.link),
+      )
       .sort((a, b) => b.public_timestamp.localeCompare(a.public_timestamp))[0];
     if (!release) return fallback;
 
@@ -1107,7 +1159,10 @@ async function immigrationSystem(): Promise<Metric[]> {
     if (illegal?.details?.body) {
       const text = stripTags(illegal.details.body);
       // The Home Office rewords this sentence between releases; both wordings are its own.
-      const m = /there were ([\d,]+) (?:detected arrivals|people detected arriving) via illegal entry routes/i.exec(text);
+      const m =
+        /there were ([\d,]+) (?:detected arrivals|people detected arriving) via illegal entry routes/i.exec(
+          text,
+        );
       const boatShare = /small boats?\b[^.]{0,40}?accounted for (\d+)% of/i.exec(text);
       const pct = /([\d.]+)% (fewer|more) than in the YE/i.exec(text);
       if (m) {
@@ -1153,7 +1208,8 @@ async function immigrationSystem(): Promise<Metric[]> {
 
 /** Lawful (non-irregular) immigration: work, study and family visa grants from the same Home Office release. */
 async function legalImmigration(): Promise<Metric[]> {
-  const collection = "https://www.gov.uk/government/collections/immigration-statistics-quarterly-release";
+  const collection =
+    "https://www.gov.uk/government/collections/immigration-statistics-quarterly-release";
   const base = {
     category: "Immigration" as const,
     source: "Home Office · entry clearance visas",
@@ -1201,17 +1257,23 @@ async function legalImmigration(): Promise<Metric[]> {
       "https://www.gov.uk/api/search.json?q=Immigration%20system%20statistics%20year%20ending&count=10&fields=link,public_timestamp",
     );
     const release = (search.results ?? [])
-      .filter((r) => /^\/government\/statistics\/immigration-system-statistics-year-ending-/.test(r.link))
+      .filter((r) =>
+        /^\/government\/statistics\/immigration-system-statistics-year-ending-/.test(r.link),
+      )
       .sort((a, b) => b.public_timestamp.localeCompare(a.public_timestamp))[0];
     if (!release) return fallback;
 
     const pm = /year-ending-([a-z]+)-(\d{4})$/.exec(release.link);
-    const period = pm ? `Year ending ${pm[1]!.charAt(0).toUpperCase()}${pm[1]!.slice(1)} ${pm[2]}` : null;
+    const period = pm
+      ? `Year ending ${pm[1]!.charAt(0).toUpperCase()}${pm[1]!.slice(1)} ${pm[2]}`
+      : null;
     const due = await nextAnnounced("Immigration system statistics");
 
     const pages = await Promise.all(
       specs.map((s) =>
-        getJson<GovukContent>(`https://www.gov.uk/api/content${release.link}/${s.slug}`).catch(() => null),
+        getJson<GovukContent>(`https://www.gov.uk/api/content${release.link}/${s.slug}`).catch(
+          () => null,
+        ),
       ),
     );
 
@@ -1236,7 +1298,6 @@ async function legalImmigration(): Promise<Metric[]> {
     return fallback;
   }
 }
-
 
 /** UK defence spending from the World Bank API (SIPRI Military Expenditure Database). */
 async function defenceSpend(): Promise<Metric> {
@@ -1268,7 +1329,9 @@ async function defenceSpend(): Promise<Metric> {
         "https://api.worldbank.org/v2/country/GBR/indicator/MS.MIL.XPND.GD.ZS?format=json&per_page=15&date=2010:2030",
       ).catch(() => null),
     ]);
-    const rows = (usd[1] ?? []).filter((r) => r.value != null).sort((a, b) => a.date.localeCompare(b.date));
+    const rows = (usd[1] ?? [])
+      .filter((r) => r.value != null)
+      .sort((a, b) => a.date.localeCompare(b.date));
     const latest = rows[rows.length - 1];
     if (!latest) return base;
     const prev = rows[rows.length - 2];
@@ -1339,7 +1402,12 @@ async function threatLevels(): Promise<Metric[]> {
     spark: [],
     status: "unavailable",
     note: null,
-    scale: { kind: "terror", authority: "JTAC / MI5 · 5 levels", steps: TERROR_STEPS, current: null },
+    scale: {
+      kind: "terror",
+      authority: "JTAC / MI5 · 5 levels",
+      steps: TERROR_STEPS,
+      current: null,
+    },
   });
 
   const uk = mk(
@@ -1416,10 +1484,17 @@ async function metOfficeWarnings(): Promise<Metric> {
     spark: [],
     status: "unavailable",
     note: null,
-    scale: { kind: "metoffice", authority: "Met Office · yellow / amber / red", steps, current: null },
+    scale: {
+      kind: "metoffice",
+      authority: "Met Office · yellow / amber / red",
+      steps,
+      current: null,
+    },
   };
   try {
-    const xml = await getText("https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/uk");
+    const xml = await getText(
+      "https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/uk",
+    );
     const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]!);
     const titles = items
       .map((i) => /<title>([\s\S]*?)<\/title>/.exec(i)?.[1] ?? "")
@@ -1434,7 +1509,8 @@ async function metOfficeWarnings(): Promise<Metric> {
     const pub = /<pubDate>([\s\S]*?)<\/pubDate>/.exec(xml)?.[1]?.trim();
     return {
       ...base,
-      value: highest === 0 ? "None in force" : `${steps[highest]!.label} · ${titles.length} in force`,
+      value:
+        highest === 0 ? "None in force" : `${steps[highest]!.label} · ${titles.length} in force`,
       sub:
         titles.length === 0
           ? "No Met Office warnings are currently in force for the UK"
@@ -1537,9 +1613,9 @@ async function airQuality(): Promise<Metric> {
     const todays: number[] = [];
     for (const it of items) {
       const desc = /<description>([\s\S]*?)<\/description>/.exec(it)?.[1] ?? "";
-      const nums = [...stripTags(desc).matchAll(/(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun):\s*(\d{1,2})\b/g)].map((m) =>
-        Number(m[1]),
-      );
+      const nums = [
+        ...stripTags(desc).matchAll(/(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun):\s*(\d{1,2})\b/g),
+      ].map((m) => Number(m[1]));
       if (nums.length && Number.isFinite(nums[0])) todays.push(nums[0]!);
     }
     if (!todays.length) return base;
@@ -1560,7 +1636,6 @@ async function airQuality(): Promise<Metric> {
     return { ...base, note: `Source unreachable: ${(e as Error).message}` };
   }
 }
-
 
 /* --------------- Cost of irregular immigration (Home Office accounts) -------- */
 
@@ -1643,11 +1718,31 @@ async function irregularCost(): Promise<Metric[]> {
     note: "Not published: the Home Office accounts could not be read, so no figure is shown.",
   });
   const fallback = [
-    unavailable("uk-irregular-cost-day", "Cost of asylum support per day", "Derived from the published annual outturn"),
-    unavailable("uk-irregular-cost-week", "Cost of asylum support per week", "Derived from the published annual outturn"),
-    unavailable("uk-irregular-cost-month", "Cost of asylum support per month", "Derived from the published annual outturn"),
-    unavailable("uk-irregular-cost-year", "Cost of asylum support per year", "Published resource outturn"),
-    unavailable("uk-irregular-cost-decade", "Cost of asylum support per decade", "Sum of published annual outturns"),
+    unavailable(
+      "uk-irregular-cost-day",
+      "Cost of asylum support per day",
+      "Derived from the published annual outturn",
+    ),
+    unavailable(
+      "uk-irregular-cost-week",
+      "Cost of asylum support per week",
+      "Derived from the published annual outturn",
+    ),
+    unavailable(
+      "uk-irregular-cost-month",
+      "Cost of asylum support per month",
+      "Derived from the published annual outturn",
+    ),
+    unavailable(
+      "uk-irregular-cost-year",
+      "Cost of asylum support per year",
+      "Published resource outturn",
+    ),
+    unavailable(
+      "uk-irregular-cost-decade",
+      "Cost of asylum support per decade",
+      "Sum of published annual outturns",
+    ),
   ];
 
   try {
@@ -1655,7 +1750,11 @@ async function irregularCost(): Promise<Metric[]> {
       "https://www.gov.uk/api/search.json?q=Home%20Office%20annual%20report%20and%20accounts&filter_format=corporate_report&count=10&fields=link,public_timestamp",
     );
     const pub = (search.results ?? [])
-      .filter((r) => /^\/government\/publications\/home-office-annual-report-and-accounts-\d{4}-to-\d{4}$/.test(r.link))
+      .filter((r) =>
+        /^\/government\/publications\/home-office-annual-report-and-accounts-\d{4}-to-\d{4}$/.test(
+          r.link,
+        ),
+      )
       .sort((a, b) => b.link.localeCompare(a.link))[0];
     if (!pub) return fallback;
 
@@ -1679,18 +1778,23 @@ async function irregularCost(): Promise<Metric[]> {
 
     // Column -> financial year, restricted to outturn (not plans) columns.
     const yearRow = rows.find((r) => Object.values(r.cells).some((v) => /^\d{4}-\d{2}$/.test(v)));
-    const typeRow = rows.find((r) => Object.values(r.cells).some((v) => /^(OUTTURN|PLANS)$/i.test(v)));
+    const typeRow = rows.find((r) =>
+      Object.values(r.cells).some((v) => /^(OUTTURN|PLANS)$/i.test(v)),
+    );
     if (!yearRow || !typeRow) return fallback;
     const cols: { col: string; year: string }[] = [];
     for (const [col, v] of Object.entries(yearRow.cells)) {
-      if (/^\d{4}-\d{2}$/.test(v) && /outturn/i.test(typeRow.cells[col] ?? "")) cols.push({ col, year: v });
+      if (/^\d{4}-\d{2}$/.test(v) && /outturn/i.test(typeRow.cells[col] ?? ""))
+        cols.push({ col, year: v });
     }
     cols.sort((a, b) => a.year.localeCompare(b.year));
 
     // Asylum rows inside the Resource DEL block only (day-to-day spend).
     const start = rows.findIndex((r) => /^resource del$/i.test(r.label.trim()));
     const end = rows.findIndex((r) => /^total resource del/i.test(r.label.trim()));
-    const asylumRows = rows.slice(start + 1, end > start ? end : rows.length).filter((r) => /^asylum/i.test(r.label));
+    const asylumRows = rows
+      .slice(start + 1, end > start ? end : rows.length)
+      .filter((r) => /^asylum/i.test(r.label));
     if (!asylumRows.length) return fallback;
 
     const byYear: { year: string; pounds: number }[] = [];
@@ -1713,17 +1817,19 @@ async function irregularCost(): Promise<Metric[]> {
     const endYear = Number(latest.year.slice(0, 4)) + 1;
     const unknownFrom = `${endYear}-04-01`;
     const covers = `Financial year ${latest.year} (1 Apr ${latest.year.slice(0, 4)} to 31 Mar ${endYear})`;
-    const asOf = content.public_updated_at ?? content.first_published_at ?? pub.public_timestamp ?? null;
+    const asOf =
+      content.public_updated_at ?? content.first_published_at ?? pub.public_timestamp ?? null;
     const due = await nextAnnounced("Home Office annual report and accounts");
     const sourceUrl = `https://www.gov.uk${pub.link}`;
     const spark = byYear.map((y) => y.pounds / 1_000_000_000);
     const change = prev
       ? {
           label: `${(((latest.pounds - prev.pounds) / prev.pounds) * 100).toFixed(1)}% vs ${prev.year}`,
-          dir: (latest.pounds > prev.pounds ? "up" : latest.pounds < prev.pounds ? "down" : "flat") as
-            | "up"
-            | "down"
-            | "flat",
+          dir: (latest.pounds > prev.pounds
+            ? "up"
+            : latest.pounds < prev.pounds
+              ? "down"
+              : "flat") as "up" | "down" | "flat",
         }
       : null;
     const line = asylumRows.map((r) => r.label).join(" + ");
@@ -1754,12 +1860,28 @@ async function irregularCost(): Promise<Metric[]> {
     const decadeTotal = byYear.reduce((a, y) => a + y.pounds, 0);
     const firstYear = Number(years[0]!.slice(0, 4));
     const missing: string[] = [];
-    for (let y = endYear - 10; y < firstYear; y++) missing.push(`${y}-${String((y + 1) % 100).padStart(2, "0")}`);
+    for (let y = endYear - 10; y < firstYear; y++)
+      missing.push(`${y}-${String((y + 1) % 100).padStart(2, "0")}`);
 
     return [
-      rate("uk-irregular-cost-day", "Cost of asylum support per day", latest.pounds / 365, "daily rate"),
-      rate("uk-irregular-cost-week", "Cost of asylum support per week", (latest.pounds / 365) * 7, "weekly rate"),
-      rate("uk-irregular-cost-month", "Cost of asylum support per month", latest.pounds / 12, "monthly rate"),
+      rate(
+        "uk-irregular-cost-day",
+        "Cost of asylum support per day",
+        latest.pounds / 365,
+        "daily rate",
+      ),
+      rate(
+        "uk-irregular-cost-week",
+        "Cost of asylum support per week",
+        (latest.pounds / 365) * 7,
+        "weekly rate",
+      ),
+      rate(
+        "uk-irregular-cost-month",
+        "Cost of asylum support per month",
+        latest.pounds / 12,
+        "monthly rate",
+      ),
       {
         ...shared_,
         id: "uk-irregular-cost-year",
@@ -1795,7 +1917,9 @@ async function irregularCost(): Promise<Metric[]> {
 /** Expand an ODS row into plain display strings, honouring repeated-cell counts. */
 function odsRow(rowXml: string): string[] {
   const out: string[] = [];
-  for (const m of rowXml.matchAll(/<table:table-cell([^>]*)(?:\/>|>([\s\S]*?)<\/table:table-cell>)/g)) {
+  for (const m of rowXml.matchAll(
+    /<table:table-cell([^>]*)(?:\/>|>([\s\S]*?)<\/table:table-cell>)/g,
+  )) {
     const attrs = m[1] ?? "";
     const text = xmlText(stripTags(m[2] ?? "")).trim();
     const rep = Number(/table:number-columns-repeated="(\d+)"/.exec(attrs)?.[1] ?? "1");
@@ -1812,7 +1936,8 @@ const ukDate = (s: string | null | undefined): string | null => {
 
 /** Age group and sex of small boat arrivals, reproduced from the published summary table. */
 async function smallBoatDemographics(): Promise<Metric[]> {
-  const tablesPage = "https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables";
+  const tablesPage =
+    "https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables";
   const base = {
     category: "Irregular immigration & cost" as const,
     source: "Home Office",
@@ -1836,22 +1961,54 @@ async function smallBoatDemographics(): Promise<Metric[]> {
   const ids: [string, string, string][] = [
     ["uk-boats-male", "Small boat arrivals: male", "Published sex split, table IER_02c"],
     ["uk-boats-female", "Small boat arrivals: female", "Published sex split, table IER_02c"],
-    ["uk-boats-sex-unknown", "Small boat arrivals: sex not recorded", "Published sex split, table IER_02c"],
-    ["uk-boats-age-under18", "Small boat arrivals aged 17 and under", "Published age group, table IER_02c"],
-    ["uk-boats-age-18-24", "Small boat arrivals aged 18 to 24", "Published age group, table IER_02c"],
-    ["uk-boats-age-25-39", "Small boat arrivals aged 25 to 39", "Published age group, table IER_02c"],
-    ["uk-boats-age-40plus", "Small boat arrivals aged 40 and over", "Published age group, table IER_02c"],
-    ["uk-boats-religion", "Religion of irregular arrivals", "The Home Office does not publish religion for irregular arrivals"],
-    ["uk-boats-ethnicity", "Ethnicity of irregular arrivals", "The Home Office does not publish race or ethnicity for irregular arrivals"],
+    [
+      "uk-boats-sex-unknown",
+      "Small boat arrivals: sex not recorded",
+      "Published sex split, table IER_02c",
+    ],
+    [
+      "uk-boats-age-under18",
+      "Small boat arrivals aged 17 and under",
+      "Published age group, table IER_02c",
+    ],
+    [
+      "uk-boats-age-18-24",
+      "Small boat arrivals aged 18 to 24",
+      "Published age group, table IER_02c",
+    ],
+    [
+      "uk-boats-age-25-39",
+      "Small boat arrivals aged 25 to 39",
+      "Published age group, table IER_02c",
+    ],
+    [
+      "uk-boats-age-40plus",
+      "Small boat arrivals aged 40 and over",
+      "Published age group, table IER_02c",
+    ],
+    [
+      "uk-boats-religion",
+      "Religion of irregular arrivals",
+      "The Home Office does not publish religion for irregular arrivals",
+    ],
+    [
+      "uk-boats-ethnicity",
+      "Ethnicity of irregular arrivals",
+      "The Home Office does not publish race or ethnicity for irregular arrivals",
+    ],
   ];
   const fallback = ids.map(([id, title, sub]) => unavailable(id, title, sub));
 
   try {
     const content = await getJson<{
       details?: { attachments?: { title?: string; url?: string }[] };
-    }>(`https://www.gov.uk/api/content/government/statistical-data-sets/immigration-system-statistics-data-tables`);
+    }>(
+      `https://www.gov.uk/api/content/government/statistical-data-sets/immigration-system-statistics-data-tables`,
+    );
     const file = (content.details?.attachments ?? []).find(
-      (a) => /illegal entry routes .* summary tables/i.test(a.title ?? "") && /\.ods$/i.test(a.url ?? ""),
+      (a) =>
+        /illegal entry routes .* summary tables/i.test(a.title ?? "") &&
+        /\.ods$/i.test(a.url ?? ""),
     );
     if (!file?.url) return fallback;
 
@@ -1865,7 +2022,9 @@ async function smallBoatDemographics(): Promise<Metric[]> {
 
     const tbl = /<table:table table:name="IER_02c"[\s\S]*?<\/table:table>/.exec(xml)?.[0];
     if (!tbl) return fallback;
-    const rows = [...tbl.matchAll(/<table:table-row[\s\S]*?<\/table:table-row>/g)].map((m) => odsRow(m[0]));
+    const rows = [...tbl.matchAll(/<table:table-row[\s\S]*?<\/table:table-row>/g)].map((m) =>
+      odsRow(m[0]),
+    );
 
     const header = rows.find((r) => /^age group and sex$/i.test((r[0] ?? "").trim()));
     if (!header) return fallback;
@@ -1886,7 +2045,10 @@ async function smallBoatDemographics(): Promise<Metric[]> {
 
     // Walk the table: each age-group row is followed by its Male / Female / Unknown rows.
     const ageBands = ["17 and under", "18 to 24", "25 to 39", "40 and over"];
-    const bands: Record<string, { total: number | null; male: number | null; female: number | null; unknown: number | null }> = {};
+    const bands: Record<
+      string,
+      { total: number | null; male: number | null; female: number | null; unknown: number | null }
+    > = {};
     let current: string | null = null;
     let notRecorded: number | null = null;
     let total: number | null = null;
@@ -1927,7 +2089,8 @@ async function smallBoatDemographics(): Promise<Metric[]> {
     const share = (v: number) => `${((v / total!) * 100).toFixed(1)}% of the published total`;
     const tableUrl =
       "https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables#illegal-entry-routes";
-    const partial = /january|-|to /i.test(period) && !/^year ending/i.test(period) && !/^\d{4}$/.test(period);
+    const partial =
+      /january|-|to /i.test(period) && !/^year ending/i.test(period) && !/^\d{4}$/.test(period);
     const note = `Reproduced from Home Office table IER_02c, "Small boat arrivals, by age group and sex". Covers the small boat route only, not every detected illegal entry route. Shares are calculated from the published counts in the same column and nothing is estimated.${
       partial ? " This column is a part-year period as published and is not annualised." : ""
     }`;
@@ -1960,7 +2123,9 @@ async function smallBoatDemographics(): Promise<Metric[]> {
     const natMetrics: Metric[] = [];
     const natTbl = /<table:table table:name="IER_02b"[\s\S]*?<\/table:table>/.exec(xml)?.[0];
     if (natTbl) {
-      const natRows = [...natTbl.matchAll(/<table:table-row[\s\S]*?<\/table:table-row>/g)].map((m) => odsRow(m[0]));
+      const natRows = [...natTbl.matchAll(/<table:table-row[\s\S]*?<\/table:table-row>/g)].map(
+        (m) => odsRow(m[0]),
+      );
       const natHeader = natRows.find((r) => /^nationality$/i.test((r[0] ?? "").trim()));
       // Use the same reference period column as the age/sex table.
       const natCol = natHeader ? natHeader.findIndex((c, i) => i > 0 && c.trim() === period) : -1;
@@ -1976,7 +2141,9 @@ async function smallBoatDemographics(): Promise<Metric[]> {
           else entries.push({ label, value: v });
         }
         if (natTotal && entries.length) {
-          const named = entries.filter((e) => !/^all other nationalities$|^not currently recorded$/i.test(e.label));
+          const named = entries.filter(
+            (e) => !/^all other nationalities$|^not currently recorded$/i.test(e.label),
+          );
           const other = entries.find((e) => /^all other nationalities$/i.test(e.label));
           const unrecorded = entries.find((e) => /^not currently recorded$/i.test(e.label));
           const ranked = named.slice().sort((a, b) => b.value - a.value);
@@ -1986,7 +2153,10 @@ async function smallBoatDemographics(): Promise<Metric[]> {
           for (const e of [...top, ...(other ? [other] : [])]) {
             natMetrics.push({
               ...base,
-              id: `uk-boats-nat-${e.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+              id: `uk-boats-nat-${e.label
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "")}`,
               title: /^all other nationalities$/i.test(e.label)
                 ? "Small boat arrivals: all other nationalities"
                 : `Small boat arrivals: ${e.label}`,
@@ -2025,9 +2195,15 @@ async function smallBoatDemographics(): Promise<Metric[]> {
     });
 
     return [
-
       card("uk-boats-male", "Small boat arrivals: male", male, share(male), sexParts, "Male"),
-      card("uk-boats-female", "Small boat arrivals: female", female, share(female), sexParts, "Female"),
+      card(
+        "uk-boats-female",
+        "Small boat arrivals: female",
+        female,
+        share(female),
+        sexParts,
+        "Female",
+      ),
       card(
         "uk-boats-sex-unknown",
         "Small boat arrivals: sex not recorded",
@@ -2072,12 +2248,10 @@ async function smallBoatDemographics(): Promise<Metric[]> {
       notCollected("uk-boats-ethnicity", "Ethnicity of irregular arrivals", "race or ethnicity"),
       ...natMetrics,
     ];
-
   } catch {
     return fallback;
   }
 }
-
 
 /* ---------------------------------- assembly -------------------------------- */
 
@@ -2173,7 +2347,20 @@ const scotNum = (v: unknown) => (v == null ? null : Number(v));
 function monthLabel(yyyymm: string): string {
   const y = yyyymm.slice(0, 4);
   const m = Number(yyyymm.slice(4, 6));
-  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const names = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   return `${names[m - 1] ?? ""} ${y}`.trim();
 }
 
@@ -2183,7 +2370,8 @@ async function nhsScotlandAE(): Promise<Metric> {
     title: "A&E seen within 4 hours",
     sub: "All A&E attendances · Scotland",
     source: "Public Health Scotland",
-    sourceUrl: "https://www.opendata.nhs.scot/dataset/monthly-accident-and-emergency-activity-and-waiting-times",
+    sourceUrl:
+      "https://www.opendata.nhs.scot/dataset/monthly-accident-and-emergency-activity-and-waiting-times",
     cadence: "Monthly, first Tuesday",
     subcategory: "Emergency & secondary care",
     status: "unavailable",
@@ -2355,7 +2543,8 @@ async function nhsMetrics(): Promise<Metric[]> {
       title: "NHS hospital and community doctors (FTE)",
       sub: "HCHS medical staff, full-time equivalent",
       source: "NHS England workforce statistics",
-      sourceUrl: "https://digital.nhs.uk/data-and-information/publications/statistical/nhs-workforce-statistics",
+      sourceUrl:
+        "https://digital.nhs.uk/data-and-information/publications/statistical/nhs-workforce-statistics",
       cadence: "Monthly, about 3 months in arrears",
       subcategory: "Workforce",
       coverage: "England",
@@ -2386,7 +2575,8 @@ async function nhsMetrics(): Promise<Metric[]> {
       title: "A&E seen within 4 hours",
       sub: "All A&E types",
       source: "NHS England",
-      sourceUrl: "https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/",
+      sourceUrl:
+        "https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/",
       cadence: "Monthly, second Thursday",
       subcategory: "Emergency & secondary care",
       coverage: "England",
@@ -2396,7 +2586,8 @@ async function nhsMetrics(): Promise<Metric[]> {
       title: "International medical graduates on the register",
       sub: "Share of licensed doctors qualifying outside the UK",
       source: "General Medical Council",
-      sourceUrl: "https://www.gmc-uk.org/about/what-we-do-and-why/data-and-research/the-workforce-report",
+      sourceUrl:
+        "https://www.gmc-uk.org/about/what-we-do-and-why/data-and-research/the-workforce-report",
       cadence: "Annual, workforce report",
       subcategory: "Workforce",
       coverage: "UK-wide",
@@ -2406,7 +2597,8 @@ async function nhsMetrics(): Promise<Metric[]> {
       title: "NHS vacancies",
       sub: "Reported vacancies and vacancy rate, medical and nursing",
       source: "NHS England vacancy statistics",
-      sourceUrl: "https://digital.nhs.uk/data-and-information/publications/statistical/nhs-vacancies-survey",
+      sourceUrl:
+        "https://digital.nhs.uk/data-and-information/publications/statistical/nhs-vacancies-survey",
       cadence: "Quarterly",
       subcategory: "Workforce",
       coverage: "England",
@@ -2416,7 +2608,8 @@ async function nhsMetrics(): Promise<Metric[]> {
       title: "Cancer: 62-day standard met",
       sub: "Urgent referral to first treatment",
       source: "NHS England cancer waiting times",
-      sourceUrl: "https://www.england.nhs.uk/statistics/statistical-work-areas/cancer-waiting-times/",
+      sourceUrl:
+        "https://www.england.nhs.uk/statistics/statistical-work-areas/cancer-waiting-times/",
       cadence: "Monthly",
       subcategory: "Emergency & secondary care",
       coverage: "England",
@@ -2426,7 +2619,8 @@ async function nhsMetrics(): Promise<Metric[]> {
       title: "Category 2 ambulance mean response",
       sub: "Emergency calls such as suspected stroke or heart attack",
       source: "NHS England ambulance quality indicators",
-      sourceUrl: "https://www.england.nhs.uk/statistics/statistical-work-areas/ambulance-quality-indicators/",
+      sourceUrl:
+        "https://www.england.nhs.uk/statistics/statistical-work-areas/ambulance-quality-indicators/",
       cadence: "Monthly",
       subcategory: "Emergency & secondary care",
       coverage: "England",
@@ -2436,7 +2630,8 @@ async function nhsMetrics(): Promise<Metric[]> {
       title: "Adult acute bed occupancy",
       sub: "General and acute overnight beds occupied",
       source: "NHS England bed availability and occupancy",
-      sourceUrl: "https://www.england.nhs.uk/statistics/statistical-work-areas/bed-availability-and-occupancy/",
+      sourceUrl:
+        "https://www.england.nhs.uk/statistics/statistical-work-areas/bed-availability-and-occupancy/",
       cadence: "Quarterly",
       subcategory: "Emergency & secondary care",
       coverage: "England",
@@ -2479,8 +2674,6 @@ async function collectStats(): Promise<StatsPayload> {
     politicsMetrics(),
     censusCountryOfBirth(),
     modPersonnelByService(),
-
-
   ];
 
   // Never make a visitor wait on the slowest publisher: collect whatever has
@@ -2521,10 +2714,9 @@ async function collectStats(): Promise<StatsPayload> {
 function persistPayload(d: StatsPayload) {
   import("@/integrations/supabase/client.server")
     .then(({ supabaseAdmin }) =>
-      // payload_cache predates the generated types; cast until they regenerate.
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+      supabaseAdmin.from("payload_cache").upsert({
         id: "uk-stats",
-        data: d,
+        data: d as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       }),
     )
@@ -2535,10 +2727,10 @@ function persistPayload(d: StatsPayload) {
 async function readPersistedPayload(): Promise<StatsPayload | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").select("data").eq("id", "uk-stats").maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", "uk-stats").maybeSingle(),
     );
     const { data } = (await Promise.race([read, wait(2_500).then(() => null)])) ?? {};
-    const payload = (data as { data?: StatsPayload } | null)?.data;
+    const payload = data?.data as unknown as StatsPayload | null | undefined;
     if (payload && Array.isArray(payload.metrics) && payload.metrics.length) return payload;
   } catch {
     /* fall through to a live collection */
@@ -2561,9 +2753,9 @@ export async function refreshUkStatsNow(): Promise<StatsPayload> {
       lastGood = d;
       payloadCache = { at: Date.now(), data: Promise.resolve(d) };
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({
+      await supabaseAdmin.from("payload_cache").upsert({
         id: "uk-stats",
-        data: d,
+        data: d as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       });
       return d;
@@ -2622,12 +2814,14 @@ export async function loadUkStats(): Promise<StatsPayload> {
   return pending;
 }
 
-export const getUkStats = createServerFn({ method: "POST" }).handler((): Promise<StatsPayload> => loadUkStats());
-
+export const getUkStats = createServerFn({ method: "POST" }).handler((): Promise<StatsPayload> =>
+  loadUkStats(),
+);
 
 /* ------------------ ONS / Home Office recorded crime (E&W) ------------------ */
 
-const CRIME_DATASET = "/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables";
+const CRIME_DATASET =
+  "/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables";
 
 function sheetsByName(files: Record<string, Uint8Array>, strFromU8: (u: Uint8Array) => string) {
   const wb = strFromU8(files["xl/workbook.xml"]!);
@@ -2650,7 +2844,10 @@ function nationalRow(rows: SheetRow[]): { values: Map<string, string>; title: st
   if (!header || !national) return null;
   const values = new Map<string, string>();
   for (const [col, head] of Object.entries(header.cells)) {
-    const key = head.replace(/\s+/g, " ").replace(/\[note \d+\]/gi, "").trim();
+    const key = head
+      .replace(/\s+/g, " ")
+      .replace(/\[note \d+\]/gi, "")
+      .trim();
     const v = national.cells[col];
     if (key && v !== undefined) values.set(key, v);
   }
@@ -2672,23 +2869,29 @@ async function recordedCrime(): Promise<Metric[]> {
     spark: [] as number[],
   };
   try {
-    const landing = await retrying(() => getJson<{
-      datasets?: { uri: string }[];
-      description?: { nextRelease?: string };
-    }>(`https://www.ons.gov.uk${CRIME_DATASET}/data`));
+    const landing = await retrying(() =>
+      getJson<{
+        datasets?: { uri: string }[];
+        description?: { nextRelease?: string };
+      }>(`https://www.ons.gov.uk${CRIME_DATASET}/data`),
+    );
     const versionUri = landing.datasets?.[0]?.uri;
     if (!versionUri) return [];
 
-    const version = await retrying(() => getJson<{
-      downloads?: { file: string }[];
-      description?: { releaseDate?: string };
-    }>(`https://www.ons.gov.uk${versionUri}/data`));
+    const version = await retrying(() =>
+      getJson<{
+        downloads?: { file: string }[];
+        description?: { releaseDate?: string };
+      }>(`https://www.ons.gov.uk${versionUri}/data`),
+    );
     const file = version.downloads?.[0]?.file;
     if (!file) return [];
 
     const { unzipSync, strFromU8 } = await import("fflate");
     const files = unzipSync(
-      await retrying(() => getBytes(`https://www.ons.gov.uk/file?uri=${versionUri}/${file}`, 40_000)),
+      await retrying(() =>
+        getBytes(`https://www.ons.gov.uk/file?uri=${versionUri}/${file}`, 40_000),
+      ),
     ) as unknown as Record<string, Uint8Array>;
     const sharedXml = strFromU8(files["xl/sharedStrings.xml"]!);
     const shared = [...sharedXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
@@ -2718,9 +2921,18 @@ async function recordedCrime(): Promise<Metric[]> {
         ? parsedNext.toISOString()
         : await onsNextRelease("Crime in England and Wales");
 
-    const population = Number(rates?.values.get("Population figures (mid-2024) rounded to 100") ?? NaN);
-    const popLabel = [...(rates?.values.keys() ?? [])].find((k) => k.startsWith("Population figures"));
-    const popNote = popLabel ? popLabel.replace("Population figures ", "").replace(/rounded to 100/i, "").trim() : "";
+    const population = Number(
+      rates?.values.get("Population figures (mid-2024) rounded to 100") ?? NaN,
+    );
+    const popLabel = [...(rates?.values.keys() ?? [])].find((k) =>
+      k.startsWith("Population figures"),
+    );
+    const popNote = popLabel
+      ? popLabel
+          .replace("Population figures ", "")
+          .replace(/rounded to 100/i, "")
+          .trim()
+      : "";
 
     const skip = new Set(["Area Code", "Area Name"]);
     const metrics: Metric[] = [];
@@ -2751,15 +2963,18 @@ async function recordedCrime(): Promise<Metric[]> {
             }
           : null,
         status: "ok",
-        note:
-          "Offences recorded by the police in England and Wales, table P1. Rates are the published rate per 1,000 population in table P3 — no figure is calculated here.",
+        note: "Offences recorded by the police in England and Wales, table P1. Rates are the published rate per 1,000 population in table P3 — no figure is calculated here.",
       });
     }
 
-    const knifeTotalKey = [...(knifeCounts?.values.keys() ?? [])].find((k) => /Total of selected/i.test(k));
+    const knifeTotalKey = [...(knifeCounts?.values.keys() ?? [])].find((k) =>
+      /Total of selected/i.test(k),
+    );
     const knifeTotal = Number(knifeCounts?.values.get(knifeTotalKey ?? "") ?? NaN);
     if (Number.isFinite(knifeTotal)) {
-      const rateKeys = [...(knifeRates?.values ?? new Map()).keys()].filter((k) => /\d{4}$/.test(k));
+      const rateKeys = [...(knifeRates?.values ?? new Map()).keys()].filter((k) =>
+        /\d{4}$/.test(k),
+      );
       const latestRateKey = rateKeys[rateKeys.length - 1];
       const knifeRate = Number(knifeRates?.values.get(latestRateKey ?? "") ?? NaN);
       metrics.push({
@@ -2775,8 +2990,7 @@ async function recordedCrime(): Promise<Metric[]> {
         nextDue,
         change: null,
         status: "ok",
-        note:
-          "Attempted murder, threats to kill, assault with injury or intent, robbery, rape and sexual assault, and homicide involving a knife — tables P5 and P7. Population rate is per 100,000, as the Home Office publishes it.",
+        note: "Attempted murder, threats to kill, assault with injury or intent, robbery, rape and sexual assault, and homicide involving a knife — tables P5 and P7. Population rate is per 100,000, as the Home Office publishes it.",
       });
     }
 
@@ -2808,7 +3022,11 @@ async function recordedCrime(): Promise<Metric[]> {
 const CRIME_APPENDIX =
   "/peoplepopulationandcommunity/crimeandjustice/datasets/crimeinenglandandwalesappendixtables";
 
-const norm = (s: string) => s.replace(/\s+/g, " ").replace(/\[note[^\]]*\]/gi, "").trim();
+const norm = (s: string) =>
+  s
+    .replace(/\s+/g, " ")
+    .replace(/\[note[^\]]*\]/gi, "")
+    .trim();
 const num = (v: string | undefined) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
@@ -2830,23 +3048,29 @@ async function sexualOffences(): Promise<Metric[]> {
   try {
     // Stagger behind the other ONS workbook fetch so the publisher does not rate-limit us.
     await wait(4_000);
-    const landing = await retrying(() => getJson<{
-      datasets?: { uri: string }[];
-      description?: { nextRelease?: string };
-    }>(`https://www.ons.gov.uk${CRIME_APPENDIX}/data`));
+    const landing = await retrying(() =>
+      getJson<{
+        datasets?: { uri: string }[];
+        description?: { nextRelease?: string };
+      }>(`https://www.ons.gov.uk${CRIME_APPENDIX}/data`),
+    );
     const versionUri = landing.datasets?.[0]?.uri;
     if (!versionUri) return [];
 
-    const version = await retrying(() => getJson<{
-      downloads?: { file: string }[];
-      description?: { releaseDate?: string };
-    }>(`https://www.ons.gov.uk${versionUri}/data`));
+    const version = await retrying(() =>
+      getJson<{
+        downloads?: { file: string }[];
+        description?: { releaseDate?: string };
+      }>(`https://www.ons.gov.uk${versionUri}/data`),
+    );
     const file = version.downloads?.[0]?.file;
     if (!file) return [];
 
     const { unzipSync, strFromU8 } = await import("fflate");
     const files = unzipSync(
-      await retrying(() => getBytes(`https://www.ons.gov.uk/file?uri=${versionUri}/${file}`, 60_000)),
+      await retrying(() =>
+        getBytes(`https://www.ons.gov.uk/file?uri=${versionUri}/${file}`, 60_000),
+      ),
     ) as unknown as Record<string, Uint8Array>;
     const sharedXml = strFromU8(files["xl/sharedStrings.xml"]!);
     const shared = [...sharedXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
@@ -2940,7 +3164,9 @@ async function sexualOffences(): Promise<Metric[]> {
         title: h.title,
         value: count.toLocaleString("en-GB"),
         sub: [
-          rate !== null ? `${rate.toFixed(2)} per 1,000 population` : "rate per 1,000 not published",
+          rate !== null
+            ? `${rate.toFixed(2)} per 1,000 population`
+            : "rate per 1,000 not published",
           decade !== null
             ? `${decade > 0 ? "+" : ""}${decade.toFixed(1)}% vs ten years earlier`
             : null,
@@ -2950,7 +3176,10 @@ async function sexualOffences(): Promise<Metric[]> {
         period,
         asOf,
         nextDue,
-        change: yoy !== null ? { label: pctLabel(yoy), dir: yoy > 0 ? "up" : yoy < 0 ? "down" : "flat" } : null,
+        change:
+          yoy !== null
+            ? { label: pctLabel(yoy), dir: yoy > 0 ? "up" : yoy < 0 ? "down" : "flat" }
+            : null,
         spark: seriesFor(h.label),
         status: "ok",
         note: h.note,
@@ -2971,7 +3200,9 @@ async function sexualOffences(): Promise<Metric[]> {
         .filter(([, v]) => /^Apr \d{4} to/i.test(norm(v)) && !/% change/i.test(norm(v)))
         .map(([c]) => c);
       const latestCol = a5YearCols[a5YearCols.length - 1];
-      const a5PctCol = Object.entries(a5Header.cells).find(([, v]) => /% change/i.test(norm(v)))?.[0];
+      const a5PctCol = Object.entries(a5Header.cells).find(([, v]) =>
+        /% change/i.test(norm(v)),
+      )?.[0];
       const summary = /^(rape|other sexual offences|total sexual offences)$/i;
       for (const row of a5) {
         const label = norm(row.cells["B"] ?? "");
@@ -2981,7 +3212,8 @@ async function sexualOffences(): Promise<Metric[]> {
         const raw = (row.cells[latestCol ?? ""] ?? "").trim();
         const count = num(raw);
         const code = (row.cells["A"] ?? "").trim();
-        const codeLabel = code && /^[0-9]+[A-Z]?$/.test(code) ? `Home Office offence code ${code}` : null;
+        const codeLabel =
+          code && /^[0-9]+[A-Z]?$/.test(code) ? `Home Office offence code ${code}` : null;
         const pct = num(row.cells[a5PctCol ?? ""]);
         metrics.push({
           ...base,
@@ -3044,7 +3276,13 @@ async function housePriceHistory(): Promise<HistoryPayload | null> {
   }
   const seen = new Set<string>();
   const items = all
-    .filter((i) => typeof i.averagePrice === "number" && i.refMonth && !seen.has(i.refMonth) && seen.add(i.refMonth))
+    .filter(
+      (i) =>
+        typeof i.averagePrice === "number" &&
+        i.refMonth &&
+        !seen.has(i.refMonth) &&
+        seen.add(i.refMonth),
+    )
     .sort((x, y) => x.refMonth.localeCompare(y.refMonth));
   if (!items.length) return null;
   const points: HistoryPoint[] = items.map((i) => {
@@ -3080,11 +3318,15 @@ async function housePriceHistory(): Promise<HistoryPayload | null> {
 export const getMetricHistory = createServerFn({ method: "POST" })
   .validator((data: { id: string }) => ({ id: String(data.id) }))
   .handler(async ({ data }): Promise<HistoryPayload | null> => {
-    if (data.id === "uk-foreign-aid" || data.id === "uk-foreign-aid-gni") return aidHistory(data.id);
+    if (data.id === "uk-foreign-aid" || data.id === "uk-foreign-aid-gni")
+      return aidHistory(data.id);
     if (data.id === "uk-house-prices") return housePriceHistory();
     const def = ONS_DEFS.find((d) => d.id === data.id);
     if (!def) return null;
-    const [series, nextDue] = await Promise.all([onsSeries(def.uri), onsNextRelease(def.releaseQuery)]);
+    const [series, nextDue] = await Promise.all([
+      onsSeries(def.uri),
+      onsNextRelease(def.releaseQuery),
+    ]);
     const points = onsPoints(series, def.frequency).map((p) => ({
       label: p.label,
       value: Number(p.value),
@@ -3152,7 +3394,9 @@ async function ltimTable(): Promise<LtimTable | null> {
 
     const { unzipSync, strFromU8 } = await import("fflate");
     const files = unzipSync(
-      await retrying(() => getBytes(`https://www.ons.gov.uk/file?uri=${versionUri}/${file}`, 40_000)),
+      await retrying(() =>
+        getBytes(`https://www.ons.gov.uk/file?uri=${versionUri}/${file}`, 40_000),
+      ),
     ) as unknown as Record<string, Uint8Array>;
     const sharedXml = strFromU8(files["xl/sharedStrings.xml"]!);
     const shared = [...sharedXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
@@ -3182,7 +3426,9 @@ async function ltimTable(): Promise<LtimTable | null> {
     }
     if (!rows.length) return null;
 
-    const announced = landing.description?.nextRelease ? new Date(landing.description.nextRelease) : null;
+    const announced = landing.description?.nextRelease
+      ? new Date(landing.description.nextRelease)
+      : null;
     return {
       rows,
       asOf: version.description?.releaseDate ?? null,
@@ -3203,8 +3449,18 @@ function ltimPeriodLabel(raw: string): string {
   const m = /YE (\w{3}) (\d{2})/i.exec(raw);
   if (!m) return raw;
   const months: Record<string, string> = {
-    jan: "January", feb: "February", mar: "March", apr: "April", may: "May", jun: "June",
-    jul: "July", aug: "August", sep: "September", oct: "October", nov: "November", dec: "December",
+    jan: "January",
+    feb: "February",
+    mar: "March",
+    apr: "April",
+    may: "May",
+    jun: "June",
+    jul: "July",
+    aug: "August",
+    sep: "September",
+    oct: "October",
+    nov: "November",
+    dec: "December",
   };
   const month = months[m[1]!.toLowerCase()] ?? m[1]!;
   const flags = /\bP\b/.test(raw) ? " (provisional)" : /\bR\b/.test(raw) ? " (revised)" : "";
@@ -3224,7 +3480,8 @@ async function migrationFlows(): Promise<Metric[]> {
     const table = await ltimTable();
     if (!table) return [];
     const url = table.sourceUrl || fallbackUrl;
-    const series = (flow: string) => table.rows.filter((r) => r.flow.toLowerCase() === flow.toLowerCase());
+    const series = (flow: string) =>
+      table.rows.filter((r) => r.flow.toLowerCase() === flow.toLowerCase());
     const count = (n: number | null) => (n === null ? null : n.toLocaleString("en-GB"));
 
     const build = (
@@ -3268,15 +3525,58 @@ async function migrationFlows(): Promise<Metric[]> {
     const britishOf = (r: LtimRow) => r.british;
     const nonEuOf = (r: LtimRow) => r.nonEu;
 
-    const published = "Figures are published rounded by the ONS in table 1 of the long-term international migration release; nothing is recalculated here.";
+    const published =
+      "Figures are published rounded by the ONS in table 1 of the long-term international migration release; nothing is recalculated here.";
 
     const metrics = [
-      build("uk-net-migration", "Net migration to the UK", "Net migration", allOf, "All nationalities, long-term international migration", published),
-      build("uk-ltim-immigration", "Long-term immigration", "Immigration", allOf, "All nationalities, people arriving for 12 months or more", published),
-      build("uk-ltim-emigration", "Long-term emigration", "Emigration", allOf, "All nationalities, people leaving for 12 months or more", published),
-      build("uk-ltim-emigration-british", "British nationals emigrating", "Emigration", britishOf, "British nationals leaving the UK long term — remigration", published),
-      build("uk-ltim-immigration-british", "British nationals returning", "Immigration", britishOf, "British nationals arriving in the UK long term", published),
-      build("uk-ltim-immigration-noneu", "Non-EU+ long-term immigration", "Immigration", nonEuOf, "Non-EU+ nationals arriving for 12 months or more", published),
+      build(
+        "uk-net-migration",
+        "Net migration to the UK",
+        "Net migration",
+        allOf,
+        "All nationalities, long-term international migration",
+        published,
+      ),
+      build(
+        "uk-ltim-immigration",
+        "Long-term immigration",
+        "Immigration",
+        allOf,
+        "All nationalities, people arriving for 12 months or more",
+        published,
+      ),
+      build(
+        "uk-ltim-emigration",
+        "Long-term emigration",
+        "Emigration",
+        allOf,
+        "All nationalities, people leaving for 12 months or more",
+        published,
+      ),
+      build(
+        "uk-ltim-emigration-british",
+        "British nationals emigrating",
+        "Emigration",
+        britishOf,
+        "British nationals leaving the UK long term — remigration",
+        published,
+      ),
+      build(
+        "uk-ltim-immigration-british",
+        "British nationals returning",
+        "Immigration",
+        britishOf,
+        "British nationals arriving in the UK long term",
+        published,
+      ),
+      build(
+        "uk-ltim-immigration-noneu",
+        "Non-EU+ long-term immigration",
+        "Immigration",
+        nonEuOf,
+        "Non-EU+ nationals arriving for 12 months or more",
+        published,
+      ),
     ].filter((m): m is Metric => m !== null);
 
     return metrics;
@@ -3370,7 +3670,8 @@ async function censusCountryOfBirth(): Promise<Metric[]> {
         value: nonUk.toLocaleString("en-GB"),
         sub: `${pct(nonUk)} of usual residents · England and Wales, by region of birth`,
         status: "ok",
-        derivedFrom: "All usual residents minus those born in the United Kingdom, both as published in TS004",
+        derivedFrom:
+          "All usual residents minus those born in the United Kingdom, both as published in TS004",
         note: "Census counts for England and Wales. Breakdown shows the ONS's own region-of-birth groups.",
         breakdown,
       },
@@ -3392,7 +3693,8 @@ async function censusCountryOfBirth(): Promise<Metric[]> {
 
 /** MOD quarterly service personnel statistics: tri-service total plus Navy, Army and RAF. */
 async function modPersonnelByService(): Promise<Metric[]> {
-  const collection = "https://www.gov.uk/government/collections/uk-armed-forces-quarterly-service-personnel-statistics";
+  const collection =
+    "https://www.gov.uk/government/collections/uk-armed-forces-quarterly-service-personnel-statistics";
   const base = {
     category: "Defence & security" as const,
     subcategory: "Personnel",
@@ -3403,10 +3705,16 @@ async function modPersonnelByService(): Promise<Metric[]> {
   try {
     // Latest year's statistics page lists every quarter's tables, newest first.
     const year = new Date().getUTCFullYear();
-    let page: { details?: { attachments?: { url?: string; content_type?: string; title?: string }[] }; public_updated_at?: string; base_path?: string } | null = null;
+    let page: {
+      details?: { attachments?: { url?: string; content_type?: string; title?: string }[] };
+      public_updated_at?: string;
+      base_path?: string;
+    } | null = null;
     for (const y of [year, year - 1]) {
       try {
-        page = await getJson(`https://www.gov.uk/api/content/government/statistics/quarterly-service-personnel-statistics-${y}`);
+        page = await getJson(
+          `https://www.gov.uk/api/content/government/statistics/quarterly-service-personnel-statistics-${y}`,
+        );
         if (page?.details?.attachments?.length) break;
       } catch {
         page = null;
@@ -3415,7 +3723,10 @@ async function modPersonnelByService(): Promise<Metric[]> {
     const xlsx = page?.details?.attachments?.find((a) => a.content_type?.includes("spreadsheetml"));
     if (!xlsx?.url) throw new Error("No MOD tables found");
     const { unzipSync, strFromU8 } = await import("fflate");
-    const files = unzipSync(await retrying(() => getBytes(xlsx.url!, 40_000))) as unknown as Record<string, Uint8Array>;
+    const files = unzipSync(await retrying(() => getBytes(xlsx.url!, 40_000))) as unknown as Record<
+      string,
+      Uint8Array
+    >;
     const sharedXml = strFromU8(files["xl/sharedStrings.xml"]!);
     const shared = [...sharedXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
       xmlText([...(m[1] ?? "").matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map((t) => t[1] ?? "").join("")),
@@ -3432,22 +3743,55 @@ async function modPersonnelByService(): Promise<Metric[]> {
       if (!header || !row) return null;
       const pts: { label: string; value: number }[] = [];
       for (const col of Object.keys(header.cells).sort((a, b) => colNum(a) - colNum(b))) {
-        const label = header.cells[col]!.replace(/\(number\)/, "").replace(/\s+/g, " ").trim();
+        const label = header.cells[col]!.replace(/\(number\)/, "")
+          .replace(/\s+/g, " ")
+          .trim();
         const v = Number(row.cells[col]);
-        if (/\d{4}/.test(label) && Number.isFinite(v) && row.cells[col]?.trim() !== "") pts.push({ label, value: v });
+        if (/\d{4}/.test(label) && Number.isFinite(v) && row.cells[col]?.trim() !== "")
+          pts.push({ label, value: v });
       }
       return pts.length ? pts : null;
     };
 
     const defs = [
-      { id: "uk-armed-forces-by-service", sheet: "1", row: "All UK Forces Personnel", title: "UK Forces: all service personnel", sub: "Regulars, Gurkhas, reserves and other personnel" },
-      { id: "uk-forces-regulars", sheet: "1", row: "All UK Forces UK Regular Forces", title: "UK Regular Forces", sub: "Full-time trained and untrained regulars" },
-      { id: "uk-forces-navy", sheet: "2a", row: "All Naval Service Personnel", title: "Royal Navy & Royal Marines", sub: "All Naval Service personnel" },
-      { id: "uk-forces-army", sheet: "2b", row: "All Army Service Personnel", title: "British Army", sub: "All Army personnel incl. Gurkhas and reserves" },
-      { id: "uk-forces-raf", sheet: "2c", row: "All Royal Air Force Service Personnel", title: "Royal Air Force", sub: "All RAF personnel incl. reserves" },
+      {
+        id: "uk-armed-forces-by-service",
+        sheet: "1",
+        row: "All UK Forces Personnel",
+        title: "UK Forces: all service personnel",
+        sub: "Regulars, Gurkhas, reserves and other personnel",
+      },
+      {
+        id: "uk-forces-regulars",
+        sheet: "1",
+        row: "All UK Forces UK Regular Forces",
+        title: "UK Regular Forces",
+        sub: "Full-time trained and untrained regulars",
+      },
+      {
+        id: "uk-forces-navy",
+        sheet: "2a",
+        row: "All Naval Service Personnel",
+        title: "Royal Navy & Royal Marines",
+        sub: "All Naval Service personnel",
+      },
+      {
+        id: "uk-forces-army",
+        sheet: "2b",
+        row: "All Army Service Personnel",
+        title: "British Army",
+        sub: "All Army personnel incl. Gurkhas and reserves",
+      },
+      {
+        id: "uk-forces-raf",
+        sheet: "2c",
+        row: "All Royal Air Force Service Personnel",
+        title: "Royal Air Force",
+        sub: "All RAF personnel incl. reserves",
+      },
     ];
     const out: Metric[] = [];
-    let services: { label: string; value: number }[] = [];
+    const services: { label: string; value: number }[] = [];
     for (const d of defs) {
       const pts = series(d.sheet, d.row);
       if (!pts) continue;
@@ -3465,7 +3809,10 @@ async function modPersonnelByService(): Promise<Metric[]> {
         period: last.label,
         asOf: page?.public_updated_at ?? null,
         change: prev
-          ? { label: `${diff > 0 ? "▲" : diff < 0 ? "▼" : "■"} ${Math.abs(diff).toLocaleString("en-GB")} vs ${prev.label}`, dir: diff > 0 ? "up" : diff < 0 ? "down" : "flat" }
+          ? {
+              label: `${diff > 0 ? "▲" : diff < 0 ? "▼" : "■"} ${Math.abs(diff).toLocaleString("en-GB")} vs ${prev.label}`,
+              dir: diff > 0 ? "up" : diff < 0 ? "down" : "flat",
+            }
           : null,
         spark: pts.map((p) => p.value),
         status: "ok",
@@ -3561,7 +3908,11 @@ async function crimeMapLayers(): Promise<MapLayer[]> {
   const theftCol = col(/^Theft offences/i);
   const nameCol = Object.entries(header.cells).find(([, v]) => /Area Name/i.test(v))?.[0] ?? "B";
 
-  const layerFor = (id: string, layerTitle: string, column: string | undefined): MapLayer | null => {
+  const layerFor = (
+    id: string,
+    layerTitle: string,
+    column: string | undefined,
+  ): MapLayer | null => {
     if (!column) return null;
     const areas: MapArea[] = [];
     for (const r of rows) {
@@ -3590,7 +3941,6 @@ async function crimeMapLayers(): Promise<MapLayer[]> {
       areas,
     };
   };
-
 
   return [
     layerFor("crime-total", "All recorded crime", totalCol),
@@ -3646,7 +3996,6 @@ async function housePriceMapLayer(): Promise<MapLayer | null> {
       }
       return null;
     }),
-
   );
   const ok = results.filter((r): r is NonNullable<typeof r> => r !== null);
   if (!ok.length) return null;
@@ -3665,7 +4014,8 @@ async function housePriceMapLayer(): Promise<MapLayer | null> {
     }),
     asOf: null,
     boundary: "region-country",
-    coverage: "United Kingdom — English regions, plus Scotland, Wales and Northern Ireland as published",
+    coverage:
+      "United Kingdom — English regions, plus Scotland, Wales and Northern Ireland as published",
     areas: ok.map((r) => r.area),
   };
 }
@@ -3673,14 +4023,29 @@ async function housePriceMapLayer(): Promise<MapLayer | null> {
 /** Council-area recorded crime published by the Scottish Government from Police Scotland returns. */
 const SCOT_CRIME_TYPES: { id: string; label: string; title: string }[] = [
   { id: "scotland-crime-total", label: "All Crimes", title: "Scotland — all recorded crimes" },
-  { id: "scotland-crime-violence", label: "All Group 1: Non-sexual crimes of violence", title: "Scotland — non-sexual crimes of violence" },
-  { id: "scotland-crime-sexual", label: "All Group 2: Sexual crimes", title: "Scotland — sexual crimes" },
-  { id: "scotland-crime-dishonesty", label: "All Group 3: Crimes of dishonesty", title: "Scotland — crimes of dishonesty" },
+  {
+    id: "scotland-crime-violence",
+    label: "All Group 1: Non-sexual crimes of violence",
+    title: "Scotland — non-sexual crimes of violence",
+  },
+  {
+    id: "scotland-crime-sexual",
+    label: "All Group 2: Sexual crimes",
+    title: "Scotland — sexual crimes",
+  },
+  {
+    id: "scotland-crime-dishonesty",
+    label: "All Group 3: Crimes of dishonesty",
+    title: "Scotland — crimes of dishonesty",
+  },
 ];
 
 /** data.gov.scot replaced statistics.gov.scot: the same table is now one CSV file. */
 async function scotlandCrimeLayers(): Promise<MapLayer[]> {
-  const parsed = parseScotCrime(await getText(SCOT_CRIME_CSV, 45_000), SCOT_CRIME_TYPES.map((t) => t.label));
+  const parsed = parseScotCrime(
+    await getText(SCOT_CRIME_CSV, 45_000),
+    SCOT_CRIME_TYPES.map((t) => t.label),
+  );
   if (!parsed) return [];
   const periodLabel = `${parsed.period} financial year`;
 
@@ -3716,10 +4081,10 @@ const MAP_STORE_ID = "map-layers-v1";
 async function readSavedMapLayers(): Promise<SavedLayers<MapLayer> | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").select("data").eq("id", MAP_STORE_ID).maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", MAP_STORE_ID).maybeSingle(),
     );
     const { data } = (await Promise.race([read, wait(2_500).then(() => null)])) ?? {};
-    const saved = (data as { data?: SavedLayers<MapLayer> } | null)?.data;
+    const saved = data?.data as unknown as SavedLayers<MapLayer> | null | undefined;
     return saved && typeof saved === "object" && saved.groups ? saved : null;
   } catch {
     return null;
@@ -3745,15 +4110,32 @@ export async function loadMapLayers(): Promise<MapLayer[]> {
     const ask = (g: LayerGroup) => !skip.includes(g);
     const [crime, scotland, houses] = await Promise.all([
       ask("crime") ? within(crimeMapLayers(), 25_000, [] as MapLayer[]) : [],
-      ask("scotland") ? within(retrying(() => scotlandCrimeLayers()), 25_000, [] as MapLayer[]) : [],
+      ask("scotland")
+        ? within(
+            retrying(() => scotlandCrimeLayers()),
+            25_000,
+            [] as MapLayer[],
+          )
+        : [],
       ask("houses") ? within(housePriceMapLayer(), 25_000, null) : null,
     ]);
-    const { layers, store } = mergeLayerGroups<MapLayer>({ crime, scotland, houses: houses ? [houses] : [] }, saved, new Date().toISOString(), skip);
+    const { layers, store } = mergeLayerGroups<MapLayer>(
+      { crime, scotland, houses: houses ? [houses] : [] },
+      saved,
+      new Date().toISOString(),
+      skip,
+    );
     if (crime.length || scotland.length || houses) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({ id: MAP_STORE_ID, data: store, updated_at: new Date().toISOString() });
-      } catch { /* the figures are still served; the next request saves them */ }
+        await supabaseAdmin.from("payload_cache").upsert({
+          id: MAP_STORE_ID,
+          data: store as unknown as NonNullable<Json>,
+          updated_at: new Date().toISOString(),
+        });
+      } catch {
+        /* the figures are still served; the next request saves them */
+      }
     }
     return { layers, complete: LAYER_GROUPS.every((g) => groupFresh(store, g, Date.now())) };
   })();
@@ -3761,12 +4143,17 @@ export async function loadMapLayers(): Promise<MapLayer[]> {
   const entry = { at: Date.now(), data };
   mapCache = entry;
   // With a source missing, ask again after two minutes rather than half an hour.
-  p.then((r) => { if (!r.complete && mapCache === entry) entry.at = Date.now() - 28 * 60_000; }).catch(() => { if (mapCache === entry) mapCache = null; });
+  p.then((r) => {
+    if (!r.complete && mapCache === entry) entry.at = Date.now() - 28 * 60_000;
+  }).catch(() => {
+    if (mapCache === entry) mapCache = null;
+  });
   return data;
 }
 
-export const getMapLayers = createServerFn({ method: "POST" }).handler((): Promise<MapLayer[]> => loadMapLayers());
-
+export const getMapLayers = createServerFn({ method: "POST" }).handler((): Promise<MapLayer[]> =>
+  loadMapLayers(),
+);
 
 export interface StreetCrime {
   category: string;
@@ -3779,35 +4166,42 @@ export interface StreetCrime {
 
 /** Street-level crimes published by Police.uk around a point. */
 export const getStreetCrime = createServerFn({ method: "POST" })
-  .validator((data: { lat: number; lng: number }) => ({ lat: Number(data.lat), lng: Number(data.lng) }))
-  .handler(async ({ data }): Promise<{ points: StreetCrime[]; month: string | null; error: string | null }> => {
-    try {
-      const raw = await getJson<
-        {
-          category: string;
-          location: { latitude: string; longitude: string; street?: { name?: string } };
-          month: string;
-          outcome_status?: { category?: string } | null;
-        }[]
-      >(
-        `https://data.police.uk/api/crimes-street/all-crime?lat=${data.lat.toFixed(5)}&lng=${data.lng.toFixed(5)}`,
-        25_000,
-      );
-      const points = raw
-        .map((c) => ({
-          category: c.category.replace(/-/g, " "),
-          street: c.location.street?.name ?? "Location approximated by Police.uk",
-          lat: Number(c.location.latitude),
-          lng: Number(c.location.longitude),
-          month: c.month,
-          outcome: c.outcome_status?.category ?? null,
-        }))
-        .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
-      return { points, month: points[0]?.month ?? null, error: null };
-    } catch (e) {
-      return { points: [], month: null, error: (e as Error).message };
-    }
-  });
+  .validator((data: { lat: number; lng: number }) => ({
+    lat: Number(data.lat),
+    lng: Number(data.lng),
+  }))
+  .handler(
+    async ({
+      data,
+    }): Promise<{ points: StreetCrime[]; month: string | null; error: string | null }> => {
+      try {
+        const raw = await getJson<
+          {
+            category: string;
+            location: { latitude: string; longitude: string; street?: { name?: string } };
+            month: string;
+            outcome_status?: { category?: string } | null;
+          }[]
+        >(
+          `https://data.police.uk/api/crimes-street/all-crime?lat=${data.lat.toFixed(5)}&lng=${data.lng.toFixed(5)}`,
+          25_000,
+        );
+        const points = raw
+          .map((c) => ({
+            category: c.category.replace(/-/g, " "),
+            street: c.location.street?.name ?? "Location approximated by Police.uk",
+            lat: Number(c.location.latitude),
+            lng: Number(c.location.longitude),
+            month: c.month,
+            outcome: c.outcome_status?.category ?? null,
+          }))
+          .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+        return { points, month: points[0]?.month ?? null, error: null };
+      } catch (e) {
+        return { points: [], month: null, error: (e as Error).message };
+      }
+    },
+  );
 
 export interface TaxWelfarePoint {
   year: string;
@@ -3929,13 +4323,13 @@ export const getTaxVsWelfare = createServerFn({ method: "POST" }).handler(
       if (map.has(year)) continue;
       const r = rMonths.get(year);
       const w = wMonths.get(year);
-      const months = (r?.months.length ?? 0) >= (w?.months.length ?? 0) ? (r?.months ?? []) : (w?.months ?? []);
+      const months =
+        (r?.months.length ?? 0) >= (w?.months.length ?? 0) ? (r?.months ?? []) : (w?.months ?? []);
       if (!months.length) continue;
       const parts = iMonths.map((m) => m.get(year));
-      const incomeTax =
-        parts.every((p) => p && p.months.length === months.length)
-          ? parts.reduce((sum, p) => sum + (p?.total ?? 0), 0)
-          : null;
+      const incomeTax = parts.every((p) => p && p.months.length === months.length)
+        ? parts.reduce((sum, p) => sum + (p?.total ?? 0), 0)
+        : null;
       const span =
         months.length === 1
           ? titleMonth(months[0]!)
@@ -3952,11 +4346,12 @@ export const getTaxVsWelfare = createServerFn({ method: "POST" }).handler(
 
     const points = [...map.values()].sort((a, b) => a.year.localeCompare(b.year));
     const asOf =
-      (receipts.years ?? []).slice(-1)[0]?.updateDate ?? (welfare.years ?? []).slice(-1)[0]?.updateDate ?? null;
+      (receipts.years ?? []).slice(-1)[0]?.updateDate ??
+      (welfare.years ?? []).slice(-1)[0]?.updateDate ??
+      null;
     return { points, asOf, nextDue, lastCompleteYear, incomeTaxFrom };
   },
 );
-
 
 /* ------------------------------- Foreign aid (ODA) ------------------------------- */
 
@@ -4056,7 +4451,8 @@ export const getForeignAid = createServerFn({ method: "POST" }).handler(
   },
 );
 
-const aidBn = (m: number) => `£${(m / 1000).toLocaleString("en-GB", { maximumFractionDigits: 2 })}bn`;
+const aidBn = (m: number) =>
+  `£${(m / 1000).toLocaleString("en-GB", { maximumFractionDigits: 2 })}bn`;
 
 async function foreignAid(): Promise<Metric[]> {
   const base: Omit<Metric, "id" | "title"> = {
@@ -4170,7 +4566,9 @@ async function aidHistory(id: string): Promise<HistoryPayload | null> {
       sub: ratio ? "ODA:GNI ratio" : "Official development assistance, cash terms",
       source: "OECD DAC Table DAC1 (UK government return)",
       sourceUrl: AID_SOURCES[0]!.url,
-      seriesTitle: ratio ? "UK ODA as a percentage of gross national income" : "UK official development assistance",
+      seriesTitle: ratio
+        ? "UK ODA as a percentage of gross national income"
+        : "UK official development assistance",
       cadence: "Annual; provisional in April, final in the autumn",
       unit: ratio ? "% of GNI" : "£m",
       nextDue: null,
@@ -4225,7 +4623,10 @@ async function registeredParties(): Promise<RegisteredParty[]> {
       const url =
         `${EC_SEARCH}?start=0&rows=1500&query=&sort=RegulatedEntityName&order=asc` +
         `&et=pp&register=${register}&regStatus=registered`;
-      const data = await retrying(() => getJson<{ Total: number; Result: EcRecord[] }>(url, 30_000), 3);
+      const data = await retrying(
+        () => getJson<{ Total: number; Result: EcRecord[] }>(url, 30_000),
+        3,
+      );
       for (const r of data.Result ?? []) {
         out.push({
           id: r.RegulatedEntityId,
@@ -4255,7 +4656,11 @@ export const getPartyRegister = createServerFn({ method: "POST" }).handler(
       return { parties, fetchedAt: new Date().toISOString(), error: null };
     } catch (e) {
       console.error("registeredParties failed", e);
-      return { parties: [], fetchedAt: new Date().toISOString(), error: "Register search unreachable." };
+      return {
+        parties: [],
+        fetchedAt: new Date().toISOString(),
+        error: "Register search unreachable.",
+      };
     }
   },
 );
@@ -4283,7 +4688,11 @@ export interface PollingPayload {
 const POLLSTERS: { name: string; url: string; domain: string }[] = [
   { name: "YouGov", url: "https://yougov.co.uk/politics", domain: "yougov.co.uk" },
   { name: "Ipsos", url: "https://www.ipsos.com/en-uk", domain: "ipsos.com" },
-  { name: "More in Common", url: "https://www.moreincommon.org.uk/research/", domain: "moreincommon.org.uk" },
+  {
+    name: "More in Common",
+    url: "https://www.moreincommon.org.uk/research/",
+    domain: "moreincommon.org.uk",
+  },
   { name: "Opinium", url: "https://opinium.com/political-polling/", domain: "opinium.com" },
   { name: "Savanta", url: "https://savanta.com/knowledge-centre/", domain: "savanta.com" },
   { name: "Find Out Now", url: "https://findoutnow.co.uk/", domain: "findoutnow.co.uk" },
@@ -4313,12 +4722,18 @@ function firecrawlCall(pathname: string, body: unknown) {
   } else {
     headers["authorization"] = `Bearer ${key}`;
   }
-  const base = gateway ? "https://connector-gateway.lovable.dev/firecrawl/v2" : "https://api.firecrawl.dev/v2";
+  const base = gateway
+    ? "https://connector-gateway.lovable.dev/firecrawl/v2"
+    : "https://api.firecrawl.dev/v2";
   return fetch(`${base}${pathname}`, { method: "POST", headers, body: JSON.stringify(body) });
 }
 
 /** The pollster's own most recent voting intention release, found on their own site. */
-async function latestReleaseUrl(p: { name: string; url: string; domain: string }): Promise<string | null> {
+async function latestReleaseUrl(p: {
+  name: string;
+  url: string;
+  domain: string;
+}): Promise<string | null> {
   try {
     const res = await firecrawlCall("/search", {
       query: `site:${p.domain} voting intention poll`,
@@ -4357,35 +4772,35 @@ async function scrapePoll(p: { name: string; url: string; domain: string }): Pro
   }
   try {
     const res = await firecrawlCall("/scrape", {
-        url: target,
-        onlyMainContent: true,
-        formats: [
-          {
-            type: "json",
-            prompt:
-              "Read only the most recent published Westminster voting intention poll on this page. " +
-              "Return fieldwork_end as an ISO date (YYYY-MM-DD) exactly as published, sample_size as an " +
-              "integer if published, and shares as published percentages for Labour, Conservative, " +
-              "Reform UK, Liberal Democrats, Green Party, SNP and Plaid Cymru. Omit any party whose " +
-              "share is not published on the page. Never estimate or infer a number. Use only the " +
-              "headline table for all adults across Great Britain or the United Kingdom: ignore " +
-              "subgroups, regional splits, hypothetical scenarios and polls for other countries. " +
-              "Set is_uk_westminster_voting_intention to true only when the page publishes such a table.",
-            schema: {
-              type: "object",
-              properties: {
-                is_uk_westminster_voting_intention: { type: "boolean" },
-                fieldwork_end: { type: "string" },
-                sample_size: { type: "number" },
-                shares: {
-                  type: "object",
-                  properties: Object.fromEntries(POLL_PARTIES.map((n) => [n, { type: "number" }])),
-                },
+      url: target,
+      onlyMainContent: true,
+      formats: [
+        {
+          type: "json",
+          prompt:
+            "Read only the most recent published Westminster voting intention poll on this page. " +
+            "Return fieldwork_end as an ISO date (YYYY-MM-DD) exactly as published, sample_size as an " +
+            "integer if published, and shares as published percentages for Labour, Conservative, " +
+            "Reform UK, Liberal Democrats, Green Party, SNP and Plaid Cymru. Omit any party whose " +
+            "share is not published on the page. Never estimate or infer a number. Use only the " +
+            "headline table for all adults across Great Britain or the United Kingdom: ignore " +
+            "subgroups, regional splits, hypothetical scenarios and polls for other countries. " +
+            "Set is_uk_westminster_voting_intention to true only when the page publishes such a table.",
+          schema: {
+            type: "object",
+            properties: {
+              is_uk_westminster_voting_intention: { type: "boolean" },
+              fieldwork_end: { type: "string" },
+              sample_size: { type: "number" },
+              shares: {
+                type: "object",
+                properties: Object.fromEntries(POLL_PARTIES.map((n) => [n, { type: "number" }])),
               },
             },
           },
-        ],
-      });
+        },
+      ],
+    });
     if (!res.ok) {
       const body = await res.text();
       console.error(`Firecrawl ${p.name} [${res.status}]: ${body.slice(0, 300)}`);
@@ -4409,18 +4824,27 @@ async function scrapePoll(p: { name: string; url: string; domain: string }): Pro
       const v = j.shares?.[party];
       if (typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 100) shares[party] = v;
     }
-    const end = j.fieldwork_end && /^\d{4}-\d{2}-\d{2}$/.test(j.fieldwork_end) ? j.fieldwork_end : null;
+    const end =
+      j.fieldwork_end && /^\d{4}-\d{2}-\d{2}$/.test(j.fieldwork_end) ? j.fieldwork_end : null;
     // A published national voting intention table sums to roughly 100 once "others" are
     // counted; anything far outside that is a misread page, not a poll.
     const total = Object.values(shares).reduce((a, b) => a + b, 0);
     if (total < 80 || total > 110) {
-      return { ...blank, fieldworkEnd: end, error: "Published figures could not be read reliably from this page." };
+      return {
+        ...blank,
+        fieldworkEnd: end,
+        error: "Published figures could not be read reliably from this page.",
+      };
     }
     if (!end) {
       return { ...blank, error: "No fieldwork date published alongside the figures." };
     }
     if (!Object.keys(shares).length) {
-      return { ...blank, fieldworkEnd: end, error: "No voting intention figures published on this page." };
+      return {
+        ...blank,
+        fieldworkEnd: end,
+        error: "No voting intention figures published on this page.",
+      };
     }
     return {
       pollster: p.name,
@@ -4480,7 +4904,9 @@ async function pollingAverage(): Promise<PollingPayload> {
       reason: r.error ?? `Latest published poll is older than ${POLL_WINDOW_DAYS} days.`,
     }));
   const average = POLL_PARTIES.map((party) => {
-    const vals = polls.map((p) => p.shares[party]).filter((v): v is number => typeof v === "number");
+    const vals = polls
+      .map((p) => p.shares[party])
+      .filter((v): v is number => typeof v === "number");
     return {
       party,
       share: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : Number.NaN,
@@ -4498,9 +4924,14 @@ const POLL_STORE_MAX_AGE = 6 * 3_600_000;
 async function readStoredPolling(): Promise<{ data: PollingPayload; at: number } | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await (supabaseAdmin.from as (t: string) => any)("payload_cache").select("data, updated_at").eq("id", POLL_STORE_ID).maybeSingle();
-    const payload = (data as { data?: PollingPayload } | null)?.data;
-    if (payload && Array.isArray(payload.polls)) return { data: payload, at: new Date((data as { updated_at: string }).updated_at).getTime() };
+    const { data } = await supabaseAdmin
+      .from("payload_cache")
+      .select("data, updated_at")
+      .eq("id", POLL_STORE_ID)
+      .maybeSingle();
+    const payload = data?.data as unknown as PollingPayload | null | undefined;
+    if (payload && Array.isArray(payload.polls))
+      return { data: payload, at: new Date((data as { updated_at: string }).updated_at).getTime() };
   } catch {
     /* no stored snapshot */
   }
@@ -4517,7 +4948,11 @@ async function cachedPolling(): Promise<PollingPayload> {
     if (fresh.configured) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({ id: POLL_STORE_ID, data: fresh, updated_at: new Date().toISOString() });
+        await supabaseAdmin.from("payload_cache").upsert({
+          id: POLL_STORE_ID,
+          data: fresh as unknown as NonNullable<Json>,
+          updated_at: new Date().toISOString(),
+        });
       } catch {
         /* memory only */
       }
@@ -4532,19 +4967,27 @@ async function cachedPolling(): Promise<PollingPayload> {
 }
 
 /** Visitors read the stored snapshot only — a page view never starts a paid collection. */
-export const getPolling = createServerFn({ method: "POST" }).handler(async (): Promise<PollingPayload> => {
-  const stored = await readStoredPolling();
-  if (stored) return stored.data;
-  const configured = !!process.env["FIRECRAWL_API_KEY"];
-  return {
-    polls: [],
-    average: [],
-    unavailable: POLLSTERS.map((p) => ({ pollster: p.name, url: p.url, reason: configured ? "Awaiting the next scheduled collection." : "No machine-readable feed connected." })),
-    windowDays: POLL_WINDOW_DAYS,
-    fetchedAt: new Date().toISOString(),
-    configured,
-  };
-});
+export const getPolling = createServerFn({ method: "POST" }).handler(
+  async (): Promise<PollingPayload> => {
+    const stored = await readStoredPolling();
+    if (stored) return stored.data;
+    const configured = !!process.env["FIRECRAWL_API_KEY"];
+    return {
+      polls: [],
+      average: [],
+      unavailable: POLLSTERS.map((p) => ({
+        pollster: p.name,
+        url: p.url,
+        reason: configured
+          ? "Awaiting the next scheduled collection."
+          : "No machine-readable feed connected.",
+      })),
+      windowDays: POLL_WINDOW_DAYS,
+      fetchedAt: new Date().toISOString(),
+      configured,
+    };
+  },
+);
 
 /** Register cards: party count and the unweighted average of pollsters' own latest releases. */
 async function politicsMetrics(): Promise<Metric[]> {
@@ -4559,9 +5002,12 @@ async function politicsMetrics(): Promise<Metric[]> {
       category: "Politics & polling",
       title: "Registered political parties",
       source: "The Electoral Commission, register of political parties",
-      sourceUrl: "https://search.electoralcommission.org.uk/?currentPage=1&et=pp&register=gb&regStatus=registered",
+      sourceUrl:
+        "https://search.electoralcommission.org.uk/?currentPage=1&et=pp&register=gb&regStatus=registered",
       value: parties.length ? parties.length.toLocaleString("en-GB") : null,
-      sub: parties.length ? `${gb.toLocaleString("en-GB")} Great Britain · ${ni.toLocaleString("en-GB")} Northern Ireland` : null,
+      sub: parties.length
+        ? `${gb.toLocaleString("en-GB")} Great Britain · ${ni.toLocaleString("en-GB")} Northern Ireland`
+        : null,
       period: "Current register",
       asOf: parties.length ? now : null,
       nextDue: null,
@@ -4649,23 +5095,143 @@ interface EraDef {
 
 /** Administrations and prime ministerial terms, dated from the House of Commons Library record. */
 export const ERA_DEFS: EraDef[] = [
-  { id: "con-1979", name: "Conservative government", party: "Conservative", pm: "Margaret Thatcher, John Major", from: "1979-05-04", to: "1997-05-02" },
-  { id: "pm-thatcher", name: "Thatcher ministry", party: "Conservative", pm: "Margaret Thatcher", from: "1979-05-04", to: "1990-11-28", parent: "con-1979" },
-  { id: "pm-major", name: "Major ministry", party: "Conservative", pm: "John Major", from: "1990-11-28", to: "1997-05-02", parent: "con-1979" },
-  { id: "lab-1997", name: "Labour government", party: "Labour", pm: "Tony Blair, Gordon Brown", from: "1997-05-02", to: "2010-05-11" },
-  { id: "pm-blair", name: "Blair ministry", party: "Labour", pm: "Tony Blair", from: "1997-05-02", to: "2007-06-27", parent: "lab-1997" },
-  { id: "pm-brown", name: "Brown ministry", party: "Labour", pm: "Gordon Brown", from: "2007-06-27", to: "2010-05-11", parent: "lab-1997" },
-  { id: "coalition-2010", name: "Conservative–Liberal Democrat coalition", party: "Coalition", pm: "David Cameron", from: "2010-05-11", to: "2015-05-08" },
-  { id: "con-2015", name: "Conservative government", party: "Conservative", pm: "Cameron, May, Johnson, Truss, Sunak", from: "2015-05-08", to: "2024-07-05" },
-  { id: "pm-cameron2", name: "Cameron ministry (majority)", party: "Conservative", pm: "David Cameron", from: "2015-05-08", to: "2016-07-13", parent: "con-2015" },
-  { id: "pm-may", name: "May ministry", party: "Conservative", pm: "Theresa May", from: "2016-07-13", to: "2019-07-24", parent: "con-2015" },
-  { id: "pm-johnson", name: "Johnson ministry", party: "Conservative", pm: "Boris Johnson", from: "2019-07-24", to: "2022-09-06", parent: "con-2015" },
-  { id: "pm-truss", name: "Truss ministry", party: "Conservative", pm: "Liz Truss", from: "2022-09-06", to: "2022-10-25", parent: "con-2015" },
-  { id: "pm-sunak", name: "Sunak ministry", party: "Conservative", pm: "Rishi Sunak", from: "2022-10-25", to: "2024-07-05", parent: "con-2015" },
-  { id: "lab-2024", name: "Labour government", party: "Labour", pm: "Keir Starmer", from: "2024-07-05", to: null },
+  {
+    id: "con-1979",
+    name: "Conservative government",
+    party: "Conservative",
+    pm: "Margaret Thatcher, John Major",
+    from: "1979-05-04",
+    to: "1997-05-02",
+  },
+  {
+    id: "pm-thatcher",
+    name: "Thatcher ministry",
+    party: "Conservative",
+    pm: "Margaret Thatcher",
+    from: "1979-05-04",
+    to: "1990-11-28",
+    parent: "con-1979",
+  },
+  {
+    id: "pm-major",
+    name: "Major ministry",
+    party: "Conservative",
+    pm: "John Major",
+    from: "1990-11-28",
+    to: "1997-05-02",
+    parent: "con-1979",
+  },
+  {
+    id: "lab-1997",
+    name: "Labour government",
+    party: "Labour",
+    pm: "Tony Blair, Gordon Brown",
+    from: "1997-05-02",
+    to: "2010-05-11",
+  },
+  {
+    id: "pm-blair",
+    name: "Blair ministry",
+    party: "Labour",
+    pm: "Tony Blair",
+    from: "1997-05-02",
+    to: "2007-06-27",
+    parent: "lab-1997",
+  },
+  {
+    id: "pm-brown",
+    name: "Brown ministry",
+    party: "Labour",
+    pm: "Gordon Brown",
+    from: "2007-06-27",
+    to: "2010-05-11",
+    parent: "lab-1997",
+  },
+  {
+    id: "coalition-2010",
+    name: "Conservative–Liberal Democrat coalition",
+    party: "Coalition",
+    pm: "David Cameron",
+    from: "2010-05-11",
+    to: "2015-05-08",
+  },
+  {
+    id: "con-2015",
+    name: "Conservative government",
+    party: "Conservative",
+    pm: "Cameron, May, Johnson, Truss, Sunak",
+    from: "2015-05-08",
+    to: "2024-07-05",
+  },
+  {
+    id: "pm-cameron2",
+    name: "Cameron ministry (majority)",
+    party: "Conservative",
+    pm: "David Cameron",
+    from: "2015-05-08",
+    to: "2016-07-13",
+    parent: "con-2015",
+  },
+  {
+    id: "pm-may",
+    name: "May ministry",
+    party: "Conservative",
+    pm: "Theresa May",
+    from: "2016-07-13",
+    to: "2019-07-24",
+    parent: "con-2015",
+  },
+  {
+    id: "pm-johnson",
+    name: "Johnson ministry",
+    party: "Conservative",
+    pm: "Boris Johnson",
+    from: "2019-07-24",
+    to: "2022-09-06",
+    parent: "con-2015",
+  },
+  {
+    id: "pm-truss",
+    name: "Truss ministry",
+    party: "Conservative",
+    pm: "Liz Truss",
+    from: "2022-09-06",
+    to: "2022-10-25",
+    parent: "con-2015",
+  },
+  {
+    id: "pm-sunak",
+    name: "Sunak ministry",
+    party: "Conservative",
+    pm: "Rishi Sunak",
+    from: "2022-10-25",
+    to: "2024-07-05",
+    parent: "con-2015",
+  },
+  {
+    id: "lab-2024",
+    name: "Labour government",
+    party: "Labour",
+    pm: "Keir Starmer",
+    from: "2024-07-05",
+    to: null,
+  },
 ];
 
-const MONTHS3 = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTHS3 = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
+];
 
 const monthKey = (iso: string) => {
   const d = new Date(iso);
@@ -4717,7 +5283,9 @@ async function csewSeries(): Promise<{ label: string; value: number; date: numbe
     if (!file) return [];
     const { unzipSync, strFromU8 } = await import("fflate");
     const files = unzipSync(
-      await retrying(() => getBytes(`https://www.ons.gov.uk/file?uri=${versionUri}/${file}`, 60_000)),
+      await retrying(() =>
+        getBytes(`https://www.ons.gov.uk/file?uri=${versionUri}/${file}`, 60_000),
+      ),
     ) as unknown as Record<string, Uint8Array>;
     const sharedXml = strFromU8(files["xl/sharedStrings.xml"]!);
     const shared = [...sharedXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
@@ -4754,7 +5322,8 @@ async function csewSeries(): Promise<{ label: string; value: number; date: numbe
 let erasCache: { at: number; data: Promise<ErasPayload> } | null = null;
 
 async function buildEras(): Promise<ErasPayload> {
-  const psf = (c: string) => `/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/${c}/pusf`;
+  const psf = (c: string) =>
+    `/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/${c}/pusf`;
   const [cpi, gdp, debt, receipts, welfare, csew] = await Promise.all([
     onsSeries(mm23("d7g7")).catch(() => ({ description: { title: "", date: "" } }) as OnsSeries),
     onsSeries("/economy/grossdomesticproductgdp/timeseries/ihyq/pn2").catch(
@@ -4889,12 +5458,14 @@ async function buildEras(): Promise<ErasPayload> {
 }
 
 /** Start and end values of the headline published series for each administration. */
-export const getGovernmentEras = createServerFn({ method: "POST" }).handler(async (): Promise<ErasPayload> => {
-  if (erasCache && Date.now() - erasCache.at < 3_600_000) return erasCache.data;
-  const run = buildEras();
-  erasCache = { at: Date.now(), data: run };
-  run.catch(() => {
-    erasCache = null;
-  });
-  return run;
-});
+export const getGovernmentEras = createServerFn({ method: "POST" }).handler(
+  async (): Promise<ErasPayload> => {
+    if (erasCache && Date.now() - erasCache.at < 3_600_000) return erasCache.data;
+    const run = buildEras();
+    erasCache = { at: Date.now(), data: run };
+    run.catch(() => {
+      erasCache = null;
+    });
+    return run;
+  },
+);

@@ -7,7 +7,10 @@ export async function readGameEdition(): Promise<GameEdition> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data } = await (supabaseAdmin.from as (t: string) => any)("payload_cache").select("data").eq("id", EDITION_ROW).maybeSingle();
+    const { data } = await (supabaseAdmin.from as (t: string) => any)("payload_cache")
+      .select("data")
+      .eq("id", EDITION_ROW)
+      .maybeSingle();
     return parseEdition(data?.data?.edition);
   } catch {
     return DEFAULT_EDITION;

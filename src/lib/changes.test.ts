@@ -14,7 +14,10 @@ describe("computeChanges", () => {
     expect(c[2]?.pct).toBe(100);
   });
   it("omits comparisons whose period was never published", () => {
-    const c = computeChanges([{ label: "2025 Q1", value: 1 }, { label: "2026 Q1", value: 2 }]);
+    const c = computeChanges([
+      { label: "2025 Q1", value: 1 },
+      { label: "2026 Q1", value: 2 },
+    ]);
     expect(c.map((x) => x.label)).toEqual(["Since previous release", "Over 1 year"]);
   });
 });

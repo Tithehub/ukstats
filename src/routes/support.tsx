@@ -3,10 +3,17 @@ import { useState } from "react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ShareRow } from "@/components/ShareRow";
-import { availableDonationAddresses, DONATION_SUGGESTIONS, qrSrc, type DonationAddress } from "@/lib/donate";
-import { DONATIONS_PAUSED as FUNDING_PAUSED, DONATIONS_PAUSE_MESSAGE as FUNDING_PAUSE_MESSAGE } from "@/lib/funding-policy";
+import {
+  availableDonationAddresses,
+  DONATION_SUGGESTIONS,
+  qrSrc,
+  type DonationAddress,
+} from "@/lib/donate";
+import {
+  DONATIONS_PAUSED as FUNDING_PAUSED,
+  DONATIONS_PAUSE_MESSAGE as FUNDING_PAUSE_MESSAGE,
+} from "@/lib/funding-policy";
 import { FundingLegalNotice } from "@/components/FundingLegalNotice";
-
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -15,12 +22,13 @@ export const Route = createFileRoute("/support")({
       {
         name: "description",
         content:
-           "UKStats is independent and free to use. Donations are paused and crypto addresses are hidden; the statistics remain free.",
+          "UKStats is independent and free to use. Donations are paused and crypto addresses are hidden; the statistics remain free.",
       },
       { property: "og:title", content: "Support UKStats" },
       {
         property: "og:description",
-        content: "UKStats is independent and free to use. Donations are temporarily paused; the statistics remain free.",
+        content:
+          "UKStats is independent and free to use. Donations are temporarily paused; the statistics remain free.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/support" },
@@ -52,7 +60,10 @@ function AddressCard({ a }: { a: DonationAddress }) {
   const [copied, setCopied] = useState(false);
 
   async function send() {
-    if (FUNDING_PAUSED) { setState(FUNDING_PAUSE_MESSAGE); return; }
+    if (FUNDING_PAUSED) {
+      setState(FUNDING_PAUSE_MESSAGE);
+      return;
+    }
     const eth = metamask();
     if (!eth) {
       setState("MetaMask was not detected in this browser.");
@@ -63,7 +74,10 @@ function AddressCard({ a }: { a: DonationAddress }) {
       const accounts = (await eth.request({ method: "eth_requestAccounts" })) as string[];
       if (a.chainId) {
         try {
-          await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: a.chainId }] });
+          await eth.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: a.chainId }],
+          });
         } catch {
           /* the user can stay on their current chain */
         }
@@ -79,7 +93,10 @@ function AddressCard({ a }: { a: DonationAddress }) {
   }
 
   async function connect() {
-    if (FUNDING_PAUSED) { setState(FUNDING_PAUSE_MESSAGE); return; }
+    if (FUNDING_PAUSED) {
+      setState(FUNDING_PAUSE_MESSAGE);
+      return;
+    }
     const eth = metamask();
     if (!eth) {
       setState("MetaMask was not detected in this browser.");
@@ -99,10 +116,18 @@ function AddressCard({ a }: { a: DonationAddress }) {
     <article className="rounded-xl border border-night-line/60 bg-night-panel/60 p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-sm font-semibold">{a.label}</h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-night-muted">{a.network}</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-night-muted">
+          {a.network}
+        </span>
       </div>
       <div className="mt-4 flex flex-wrap items-start gap-5">
-        <img src={qrSrc(a.address)} alt={`QR code for the ${a.label} donation address`} width={110} height={110} className="rounded-md bg-white p-1" />
+        <img
+          src={qrSrc(a.address)}
+          alt={`QR code for the ${a.label} donation address`}
+          width={110}
+          height={110}
+          className="rounded-md bg-white p-1"
+        />
         <div className="min-w-0 flex-1">
           <code className="block break-all rounded-md bg-night px-2 py-1.5 font-mono text-[11px] text-night-fg">
             {a.address}
@@ -129,7 +154,9 @@ function AddressCard({ a }: { a: DonationAddress }) {
                     onClick={() => setAmount(s)}
                     aria-pressed={amount === s}
                     className={`rounded-md px-2 py-1 font-mono text-[11px] ${
-                      amount === s ? "bg-electric text-night" : "border border-night-line/60 text-night-muted"
+                      amount === s
+                        ? "bg-electric text-night"
+                        : "border border-night-line/60 text-night-muted"
                     }`}
                   >
                     {s} {a.symbol}
@@ -170,29 +197,40 @@ function SupportPage() {
       <main className="mx-auto max-w-[900px] px-4 py-10 sm:px-6">
         <h1 className="text-2xl font-semibold tracking-tight">Support UKStats</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-night-muted text-pretty">
-          UKStats pulls every figure live from 14 publishers, including the ONS, Home Office, Police.uk, HM Land Registry,
-          MOD, MI5 / JTAC, the Met Office and the Environment Agency. It is free, carries no tracking and never estimates a
-          number. You can help by sharing the register.
+          UKStats pulls every figure live from 14 publishers, including the ONS, Home Office,
+          Police.uk, HM Land Registry, MOD, MI5 / JTAC, the Met Office and the Environment Agency.
+          It is free, carries no tracking and never estimates a number. You can help by sharing the
+          register.
         </p>
 
         <section className="mt-8 space-y-4">
           {FUNDING_PAUSED ? (
             <div className="border-l-2 border-electric pl-4">
               <h2 className="text-lg font-semibold">Donations are paused</h2>
-              <p role="status" className="mt-2 text-sm leading-relaxed text-night-muted">{FUNDING_PAUSE_MESSAGE}</p>
-              <p className="mt-2 text-sm leading-relaxed text-night-muted">All crypto donation addresses, QR codes and donation buttons are hidden. Please do not send donations to previously shared wallet addresses.</p>
-              <FundingLegalNotice tone="plain" className="mt-3 text-sm leading-relaxed text-night-muted" />
+              <p role="status" className="mt-2 text-sm leading-relaxed text-night-muted">
+                {FUNDING_PAUSE_MESSAGE}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-night-muted">
+                All crypto donation addresses, QR codes and donation buttons are hidden. Please do
+                not send donations to previously shared wallet addresses.
+              </p>
+              <FundingLegalNotice
+                tone="plain"
+                className="mt-3 text-sm leading-relaxed text-night-muted"
+              />
             </div>
-
           ) : donationAddresses.length ? (
             donationAddresses.map((a) => <AddressCard key={a.symbol + a.address} a={a} />)
           ) : (
             <div className="rounded-xl border border-dashed border-night-line/70 bg-night-panel/40 p-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">Crypto donations</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">
+                Crypto donations
+              </p>
               <h2 className="mt-2 text-lg font-semibold">Wallet addresses coming soon</h2>
               <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-night-muted text-pretty">
-                MetaMask donations are wired up and ready. No address is shown yet because publishing a placeholder
-                wallet would send funds nowhere — the real addresses go live here as soon as they are provided.
+                MetaMask donations are wired up and ready. No address is shown yet because
+                publishing a placeholder wallet would send funds nowhere — the real addresses go
+                live here as soon as they are provided.
               </p>
             </div>
           )}
@@ -201,10 +239,14 @@ function SupportPage() {
         <section className="mt-8 rounded-xl border border-night-line/60 bg-night-panel/60 p-5">
           <h2 className="text-sm font-semibold">Other ways to help</h2>
           <p className="mt-2 text-[14px] leading-relaxed text-night-muted text-pretty">
-            Sharing the register is worth as much as a donation. Every page links back to the official source, so
-            anything you share can be checked at the publisher.
+            Sharing the register is worth as much as a donation. Every page links back to the
+            official source, so anything you share can be checked at the publisher.
           </p>
-          <ShareRow className="mt-4" path="/" title="UKStats — live UK official statistics, every figure sourced" />
+          <ShareRow
+            className="mt-4"
+            path="/"
+            title="UKStats — live UK official statistics, every figure sourced"
+          />
         </section>
       </main>
       <SiteFooter />

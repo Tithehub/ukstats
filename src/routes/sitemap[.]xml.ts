@@ -9,7 +9,6 @@ import type { Database } from "@/integrations/supabase/types";
 import { ANSWER_TOPICS } from "@/lib/answer-topics";
 import { COUNCILS, EXPENDITURE_CATEGORIES } from "@/lib/spending.data";
 
-
 interface SitemapEntry {
   path: string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
@@ -44,7 +43,17 @@ const entries: SitemapEntry[] = [
   { path: "/terms", changefreq: "yearly", priority: "0.3" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },
   { path: "/cookies", changefreq: "yearly", priority: "0.3" },
-  ...["economy", "population", "property", "weather", "transport", "employment", "healthcare", "environment", "government"].map((id) => ({ path: `/live/${id}`, changefreq: "daily" as const, priority: "0.7" })),
+  ...[
+    "economy",
+    "population",
+    "property",
+    "weather",
+    "transport",
+    "employment",
+    "healthcare",
+    "environment",
+    "government",
+  ].map((id) => ({ path: `/live/${id}`, changefreq: "daily" as const, priority: "0.7" })),
   { path: "/contact", changefreq: "yearly", priority: "0.4" },
   { path: "/coverage", changefreq: "weekly", priority: "0.6" },
   { path: "/api-docs", changefreq: "monthly", priority: "0.5" },
@@ -53,18 +62,37 @@ const entries: SitemapEntry[] = [
   { path: "/online-speech", changefreq: "weekly", priority: "0.6" },
   { path: "/grooming-gangs-inquiry", changefreq: "weekly", priority: "0.7" },
   { path: "/scandals", changefreq: "weekly", priority: "0.7" },
-  ...SCANDALS.map(s => ({ path: `/scandals/${s.slug}`, changefreq: "monthly" as const, priority: "0.6" })),
+  ...SCANDALS.map((s) => ({
+    path: `/scandals/${s.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.6",
+  })),
   { path: "/education", changefreq: "weekly", priority: "0.8" },
   { path: "/games", changefreq: "daily", priority: "0.8" },
   { path: "/games/daily", changefreq: "daily", priority: "0.7" },
   { path: "/games/britain-by-the-numbers", changefreq: "weekly", priority: "0.7" },
   { path: "/games/aim-high-vote-lowe", changefreq: "monthly", priority: "0.5" },
-  ...["higher-or-lower", "guess-the-number", "rank-the-world", "guess-the-flag", "english-history", "world-knowledge"].map((g) => ({ path: `/games/${g}`, changefreq: "weekly" as const, priority: "0.6" })),
+  ...[
+    "higher-or-lower",
+    "guess-the-number",
+    "rank-the-world",
+    "guess-the-flag",
+    "english-history",
+    "world-knowledge",
+  ].map((g) => ({ path: `/games/${g}`, changefreq: "weekly" as const, priority: "0.6" })),
   { path: "/education/schools", changefreq: "daily", priority: "0.7" },
   { path: "/education/universities", changefreq: "weekly", priority: "0.6" },
   { path: "/spending", changefreq: "weekly", priority: "0.7" },
-  ...EXPENDITURE_CATEGORIES.map(c => ({ path: `/spending/type/${c.slug}`, changefreq: "monthly" as const, priority: "0.5" })),
-  ...COUNCILS.map(c => ({ path: `/spending/${c.slug}`, changefreq: "monthly" as const, priority: "0.5" })),
+  ...EXPENDITURE_CATEGORIES.map((c) => ({
+    path: `/spending/type/${c.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.5",
+  })),
+  ...COUNCILS.map((c) => ({
+    path: `/spending/${c.slug}`,
+    changefreq: "monthly" as const,
+    priority: "0.5",
+  })),
   { path: "/live", changefreq: "hourly", priority: "0.7" },
   { path: "/live/energy", changefreq: "hourly", priority: "0.8" },
   { path: "/live/energy/prices", changefreq: "monthly", priority: "0.8" },
@@ -80,12 +108,30 @@ const entries: SitemapEntry[] = [
   { path: "/small-boats", changefreq: "weekly", priority: "0.8" },
   { path: "/world", changefreq: "weekly", priority: "0.8" },
   { path: "/world-compare", changefreq: "weekly", priority: "0.8" },
-  ...ANSWER_TOPICS.map(topic => ({ path: `/answers/${topic.slug}`, changefreq: "weekly" as const, priority: "0.7" })),
+  ...ANSWER_TOPICS.map((topic) => ({
+    path: `/answers/${topic.slug}`,
+    changefreq: "weekly" as const,
+    priority: "0.7",
+  })),
   { path: "/sources", changefreq: "monthly", priority: "0.6" },
   { path: "/global", changefreq: "monthly", priority: "0.6" },
   ...COUNTRIES.map((c) => ({ path: `/${c.code}`, changefreq: "daily" as const, priority: "0.7" })),
-  ...COUNTRIES.flatMap(c => ["calendar", "status", "sources"].map(page => ({ path: `/${c.code}/${page}`, changefreq: "daily" as const, priority: "0.5" }))),
-  ...COUNTRIES.filter(c => c.eurostat).flatMap(c => ES_DEFS.flatMap(d => ["history", "explained"].map(page => ({ path: `/${c.code}/${page}/${d.id}`, changefreq: "monthly" as const, priority: "0.5" })))),
+  ...COUNTRIES.flatMap((c) =>
+    ["calendar", "status", "sources"].map((page) => ({
+      path: `/${c.code}/${page}`,
+      changefreq: "daily" as const,
+      priority: "0.5",
+    })),
+  ),
+  ...COUNTRIES.filter((c) => c.eurostat).flatMap((c) =>
+    ES_DEFS.flatMap((d) =>
+      ["history", "explained"].map((page) => ({
+        path: `/${c.code}/${page}/${d.id}`,
+        changefreq: "monthly" as const,
+        priority: "0.5",
+      })),
+    ),
+  ),
   { path: "/compare", changefreq: "weekly", priority: "0.7" },
   { path: "/calendar", changefreq: "daily", priority: "0.7" },
   { path: "/status", changefreq: "daily", priority: "0.5" },
@@ -133,7 +179,8 @@ export const Route = createFileRoute("/sitemap.xml")({
             global: {
               fetch: (input, init) => {
                 const h = new Headers(init?.headers);
-                if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+                if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
+                  h.delete("Authorization");
                 h.set("apikey", key);
                 return fetch(input, { ...init, headers: h });
               },
@@ -141,7 +188,11 @@ export const Route = createFileRoute("/sitemap.xml")({
           });
           const { data } = await supabase.rpc("list_daily_briefings", { max_rows: 1000 });
           for (const d of data ?? []) {
-            dayEntries.push({ path: `/daily/${d.briefing_date}`, changefreq: "never", priority: "0.5" });
+            dayEntries.push({
+              path: `/daily/${d.briefing_date}`,
+              changefreq: "never",
+              priority: "0.5",
+            });
           }
         } catch {
           // A sitemap must still render if the archive is briefly unavailable.
@@ -150,13 +201,21 @@ export const Route = createFileRoute("/sitemap.xml")({
         const explained: SitemapEntry[] = [];
         const have = new Set(entries.map((e) => e.path));
         const add = (path: string, changefreq: SitemapEntry["changefreq"], priority: string) => {
-          if (!have.has(path)) { have.add(path); explained.push({ path, ...(changefreq ? { changefreq } : {}), priority }); }
+          if (!have.has(path)) {
+            have.add(path);
+            explained.push({ path, ...(changefreq ? { changefreq } : {}), priority });
+          }
         };
         try {
           const { getUkStats, ONS_DEFS } = await import("@/lib/uk-stats.functions");
           // Every UK series with a history page is listed by its fixed id, so a
           // publisher being briefly unreachable never drops its page from the sitemap.
-          for (const id of [...ONS_DEFS.map((d) => d.id), "uk-house-prices", "uk-foreign-aid", "uk-foreign-aid-gni"]) {
+          for (const id of [
+            ...ONS_DEFS.map((d) => d.id),
+            "uk-house-prices",
+            "uk-foreign-aid",
+            "uk-foreign-aid-gni",
+          ]) {
             add(`/explained/${id}`, "monthly", "0.5");
             add(`/history/${id}`, "weekly", "0.6");
           }
@@ -190,21 +249,29 @@ export const Route = createFileRoute("/sitemap.xml")({
           const { loadWorld } = await import("@/lib/world.server");
           const world = await loadWorld();
           for (const country of world?.countries ?? []) {
-            worldEntries.push({ path: `/world/${country.iso3.toLowerCase()}`, changefreq: "weekly", priority: "0.7" });
+            worldEntries.push({
+              path: `/world/${country.iso3.toLowerCase()}`,
+              changefreq: "weekly",
+              priority: "0.7",
+            });
           }
-        } catch { /* retain the static sitemap if the world snapshot is unavailable */ }
+        } catch {
+          /* retain the static sitemap if the world snapshot is unavailable */
+        }
 
-        const urls = [...entries, ...explained, ...dayEntries, ...worldEntries].filter(mine).map((e) =>
-          [
-            `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
-            e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-            e.priority ? `    <priority>${e.priority}</priority>` : null,
-            `  </url>`,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-        );
+        const urls = [...entries, ...explained, ...dayEntries, ...worldEntries]
+          .filter(mine)
+          .map((e) =>
+            [
+              `  <url>`,
+              `    <loc>${BASE_URL}${e.path}</loc>`,
+              e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
+              e.priority ? `    <priority>${e.priority}</priority>` : null,
+              `  </url>`,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          );
 
         const xml = [
           `<?xml version="1.0" encoding="UTF-8"?>`,

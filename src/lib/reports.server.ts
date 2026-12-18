@@ -31,39 +31,88 @@ const fromDataUrl = (u: string) => {
   return out;
 };
 let fonts: ReportFonts | null = null;
-const getFonts = () => (fonts ??= { regular: fromDataUrl(regular), bold: fromDataUrl(bold), black: fromDataUrl(black), mono: fromDataUrl(mono), monoBold: fromDataUrl(monoBold), ukMap: fromDataUrl(ukMapPng), globe: fromDataUrl(globePng), combined: fromDataUrl(combinedPng), logo: fromDataUrl(logoPng), kitImages: { "evaq8-starter": fromDataUrl(kitStarter), "evaq8-two-person": fromDataUrl(kitTwo), "countrywide-evacuation": fromDataUrl(kitGroup) } });
+const getFonts = () =>
+  (fonts ??= {
+    regular: fromDataUrl(regular),
+    bold: fromDataUrl(bold),
+    black: fromDataUrl(black),
+    mono: fromDataUrl(mono),
+    monoBold: fromDataUrl(monoBold),
+    ukMap: fromDataUrl(ukMapPng),
+    globe: fromDataUrl(globePng),
+    combined: fromDataUrl(combinedPng),
+    logo: fromDataUrl(logoPng),
+    kitImages: {
+      "evaq8-starter": fromDataUrl(kitStarter),
+      "evaq8-two-person": fromDataUrl(kitTwo),
+      "countrywide-evacuation": fromDataUrl(kitGroup),
+    },
+  });
 
 /** Build one edition from the saved snapshots and store it. Returns the storage path. */
-export async function generateEdition(edition: ReportEdition, kind: ReportKind, date: string): Promise<string> {
+export async function generateEdition(
+  edition: ReportEdition,
+  kind: ReportKind,
+  date: string,
+): Promise<string> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const from = (supabaseAdmin.from as (t: string) => any).bind(supabaseAdmin);
-  const [{ data: uk }, { data: world }, { data: travel }, { data: news }, { data: sponsorRows }] = await Promise.all([
-    from("payload_cache").select("data").eq("id", "uk-stats").maybeSingle(),
-    edition === "global" ? from("payload_cache").select("data").eq("id", "world-bank-v2").maybeSingle() : Promise.resolve({ data: null }),
-    from("payload_cache").select("data").eq("id", "unrest-v1").maybeSingle(),
-    from("payload_cache").select("data").eq("id", "news-reports-v1").maybeSingle(),
-    from("sponsors").select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,banner_path").limit(200),
-  ]);
+  const [{ data: uk }, { data: world }, { data: travel }, { data: news }, { data: sponsorRows }] =
+    await Promise.all([
+      supabaseAdmin.from("payload_cache").select("data").eq("id", "uk-stats").maybeSingle(),
+      edition === "global"
+        ? supabaseAdmin.from("payload_cache").select("data").eq("id", "world-bank-v2").maybeSingle()
+        : Promise.resolve({ data: null }),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", "unrest-v1").maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", "news-reports-v1").maybeSingle(),
+      supabaseAdmin
+        .from("sponsors")
+        .select(
+          "id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,banner_path",
+        )
+        .limit(200),
+    ]);
   // Same approved banners the stream's sponsor box shows; a missing or unreadable one falls back to a text card.
-  const pathById = new Map<string, string>(((sponsorRows ?? []) as { id: string; banner_path: string | null }[]).flatMap((r) => (r.banner_path ? [[r.id, r.banner_path] as [string, string]] : [])));
-  const sponsors = await Promise.all(directoryEntries(sponsorRows ?? [], "live").map(async (s) => {
-    const path = pathById.get(s.id);
-    if (!path) return { ...s, banner: null };
-    try {
-      const { data: blob } = await supabaseAdmin.storage.from(BANNER_BUCKET).download(path);
-      return { ...s, banner: blob ? new Uint8Array(await blob.arrayBuffer()) : null };
-    } catch { return { ...s, banner: null }; }
-  }));
-  const stats = (uk?.data ?? null) as StatsPayload | null;
+  const pathById = new Map<string, string>(
+    ((sponsorRows ?? []) as { id: string; banner_path: string | null }[]).flatMap((r) =>
+      r.banner_path ? [[r.id, r.banner_path] as [string, string]] : [],
+    ),
+  );
+  const sponsors = await Promise.all(
+    directoryEntries(sponsorRows ?? [], "live").map(async (s) => {
+      const path = pathById.get(s.id);
+      if (!path) return { ...s, banner: null };
+      try {
+        const { data: blob } = await supabaseAdmin.storage.from(BANNER_BUCKET).download(path);
+        return { ...s, banner: blob ? new Uint8Array(await blob.arrayBuffer()) : null };
+      } catch {
+        return { ...s, banner: null };
+      }
+    }),
+  );
+  const stats = (uk?.data ?? null) as unknown as StatsPayload | null;
   if (!stats?.metrics?.length) throw new Error("No saved UK figures to build a report from");
   const { bytes, pages } = await buildReportPdf({
-    edition, kind, date, metrics: paidSafe(stats.metrics), ukSavedAt: stats.fetchedAt ?? null,
-    world: (world?.data ?? null) as WorldPayload | null,
-    travel: (travel?.data ?? null) as UnrestPayload | null, headlines: PAID_HEADLINES ? (news?.data ?? null) as ReportsPayload | null : null, sponsors, fonts: getFonts(),
+    edition,
+    kind,
+    date,
+    metrics: paidSafe(stats.metrics),
+    ukSavedAt: stats.fetchedAt ?? null,
+    world: (world?.data ?? null) as unknown as WorldPayload | null,
+    travel: (travel?.data ?? null) as unknown as UnrestPayload | null,
+    headlines: PAID_HEADLINES ? ((news?.data ?? null) as unknown as ReportsPayload | null) : null,
+    sponsors,
+    fonts: getFonts(),
   });
   const path = reportPath(edition, kind, date);
-  const up = await supabaseAdmin.storage.from(REPORT_BUCKET).upload(path, bytes, { contentType: "application/pdf", upsert: true });
+  const up = await supabaseAdmin.storage
+    .from(REPORT_BUCKET)
+    .upload(path, bytes, { contentType: "application/pdf", upsert: true });
   if (up.error) throw new Error(up.error.message);
-  await supabaseAdmin.from("report_editions").upsert({ edition, kind, report_date: date, storage_path: path, pages }, { onConflict: "edition,kind,report_date" });
+  await supabaseAdmin
+    .from("report_editions")
+    .upsert(
+      { edition, kind, report_date: date, storage_path: path, pages },
+      { onConflict: "edition,kind,report_date" },
+    );
   return path;
 }

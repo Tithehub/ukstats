@@ -1,4 +1,10 @@
-import { COUNCILS, EXPENDITURE_CATEGORIES, SPENDING_SOURCES, type Council, type Nation } from "./spending.data";
+import {
+  COUNCILS,
+  EXPENDITURE_CATEGORIES,
+  SPENDING_SOURCES,
+  type Council,
+  type Nation,
+} from "./spending.data";
 
 export const sourceById = (id: string) => SPENDING_SOURCES.find((s) => s.id === id);
 export const categoryBySlug = (slug: string) => EXPENDITURE_CATEGORIES.find((c) => c.slug === slug);

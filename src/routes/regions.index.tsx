@@ -17,7 +17,8 @@ export const Route = createFileRoute("/regions/")({
       { property: "og:title", content: "Regional dashboards — UKStats" },
       {
         property: "og:description",
-        content: "Recorded crime, house prices and NHS figures for every UK nation and English region.",
+        content:
+          "Recorded crime, house prices and NHS figures for every UK nation and English region.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/regions" },
@@ -35,11 +36,16 @@ function RegionsPage() {
     <div className="min-h-dvh bg-night text-night-fg">
       <SiteHeader />
       <main className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6">
-        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">Geography</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Regional dashboards</h1>
+        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">
+          Geography
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Regional dashboards
+        </h1>
         <p className="mt-3 max-w-2xl text-night-muted">
-          Every nation of the UK and every English region, built only from figures its official publishers release.
-          Where a body publishes nothing machine-readable for an area, the page says so rather than estimating.
+          Every nation of the UK and every English region, built only from figures its official
+          publishers release. Where a body publishes nothing machine-readable for an area, the page
+          says so rather than estimating.
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -53,7 +59,9 @@ function RegionsPage() {
               <p className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">
                 <MapPin className="h-3.5 w-3.5 text-electric" aria-hidden /> {r.code}
               </p>
-              <h2 className="mt-2 text-xl font-semibold group-hover:text-electric-soft">{r.name}</h2>
+              <h2 className="mt-2 text-xl font-semibold group-hover:text-electric-soft">
+                {r.name}
+              </h2>
               <p className="mt-2 text-[13px] leading-relaxed text-night-muted">{r.blurb}</p>
             </Link>
           ))}

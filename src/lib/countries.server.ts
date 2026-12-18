@@ -1,8 +1,9 @@
+import type { Json } from "@/integrations/supabase/types";
 import { countryByCode, COUNTRIES, type CountryMetric, type CountryPayload } from "./countries";
 import { ES_DEFS, parseByGeo, type GeoSeries, type JsonStat } from "./eurostat";
 import { coverageGaps, metricCategory } from "./country-detail";
 import { nationalMetrics } from "./national.server";
-import { createRequestPool } from './request-pool';
+import { createRequestPool } from "./request-pool";
 
 const BASE = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/";
 const TTL = 30 * 60_000;
@@ -20,7 +21,10 @@ function fetchDataset(id: string) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 20_000);
     try {
-      const res = await fetch(`${BASE}${def.dataset}?${qs}`, { signal: ctrl.signal, headers: { "user-agent": "ukstats-register/1.0" } });
+      const res = await fetch(`${BASE}${def.dataset}?${qs}`, {
+        signal: ctrl.signal,
+        headers: { "user-agent": "ukstats-register/1.0" },
+      });
       if (!res.ok) {
         await res.body?.cancel();
         throw new Error(`Eurostat ${res.status}`);
@@ -40,15 +44,49 @@ async function metricFor(defId: string, geo: string): Promise<CountryMetric> {
   const def = ES_DEFS.find((d) => d.id === defId);
   if (!def) throw new Error("Unknown official series");
   const sourceUrl = `https://ec.europa.eu/eurostat/databrowser/view/${def.dataset}/default/table`;
-  const base: CountryMetric = { id: def.id, title: def.title, value: null, period: null, asOf: null, cadence: def.cadence, source: `Eurostat (${def.dataset})`, sourceUrl, spark: [], raw: null, note: def.note ?? null, ...(def.category ? { category: def.category } : {}), status: "unavailable", history: [], calendarUrl: "https://ec.europa.eu/eurostat/web/main/news/release-calendar" };
+  const base: CountryMetric = {
+    id: def.id,
+    title: def.title,
+    value: null,
+    period: null,
+    asOf: null,
+    cadence: def.cadence,
+    source: `Eurostat (${def.dataset})`,
+    sourceUrl,
+    spark: [],
+    raw: null,
+    note: def.note ?? null,
+    ...(def.category ? { category: def.category } : {}),
+    status: "unavailable",
+    history: [],
+    calendarUrl: "https://ec.europa.eu/eurostat/web/main/news/release-calendar",
+  };
   try {
     const ds = await fetchDataset(defId);
     const pts = ds.geo[geo]?.points ?? [];
     const last = pts[pts.length - 1];
-    if (!last) return { ...base, asOf: ds.updated, status: "no-feed", note: def.note ?? "Eurostat publishes no figure for this country in this series." };
-    return { ...base, value: def.fmt(last.value), raw: last.value, period: last.time, asOf: ds.updated, spark: pts.map((p) => p.value), status: "ok", history: pts.map(p => ({ ...p, formatted: def.fmt(p.value) })) };
+    if (!last)
+      return {
+        ...base,
+        asOf: ds.updated,
+        status: "no-feed",
+        note: def.note ?? "Eurostat publishes no figure for this country in this series.",
+      };
+    return {
+      ...base,
+      value: def.fmt(last.value),
+      raw: last.value,
+      period: last.time,
+      asOf: ds.updated,
+      spark: pts.map((p) => p.value),
+      status: "ok",
+      history: pts.map((p) => ({ ...p, formatted: def.fmt(p.value) })),
+    };
   } catch {
-    return { ...base, note: "Eurostat feed unreachable just now — no figure shown rather than a guess." };
+    return {
+      ...base,
+      note: "Eurostat feed unreachable just now — no figure shown rather than a guess.",
+    };
   }
 }
 
@@ -56,9 +94,20 @@ async function collectCountryStats(code: string): Promise<CountryPayload | null>
   const country = countryByCode(code);
   if (!country) return null;
   const geo = country.eurostat;
-  const [es, nat] = await Promise.all([geo ? Promise.all(ES_DEFS.map(d => metricFor(d.id, geo))) : Promise.resolve([]), nationalMetrics(country.code)]);
-  const known = [...nat.filter(m => m.value !== null), ...es, ...nat.filter(m => m.value === null)].map(m => ({ ...m, category: metricCategory(m) }));
-  return { country, metrics: [...known, ...coverageGaps(country, known)], fetchedAt: new Date().toISOString() };
+  const [es, nat] = await Promise.all([
+    geo ? Promise.all(ES_DEFS.map((d) => metricFor(d.id, geo))) : Promise.resolve([]),
+    nationalMetrics(country.code),
+  ]);
+  const known = [
+    ...nat.filter((m) => m.value !== null),
+    ...es,
+    ...nat.filter((m) => m.value === null),
+  ].map((m) => ({ ...m, category: metricCategory(m) }));
+  return {
+    country,
+    metrics: [...known, ...coverageGaps(country, known)],
+    fetchedAt: new Date().toISOString(),
+  };
 }
 const countryCache = new Map<string, { at: number; data: Promise<CountryPayload | null> }>();
 const lastGoodCountry = new Map<string, CountryPayload>();
@@ -67,7 +116,11 @@ const lastGoodCountry = new Map<string, CountryPayload>();
 function persistCountry(code: string, d: CountryPayload) {
   import("@/integrations/supabase/client.server")
     .then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").upsert({ id: `country-${code}`, data: d, updated_at: new Date().toISOString() }),
+      supabaseAdmin.from("payload_cache").upsert({
+        id: `country-${code}`,
+        data: d as unknown as NonNullable<Json>,
+        updated_at: new Date().toISOString(),
+      }),
     )
     .catch(() => {});
 }
@@ -76,9 +129,12 @@ function persistCountry(code: string, d: CountryPayload) {
 async function readPersistedCountry(code: string): Promise<CountryPayload | null> {
   try {
     const read = import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) =>
-      (supabaseAdmin.from as (t: string) => any)("payload_cache").select("data").eq("id", `country-${code}`).maybeSingle(),
+      supabaseAdmin.from("payload_cache").select("data").eq("id", `country-${code}`).maybeSingle(),
     );
-    const res = (await Promise.race([read, new Promise((r) => setTimeout(() => r(null), 2_000))])) as { data?: { data?: CountryPayload } } | null;
+    const res = (await Promise.race([
+      read,
+      new Promise((r) => setTimeout(() => r(null), 2_000)),
+    ])) as unknown as { data?: { data?: CountryPayload } } | null;
     const p = res?.data?.data;
     if (p && Array.isArray(p.metrics) && p.metrics.some((m) => m.status === "ok")) return p;
   } catch {
@@ -123,26 +179,56 @@ export async function loadCountryStats(code: string): Promise<CountryPayload | n
 export async function loadCountryHistory(code: string, id: string): Promise<CountryMetric | null> {
   const country = countryByCode(code);
   if (!country) return null;
-  const def = ES_DEFS.find(d => d.id === id);
+  const def = ES_DEFS.find((d) => d.id === id);
   if (def && country.eurostat) {
     const base = await metricFor(id, country.eurostat);
     try {
-      const qs = new URLSearchParams({ ...def.params, geo: country.eurostat, lang: 'EN' });
-      const res = await fetch(`${BASE}${def.dataset}?${qs}`, { signal: AbortSignal.timeout(25000) });
+      const qs = new URLSearchParams({ ...def.params, geo: country.eurostat, lang: "EN" });
+      const res = await fetch(`${BASE}${def.dataset}?${qs}`, {
+        signal: AbortSignal.timeout(25000),
+      });
       if (!res.ok) {
         await res.body?.cancel();
-        return { ...base, history: [], note: 'Historical feed unavailable; the latest figure remains independently sourced.' };
+        return {
+          ...base,
+          history: [],
+          note: "Historical feed unavailable; the latest figure remains independently sourced.",
+        };
       }
-      const js = await res.json() as JsonStat;
+      const js = (await res.json()) as JsonStat;
       const pts = parseByGeo(js)[country.eurostat]?.points ?? [];
-      return { ...base, history: pts.map(p => ({ ...p, formatted: def.fmt(p.value) })) };
-    } catch { return { ...base, history: [], note: 'Historical feed unavailable; no observations invented.' }; }
+      return { ...base, history: pts.map((p) => ({ ...p, formatted: def.fmt(p.value) })) };
+    } catch {
+      return {
+        ...base,
+        history: [],
+        note: "Historical feed unavailable; no observations invented.",
+      };
+    }
   }
-  return (await loadCountryStats(code))?.metrics.find(m => m.id === id) ?? null;
+  return (await loadCountryStats(code))?.metrics.find((m) => m.id === id) ?? null;
 }
 export async function loadComparison(id: string) {
-  const def = ES_DEFS.find(d => d.id === id) ?? ES_DEFS[0];
-  if (!def) throw new Error('No official comparison series');
-  const rows = await Promise.all(COUNTRIES.filter(c => c.eurostat).map(async c => ({ code: c.code, name: c.name, m: await metricFor(def.id, c.eurostat ?? '') })));
-  return { metric: def.id, title: def.title, rows: rows.map(r => ({ code: r.code, name: r.name, value: r.m.value, raw: r.m.raw, period: r.m.period })), source: `Eurostat (${def.dataset})`, sourceUrl: `https://ec.europa.eu/eurostat/databrowser/view/${def.dataset}/default/table` };
+  const def = ES_DEFS.find((d) => d.id === id) ?? ES_DEFS[0];
+  if (!def) throw new Error("No official comparison series");
+  const rows = await Promise.all(
+    COUNTRIES.filter((c) => c.eurostat).map(async (c) => ({
+      code: c.code,
+      name: c.name,
+      m: await metricFor(def.id, c.eurostat ?? ""),
+    })),
+  );
+  return {
+    metric: def.id,
+    title: def.title,
+    rows: rows.map((r) => ({
+      code: r.code,
+      name: r.name,
+      value: r.m.value,
+      raw: r.m.raw,
+      period: r.m.period,
+    })),
+    source: `Eurostat (${def.dataset})`,
+    sourceUrl: `https://ec.europa.eu/eurostat/databrowser/view/${def.dataset}/default/table`,
+  };
 }

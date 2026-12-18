@@ -26,8 +26,16 @@ export const Route = createFileRoute("/daily")({
     links: [{ rel: "canonical", href: "https://ukstats.co.uk/daily" }],
   }),
   loader: () => getDailyArchive(),
-  errorComponent: () => <Shell><p className="text-night-muted">The daily archive could not be loaded. Please try again.</p></Shell>,
-  notFoundComponent: () => <Shell><p className="text-night-muted">Nothing here yet.</p></Shell>,
+  errorComponent: () => (
+    <Shell>
+      <p className="text-night-muted">The daily archive could not be loaded. Please try again.</p>
+    </Shell>
+  ),
+  notFoundComponent: () => (
+    <Shell>
+      <p className="text-night-muted">Nothing here yet.</p>
+    </Shell>
+  ),
   component: DailyArchivePage,
 });
 
@@ -87,9 +95,9 @@ function DailyArchivePage() {
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Daily statement</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-night-muted">
-          Each day the register writes down what was published, in words. Every sentence is built from the figures
-          themselves — the value, its reference period and the body that issued it. Nothing is estimated, modelled or
-          projected, and no day is written before it happens.
+          Each day the register writes down what was published, in words. Every sentence is built
+          from the figures themselves — the value, its reference period and the body that issued it.
+          Nothing is estimated, modelled or projected, and no day is written before it happens.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <a href="/feed.xml" className={btn("secondary", "sm")}>
@@ -117,8 +125,8 @@ function DailyArchivePage() {
         <section className="mt-8 rounded-2xl border border-night-line/60 bg-night-panel/40 p-6">
           <h2 className="text-lg font-semibold">No statement recorded yet</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-night-muted">
-            The record starts with the first scheduled sweep. Earlier days are deliberately left blank rather than
-            written after the fact.
+            The record starts with the first scheduled sweep. Earlier days are deliberately left
+            blank rather than written after the fact.
           </p>
         </section>
       )}
@@ -131,7 +139,10 @@ function DailyArchivePage() {
             <span className="font-mono text-[11px] text-night-muted">{filtered.length} days</span>
           </h2>
           <label className="relative flex min-w-[220px] flex-1 items-center sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 size-4 text-night-muted" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute left-3 size-4 text-night-muted"
+              aria-hidden="true"
+            />
             <span className="sr-only">Search the daily statements</span>
             <input
               value={q}
@@ -144,7 +155,11 @@ function DailyArchivePage() {
 
         {months.length > 1 ? (
           <div className="mt-3 -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-            <button type="button" onClick={() => setMonth("all")} className={btnToggle(month === "all", "sm")}>
+            <button
+              type="button"
+              onClick={() => setMonth("all")}
+              className={btnToggle(month === "all", "sm")}
+            >
               All
             </button>
             {months.map(([key, label]) => (
@@ -176,7 +191,9 @@ function DailyArchivePage() {
                     {e.changeCount} published {e.changeCount === 1 ? "figure" : "figures"}
                   </p>
                 </div>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-night-fg/90">{briefingSummary(e)}</p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-night-fg/90">
+                  {briefingSummary(e)}
+                </p>
               </Link>
             </li>
           ))}

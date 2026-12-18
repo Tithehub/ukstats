@@ -1,14 +1,20 @@
 // Where a sponsor can appear: "all", a named group, "uk", or a country code.
 import { COUNTRIES } from "@/lib/countries";
 
-const EU = COUNTRIES.filter((c) => c.eurostat && !["no", "is", "ch"].includes(c.code)).map((c) => c.code);
+const EU = COUNTRIES.filter((c) => c.eurostat && !["no", "is", "ch"].includes(c.code)).map(
+  (c) => c.code,
+);
 const EUROPE = ["uk", ...COUNTRIES.filter((c) => c.wave === 1).map((c) => c.code)];
 
 export const REGION_GROUPS: { id: string; label: string; codes: string[] }[] = [
   { id: "europe", label: "Europe (UK + all European countries)", codes: EUROPE },
   { id: "eu", label: "EU countries", codes: EU },
   { id: "north-america", label: "North America (US, Canada)", codes: ["us", "ca"] },
-  { id: "english", label: "English-speaking (UK, US, Canada, Australia, Ireland)", codes: ["uk", "us", "ca", "au", "ie"] },
+  {
+    id: "english",
+    label: "English-speaking (UK, US, Canada, Australia, Ireland)",
+    codes: ["uk", "us", "ca", "au", "ie"],
+  },
 ];
 
 export const PLACE_CODES = ["uk", ...COUNTRIES.map((c) => c.code)];
@@ -16,14 +22,19 @@ export const PLACE_CODES = ["uk", ...COUNTRIES.map((c) => c.code)];
 export function placeName(code: string): string {
   if (code === "all") return "Worldwide";
   if (code === "uk") return "United Kingdom";
-  return REGION_GROUPS.find((g) => g.id === code)?.label ?? COUNTRIES.find((c) => c.code === code)?.name ?? code;
+  return (
+    REGION_GROUPS.find((g) => g.id === code)?.label ??
+    COUNTRIES.find((c) => c.code === code)?.name ??
+    code
+  );
 }
 
 /** Validates and tidies a sponsor's choices; throws on anything unknown. Empty means worldwide. */
 export function normaliseRegions(input: readonly string[]): string[] {
   const out = [...new Set(input.map((s) => String(s).trim().toLowerCase()).filter(Boolean))];
   for (const r of out) {
-    if (r !== "all" && !PLACE_CODES.includes(r) && !REGION_GROUPS.some((g) => g.id === r)) throw new Error("Unknown region");
+    if (r !== "all" && !PLACE_CODES.includes(r) && !REGION_GROUPS.some((g) => g.id === r))
+      throw new Error("Unknown region");
   }
   if (out.length === 0 || out.includes("all")) return ["all"];
   return out;
@@ -44,7 +55,9 @@ export function expandRegions(regions: readonly string[]): "all" | Set<string> {
 export function reachSummary(regions: readonly string[]): string {
   const e = expandRegions(regions);
   if (e === "all") return "Every page on the site";
-  return e.size === 1 ? `1 country's pages (${placeName([...e][0] ?? "")})` : `${e.size} countries' pages`;
+  return e.size === 1
+    ? `1 country's pages (${placeName([...e][0] ?? "")})`
+    : `${e.size} countries' pages`;
 }
 
 /** A sponsor row's choices, falling back to the old single region. */

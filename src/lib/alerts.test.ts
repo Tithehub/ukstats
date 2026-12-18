@@ -30,14 +30,24 @@ describe("parseCapFeed", () => {
   it("reads every warning with its colour, event, area and expiry", () => {
     const alerts = parseCapFeed(FEED);
     expect(alerts).toHaveLength(3);
-    expect(alerts[0]).toMatchObject({ colour: "yellow", event: "Ground frost", severity: "Moderate", expires: "2026-10-12T06:00:00+00:00" });
+    expect(alerts[0]).toMatchObject({
+      colour: "yellow",
+      event: "Ground frost",
+      severity: "Moderate",
+      expires: "2026-10-12T06:00:00+00:00",
+    });
     expect(alerts[0]?.area).toBe("Bienne - Neuchâtel");
     expect(alerts[1]?.colour).toBe("orange");
   });
 
   it("keeps the highest colour present", () => {
     expect(worstColour(parseCapFeed(FEED))).toBe("orange");
-    expect(worstColour([{ colour: "yellow", event: "a", area: "", severity: "", expires: null, title: "" }, { colour: "red", event: "b", area: "", severity: "", expires: null, title: "" }])).toBe("red");
+    expect(
+      worstColour([
+        { colour: "yellow", event: "a", area: "", severity: "", expires: null, title: "" },
+        { colour: "red", event: "b", area: "", severity: "", expires: null, title: "" },
+      ]),
+    ).toBe("red");
   });
 
   it("names the most common event and how many areas it covers", () => {

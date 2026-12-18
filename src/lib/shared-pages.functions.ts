@@ -119,7 +119,9 @@ export const listOwnedPages = createServerFn({ method: "POST" })
 /** Anyone holding the browser owner token can keep their own page live. */
 export const renewSharedPage = createServerFn({ method: "POST" })
   .inputValidator((input) =>
-    z.object({ slug: z.string().min(1).max(80), ownerToken: z.string().min(16).max(128) }).parse(input),
+    z
+      .object({ slug: z.string().min(1).max(80), ownerToken: z.string().min(16).max(128) })
+      .parse(input),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

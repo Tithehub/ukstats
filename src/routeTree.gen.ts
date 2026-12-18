@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CountryRouteImport } from './routes/$country'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as ApiRouteImport } from './routes/api'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BroadcastRouteImport } from './routes/broadcast'
 import { Route as BusinessDirectoryRouteImport } from './routes/business-directory'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChatRouteImport } from './routes/chat'
@@ -40,6 +42,7 @@ import { Route as GovernmentsRouteImport } from './routes/governments'
 import { Route as GroomingGangsInquiryRouteImport } from './routes/grooming-gangs-inquiry'
 import { Route as HappiestPlacesRouteImport } from './routes/happiest-places'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as LondonRouteImport } from './routes/london'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as MoveCompareRouteImport } from './routes/move-compare'
 import { Route as MyPagesRouteImport } from './routes/my-pages'
@@ -162,6 +165,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdvertiseRoute = AdvertiseRouteImport.update({
   id: '/advertise',
   path: '/advertise',
@@ -185,6 +193,11 @@ const ApiDocsRoute = ApiDocsRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BroadcastRoute = BroadcastRouteImport.update({
+  id: '/broadcast',
+  path: '/broadcast',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BusinessDirectoryRoute = BusinessDirectoryRouteImport.update({
@@ -300,6 +313,11 @@ const HappiestPlacesRoute = HappiestPlacesRouteImport.update({
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LondonRoute = LondonRouteImport.update({
+  id: '/london',
+  path: '/london',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapsRoute = MapsRouteImport.update({
@@ -843,11 +861,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$country': typeof CountryRouteWithChildren
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
@@ -871,6 +891,7 @@ export interface FileRoutesByFullPath {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -981,11 +1002,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
@@ -1009,6 +1032,7 @@ export interface FileRoutesByTo {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -1119,11 +1143,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$country': typeof CountryRouteWithChildren
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
@@ -1147,6 +1173,7 @@ export interface FileRoutesById {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
@@ -1260,11 +1287,13 @@ export interface FileRouteTypes {
     | '/'
     | '/$country'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/broadcast'
     | '/business-directory'
     | '/calendar'
     | '/chat'
@@ -1288,6 +1317,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1398,11 +1428,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/broadcast'
     | '/business-directory'
     | '/calendar'
     | '/chat'
@@ -1426,6 +1458,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1535,11 +1568,13 @@ export interface FileRouteTypes {
     | '/'
     | '/$country'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/broadcast'
     | '/business-directory'
     | '/calendar'
     | '/chat'
@@ -1563,6 +1598,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
@@ -1675,11 +1711,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CountryRoute: typeof CountryRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
   AdvertiseRoute: typeof AdvertiseRoute
   AgentsRoute: typeof AgentsRoute
   ApiRoute: typeof ApiRouteWithChildren
   ApiDocsRoute: typeof ApiDocsRoute
   AuthRoute: typeof AuthRoute
+  BroadcastRoute: typeof BroadcastRoute
   BusinessDirectoryRoute: typeof BusinessDirectoryRoute
   CalendarRoute: typeof CalendarRoute
   ChatRoute: typeof ChatRoute
@@ -1703,6 +1741,7 @@ export interface RootRouteChildren {
   GroomingGangsInquiryRoute: typeof GroomingGangsInquiryRoute
   HappiestPlacesRoute: typeof HappiestPlacesRoute
   HomeRoute: typeof HomeRoute
+  LondonRoute: typeof LondonRoute
   MapsRoute: typeof MapsRoute
   MoveCompareRoute: typeof MoveCompareRoute
   MyPagesRoute: typeof MyPagesRoute
@@ -1799,6 +1838,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/advertise': {
       id: '/advertise'
       path: '/advertise'
@@ -1832,6 +1878,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/broadcast': {
+      id: '/broadcast'
+      path: '/broadcast'
+      fullPath: '/broadcast'
+      preLoaderRoute: typeof BroadcastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/business-directory': {
@@ -1993,6 +2046,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/london': {
+      id: '/london'
+      path: '/london'
+      fullPath: '/london'
+      preLoaderRoute: typeof LondonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maps': {
@@ -2868,11 +2928,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CountryRoute: CountryRouteWithChildren,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
   AdvertiseRoute: AdvertiseRoute,
   AgentsRoute: AgentsRoute,
   ApiRoute: ApiRouteWithChildren,
   ApiDocsRoute: ApiDocsRoute,
   AuthRoute: AuthRoute,
+  BroadcastRoute: BroadcastRoute,
   BusinessDirectoryRoute: BusinessDirectoryRoute,
   CalendarRoute: CalendarRoute,
   ChatRoute: ChatRoute,
@@ -2896,6 +2958,7 @@ const rootRouteChildren: RootRouteChildren = {
   GroomingGangsInquiryRoute: GroomingGangsInquiryRoute,
   HappiestPlacesRoute: HappiestPlacesRoute,
   HomeRoute: HomeRoute,
+  LondonRoute: LondonRoute,
   MapsRoute: MapsRoute,
   MoveCompareRoute: MoveCompareRoute,
   MyPagesRoute: MyPagesRoute,

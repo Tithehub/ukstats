@@ -35,7 +35,8 @@ export const getFeedStatus = createServerFn({ method: "POST" }).handler(
       global: {
         fetch: (input, init) => {
           const h = new Headers(init?.headers);
-          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
+            h.delete("Authorization");
           h.set("apikey", key);
           return fetch(input, { ...init, headers: h });
         },
@@ -68,7 +69,9 @@ export const getFeedStatus = createServerFn({ method: "POST" }).handler(
     }
 
     const rows = [...latest.values()].sort((a, b) =>
-      a.category === b.category ? a.title.localeCompare(b.title) : a.category.localeCompare(b.category),
+      a.category === b.category
+        ? a.title.localeCompare(b.title)
+        : a.category.localeCompare(b.category),
     );
     return { rows, checksSince: since, fetchedAt: new Date().toISOString() };
   },

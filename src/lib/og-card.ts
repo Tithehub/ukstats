@@ -25,14 +25,22 @@ export const OG_PAGE_METRIC: Record<string, string> = {
 
 /** Pages with no single figure: a title card only. */
 export const OG_TITLE_PAGES: Record<string, { title: string; subtitle: string }> = {
-  spending: { title: "Council spending: where the money goes", subtitle: "Each council's own published return, never summed" },
+  spending: {
+    title: "Council spending: where the money goes",
+    subtitle: "Each council's own published return, never summed",
+  },
   daily: { title: "UKStats daily briefing", subtitle: "Every official figure that changed today" },
 };
 
 const fmtDay = (iso: string): string | null => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/London",
+  });
 };
 
 export function ogCardText(f: OgFigure): OgCardText {

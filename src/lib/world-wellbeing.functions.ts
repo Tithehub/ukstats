@@ -5,4 +5,9 @@ export const getWorldWellbeing = createServerFn({ method: "POST" }).handler(asyn
   const { loadWorldWellbeing } = await import("./world-wellbeing.server");
   return loadWorldWellbeing();
 });
-export const worldWellbeingQuery = () => queryOptions({ queryKey: ["world-wellbeing-v1"], queryFn: () => getWorldWellbeing(), staleTime: 60 * 60_000 });
+export const worldWellbeingQuery = () =>
+  queryOptions({
+    queryKey: ["world-wellbeing-v1"],
+    queryFn: () => getWorldWellbeing(),
+    staleTime: 60 * 60_000,
+  });

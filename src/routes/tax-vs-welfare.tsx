@@ -19,7 +19,8 @@ export const Route = createFileRoute("/tax-vs-welfare")({
       { property: "og:title", content: "UK tax receipts vs the welfare bill" },
       {
         property: "og:description",
-        content: "Published annual public sector receipts against net social benefits paid, in cash terms.",
+        content:
+          "Published annual public sector receipts against net social benefits paid, in cash terms.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/tax-vs-welfare" },
@@ -54,14 +55,15 @@ function TaxVsWelfarePage() {
   const yearLabel = (p: (typeof usable)[number]) =>
     p.partial ? `${p.year} (${p.monthsCovered}, part year)` : p.year;
 
-
   const chart = useMemo(() => {
     const w = 900;
     const h = 340;
     const padL = 64;
     const padB = 30;
     const padT = 14;
-    const values = usable.flatMap((p) => [taxOf(p), p.welfare]).filter((v): v is number => v !== null);
+    const values = usable
+      .flatMap((p) => [taxOf(p), p.welfare])
+      .filter((v): v is number => v !== null);
     if (values.length < 2) return null;
     const max = Math.max(...values);
     const x = (i: number) => padL + (i * (w - padL - 8)) / Math.max(1, usable.length - 1);
@@ -102,7 +104,9 @@ function TaxVsWelfarePage() {
 
   function csv() {
     const header =
-      mode === "receipts" ? "Total current receipts (£m)" : "Income tax: PAYE + self assessed + other (£m)";
+      mode === "receipts"
+        ? "Total current receipts (£m)"
+        : "Income tax: PAYE + self assessed + other (£m)";
     const rows = [
       `Year,${header},Net social benefits (£m),Coverage`,
       ...usable.map(
@@ -118,7 +122,6 @@ function TaxVsWelfarePage() {
     URL.revokeObjectURL(url);
   }
 
-
   const active = hover !== null ? usable[hover] : latest;
 
   return (
@@ -126,10 +129,13 @@ function TaxVsWelfarePage() {
       <SiteHeader />
       <main className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
         <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">Fiscal</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Total tax vs the total welfare bill</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Total tax vs the total welfare bill
+        </h1>
         <p className="mt-3 max-w-2xl text-night-muted">
-          Public sector total current receipts — or income tax alone — against public sector net social benefits paid,
-          in cash terms, for every year the ONS publishes. No figure is adjusted, deflated or estimated here.
+          Public sector total current receipts — or income tax alone — against public sector net
+          social benefits paid, in cash terms, for every year the ONS publishes. No figure is
+          adjusted, deflated or estimated here.
         </p>
 
         <div
@@ -152,7 +158,9 @@ function TaxVsWelfarePage() {
                 setHover(null);
               }}
               className={`rounded px-3 py-1.5 transition-colors ${
-                mode === o.key ? "bg-electric/15 text-electric-soft" : "text-night-muted hover:text-night-fg"
+                mode === o.key
+                  ? "bg-electric/15 text-electric-soft"
+                  : "text-night-muted hover:text-night-fg"
               }`}
             >
               {o.label}
@@ -161,12 +169,11 @@ function TaxVsWelfarePage() {
         </div>
         {mode === "incomeTax" ? (
           <p className="mt-3 max-w-2xl font-mono text-[12px] text-night-muted">
-            Income tax here is the ONS&rsquo;s own published components added together: PAYE income tax (MS6W), self
-            assessed income tax (LISB) and other income tax (MF6X). Published from {incomeTaxFrom ?? "—"} onwards, so
-            this view is shorter than the total receipts series.
+            Income tax here is the ONS&rsquo;s own published components added together: PAYE income
+            tax (MS6W), self assessed income tax (LISB) and other income tax (MF6X). Published from{" "}
+            {incomeTaxFrom ?? "—"} onwards, so this view is shorter than the total receipts series.
           </p>
         ) : null}
-
 
         {!chart ? (
           <p className="mt-8 rounded-lg border border-night-line/70 bg-night-panel p-6 font-mono text-[13px] text-overdue">
@@ -196,7 +203,6 @@ function TaxVsWelfarePage() {
               />
             </div>
 
-
             <figure className="mt-6 rounded-lg border border-night-line/70 bg-night-panel p-4">
               <svg
                 viewBox={`0 0 ${chart.w} ${chart.h}`}
@@ -217,13 +223,22 @@ function TaxVsWelfarePage() {
                         stroke="currentColor"
                         strokeOpacity={0.12}
                       />
-                      <text x={4} y={chart.y(v) + 4} className="fill-current font-mono text-[11px] opacity-60">
+                      <text
+                        x={4}
+                        y={chart.y(v) + 4}
+                        className="fill-current font-mono text-[11px] opacity-60"
+                      >
                         {bn(v)}
                       </text>
                     </g>
                   );
                 })}
-                <path d={chart.receipts} fill="none" stroke="var(--color-electric)" strokeWidth={2} />
+                <path
+                  d={chart.receipts}
+                  fill="none"
+                  stroke="var(--color-electric)"
+                  strokeWidth={2}
+                />
                 <path d={chart.welfare} fill="none" stroke="var(--color-overdue)" strokeWidth={2} />
                 {chart.receiptsPartial ? (
                   <path
@@ -285,10 +300,13 @@ function TaxVsWelfarePage() {
               <figcaption className="mt-2 flex flex-wrap gap-4 font-mono text-[11px] text-night-muted">
                 <span className="flex items-center gap-2">
                   <span className="inline-block h-0.5 w-5 bg-electric" />{" "}
-                  {mode === "receipts" ? "Total current receipts" : "Income tax (PAYE + self assessed + other)"}
+                  {mode === "receipts"
+                    ? "Total current receipts"
+                    : "Income tax (PAYE + self assessed + other)"}
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="inline-block h-0.5 w-5 bg-overdue" /> Net social benefits (welfare)
+                  <span className="inline-block h-0.5 w-5 bg-overdue" /> Net social benefits
+                  (welfare)
                 </span>
                 {partYear ? (
                   <span className="flex items-center gap-2">
@@ -316,15 +334,16 @@ function TaxVsWelfarePage() {
               </button>
               <span>
                 {usable.length} published years · last complete year {lastCompleteYear ?? "—"}
-                {partYear ? ` · ${partYear.year} covers ${partYear.monthsCovered} only` : ""} · last revised{" "}
-                {fmtDate(asOf)} · next release {nextDue ? fmtDate(nextDue) : "not announced"}
+                {partYear ? ` · ${partYear.year} covers ${partYear.monthsCovered} only` : ""} · last
+                revised {fmtDate(asOf)} · next release{" "}
+                {nextDue ? fmtDate(nextDue) : "not announced"}
               </span>
             </div>
 
             <h2 className="mt-10 text-lg font-semibold">Year by year</h2>
             <p className="mt-2 max-w-2xl text-sm text-night-muted">
-              Every year the ONS publishes, in cash terms. Part-year rows are the publisher&rsquo;s own monthly figures
-              added together — nothing is annualised or projected.
+              Every year the ONS publishes, in cash terms. Part-year rows are the publisher&rsquo;s
+              own monthly figures added together — nothing is annualised or projected.
             </p>
             <div className="mt-3 overflow-x-auto rounded-lg border border-night-line/70 bg-night-panel">
               <table className="w-full min-w-[520px] border-collapse font-mono text-[12px]">
@@ -349,17 +368,22 @@ function TaxVsWelfarePage() {
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{taxOf(p) !== null ? bn(taxOf(p)!) : "—"}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{p.welfare !== null ? bn(p.welfare) : "—"}</td>
                       <td className="px-3 py-2 text-right tabular-nums">
-                        {taxOf(p) && p.welfare ? `${((p.welfare / taxOf(p)!) * 100).toFixed(1)}%` : "—"}
+                        {taxOf(p) !== null ? bn(taxOf(p)!) : "—"}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {p.welfare !== null ? bn(p.welfare) : "—"}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {taxOf(p) && p.welfare
+                          ? `${((p.welfare / taxOf(p)!) * 100).toFixed(1)}%`
+                          : "—"}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-
 
             <h2 className="mt-10 text-lg font-semibold">Official sources</h2>
             <ul className="mt-3 grid gap-2 font-mono text-[12px] text-night-muted">
@@ -398,7 +422,12 @@ function TaxVsWelfarePage() {
                 },
               ].map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noreferrer" className="text-electric-soft underline">
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-electric-soft underline"
+                  >
                     {s.label}
                   </a>
                 </li>

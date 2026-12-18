@@ -38,7 +38,11 @@ function CalendarPage() {
 
   const byMonth = new Map<string, typeof due>();
   for (const m of due) {
-    const key = m.due.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Europe/London" });
+    const key = m.due.toLocaleDateString("en-GB", {
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/London",
+    });
     const list = byMonth.get(key) ?? [];
     list.push(m);
     byMonth.set(key, list);
@@ -53,8 +57,9 @@ function CalendarPage() {
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Release calendar</h1>
         </div>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-night-muted text-pretty">
-          Every date below is the next release its issuing body has announced — not an estimate. When a body publishes
-          a new figure, the register picks it up in the next daily sweep and the date rolls forward.
+          Every date below is the next release its issuing body has announced — not an estimate.
+          When a body publishes a new figure, the register picks it up in the next daily sweep and
+          the date rolls forward.
         </p>
 
         {byMonth.size === 0 ? (
@@ -64,7 +69,9 @@ function CalendarPage() {
         ) : (
           [...byMonth.entries()].map(([month, list]) => (
             <section key={month} className="mt-8">
-              <h2 className="font-mono text-[12px] uppercase tracking-wider text-night-muted">{month}</h2>
+              <h2 className="font-mono text-[12px] uppercase tracking-wider text-night-muted">
+                {month}
+              </h2>
               <div className="mt-3 space-y-2">
                 {list.map((m) => (
                   <div
@@ -78,7 +85,9 @@ function CalendarPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
-                      <p className={`font-mono text-[13px] ${m.due.getTime() < Date.now() ? "text-ageing" : "text-electric"}`}>
+                      <p
+                        className={`font-mono text-[13px] ${m.due.getTime() < Date.now() ? "text-ageing" : "text-electric"}`}
+                      >
                         {m.due.getTime() < Date.now() ? "Date passed · awaiting update · " : ""}
                         {m.due.toLocaleDateString("en-GB", {
                           day: "numeric",
@@ -108,7 +117,10 @@ function CalendarPage() {
           <Link to="/register" className="text-electric hover:underline">
             Full register
           </Link>{" "}
-          · <Link to="/status" className="text-electric hover:underline">Feed health</Link>
+          ·{" "}
+          <Link to="/status" className="text-electric hover:underline">
+            Feed health
+          </Link>
         </p>
       </main>
       <SiteFooter />

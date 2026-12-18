@@ -18,7 +18,8 @@ export const Route = createFileRoute("/polling")({
       { property: "og:title", content: "UK voting intention and registered parties" },
       {
         property: "og:description",
-        content: "Pollsters' own published voting intention figures and the live Electoral Commission party register.",
+        content:
+          "Pollsters' own published voting intention figures and the live Electoral Commission party register.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/polling" },
@@ -65,7 +66,9 @@ function PollingPage() {
     return register.parties.filter(
       (p) =>
         (reg === "all" || p.register === reg) &&
-        (!needle || p.name.toLowerCase().includes(needle) || (p.town ?? "").toLowerCase().includes(needle)),
+        (!needle ||
+          p.name.toLowerCase().includes(needle) ||
+          (p.town ?? "").toLowerCase().includes(needle)),
     );
   }, [register.parties, q, reg]);
 
@@ -75,25 +78,40 @@ function PollingPage() {
     <div className="min-h-dvh bg-night text-night-fg">
       <SiteHeader />
       <main className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
-        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">Politics &amp; polling</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">
+          Politics &amp; polling
+        </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           Voting intention and the party register
         </h1>
         <p className="mt-3 max-w-2xl text-night-muted">
-          Each figure below is read from a pollster&rsquo;s own published release or from the Electoral
-          Commission&rsquo;s live register. Nothing is modelled, weighted or smoothed here: the average is a plain
-          unweighted mean of the most recent release from each pollster within {polling.windowDays} days.
+          Each figure below is read from a pollster&rsquo;s own published release or from the
+          Electoral Commission&rsquo;s live register. Nothing is modelled, weighted or smoothed
+          here: the average is a plain unweighted mean of the most recent release from each pollster
+          within {polling.windowDays} days.
         </p>
 
-
         <h2 className="mt-10 text-lg font-semibold">National voting intention</h2>
-        <p className="mt-3 text-sm"><Link to="/parties" search={{ view: "election" }} className="text-electric-soft underline">Compare party election rankings and manifesto positions →</Link></p>
+        <p className="mt-3 text-sm">
+          <Link
+            to="/parties"
+            search={{ view: "election" }}
+            className="text-electric-soft underline"
+          >
+            Compare party election rankings and manifesto positions →
+          </Link>
+        </p>
         {polling.average.length ? (
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {polling.average.map((a) => (
-              <div key={a.party} className="rounded-lg border border-night-line/70 bg-night-panel p-4">
+              <div
+                key={a.party}
+                className="rounded-lg border border-night-line/70 bg-night-panel p-4"
+              >
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">{a.party}</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">
+                    {a.party}
+                  </p>
                   <span className="font-mono text-[11px] text-night-muted">{a.polls} polls</span>
                 </div>
                 <p className="mt-1 text-3xl font-semibold tabular-nums">{a.share.toFixed(1)}%</p>
@@ -111,8 +129,9 @@ function PollingPage() {
           </div>
         ) : (
           <p className="mt-3 rounded-lg border border-night-line/70 bg-night-panel p-6 font-mono text-[13px] text-overdue">
-            No live feed. No pollster release could be read machine-readably for this request, so no average is shown.
-            Every pollster&rsquo;s own release is linked below — those pages carry the published figures.
+            No live feed. No pollster release could be read machine-readably for this request, so no
+            average is shown. Every pollster&rsquo;s own release is linked below — those pages carry
+            the published figures.
           </p>
         )}
 
@@ -133,7 +152,12 @@ function PollingPage() {
                   {polling.polls.map((p) => (
                     <tr key={p.pollster} className="border-b border-night-line/40 last:border-0">
                       <td className="px-3 py-2">
-                        <a href={p.url} target="_blank" rel="noreferrer" className="text-electric-soft underline">
+                        <a
+                          href={p.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-electric-soft underline"
+                        >
                           {p.pollster}
                         </a>
                       </td>
@@ -160,7 +184,12 @@ function PollingPage() {
             <ul className="mt-3 grid gap-2 font-mono text-[12px] text-night-muted">
               {polling.unavailable.map((u) => (
                 <li key={u.pollster}>
-                  <a href={u.url} target="_blank" rel="noreferrer" className="text-electric-soft underline">
+                  <a
+                    href={u.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-electric-soft underline"
+                  >
                     {u.pollster}
                   </a>{" "}
                   — {u.reason}
@@ -172,7 +201,8 @@ function PollingPage() {
 
         <h2 className="mt-10 text-lg font-semibold">Last certified result</h2>
         <p className="mt-2 text-sm text-night-muted">
-          General Election, 4 July 2024, UK-wide vote share as certified and published by the House of Commons Library.
+          General Election, 4 July 2024, UK-wide vote share as certified and published by the House
+          of Commons Library.
         </p>
         <div className="mt-3 overflow-x-auto rounded-lg border border-night-line/70 bg-night-panel">
           <table className="w-full min-w-[360px] border-collapse font-mono text-[12px]">
@@ -205,8 +235,8 @@ function PollingPage() {
           className="mt-3 flex w-full items-center justify-between rounded-lg border border-night-line/70 bg-night-panel px-4 py-3 text-left font-mono text-[12px] transition-colors hover:border-electric"
         >
           <span>
-            Electoral Commission register · {register.parties.length.toLocaleString("en-GB")} parties currently
-            registered
+            Electoral Commission register · {register.parties.length.toLocaleString("en-GB")}{" "}
+            parties currently registered
           </span>
           <span aria-hidden>{open ? "−" : "+"}</span>
         </button>
@@ -242,7 +272,9 @@ function PollingPage() {
                       type="button"
                       onClick={() => setReg(r)}
                       className={`rounded px-3 py-1.5 transition-colors ${
-                        reg === r ? "bg-electric/15 text-electric-soft" : "text-night-muted hover:text-night-fg"
+                        reg === r
+                          ? "bg-electric/15 text-electric-soft"
+                          : "text-night-muted hover:text-night-fg"
                       }`}
                     >
                       {r === "all" ? "All registers" : r}
@@ -267,7 +299,12 @@ function PollingPage() {
                     {filtered.map((p) => (
                       <tr key={p.id} className="border-b border-night-line/40 last:border-0">
                         <td className="px-3 py-2">
-                          <a href={p.url} target="_blank" rel="noreferrer" className="text-electric-soft underline">
+                          <a
+                            href={p.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-electric-soft underline"
+                          >
                             {p.name}
                           </a>
                         </td>
@@ -307,7 +344,12 @@ function PollingPage() {
           </li>
           {[...polling.polls, ...polling.unavailable].map((p) => (
             <li key={p.url}>
-              <a href={p.url} target="_blank" rel="noreferrer" className="text-electric-soft underline">
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-electric-soft underline"
+              >
                 {"pollster" in p ? p.pollster : ""} — published release
               </a>
             </li>

@@ -21,7 +21,8 @@ export interface FeaturedStory {
 export const FEATURED_STORY: FeaturedStory | null = {
   // The petition's own title, as quoted in the post.
   headline: "Do not extend the BBC licence fee to streaming services",
-  standfirst: "The BBC licence fee is being extended to streaming services - we ALL find it unacceptable. So let's show the Government - sign and share this petition. Make a point. Don't just moan, sign/share.",
+  standfirst:
+    "The BBC licence fee is being extended to streaming services - we ALL find it unacceptable. So let's show the Government - sign and share this petition. Make a point. Don't just moan, sign/share.",
   publisher: "Rupert Lowe MP on X",
   url: "https://x.com/RupertLowe10/status/2126937150310727912",
   published: "2026-11-29T07:11:47.000Z",

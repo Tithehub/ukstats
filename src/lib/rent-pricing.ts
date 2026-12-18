@@ -34,11 +34,14 @@ export interface RentConfig {
 export function monthlyPence(c: RentConfig): number {
   let total = c.products.reduce((s, p) => s + PRODUCT_PRICES[p].pence, 0);
   if (c.subdomain && c.products.includes("dashboard")) total += SUBDOMAIN_PENCE;
-  total += c.wholePackage ? WHOLE_PACKAGE_PENCE : Math.max(0, c.countries - 1) * EXTRA_COUNTRY_PENCE;
+  total += c.wholePackage
+    ? WHOLE_PACKAGE_PENCE
+    : Math.max(0, c.countries - 1) * EXTRA_COUNTRY_PENCE;
   if (c.presenter === "ai" && c.products.includes("stream")) total += AI_PRESENTER_PENCE;
   if (c.noSponsorBox && c.products.includes("stream")) total += NO_SPONSOR_BOX_PENCE;
   if (c.founding) total = Math.round(total * (1 - FOUNDING_DISCOUNT));
   return total;
 }
 
-export const gbp = (pence: number) => `£${(pence / 100).toLocaleString("en-GB", { minimumFractionDigits: pence % 100 ? 2 : 0 })}`;
+export const gbp = (pence: number) =>
+  `£${(pence / 100).toLocaleString("en-GB", { minimumFractionDigits: pence % 100 ? 2 : 0 })}`;

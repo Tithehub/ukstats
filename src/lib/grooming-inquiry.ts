@@ -1,4 +1,9 @@
-import { RECOMMENDATIONS, TIMELINE, type Recommendation, type TimelineEntry } from "./grooming-inquiry.data";
+import {
+  RECOMMENDATIONS,
+  TIMELINE,
+  type Recommendation,
+  type TimelineEntry,
+} from "./grooming-inquiry.data";
 
 export function sortedTimeline(list: TimelineEntry[] = TIMELINE): TimelineEntry[] {
   return [...list].sort((a, b) => a.date.localeCompare(b.date));

@@ -36,7 +36,15 @@ const official = {
 };
 
 const payload = {
-  country: { code: "ie", name: "Ireland", eurostat: "IE", office: "CSO", officeUrl: "https://www.cso.ie", euro: true, wave: 1 },
+  country: {
+    code: "ie",
+    name: "Ireland",
+    eurostat: "IE",
+    office: "CSO",
+    officeUrl: "https://www.cso.ie",
+    euro: true,
+    wave: 1,
+  },
   metrics: [weather, official],
   fetchedAt: "2026-10-11T23:00:00Z",
 } as unknown as CountryPayload;
@@ -65,7 +73,9 @@ describe("marketing picks official figures only", () => {
   });
 
   it("writes no UK post when only a model figure is live", () => {
-    expect(figureOfDay([weather as unknown as Metric], new Date("2026-10-11T12:00:00Z"))).toEqual([]);
+    expect(figureOfDay([weather as unknown as Metric], new Date("2026-10-11T12:00:00Z"))).toEqual(
+      [],
+    );
   });
 });
 

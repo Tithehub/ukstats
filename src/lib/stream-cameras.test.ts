@@ -7,7 +7,12 @@ describe("cameraForCard", () => {
     expect(cameraForCard("Inflation", "france", STREAM_CAMERAS)).toBeNull();
   });
   it("never picks a camera from an operator that is not allowed", () => {
-    const bad: StreamCamera = { ...STREAM_CAMERAS[0]!, id: "x", operator: "Random insecure cam site", keywords: ["inflation"] };
+    const bad: StreamCamera = {
+      ...STREAM_CAMERAS[0]!,
+      id: "x",
+      operator: "Random insecure cam site",
+      keywords: ["inflation"],
+    };
     expect(cameraForCard("Inflation", "france", [{ ...bad, country: "france" }])).toBeNull();
   });
   const live = STREAM_CAMERAS.map((c) => ({ ...c, live: true }));
@@ -15,9 +20,13 @@ describe("cameraForCard", () => {
     expect(cameraForCard("Small boat arrivals", "united kingdom", STREAM_CAMERAS)).toBeNull();
   });
   it("matches the UK figure to a live camera by keyword", () => {
-    expect(cameraForCard("Small boat arrivals", "united kingdom", live)?.place).toBe("Parliament Square, London");
+    expect(cameraForCard("Small boat arrivals", "united kingdom", live)?.place).toBe(
+      "Parliament Square, London",
+    );
   });
   it("skips a failed camera", () => {
-    expect(cameraForCard("Small boat arrivals", "united kingdom", live, ["tfl-00001.06501"])?.id).not.toBe("tfl-00001.06501");
+    expect(
+      cameraForCard("Small boat arrivals", "united kingdom", live, ["tfl-00001.06501"])?.id,
+    ).not.toBe("tfl-00001.06501");
   });
 });

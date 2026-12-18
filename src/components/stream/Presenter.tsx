@@ -4,88 +4,180 @@ import cutout from "@/assets/stream/presenter_cutout.png.asset.json";
 import talking from "@/assets/stream/presenter_cutout_talking.webm.asset.json";
 import { fetchVoiceLine as fetchLine, voiceUnauthorised } from "@/lib/voice-clips";
 
-
 type Status = "idle" | "preparing" | "speaking" | "blocked" | "unauthorised";
 const BRIDGE = "Full figures, sources and dates are on ukstats.co.uk.";
 
 /** AI presenter box: reads the current card's line without cutting off mid-sentence; always labelled as AI. */
-export function Presenter({ line, upcoming = [], voice, onBusy }: { line: string; upcoming?: string[]; voice: boolean; onBusy?: (speaking: boolean) => void }) {
+export function Presenter({
+  line,
+  upcoming = [],
+  voice,
+  onBusy,
+}: {
+  line: string;
+  upcoming?: string[];
+  voice: boolean;
+  onBusy?: (speaking: boolean) => void;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [miming, setMiming] = useState(false);
   const busy = useRef(false);
   const cur = useRef<(() => void) | null>(null);
-  const busyCb = useRef(onBusy); busyCb.current = onBusy;
+  const busyCb = useRef(onBusy);
+  busyCb.current = onBusy;
   const latest = useRef(line);
   const lastSpoken = useRef("");
   latest.current = line;
-  const queue = useRef<string[]>([]); queue.current = upcoming;
+  const queue = useRef<string[]>([]);
+  queue.current = upcoming;
   const recent = useRef<string[]>([]);
 
-
-  useEffect(() => { if (voice) upcoming.forEach((t) => t && fetchLine(t)); }, [voice, upcoming.join("|")]);
+  const upcomingKey = JSON.stringify(upcoming);
+  useEffect(() => {
+    if (voice) queue.current.forEach((t) => t && fetchLine(t));
+  }, [voice, upcomingKey]);
 
   useEffect(() => {
     if (!line) return;
     // Screen leads: a new on-screen line cuts the old clip straight away, so voice and screen never drift.
-    cur.current?.(); cur.current = null; busy.current = false; setMiming(false); if (voice) { nextTurn(); }
+    cur.current?.();
+    cur.current = null;
+    busy.current = false;
+    setMiming(false);
+    if (voice) {
+      nextTurn();
+    }
     const speak = async (text: string) => {
       const t = nextTurn();
       cur.current = null;
-      busy.current = true; lastSpoken.current = text; recent.current = [text, ...recent.current].slice(0, 8);
+      busy.current = true;
+      lastSpoken.current = text;
+      recent.current = [text, ...recent.current].slice(0, 8);
       setStatus("preparing");
       const b64 = await fetchLine(text);
       if (!isTurn(t)) return;
       if (!b64) {
         setStatus(voiceUnauthorised() ? "unauthorised" : "idle");
-        if (voiceUnauthorised()) try { parent.postMessage({ type: "ukstats-voice", ok: false }, location.origin); } catch { /* ignore */ }
+        if (voiceUnauthorised())
+          try {
+            parent.postMessage({ type: "ukstats-voice", ok: false }, location.origin);
+          } catch {
+            /* ignore */
+          }
         mime(text);
         return;
       }
       // One shared page-wide player: a newer turn cancels this one, so clips can never overlap.
       let guard = 0;
       const finish = () => {
-        window.clearTimeout(guard); if (!isTurn(t)) return; busyCb.current?.(false);
-        busy.current = false; setStatus("idle");
+        window.clearTimeout(guard);
+        if (!isTurn(t)) return;
+        busyCb.current?.(false);
+        busy.current = false;
+        setStatus("idle");
         // Only fill silence with the bridge line; never read ahead of the screen.
-        if (latest.current === text && !recent.current.slice(0, 3).includes(BRIDGE)) void speak(BRIDGE);
+        if (latest.current === text && !recent.current.slice(0, 3).includes(BRIDGE))
+          void speak(BRIDGE);
       };
-      guard = window.setTimeout(() => { if (isTurn(t)) { stopVoice(); finish(); } }, Math.max(15_000, text.split(/\s+/).length * 600));
-      cur.current = () => { window.clearTimeout(guard); busyCb.current?.(false); };
+      guard = window.setTimeout(
+        () => {
+          if (isTurn(t)) {
+            stopVoice();
+            finish();
+          }
+        },
+        Math.max(15_000, text.split(/\s+/).length * 600),
+      );
+      cur.current = () => {
+        window.clearTimeout(guard);
+        busyCb.current?.(false);
+      };
       const ok = await playVoice(t, b64, finish);
-      if (!isTurn(t)) { window.clearTimeout(guard); return; }
-      if (ok) { setStatus("speaking"); busyCb.current?.(true); }
-      else { window.clearTimeout(guard); setStatus("blocked"); mime(text); }
+      if (!isTurn(t)) {
+        window.clearTimeout(guard);
+        return;
+      }
+      if (ok) {
+        setStatus("speaking");
+        busyCb.current?.(true);
+      } else {
+        window.clearTimeout(guard);
+        setStatus("blocked");
+        mime(text);
+      }
     };
     /** No sound available: she still visibly reads the on-screen line, timed to its length. */
     const mime = (text: string) => {
-      busy.current = true; setMiming(true);
+      busy.current = true;
+      setMiming(true);
       const ms = Math.min(20000, Math.max(2500, text.split(/\s+/).length * 380));
       const id = window.setTimeout(() => {
-        cur.current = null; setMiming(false); busy.current = false;
-        if (latest.current !== lastSpoken.current) void (voice ? speak(latest.current) : mime((lastSpoken.current = latest.current)));
+        cur.current = null;
+        setMiming(false);
+        busy.current = false;
+        if (latest.current !== lastSpoken.current)
+          void (voice ? speak(latest.current) : mime((lastSpoken.current = latest.current)));
       }, ms);
       cur.current = () => window.clearTimeout(id);
     };
     if (voice) void speak(line);
-    else { lastSpoken.current = line; mime(line); }
+    else {
+      lastSpoken.current = line;
+      mime(line);
+    }
   }, [line, voice]);
-  useEffect(() => () => { cur.current?.(); cur.current = null; nextTurn(); }, []);
+  useEffect(
+    () => () => {
+      cur.current?.();
+      cur.current = null;
+      nextTurn();
+    },
+    [],
+  );
 
   const speaking = status === "speaking" || miming;
-  const label = !voice ? "Voice off" : status === "unauthorised" ? "Voice off — not authorised" : status === "blocked" ? "Voice blocked" : status === "preparing" ? "Preparing voice" : status === "speaking" ? "Speaking" : miming ? "Reading on screen" : "Listening";
-  const fit = "absolute inset-x-0 bottom-0 h-full w-full object-contain object-bottom drop-shadow-[0_12px_30px_oklch(0_0_0/0.6)]";
-  return <div className="relative h-full w-full">
-    <img src={cutout.url} alt="AI presenter" className={fit} />
-    <video src={talking.url} muted loop autoPlay playsInline aria-hidden
-      className={`${fit} transition-opacity duration-500 ${speaking ? "opacity-100" : "opacity-0"}`} />
-    <div className="absolute inset-x-6 bottom-0">
-      <div className="flex items-center gap-2 bg-stream-strap px-3 py-1 text-stream-strap-fg">
-        <span className="truncate text-[20px] font-black uppercase leading-tight">UKStats AI presenter</span>
-      </div>
-      <div className="flex items-center gap-2 bg-primary px-3 py-1 text-primary-foreground">
-        <span className={`inline-block size-3 shrink-0 rounded-full ${status === "speaking" ? "bg-destructive motion-safe:animate-pulse" : status === "blocked" ? "bg-destructive" : "bg-night-muted"}`} />
-        <span className="truncate font-mono text-[15px] font-bold uppercase tracking-wide">Official figures · {label}</span>
+  const label = !voice
+    ? "Voice off"
+    : status === "unauthorised"
+      ? "Voice off — not authorised"
+      : status === "blocked"
+        ? "Voice blocked"
+        : status === "preparing"
+          ? "Preparing voice"
+          : status === "speaking"
+            ? "Speaking"
+            : miming
+              ? "Reading on screen"
+              : "Listening";
+  const fit =
+    "absolute inset-x-0 bottom-0 h-full w-full object-contain object-bottom drop-shadow-[0_12px_30px_oklch(0_0_0/0.6)]";
+  return (
+    <div className="relative h-full w-full">
+      <img src={cutout.url} alt="AI presenter" className={fit} />
+      <video
+        src={talking.url}
+        muted
+        loop
+        autoPlay
+        playsInline
+        aria-hidden
+        className={`${fit} transition-opacity duration-500 ${speaking ? "opacity-100" : "opacity-0"}`}
+      />
+      <div className="absolute inset-x-6 bottom-0">
+        <div className="flex items-center gap-2 bg-stream-strap px-3 py-1 text-stream-strap-fg">
+          <span className="truncate text-[20px] font-black uppercase leading-tight">
+            UKStats AI presenter
+          </span>
+        </div>
+        <div className="flex items-center gap-2 bg-primary px-3 py-1 text-primary-foreground">
+          <span
+            className={`inline-block size-3 shrink-0 rounded-full ${status === "speaking" ? "bg-destructive motion-safe:animate-pulse" : status === "blocked" ? "bg-destructive" : "bg-night-muted"}`}
+          />
+          <span className="truncate font-mono text-[15px] font-bold uppercase tracking-wide">
+            Official figures · {label}
+          </span>
+        </div>
       </div>
     </div>
-  </div>;
+  );
 }

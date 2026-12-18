@@ -17,7 +17,9 @@ export interface Alert {
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 // HTML 4 named entities for Latin-1, in code-point order from U+00A0.
 const LATIN1 =
-  "nbsp,iexcl,cent,pound,curren,yen,brvbar,sect,uml,copy,ordf,laquo,not,shy,reg,macr,deg,plusmn,sup2,sup3,acute,micro,para,middot,cedil,sup1,ordm,raquo,frac14,frac12,frac34,iquest,Agrave,Aacute,Acirc,Atilde,Auml,Aring,AElig,Ccedil,Egrave,Eacute,Ecirc,Euml,Igrave,Iacute,Icirc,Iuml,ETH,Ntilde,Ograve,Oacute,Ocirc,Otilde,Ouml,times,Oslash,Ugrave,Uacute,Ucirc,Uuml,Yacute,THORN,szlig,agrave,aacute,acirc,atilde,auml,aring,aelig,ccedil,egrave,eacute,ecirc,euml,igrave,iacute,icirc,iuml,eth,ntilde,ograve,oacute,ocirc,otilde,ouml,divide,oslash,ugrave,uacute,ucirc,uuml,yacute,thorn,yuml".split(",");
+  "nbsp,iexcl,cent,pound,curren,yen,brvbar,sect,uml,copy,ordf,laquo,not,shy,reg,macr,deg,plusmn,sup2,sup3,acute,micro,para,middot,cedil,sup1,ordm,raquo,frac14,frac12,frac34,iquest,Agrave,Aacute,Acirc,Atilde,Auml,Aring,AElig,Ccedil,Egrave,Eacute,Ecirc,Euml,Igrave,Iacute,Icirc,Iuml,ETH,Ntilde,Ograve,Oacute,Ocirc,Otilde,Ouml,times,Oslash,Ugrave,Uacute,Ucirc,Uuml,Yacute,THORN,szlig,agrave,aacute,acirc,atilde,auml,aring,aelig,ccedil,egrave,eacute,ecirc,euml,igrave,iacute,icirc,iuml,eth,ntilde,ograve,oacute,ocirc,otilde,ouml,divide,oslash,ugrave,uacute,ucirc,uuml,yacute,thorn,yuml".split(
+    ",",
+  );
 LATIN1.forEach((n, i) => {
   ENTITIES[n] = String.fromCodePoint(0xa0 + i);
 });
@@ -26,7 +28,10 @@ function decode(s: string): string {
   return s
     .replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (all, code: string) => {
       if (code[0] === "#") {
-        const n = code[1]?.toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+        const n =
+          code[1]?.toLowerCase() === "x"
+            ? parseInt(code.slice(2), 16)
+            : parseInt(code.slice(1), 10);
         return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : all;
       }
       return ENTITIES[code] ?? all;
@@ -51,7 +56,8 @@ export function parseCapFeed(xml: string): Alert[] {
     if (!event) continue;
     const title = tag(body, "title") ?? "";
     const first = title.split(/[\s-]+/)[0]?.toLowerCase() ?? "";
-    const colour: AlertColour | null = first === "yellow" || first === "orange" || first === "red" ? first : null;
+    const colour: AlertColour | null =
+      first === "yellow" || first === "orange" || first === "red" ? first : null;
     out.push({
       colour,
       event,
@@ -69,7 +75,8 @@ const RANK: Record<AlertColour, number> = { yellow: 1, orange: 2, red: 3 };
 /** Highest colour present, or null when no warning carries a colour. */
 export function worstColour(alerts: Alert[]): AlertColour | null {
   let worst: AlertColour | null = null;
-  for (const a of alerts) if (a.colour && (!worst || RANK[a.colour] > RANK[worst])) worst = a.colour;
+  for (const a of alerts)
+    if (a.colour && (!worst || RANK[a.colour] > RANK[worst])) worst = a.colour;
   return worst;
 }
 

@@ -3,7 +3,10 @@ import { topPlayers } from "./games-admin";
 
 describe("topPlayers", () => {
   it("ranks by total score and breaks ties with fewer plays", () => {
-    const names = new Map([["a", "Ann"], ["b", "Bob"]]);
+    const names = new Map([
+      ["a", "Ann"],
+      ["b", "Bob"],
+    ]);
     const rows = [
       { user_id: "a", game: "g", score: 5, day: "2026-11-12" },
       { user_id: "a", game: "g", score: 5, day: "2026-11-11" },

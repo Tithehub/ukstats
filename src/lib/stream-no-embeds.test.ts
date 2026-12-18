@@ -9,6 +9,6 @@ describe("broadcast page", () => {
   });
   it("GlobeExplorer does not render the video side panel in broadcast mode", () => {
     const src = readFileSync("src/components/globe/GlobeExplorer.tsx", "utf8");
-    expect(src).toMatch(/\{!broadcast && <aside [^>]*aria-label="Country controls"/);
+    expect(src).toMatch(/\{!broadcast\s*&&\s*\(?\s*<aside\s+[^>]*aria-label="Country controls"/);
   });
 });

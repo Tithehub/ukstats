@@ -280,16 +280,25 @@
   main {
     min-width: 0;
   }
-  input, select, textarea {
+  input,
+  select,
+  textarea {
     font-size: 16px;
   }
-  button, a, input, select, textarea, summary {
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  summary {
     touch-action: manipulation;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -299,7 +308,13 @@
 
 /* Image overlay keeps preparedness copy legible without changing the site theme. */
 .preparedness-hero-wash {
-  background: linear-gradient(90deg, var(--dedication) 0%, color-mix(in oklab, var(--dedication) 95%, transparent) 28%, color-mix(in oklab, var(--dedication) 70%, transparent) 45%, transparent 72%);
+  background: linear-gradient(
+    90deg,
+    var(--dedication) 0%,
+    color-mix(in oklab, var(--dedication) 95%, transparent) 28%,
+    color-mix(in oklab, var(--dedication) 70%, transparent) 45%,
+    transparent 72%
+  );
 }
 @media (max-width: 639px) {
   .preparedness-hero-wash {
@@ -388,12 +403,31 @@
   filter: invert(1) hue-rotate(180deg) brightness(0.72) contrast(1.05) grayscale(0.5);
 }
 
-@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes stream-ticker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes stream-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
 @utility ticker-track {
   animation: ticker-scroll 60s linear infinite;
-  &:hover, &:active { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) { animation: none; }
+  &:hover,
+  &:active {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 /* Live stream only: bright, saturated news-channel palette, solid (no see-through) panels, crisp text. */
@@ -418,15 +452,62 @@
 }
 
 @keyframes orbit-breathe {
-  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-  30% { transform: translateY(-3px) rotate(0.4deg) scale(1.006); }
-  70% { transform: translateY(-1px) rotate(-0.4deg) scale(1.003); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-3px) rotate(0.4deg) scale(1.006);
+  }
+  70% {
+    transform: translateY(-1px) rotate(-0.4deg) scale(1.003);
+  }
 }
-@keyframes orbit-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-@keyframes orbit-draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
-@keyframes orbit-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.3); } }
-@keyframes orbit-streak { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@keyframes orbit-ring { 0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.3); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); } }
+@keyframes orbit-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes orbit-draw {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes orbit-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+@keyframes orbit-streak {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes orbit-ring {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4);
+  }
+}
 
 /* Horse racing pages only: racing green, gold and cream. */
 .theme-dark .racing {
@@ -444,14 +525,56 @@
   --night-muted: oklch(0.45 0.04 150);
   --racing-cream: oklch(0.95 0.03 90);
 }
-.racing { --racing-green: oklch(0.36 0.08 158); --silk-1: oklch(0.6 0.2 25); --silk-2: oklch(0.8 0.15 85); --silk-3: oklch(0.45 0.12 158); --silk-4: oklch(0.35 0.1 260); --silk-5: oklch(0.95 0.01 90); }
-@utility racing-rail {
-  background-image: repeating-linear-gradient(90deg, var(--racing-cream, white) 0 2px, transparent 2px 28px), linear-gradient(var(--racing-green), var(--racing-green));
+.racing {
+  --racing-green: oklch(0.36 0.08 158);
+  --silk-1: oklch(0.6 0.2 25);
+  --silk-2: oklch(0.8 0.15 85);
+  --silk-3: oklch(0.45 0.12 158);
+  --silk-4: oklch(0.35 0.1 260);
+  --silk-5: oklch(0.95 0.01 90);
 }
-@keyframes orbit-shine { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-@keyframes orbit-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes orbit-head { 0%, 100% { transform: rotate(0deg) translateY(0); } 30% { transform: rotate(-0.6deg) translateY(-2px); } 70% { transform: rotate(0.5deg) translateY(1px); } }
-@keyframes orbit-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@utility racing-rail {
+  background-image:
+    repeating-linear-gradient(90deg, var(--racing-cream, white) 0 2px, transparent 2px 28px),
+    linear-gradient(var(--racing-green), var(--racing-green));
+}
+@keyframes orbit-shine {
+  0%,
+  60% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes orbit-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes orbit-head {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  30% {
+    transform: rotate(-0.6deg) translateY(-2px);
+  }
+  70% {
+    transform: rotate(0.5deg) translateY(1px);
+  }
+}
+@keyframes orbit-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
 
 /* Orbit stream glass cards: navy glass, thin light border, soft depth. */
 @utility orbit-glass {
@@ -472,65 +595,378 @@
   --destructive: oklch(0.55 0.22 27);
   --orbit-atmosphere: rgb(69 158 255);
   --orbit-streak: rgb(255 61 84);
-  --orbit-panel: linear-gradient(125deg, color-mix(in oklab, var(--night-panel) 88%, transparent), color-mix(in oklab, var(--night) 68%, transparent));
-  --orbit-shadow: 0 18px 48px -20px oklch(0 0 0 / 0.9), inset 0 1px 0 color-mix(in oklab, var(--electric-soft) 18%, transparent), 0 0 22px -12px var(--electric);
-  --orbit-desk: linear-gradient(180deg, color-mix(in oklab, var(--electric-soft) 65%, var(--night)), color-mix(in oklab, var(--night-panel) 80%, var(--electric-soft)) 6%, var(--night) 18%, color-mix(in oklab, var(--electric-soft) 28%, var(--night)) 65%, var(--night) 94%);
-  --orbit-metal: linear-gradient(90deg, var(--night), color-mix(in oklab, var(--electric-soft) 48%, var(--night)) 25%, var(--night-panel) 45%, var(--electric) 68%, var(--night) 88%);
-  --orbit-reflection: repeating-linear-gradient(180deg, transparent 0 12px, color-mix(in oklab, var(--electric-soft) 9%, transparent) 13px 14px), linear-gradient(90deg, transparent, color-mix(in oklab, var(--electric) 16%, transparent), transparent);
-  --orbit-shine: linear-gradient(100deg, transparent 40%, color-mix(in oklab, var(--night-fg) 22%, transparent) 50%, transparent 60%);
-  --orbit-scrim: linear-gradient(90deg, var(--night) 0%, transparent 35%, transparent 78%, color-mix(in oklab, var(--night) 35%, transparent) 100%), linear-gradient(0deg, var(--night), transparent 22%);
+  --orbit-panel: linear-gradient(
+    125deg,
+    color-mix(in oklab, var(--night-panel) 88%, transparent),
+    color-mix(in oklab, var(--night) 68%, transparent)
+  );
+  --orbit-shadow:
+    0 18px 48px -20px oklch(0 0 0 / 0.9),
+    inset 0 1px 0 color-mix(in oklab, var(--electric-soft) 18%, transparent),
+    0 0 22px -12px var(--electric);
+  --orbit-desk: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--electric-soft) 65%, var(--night)),
+    color-mix(in oklab, var(--night-panel) 80%, var(--electric-soft)) 6%,
+    var(--night) 18%,
+    color-mix(in oklab, var(--electric-soft) 28%, var(--night)) 65%,
+    var(--night) 94%
+  );
+  --orbit-metal: linear-gradient(
+    90deg,
+    var(--night),
+    color-mix(in oklab, var(--electric-soft) 48%, var(--night)) 25%,
+    var(--night-panel) 45%,
+    var(--electric) 68%,
+    var(--night) 88%
+  );
+  --orbit-reflection:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 12px,
+      color-mix(in oklab, var(--electric-soft) 9%, transparent) 13px 14px
+    ),
+    linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--electric) 16%, transparent),
+      transparent
+    );
+  --orbit-shine: linear-gradient(
+    100deg,
+    transparent 40%,
+    color-mix(in oklab, var(--night-fg) 22%, transparent) 50%,
+    transparent 60%
+  );
+  --orbit-scrim:
+    linear-gradient(
+      90deg,
+      var(--night) 0%,
+      transparent 35%,
+      transparent 78%,
+      color-mix(in oklab, var(--night) 35%, transparent) 100%
+    ),
+    linear-gradient(0deg, var(--night), transparent 22%);
 }
-.orbit-desk { background: var(--orbit-desk); box-shadow: 0 -8px 32px -18px var(--electric); }
-.orbit-shine { background: var(--orbit-shine); }
-.orbit-accent { background: linear-gradient(90deg, transparent, var(--destructive) 30%, var(--destructive) 70%, transparent); background-size: 200% 100%; animation: orbit-accent 4s linear infinite; }
-@keyframes orbit-accent { from { background-position: 200% 0; } to { background-position: 0 0; } }
-@keyframes orbit-glow { 0%, 100% { box-shadow: 0 0 14px -8px var(--stream-yellow); } 50% { box-shadow: 0 0 30px -6px var(--stream-yellow); } }
-@media (prefers-reduced-motion: reduce) { .orbit-accent { animation: none; } }
-.orbit-scrim { background: var(--orbit-scrim); }
-.orbit-studio-mullion { background: var(--orbit-metal); box-shadow: 6px 0 18px -8px var(--electric); }
-.orbit-studio-rail { background: var(--orbit-metal); border-top: 3px solid var(--electric); box-shadow: 0 -2px 14px var(--electric); }
-.orbit-desk-reflection { background: var(--orbit-reflection); }
-.orbit-desk-paper { background: var(--stream-strap); transform: skewX(-28deg); box-shadow: 0 6px 2px color-mix(in oklab, var(--electric-soft) 25%, transparent); }
+.orbit-desk {
+  background: var(--orbit-desk);
+  box-shadow: 0 -8px 32px -18px var(--electric);
+}
+.orbit-shine {
+  background: var(--orbit-shine);
+}
+.orbit-accent {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--destructive) 30%,
+    var(--destructive) 70%,
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: orbit-accent 4s linear infinite;
+}
+@keyframes orbit-accent {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes orbit-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 14px -8px var(--stream-yellow);
+  }
+  50% {
+    box-shadow: 0 0 30px -6px var(--stream-yellow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-accent {
+    animation: none;
+  }
+}
+.orbit-scrim {
+  background: var(--orbit-scrim);
+}
+.orbit-studio-mullion {
+  background: var(--orbit-metal);
+  box-shadow: 6px 0 18px -8px var(--electric);
+}
+.orbit-studio-rail {
+  background: var(--orbit-metal);
+  border-top: 3px solid var(--electric);
+  box-shadow: 0 -2px 14px var(--electric);
+}
+.orbit-desk-reflection {
+  background: var(--orbit-reflection);
+}
+.orbit-desk-paper {
+  background: var(--stream-strap);
+  transform: skewX(-28deg);
+  box-shadow: 0 6px 2px color-mix(in oklab, var(--electric-soft) 25%, transparent);
+}
 
 /* Orbit draft: angled glass screen walls leaning back towards the presenter */
-.orbit-tilt-left { transform: perspective(1400px) rotateY(14deg); transform-origin: left center; transform-style: preserve-3d; filter: drop-shadow(0 24px 30px color-mix(in oklab, var(--night) 70%, transparent)); }
-.orbit-tilt-right { transform: perspective(1600px) rotateY(-4deg); transform-origin: right center; }
-.orbit-tilt-left .orbit-glass, .orbit-tilt-right .orbit-glass { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--electric-soft) 70%, transparent), inset 0 0 28px color-mix(in oklab, var(--electric) 18%, transparent); }
+.orbit-tilt-left {
+  transform: perspective(1400px) rotateY(14deg);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 24px 30px color-mix(in oklab, var(--night) 70%, transparent));
+}
+.orbit-tilt-right {
+  transform: perspective(1600px) rotateY(-4deg);
+  transform-origin: right center;
+}
+.orbit-tilt-left .orbit-glass,
+.orbit-tilt-right .orbit-glass {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--electric-soft) 70%, transparent),
+    inset 0 0 28px color-mix(in oklab, var(--electric) 18%, transparent);
+}
 
-.orbit-tuck > * { box-shadow: inset -36px 0 30px -18px color-mix(in oklab, var(--night) 80%, transparent); }
-.orbit-tuck { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
-@keyframes orbit-drift { 0%,100% { transform: perspective(1400px) rotateY(14deg); } 50% { transform: perspective(1400px) rotateY(15deg) translateZ(-6px); } }
-@media (prefers-reduced-motion: no-preference) { .orbit-tilt-left { animation: orbit-drift 12s ease-in-out infinite; } }
+.orbit-tuck > * {
+  box-shadow: inset -36px 0 30px -18px color-mix(in oklab, var(--night) 80%, transparent);
+}
+.orbit-tuck {
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+@keyframes orbit-drift {
+  0%,
+  100% {
+    transform: perspective(1400px) rotateY(14deg);
+  }
+  50% {
+    transform: perspective(1400px) rotateY(15deg) translateZ(-6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-tilt-left {
+    animation: orbit-drift 12s ease-in-out infinite;
+  }
+}
 
-.orbit-sponsor-img { opacity: 1; }
+.orbit-sponsor-img {
+  opacity: 1;
+}
 /* Cancels the card tilt so phone cameras see the QR face-on. */
-.orbit-qr-flat { transform: perspective(1400px) rotateY(-14deg); transform-origin: center; }
-.orbit-sponsor-fallback { background: radial-gradient(circle at 70% 40%, color-mix(in oklab, var(--destructive) 55%, transparent), transparent 60%), linear-gradient(135deg, var(--night), color-mix(in oklab, var(--electric) 25%, var(--night))); }
+.orbit-qr-flat {
+  transform: perspective(1400px) rotateY(-14deg);
+  transform-origin: center;
+}
+.orbit-sponsor-fallback {
+  background:
+    radial-gradient(
+      circle at 70% 40%,
+      color-mix(in oklab, var(--destructive) 55%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(135deg, var(--night), color-mix(in oklab, var(--electric) 25%, var(--night)));
+}
 
 /* Orbit draft: subtle glass-slab depth on every panel */
-[data-variant="orbit"] .orbit-glass { border-color: color-mix(in oklab, var(--electric-soft) 30%, transparent); box-shadow: 0 26px 40px -22px oklch(0 0 0 / .95), 0 0 0 1px color-mix(in oklab, var(--night) 60%, transparent), inset 0 1px 0 color-mix(in oklab, var(--electric-soft) 55%, transparent), inset 1px 0 0 color-mix(in oklab, var(--electric-soft) 18%, transparent), inset -1px 0 0 color-mix(in oklab, var(--night) 70%, transparent), inset 0 -3px 0 color-mix(in oklab, var(--night) 75%, transparent), inset 0 0 30px color-mix(in oklab, var(--electric) 12%, transparent); }
-[data-variant="orbit"] .orbit-glass::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, color-mix(in oklab, var(--electric-soft) 10%, transparent), transparent 30%), var(--orbit-shine); background-size: 100% 100%, 250% 100%; animation: orbit-slab 9s linear infinite; }
-@keyframes orbit-slab { from { background-position: 0 0, 150% 0; } to { background-position: 0 0, -150% 0; } }
-@media (prefers-reduced-motion: reduce) { [data-variant="orbit"] .orbit-glass::after { animation: none; } }
-.orbit-sponsor-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--night) 92%, transparent) 0%, color-mix(in oklab, var(--night) 70%, transparent) 35%, transparent 62%), linear-gradient(0deg, color-mix(in oklab, var(--night) 75%, transparent) 0%, transparent 40%); }
+[data-variant="orbit"] .orbit-glass {
+  border-color: color-mix(in oklab, var(--electric-soft) 30%, transparent);
+  box-shadow:
+    0 26px 40px -22px oklch(0 0 0 / 0.95),
+    0 0 0 1px color-mix(in oklab, var(--night) 60%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--electric-soft) 55%, transparent),
+    inset 1px 0 0 color-mix(in oklab, var(--electric-soft) 18%, transparent),
+    inset -1px 0 0 color-mix(in oklab, var(--night) 70%, transparent),
+    inset 0 -3px 0 color-mix(in oklab, var(--night) 75%, transparent),
+    inset 0 0 30px color-mix(in oklab, var(--electric) 12%, transparent);
+}
+[data-variant="orbit"] .orbit-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--electric-soft) 10%, transparent),
+      transparent 30%
+    ),
+    var(--orbit-shine);
+  background-size:
+    100% 100%,
+    250% 100%;
+  animation: orbit-slab 9s linear infinite;
+}
+@keyframes orbit-slab {
+  from {
+    background-position:
+      0 0,
+      150% 0;
+  }
+  to {
+    background-position:
+      0 0,
+      -150% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="orbit"] .orbit-glass::after {
+    animation: none;
+  }
+}
+.orbit-sponsor-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--night) 92%, transparent) 0%,
+      color-mix(in oklab, var(--night) 70%, transparent) 35%,
+      transparent 62%
+    ),
+    linear-gradient(0deg, color-mix(in oklab, var(--night) 75%, transparent) 0%, transparent 40%);
+}
 
 /* Game full screen: hide every site bar/floating element so nothing covers the game. */
-html.game-fullscreen body > *:not(:has(.game-fs-layer)) { display: none !important; }
-html.game-fullscreen body *:not(:has(.game-fs-layer)):not(.game-fs-layer):not(.game-fs-layer *) { visibility: hidden; }
-html.game-fullscreen .game-fs-layer, html.game-fullscreen .game-fs-layer * { visibility: visible; }
-html.game-fullscreen, html.game-fullscreen body { overflow: hidden !important; overscroll-behavior: none; }
+html.game-fullscreen body > *:not(:has(.game-fs-layer)) {
+  display: none !important;
+}
+html.game-fullscreen body *:not(:has(.game-fs-layer)):not(.game-fs-layer):not(.game-fs-layer *) {
+  visibility: hidden;
+}
+html.game-fullscreen .game-fs-layer,
+html.game-fullscreen .game-fs-layer * {
+  visibility: visible;
+}
+html.game-fullscreen,
+html.game-fullscreen body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
 
-@keyframes games-ribbon-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.games-ribbon { scrollbar-width: none; }
-.games-ribbon-track { animation: games-ribbon-scroll 45s linear infinite; }
-.games-ribbon:hover .games-ribbon-track, .games-ribbon:focus-within .games-ribbon-track, .games-ribbon:active .games-ribbon-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .games-ribbon-track { animation: none; } }
-.video-ribbon { scrollbar-width: none; }
-.video-ribbon-track { animation: games-ribbon-scroll 120s linear infinite; }
-.video-ribbon-track.is-paused { animation: none; }
-.video-ribbon:hover .video-ribbon-track, .video-ribbon:focus-within .video-ribbon-track, .video-ribbon:active .video-ribbon-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .video-ribbon-track { animation: none; } }
-@keyframes game-mascot-fly { 0%, 100% { transform: translateY(1px) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
-.game-mascot-img { animation: game-mascot-fly 2.4s ease-in-out infinite; }
-.game-mascot:hover .game-mascot-img, .game-mascot:focus-visible .game-mascot-img { animation-duration: 0.7s; }
-@media (prefers-reduced-motion: reduce) { .game-mascot-img { animation: none; } }
+@keyframes games-ribbon-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.games-ribbon {
+  scrollbar-width: none;
+}
+.games-ribbon-track {
+  animation: games-ribbon-scroll 45s linear infinite;
+}
+.games-ribbon:hover .games-ribbon-track,
+.games-ribbon:focus-within .games-ribbon-track,
+.games-ribbon:active .games-ribbon-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .games-ribbon-track {
+    animation: none;
+  }
+}
+.video-ribbon {
+  scrollbar-width: none;
+}
+.video-ribbon-track {
+  animation: games-ribbon-scroll 120s linear infinite;
+}
+.video-ribbon-track.is-paused {
+  animation: none;
+}
+.video-ribbon:hover .video-ribbon-track,
+.video-ribbon:focus-within .video-ribbon-track,
+.video-ribbon:active .video-ribbon-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-ribbon-track {
+    animation: none;
+  }
+}
+@keyframes game-mascot-fly {
+  0%,
+  100% {
+    transform: translateY(1px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+.game-mascot-img {
+  animation: game-mascot-fly 2.4s ease-in-out infinite;
+}
+.game-mascot:hover .game-mascot-img,
+.game-mascot:focus-visible .game-mascot-img {
+  animation-duration: 0.7s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-mascot-img {
+    animation: none;
+  }
+}
+
+/* Living London: rain and snow laid over the still-picture version of the scene. */
+.london-fall {
+  background-image: repeating-linear-gradient(
+    100deg,
+    transparent 0 14px,
+    color-mix(in oklab, var(--night-fg) 55%, transparent) 14px 15px,
+    transparent 15px 31px
+  );
+  background-size: 180px 180px;
+}
+.london-fall.london-snow {
+  background-image: radial-gradient(circle, var(--night-fg) 0 1.2px, transparent 1.6px);
+  background-size: 46px 46px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .london-fall-move {
+    animation: london-fall 0.7s linear infinite;
+  }
+  .london-snow.london-fall-move {
+    animation-duration: 7s;
+  }
+}
+@keyframes london-fall {
+  to {
+    background-position: -40px 180px;
+  }
+}
+
+/* London candidate: a cinematic national briefing inside a real 360° photograph. */
+.london-photo-ui { pointer-events: none; }
+.london-photo-ui :is(a, button, ul, aside, h1, p) { pointer-events: auto; }
+.london-pano-canvas { opacity: 0; transition: opacity 0.45s ease; touch-action: none; }
+.london-pano-canvas[data-ready] { opacity: 1; }
+.london-pano-pin { margin: -22px 0 0 -22px; min-height: 44px; padding-left: 15px; will-change: transform; }
+.london-pano-dot { width: 13px; height: 13px; border-radius: 9999px; background: var(--night-fg); box-shadow: 0 0 0 4px color-mix(in oklab, var(--night-fg) 25%, transparent), 0 0 14px 2px color-mix(in oklab, var(--night) 80%, transparent); }
+.london-pano-pin[aria-pressed="true"] .london-pano-dot { background: var(--electric-soft); }
+.london-photo-fade {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--night) 42%, transparent) 0%, transparent 25%, transparent 48%, color-mix(in oklab, var(--night) 72%, transparent) 100%);
+}
+.london-photo-brand, .london-photo-intro, .london-photo-status { text-shadow: 0 1px 12px color-mix(in oklab, var(--night) 95%, transparent), 0 0 2px color-mix(in oklab, var(--night) 70%, transparent); }
+.london-photo-intro a { text-shadow: none; }
+.london-briefing-list { scrollbar-width: none; }
+.london-briefing-list::-webkit-scrollbar { display: none; }
+.london-briefing-list li { flex: 0 0 min(76vw, 280px); }
+@media (min-width: 1100px) {
+  .london-briefing-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+  .london-briefing-list li { min-width: 0; }
+  .london-briefing-scroll-button { display: none; }
+}
+@media (max-width: 639px) {
+  .london-view-toolbar { justify-content: flex-start; }
+  .london-photo-home { min-height: 680px; }
+}
+@media (max-height: 740px) and (min-width: 640px) {
+  .london-photo-intro h1 { font-size: 2.5rem; }
+  .london-photo-intro { padding-top: 0; padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .london-pano-canvas { transition: none; }
+}

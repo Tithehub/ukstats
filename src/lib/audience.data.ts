@@ -2,15 +2,42 @@
 // Replace the whole block from a fresh reading; never edit one number on its own.
 export const AUDIENCE = {
   source: "UKStats' own visit records for ukstats.co.uk and stats.solutions",
-  from: "2026-11-13", to: "2026-12-12", readOn: "2026-12-13",
+  from: "2026-11-13",
+  to: "2026-12-12",
+  readOn: "2026-12-13",
   visits: 10966,
   pageViews: 11513,
   /** Visits by country, largest first, as recorded. */
-  countries: [["China", 2881], ["Hong Kong", 2471], ["Singapore", 2073], ["United States", 1406], ["United Kingdom", 797], ["Mexico", 434], ["France", 106], ["Norway", 62], ["Germany", 59], ["Canada", 49]] as [string, number][],
-  devices: [["Desktop", 10018], ["Mobile", 912], ["Tablet", 4]] as [string, number][],
+  countries: [
+    ["China", 2881],
+    ["Hong Kong", 2471],
+    ["Singapore", 2073],
+    ["United States", 1406],
+    ["United Kingdom", 797],
+    ["Mexico", 434],
+    ["France", 106],
+    ["Norway", 62],
+    ["Germany", 59],
+    ["Canada", 49],
+  ] as [string, number][],
+  devices: [
+    ["Desktop", 10018],
+    ["Mobile", 912],
+    ["Tablet", 4],
+  ] as [string, number][],
   /** Visits that arrived from a search engine, and how long those visits lasted on average. */
   search: { visits: 601, avgSeconds: 63 },
-  topPages: [["/world-compare", 709], ["/globe", 632], ["/", 292], ["/compare-countries", 149], ["/history/uk-cpi", 119], ["/world", 100], ["/history/uk-cpi-electricity", 81], ["/register", 70], ["/small-boats", 69]] as [string, number][],
+  topPages: [
+    ["/world-compare", 709],
+    ["/globe", 632],
+    ["/", 292],
+    ["/compare-countries", 149],
+    ["/history/uk-cpi", 119],
+    ["/world", 100],
+    ["/history/uk-cpi-electricity", 81],
+    ["/register", 70],
+    ["/small-boats", 69],
+  ] as [string, number][],
   /** Share of all visits that viewed a single page. */
   singlePagePct: 84,
   caveats: [
@@ -19,5 +46,9 @@ export const AUDIENCE = {
     "Engaged visits and time on screen are counts of activity. They are the figures to plan on, but they are not a verified count of people.",
   ],
   /** Things advertisers ask for that are not measured. Shown as such, never filled in. */
-  notMeasured: ["Unique and returning visitors", "YouTube live stream views, watch hours and peak viewers (kept separate from website figures)", "Viewing on TVs, OBS and rented broadcasts, which show the broadcast without counting"],
+  notMeasured: [
+    "Unique and returning visitors",
+    "YouTube live stream views, watch hours and peak viewers (kept separate from website figures)",
+    "Viewing on TVs, OBS and rented broadcasts, which show the broadcast without counting",
+  ],
 } as const;

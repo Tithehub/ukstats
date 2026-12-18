@@ -35,7 +35,8 @@ export const REGIONS: RegionDef[] = [
     name: "Yorkshire and The Humber",
     pfas: ["Humberside", "North Yorkshire", "South Yorkshire", "West Yorkshire"],
     crimeSource: "pfa",
-    blurb: "Yorkshire and The Humber — recorded crime by police force area and average house prices.",
+    blurb:
+      "Yorkshire and The Humber — recorded crime by police force area and average house prices.",
   },
   {
     slug: "east-midlands",
