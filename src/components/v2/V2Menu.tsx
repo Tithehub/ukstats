@@ -54,17 +54,19 @@ const readRecent = (): string[] => {
   }
 };
 
-/** Home-page-only control centre: one button (placed by V2Controls) opening a panel over the broadcast, which keeps playing underneath. Search, the viewing block (`children`), then the six categories. It sits outside the broadcast component, so broadcast URLs never render it. */
+/** Shared control centre: search, an optional viewing block, then the six categories. It stays outside BroadcastView, so clean broadcast URLs never render it. */
 export function V2Menu({
   className,
   children,
   search = false,
   label,
+  overBroadcast = true,
 }: {
   className: string;
   /** Words shown beside the menu icon, so the button reads as a menu at a glance. */ label?: string;
   children?: ReactNode;
   /** A second button that opens the same panel with the search field ready. */ search?: boolean;
+  /** Whether a live broadcast continues behind the panel; the London homepage passes false. */ overBroadcast?: boolean;
 }) {
   const field = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -78,7 +80,7 @@ export function V2Menu({
 
   const onOpen = useCallback((next: boolean) => {
     if (next) {
-      // Upright phones get a bottom sheet; every other screen a side panel beside the broadcast.
+      // Upright phones get a bottom sheet; every other screen a side panel beside the page.
       setSide(chooseLayout(innerWidth, innerHeight) === "portrait" ? "bottom" : "right");
       setRecent(readRecent());
       setCat(null);
@@ -89,7 +91,7 @@ export function V2Menu({
     setOpen(next);
   }, []);
 
-  // Figures the broadcast already loaded; searching never asks the server for anything.
+  // Figures the page already loaded; searching never asks the server for anything.
   const metrics = useMemo(
     () => (open ? (qc.getQueryData<StatsPayload>(statsQuery.queryKey)?.metrics ?? []) : []),
     [open, qc],
@@ -182,7 +184,7 @@ export function V2Menu({
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        {/* A light veil only: the broadcast stays visible and keeps playing behind the panel. */}
+        {/* A light veil only: the page stays visible behind the panel. */}
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
         <Dialog.Content
           ref={panel}
@@ -202,14 +204,15 @@ export function V2Menu({
             </Dialog.Title>
             <Dialog.Close
               className={`inline-flex size-11 items-center justify-center rounded-full text-night-muted hover:bg-night-panel hover:text-night-fg ${ring}`}
-              aria-label="Close menu and return to the broadcast"
+              aria-label={overBroadcast ? "Close menu and return to the broadcast" : "Close menu"}
             >
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">
-            Search, viewing controls and every section of UKStats. The broadcast keeps playing while
-            this is open.
+            {overBroadcast
+              ? "Search, viewing controls and every section of UKStats. The broadcast keeps playing while this is open."
+              : "Search and explore every section of UKStats."}
           </Dialog.Description>
 
           <div role="search" className="relative mt-1">

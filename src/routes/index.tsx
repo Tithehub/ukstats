@@ -1,14 +1,14 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { statsQuery } from "@/lib/broadcast-queries";
-import { BroadcastHome } from "@/components/v2/BroadcastHome";
 import { GlobalHome } from "@/components/home/GlobalHome";
 import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";
-import { WORLD_INDICATORS } from "@/lib/world";
-import { worldQuery } from "@/lib/world.functions";
-import { unrestQuery } from "@/lib/unrest.functions";
-import { currentBrand } from "@/lib/brand-host";
+import { LondonPhotoHome } from "@/components/london/LondonPhotoHome";
+import { statsQuery } from "@/lib/broadcast-queries";
 import { CONTACT_EMAIL, SLOGAN, YOUTUBE_CHANNEL_URL } from "@/lib/brand";
+import { currentBrand } from "@/lib/brand-host";
+import { londonQuery } from "@/lib/london/london.functions";
+import { HERO_TEXT } from "@/lib/london/settings";
 import { parseView, type ViewChoice } from "@/lib/v2-layout";
+import { WORLD_INDICATORS } from "@/lib/world";
 
 const GT = "Stats Solutions — official statistics from around the world";
 const GD =
@@ -28,9 +28,9 @@ const GLOBAL_HEAD = {
 };
 
 const SHARE_CARD = "https://ukstats.co.uk/og/ukstats-live.jpg";
-const TITLE = "UKStats — Live UK official statistics, sourced and dated";
+const TITLE = "UKStats — Britain, in numbers.";
 
-/** UK home page: the unchanged live broadcast (same loader and renderer as /globe/broadcast) plus a menu kept outside it. The statistics dashboard that used to be here is at /home; stats.solutions keeps its world home page. */
+/** UK home page: the approved interactive 360° Westminster photograph and sourced national briefing. The visitor broadcast is at /broadcast, the statistics dashboard at /home, and stats.solutions keeps its world home page. */
 export const Route = createFileRoute("/")({
   // Globe settings from links shared before the broadcast became the home page.
   validateSearch: (
@@ -50,15 +50,21 @@ export const Route = createFileRoute("/")({
   }),
   // Those shared globe links keep working: they open the dashboard, where that globe now lives.
   beforeLoad: ({ search }) => {
-    if (currentBrand() === "uk" && (search.c || search.ind))
-      throw redirect({ to: "/home", search, statusCode: 301 });
+    if (currentBrand() !== "uk") return;
+    if (search.c || search.ind) throw redirect({ to: "/home", search, statusCode: 301 });
+    // Saved broadcast-shape and Energy-preview links keep working after the broadcast moves.
+    if (search.view || search.segment)
+      throw redirect({
+        to: "/broadcast",
+        search: { view: search.view, segment: search.segment },
+        statusCode: 301,
+      });
   },
   loader: ({ context }) =>
     currentBrand() === "global"
       ? null
       : Promise.all([
-          context.queryClient.ensureQueryData(worldQuery()),
-          context.queryClient.ensureQueryData(unrestQuery()),
+          context.queryClient.ensureQueryData(londonQuery).catch(() => null),
           context.queryClient.ensureQueryData(statsQuery).catch(() => null),
         ]),
   head: () =>
@@ -69,8 +75,7 @@ export const Route = createFileRoute("/")({
             { title: TITLE },
             {
               name: "description",
-              content:
-                "Live UK official statistics in one place: national debt, inflation, crime, immigration, house prices and national alert levels — each with its source, data age and next release date.",
+              content: HERO_TEXT,
             },
             { name: "theme-color", content: "#051D3F" },
             { property: "og:title", content: TITLE },
@@ -129,6 +134,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { view } = Route.useSearch();
-  return currentBrand() === "global" ? <GlobalHome /> : <BroadcastHome view={view} />;
+  return currentBrand() === "global" ? <GlobalHome /> : <LondonPhotoHome />;
 }

@@ -217,7 +217,7 @@ export function BroadcastNav({
         aria-label="Broadcast navigation"
         className={`fixed left-1/2 top-[max(0.375rem,env(safe-area-inset-top))] z-50 flex max-w-[calc(100vw-0.5rem)] -translate-x-1/2 items-center gap-1 transition-opacity duration-500 focus-within:opacity-100 hover:opacity-100 motion-reduce:transition-none sm:gap-1.5 ${idle ? "opacity-30" : "opacity-95"}`}
       >
-        <Link to="/" aria-label="Home — main UKStats live broadcast" className={round}>
+        <Link to="/" aria-label="UKStats home" className={round}>
           <Home aria-hidden="true" className="size-5" />
         </Link>
         <Link to="/home" aria-label="Dashboard" className={round}>

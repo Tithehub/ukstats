@@ -5,7 +5,7 @@ import { V2Controls } from "@/components/v2/V2Controls";
 import { SiteLinks } from "@/components/v2/V2Links";
 import { SponsorMeter } from "@/components/sponsor/SponsorMeter";
 
-/** Home-page wrapper only: the current (Orbit) broadcast shown whole at the largest size the window allows — landscape everywhere, its upright arrangement on phones — with the page in the broadcast's navy. The older upright layout is never used here. */
+/** Visitor-broadcast wrapper only: the current (Orbit) broadcast shown whole at the largest size the window allows — landscape everywhere, its upright arrangement on phones — with the page in the broadcast's navy. The older upright layout is never used here. */
 export function BroadcastHome({ view }: { view?: ViewChoice | undefined }) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   // A layout effect, so the choice is applied at once: as an ordinary effect during page start-up it was treated as low priority and the broadcast's own clock kept pushing it back.

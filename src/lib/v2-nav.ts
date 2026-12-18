@@ -45,6 +45,7 @@ export const V2_NAV: V2NavGroup[] = [
     blurb: "UK and world statistics, history and comparisons",
     items: [
       ...under("Start here", [
+        { label: "London home — Britain in numbers", to: "/" },
         { label: "Statistics dashboard", to: "/home" },
         { label: "All UK statistics", to: "/register" },
         { label: "Compare figures", to: "/compare" },
@@ -117,6 +118,7 @@ export const V2_NAV: V2NavGroup[] = [
     name: "LIVE Intelligence",
     blurb: "Energy, economy, weather and more, section by section",
     items: [
+      { label: "Watch UKStats LIVE — main broadcast", to: "/broadcast" },
       { label: "LIVE hub — all sections", to: "/live" },
       { label: "Energy LIVE — electricity grid", to: "/live/energy" },
       { label: "Energy prices & bills history", to: "/live/energy/prices" },

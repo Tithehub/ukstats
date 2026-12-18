@@ -16,7 +16,7 @@ const opt =
   "min-h-11 rounded-lg border px-3 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-electric";
 type Lock = { release(): Promise<void> };
 
-/** Home-page-only controls over the broadcast: menu, sound, full screen, and (inside the menu) keep-awake. They fade back while nobody is using them and return on any touch, pointer movement, key or focus. Never rendered on broadcast addresses. */
+/** Visitor controls over the main broadcast: menu, sound, full screen, and (inside the menu) keep-awake. They fade back while nobody is using them and return on any touch, pointer movement, key or focus. Never rendered on the clean /globe/broadcast output. */
 export function V2Controls({ view }: { view?: ViewChoice | undefined }) {
   const idle = useIdleFade();
   const { can: canFs, on: fs, toggle: toggleFs } = useFullscreen();

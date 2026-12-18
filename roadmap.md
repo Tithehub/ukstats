@@ -141,7 +141,8 @@
 - [ ] Show Me the Numbers on the ten pilot figures; search synonyms and questions; Explore control on the home broadcast (preview first)
 - [ ] Checkout for widgets, dashboard and data feed in test mode — after data rights are confirmed
 
-## Living London homepage candidate + AI readiness (plan approved 17 Dec 2026)
+## Living London homepage + AI readiness (plan approved 17 Dec 2026; homepage approved 18 Dec)
+- [x] Approved London panorama is the UK homepage; visitor broadcast at /broadcast; /london and /v2 redirect permanently; old viewing links keep their settings; clean OBS and rented broadcast addresses unchanged. Desktop/phone journeys and redirects checked; 91 focused tests pass. Not published.
 - [x] Cinematic statistics-first /london overhaul: figures visible immediately, saved London settings applied, compact viewing controls, all landmarks, touch/keyboard/full-screen, outage and no-WebGL checks; verified at 743×771, 390×844, 1920×1080 and 1280×1800; current home and published site unchanged.
 - [x] London candidate is now a real 360° photograph from Westminster Bridge (Domob, 2025, CC BY-SA 4.0): drag to turn all the way round, zoom, place markers with register figures. Awaits owner review before it replaces the home page.
 - [x] London candidate now uses a sharp 8,195px photograph of Westminster (Domob, 2025, CC BY-SA 4.0), no wash, blur or enlargement; words sit over the water. Checked at 743x771@2x, phone and 1920x1080. Current home and broadcasts unchanged; /london awaits owner review.

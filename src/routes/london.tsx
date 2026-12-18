@@ -1,11 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { statsQuery } from "@/lib/broadcast-queries";
 import { londonQuery } from "@/lib/london/london.functions";
 import { HERO_TEXT } from "@/lib/london/settings";
 import { LondonPhotoHome } from "@/components/london/LondonPhotoHome";
 
-// Homepage candidate, kept private: not linked from the site, not in the sitemap and marked noindex until the owner approves it.
+// The approved candidate is now the homepage; keep its preview address working.
 export const Route = createFileRoute("/london")({
+  beforeLoad: () => {
+    throw redirect({ to: "/", search: {}, statusCode: 301 });
+  },
   // The scene must open even when a publisher or the weather provider is down, so neither failure stops the page.
   loader: async ({ context }) => {
     await Promise.all([

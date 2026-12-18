@@ -42,7 +42,7 @@ const PINS: readonly PanoPin[] = [
   { id: "london-eye", label: "London Eye", yaw: -163, pitch: 10 },
 ];
 
-/** Homepage candidate: official figures in front of a real 360° Westminster Bridge photograph. */
+/** UK homepage: official figures in front of a real 360° Westminster Bridge photograph. */
 export function LondonPhotoHome() {
   const { data: stats, isError: statsError, isFetching: statsFetching, refetch: refetchStats } = useQuery(statsQuery);
   const { data: london, isError: londonError, isFetching: londonFetching, refetch: refetchLondon } = useQuery(londonQuery);
@@ -158,8 +158,8 @@ export function LondonPhotoHome() {
         <nav aria-label="Primary" className="flex items-center gap-1 text-sm sm:gap-2">
           <Link to="/register" className="hidden min-h-11 items-center rounded-md px-3 hover:bg-night/60 sm:inline-flex">Statistics</Link>
           <Link to="/calendar" className="hidden min-h-11 items-center rounded-md px-3 hover:bg-night/60 md:inline-flex">Release calendar</Link>
-          <Link to="/" className="hidden min-h-11 items-center rounded-md px-3 hover:bg-night/60 sm:inline-flex">Live stream</Link>
-          <V2Menu className={control} label="Menu" />
+          <Link to="/broadcast" className="hidden min-h-11 items-center rounded-md px-3 hover:bg-night/60 sm:inline-flex">Live stream</Link>
+          <V2Menu className={control} label="Menu" overBroadcast={false} />
         </nav>
       </header>
 
@@ -171,7 +171,7 @@ export function LondonPhotoHome() {
             <p className="mt-3 max-w-md text-pretty text-sm leading-relaxed text-night-fg/90 sm:text-base">{settings.heroText}</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link to="/register" className="inline-flex min-h-11 items-center gap-3 rounded-md bg-night-fg px-5 text-sm font-semibold text-night transition-colors hover:bg-electric-soft focus-visible:outline-2 focus-visible:outline-electric">Explore the stats <ArrowRight className="size-4" aria-hidden="true" /></Link>
-              <Link to="/" className={`${control} min-h-11 px-4 text-sm`}><span className="size-2 rounded-full bg-onair" aria-hidden="true" /> Watch the live stream</Link>
+              <Link to="/broadcast" className={`${control} min-h-11 px-4 text-sm`}><span className="size-2 rounded-full bg-onair" aria-hidden="true" /> Watch the live stream</Link>
             </div>
           </div>
           <aside data-london-protected aria-label="London time and weather" className="london-photo-status hidden w-56 shrink-0 border-l border-night-line/60 pl-4 font-mono text-[11px] leading-relaxed md:block">

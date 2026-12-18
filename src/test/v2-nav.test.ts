@@ -22,7 +22,9 @@ describe("control centre menu", () => {
       for (const i of g.items) if (i.category) expect(CATEGORIES).toContain(i.category);
     }
   });
-  it("links the statistics dashboard and keeps the Founder's Dedication as the last entry", () => {
+  it("links the London home, main broadcast and statistics dashboard, and keeps the Founder's Dedication last", () => {
+    expect(all.some((i) => i.to === "/")).toBe(true);
+    expect(all.some((i) => i.to === "/broadcast")).toBe(true);
     expect(all.some((i) => i.to === "/home")).toBe(true);
     expect(all.at(-1)).toMatchObject({ to: "/restore-britain" });
     expect(all.filter((i) => i.to === "/restore-britain")).toHaveLength(1);

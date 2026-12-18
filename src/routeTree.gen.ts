@@ -18,6 +18,7 @@ import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as ApiRouteImport } from './routes/api'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BroadcastRouteImport } from './routes/broadcast'
 import { Route as BusinessDirectoryRouteImport } from './routes/business-directory'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChatRouteImport } from './routes/chat'
@@ -192,6 +193,11 @@ const ApiDocsRoute = ApiDocsRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BroadcastRoute = BroadcastRouteImport.update({
+  id: '/broadcast',
+  path: '/broadcast',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BusinessDirectoryRoute = BusinessDirectoryRouteImport.update({
@@ -861,6 +867,7 @@ export interface FileRoutesByFullPath {
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
@@ -1001,6 +1008,7 @@ export interface FileRoutesByTo {
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
@@ -1141,6 +1149,7 @@ export interface FileRoutesById {
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
@@ -1284,6 +1293,7 @@ export interface FileRouteTypes {
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/broadcast'
     | '/business-directory'
     | '/calendar'
     | '/chat'
@@ -1424,6 +1434,7 @@ export interface FileRouteTypes {
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/broadcast'
     | '/business-directory'
     | '/calendar'
     | '/chat'
@@ -1563,6 +1574,7 @@ export interface FileRouteTypes {
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/broadcast'
     | '/business-directory'
     | '/calendar'
     | '/chat'
@@ -1705,6 +1717,7 @@ export interface RootRouteChildren {
   ApiRoute: typeof ApiRouteWithChildren
   ApiDocsRoute: typeof ApiDocsRoute
   AuthRoute: typeof AuthRoute
+  BroadcastRoute: typeof BroadcastRoute
   BusinessDirectoryRoute: typeof BusinessDirectoryRoute
   CalendarRoute: typeof CalendarRoute
   ChatRoute: typeof ChatRoute
@@ -1865,6 +1878,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/broadcast': {
+      id: '/broadcast'
+      path: '/broadcast'
+      fullPath: '/broadcast'
+      preLoaderRoute: typeof BroadcastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/business-directory': {
@@ -2914,6 +2934,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiRoute: ApiRouteWithChildren,
   ApiDocsRoute: ApiDocsRoute,
   AuthRoute: AuthRoute,
+  BroadcastRoute: BroadcastRoute,
   BusinessDirectoryRoute: BusinessDirectoryRoute,
   CalendarRoute: CalendarRoute,
   ChatRoute: ChatRoute,
