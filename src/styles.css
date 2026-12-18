@@ -938,23 +938,35 @@ html.game-fullscreen body {
   }
 }
 
-/* London candidate: a real 360° photograph fills the screen and the visitor looks around inside it.
-   Words float over it with no wash; only a narrow shadow at the very bottom keeps the figures readable. */
+/* London candidate: a cinematic national briefing inside a real 360° photograph. */
 .london-photo-ui { pointer-events: none; }
 .london-photo-ui :is(a, button, ul, aside, h1, p) { pointer-events: auto; }
-.london-pano-canvas { opacity: 0; transition: opacity 0.5s ease; touch-action: none; }
+.london-pano-canvas { opacity: 0; transition: opacity 0.45s ease; touch-action: none; }
 .london-pano-canvas[data-ready] { opacity: 1; }
 .london-pano-pin { margin: -22px 0 0 -22px; min-height: 44px; padding-left: 15px; will-change: transform; }
-.london-pano-dot { width: 14px; height: 14px; border-radius: 9999px; background: var(--night-fg); box-shadow: 0 0 0 4px color-mix(in oklab, var(--night-fg) 30%, transparent), 0 0 14px 2px color-mix(in oklab, var(--night) 80%, transparent); }
+.london-pano-dot { width: 13px; height: 13px; border-radius: 9999px; background: var(--night-fg); box-shadow: 0 0 0 4px color-mix(in oklab, var(--night-fg) 25%, transparent), 0 0 14px 2px color-mix(in oklab, var(--night) 80%, transparent); }
 .london-pano-pin[aria-pressed="true"] .london-pano-dot { background: var(--electric-soft); }
 .london-photo-fade {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--night) 35%, transparent) 0%, transparent 16%, transparent 52%, color-mix(in oklab, var(--night) 62%, transparent) 100%);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--night) 42%, transparent) 0%, transparent 25%, transparent 48%, color-mix(in oklab, var(--night) 72%, transparent) 100%);
 }
-.london-photo-top, .london-photo-intro { text-shadow: 0 1px 12px color-mix(in oklab, var(--night) 95%, transparent), 0 0 2px color-mix(in oklab, var(--night) 70%, transparent); }
-.london-photo-intro { padding-bottom: 22px; }
+.london-photo-brand, .london-photo-intro, .london-photo-status { text-shadow: 0 1px 12px color-mix(in oklab, var(--night) 95%, transparent), 0 0 2px color-mix(in oklab, var(--night) 70%, transparent); }
 .london-photo-intro a { text-shadow: none; }
-.london-photo-cards li { flex: 1; min-width: 180px; }
-.london-photo-home footer { padding-bottom: 72px; }
-@media (max-width: 600px) {
-  .london-photo-cards li { flex: 0 0 210px; }
+.london-briefing-list { scrollbar-width: none; }
+.london-briefing-list::-webkit-scrollbar { display: none; }
+.london-briefing-list li { flex: 0 0 min(76vw, 280px); }
+@media (min-width: 1100px) {
+  .london-briefing-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+  .london-briefing-list li { min-width: 0; }
+  .london-briefing-scroll-button { display: none; }
+}
+@media (max-width: 639px) {
+  .london-view-toolbar { justify-content: flex-start; }
+  .london-photo-home { min-height: 680px; }
+}
+@media (max-height: 740px) and (min-width: 640px) {
+  .london-photo-intro h1 { font-size: 2.5rem; }
+  .london-photo-intro { padding-top: 0; padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .london-pano-canvas { transition: none; }
 }

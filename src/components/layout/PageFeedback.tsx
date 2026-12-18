@@ -38,6 +38,18 @@ export function PageLoadError() {
   );
 }
 
+export function InlineDataError({ message, onRetry, pending = false, inverse = false }: { message: string; onRetry: () => void; pending?: boolean; inverse?: boolean }) {
+  return (
+    <div role="alert" className={`flex min-h-20 flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm ${inverse ? "border-night-line/60 bg-night/85 text-night-fg" : "border-border bg-card text-card-foreground"}`}>
+      <p>{message}</p>
+      <Button type="button" variant="outline" size="sm" disabled={pending} onClick={onRetry} className={inverse ? "border-night-line/60 bg-night text-night-fg hover:bg-night-line/40 hover:text-night-fg" : undefined}>
+        <RefreshCw className={pending ? "animate-spin motion-reduce:animate-none" : undefined} />
+        {pending ? "Checking…" : "Try again"}
+      </Button>
+    </div>
+  );
+}
+
 export function PageNotFound() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-16">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampView, FOV_MAX, FOV_MIN, PITCH_MAX, projectDir, shortestTurn, startView, zoomFov } from "./panorama";
+import { clampView, FOV_MAX, FOV_MIN, PITCH_MAX, projectDir, rectsOverlap, shortestTurn, startView, zoomFov } from "./panorama";
 
 describe("360° photograph geometry", () => {
   const view = startView(false);
@@ -27,5 +27,11 @@ describe("360° photograph geometry", () => {
     expect(one).toBeLessThan(70);
     expect(zoomFov(60, 99999)).toBe(zoomFov(60, 120));
     expect(zoomFov(FOV_MIN, -120)).toBe(FOV_MIN);
+  });
+  it("detects marker collisions only when screen areas really overlap", () => {
+    const marker = { left: 100, top: 100, right: 180, bottom: 144 };
+    expect(rectsOverlap(marker, { left: 150, top: 120, right: 300, bottom: 200 })).toBe(true);
+    expect(rectsOverlap(marker, { left: 180, top: 100, right: 300, bottom: 200 })).toBe(false);
+    expect(rectsOverlap(marker, { left: 100, top: 144, right: 180, bottom: 200 })).toBe(false);
   });
 });
