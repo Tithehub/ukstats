@@ -188,8 +188,8 @@ export function LondonPhotoHome() {
         <div className="london-view-toolbar relative flex items-center justify-end gap-1 pb-1" aria-label="Panorama viewing controls">
           <div ref={placesRoot} className="relative shrink-0">
             <button ref={placesButton} type="button" className={control} aria-label="Places" aria-expanded={placesOpen} aria-controls="london-places" disabled={!availablePins.length} onClick={() => setPlacesOpen(!placesOpen)}><MapPin className="size-4" aria-hidden="true" /> <span className="hidden sm:inline">Places</span></button>
-            {placesOpen ? <div id="london-places" role="group" aria-label="Look at a London place" className="pointer-events-auto absolute bottom-full right-0 z-40 mb-2 w-56 rounded-lg border border-night-line/60 bg-night/95 p-2 shadow-2xl">
-              {availablePins.map((p) => <button key={p.id} data-place-choice type="button" aria-pressed={pin === p.id} onClick={(event) => choose(p.id, event.currentTarget)} className="flex min-h-11 w-full items-center justify-between rounded-md px-3 text-left text-sm hover:bg-night-line/40 aria-pressed:text-electric-soft">{p.label}<ArrowRight className="size-4" aria-hidden="true" /></button>)}
+            {placesOpen ? <div id="london-places" role="group" aria-label="Look at a London place" className="pointer-events-auto absolute bottom-full left-0 right-auto sm:left-auto sm:right-0 z-40 mb-2 w-56 rounded-lg border border-night-line/60 bg-night/95 p-2 shadow-2xl">
+              {availablePins.map((p) => <button key={p.id} data-place-choice type="button" aria-pressed={pin === p.id} onClick={() => choose(p.id, placesButton.current ?? undefined)} className="flex min-h-11 w-full items-center justify-between rounded-md px-3 text-left text-sm hover:bg-night-line/40 aria-pressed:text-electric-soft">{p.label}<ArrowRight className="size-4" aria-hidden="true" /></button>)}
             </div> : null}
           </div>
           <button type="button" className={`${control} size-11 px-0`} aria-label="Reset view" title="Reset view" onClick={() => { setPin(null); pano.current?.reset(); }}><RotateCcw className="size-4" /></button>
