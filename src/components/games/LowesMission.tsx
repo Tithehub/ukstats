@@ -32,6 +32,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { FRAME_SECONDS, MAX_FRAMES, type ArcadeInput } from "@/lib/arcade-replay";
 import { startArcadeRun, submitArcadeScore } from "@/lib/arcade.functions";
+import { canSubmitArcadeRun, guestArcadeRun, type PlayableArcadeRun } from "@/lib/arcade-access";
 import { ArcadeLeaderboard } from "./ArcadeLeaderboard";
 import { LiveStatsStrip } from "./LiveStatsStrip";
 import { createMusic, type Music } from "@/lib/game-music";
@@ -301,7 +302,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
   saveRef.current = save;
   const startRun = useServerFn(startArcadeRun);
   /** The server-timed run this play belongs to; a score is only saved against it. */
-  const runRef = useRef<{ runId: string; seed: number; festive: boolean } | null>(null);
+  const runRef = useRef<PlayableArcadeRun | null>(null);
   const proofRef = useRef<{ frames: number; inputs: ArcadeInput[] }>({ frames: 0, inputs: [] });
   const startingRef = useRef(false);
   const [starting, setStarting] = useState(false);
@@ -1083,7 +1084,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
           runRef.current = null;
           const proof = { frames: proofRef.current.frames, inputs: [...proofRef.current.inputs] };
           phaseRef.current = "over";
-          if (signedRef.current && sc > 0)
+          if (canSubmitArcadeRun(signedRef.current, run) && sc > 0)
             void (async () => {
               try {
                 const runId = run?.runId ?? null;
@@ -1145,20 +1146,21 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
       setStarting(true);
       setSaveMsg("");
       try {
-        // The game cannot start until the server grants a signed-in run and chooses its seed.
-        const r = await startRun({ data: { difficulty: LEVEL } });
-        if (!r.ok) {
-          setSaveMsg("Couldn't start a verified run. Please try again.");
-          return;
+        // Guests play locally; authenticated leaderboard runs retain server verification.
+        runRef.current = guestArcadeRun(Date.now() % 2147483648, festiveRef.current);
+        if (signedRef.current) {
+          const r = await startRun({ data: { difficulty: LEVEL } });
+          if (r.ok) {
+            runRef.current = { runId: r.runId, seed: r.seed, festive: r.festive };
+          }
         }
-        runRef.current = { runId: r.runId, seed: r.seed, festive: r.festive };
+      } catch {
+        // A leaderboard outage must not prevent local play.
+      } finally {
         proofRef.current = { frames: 0, inputs: [] };
         phaseRef.current = "play";
         setPhase("play");
         flapRef.current = true;
-      } catch {
-        setSaveMsg("Sign in to start a verified game.");
-      } finally {
         startingRef.current = false;
         setStarting(false);
       }
@@ -1305,7 +1307,7 @@ export function LowesMission({ festive = false }: { festive?: boolean }) {
                       disabled={starting}
                       className="mt-4 rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground"
                     >
-                      {starting ? "Checking account…" : "Start"}
+                      {starting ? "Starting…" : "Start"}
                     </Button>
                     {saveMsg ? (
                       <p role="alert" className="mt-2 text-sm text-night-muted">

@@ -51,6 +51,7 @@ function Page() {
   const xmasLink = Route.useSearch().edition === "christmas";
   return (
     <GameShell
+      gate={false}
       {...(xmasLink ? { title: "AIM HIGH VOTE LOWE: Christmas Edition" } : {})}
       note="Parody game. Characters and licence encounters are fictional cartoon caricatures, not endorsed by anyone shown. Game points are not statistics; the separate background banner shows sourced figures. New signed-in runs are replay-checked before saving to the arcade leaderboard. Older scores remain unverified."
     >
@@ -62,6 +63,9 @@ function Page() {
       <p className="mt-1 text-night-muted">
         From 10 Downing Street to Manchester — collect votes, blast the politicians off screen, send
         the Prime Minister running.
+      </p>
+      <p className="mt-2 text-sm text-night-muted">
+        Play immediately — no account needed. Signing in is optional for saving verified leaderboard scores.
       </p>
       <ChristmasPrizeNotice />
       <ClientOnly
