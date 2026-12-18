@@ -149,7 +149,7 @@ export function LondonPhotoHome() {
           <source media="(orientation: portrait)" srcSet={stillTall.url} />
           <img src={stillWide.url} alt="Photograph from Westminster Bridge of the Palace of Westminster and Big Ben across the River Thames at sunset" width={2560} height={1440} fetchPriority="high" className="absolute size-full object-cover" />
         </picture>
-        <Pano360 ref={pano} motion={motion} pins={availablePins} showPins={!hidden} active={pin} onPin={(id, element) => choose(id, element)} />
+        <Pano360 ref={pano} motion={motion} pins={availablePins.filter((p) => p.id !== "big-ben")} showPins={!hidden} active={pin} onPin={(id, element) => choose(id, element)} />
         <div className="london-photo-fade pointer-events-none absolute inset-0" aria-hidden="true" />
       </div>
 
