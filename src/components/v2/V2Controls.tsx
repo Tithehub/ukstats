@@ -125,7 +125,7 @@ export function V2Controls({ view }: { view?: ViewChoice | undefined }) {
         ).map(([label, v]) => (
           <Link
             key={label}
-            to="/"
+            to="/broadcast"
             search={v ? { view: v } : {}}
             replace
             aria-current={view === v ? "true" : undefined}
