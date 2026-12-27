@@ -46,6 +46,7 @@ import { Route as GroomingGangsInquiryRouteImport } from './routes/grooming-gang
 import { Route as HappiestPlacesRouteImport } from './routes/happiest-places'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LicensingRouteImport } from './routes/licensing'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LondonRouteImport } from './routes/london'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as MoveCompareRouteImport } from './routes/move-compare'
@@ -150,8 +151,10 @@ import { Route as SSlugBroadcastRouteImport } from './routes/s.$slug_.broadcast'
 import { Route as SpendingTypeCategoryRouteImport } from './routes/spending.type.$category'
 import { Route as ApiPublicOgKeyRouteImport } from './routes/api/public/og.$key'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicV1CatalogueRouteImport } from './routes/api/public/v1/catalogue'
 import { Route as ApiPublicV1GoldRouteImport } from './routes/api/public/v1/gold'
 import { Route as ApiPublicV1MetricsRouteImport } from './routes/api/public/v1/metrics'
+import { Route as ApiPublicV1OpenapiDotjsonRouteImport } from './routes/api/public/v1/openapi[.]json'
 import { Route as RacingPeopleKindIdRouteImport } from './routes/racing.people.$kind.$id'
 import { Route as ApiPublicV1CountriesCodeMetricsRouteImport } from './routes/api/public/v1/countries/$code.metrics'
 import { Route as ApiPublicV1CountriesCodeHistoryMetricIdRouteImport } from './routes/api/public/v1/countries/$code.history.$metricId'
@@ -339,6 +342,11 @@ const HomeRoute = HomeRouteImport.update({
 const LicensingRoute = LicensingRouteImport.update({
   id: '/licensing',
   path: '/licensing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LondonRoute = LondonRouteImport.update({
@@ -866,6 +874,11 @@ const ApiPublicPaymentsWebhookRoute =
     path: '/public/payments/webhook',
     getParentRoute: () => ApiRoute,
   } as any)
+const ApiPublicV1CatalogueRoute = ApiPublicV1CatalogueRouteImport.update({
+  id: '/public/v1/catalogue',
+  path: '/public/v1/catalogue',
+  getParentRoute: () => ApiRoute,
+} as any)
 const ApiPublicV1GoldRoute = ApiPublicV1GoldRouteImport.update({
   id: '/public/v1/gold',
   path: '/public/v1/gold',
@@ -876,6 +889,12 @@ const ApiPublicV1MetricsRoute = ApiPublicV1MetricsRouteImport.update({
   path: '/public/v1/metrics',
   getParentRoute: () => ApiRoute,
 } as any)
+const ApiPublicV1OpenapiDotjsonRoute =
+  ApiPublicV1OpenapiDotjsonRouteImport.update({
+    id: '/public/v1/openapi.json',
+    path: '/public/v1/openapi.json',
+    getParentRoute: () => ApiRoute,
+  } as any)
 const RacingPeopleKindIdRoute = RacingPeopleKindIdRouteImport.update({
   id: '/people/$kind/$id',
   path: '/people/$kind/$id',
@@ -932,6 +951,7 @@ export interface FileRoutesByFullPath {
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
   '/licensing': typeof LicensingRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
@@ -1036,8 +1056,10 @@ export interface FileRoutesByFullPath {
   '/racing/people/': typeof RacingPeopleIndexRoute
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
+  '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -1079,6 +1101,7 @@ export interface FileRoutesByTo {
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
   '/licensing': typeof LicensingRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
@@ -1181,8 +1204,10 @@ export interface FileRoutesByTo {
   '/racing/people': typeof RacingPeopleIndexRoute
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
+  '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -1226,6 +1251,7 @@ export interface FileRoutesById {
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
   '/licensing': typeof LicensingRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
@@ -1330,8 +1356,10 @@ export interface FileRoutesById {
   '/racing/people/': typeof RacingPeopleIndexRoute
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
+  '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -1376,6 +1404,7 @@ export interface FileRouteTypes {
     | '/happiest-places'
     | '/home'
     | '/licensing'
+    | '/llms.txt'
     | '/london'
     | '/maps'
     | '/move-compare'
@@ -1480,8 +1509,10 @@ export interface FileRouteTypes {
     | '/racing/people/'
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
+    | '/api/public/v1/catalogue'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
+    | '/api/public/v1/openapi.json'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -1523,6 +1554,7 @@ export interface FileRouteTypes {
     | '/happiest-places'
     | '/home'
     | '/licensing'
+    | '/llms.txt'
     | '/london'
     | '/maps'
     | '/move-compare'
@@ -1625,8 +1657,10 @@ export interface FileRouteTypes {
     | '/racing/people'
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
+    | '/api/public/v1/catalogue'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
+    | '/api/public/v1/openapi.json'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -1669,6 +1703,7 @@ export interface FileRouteTypes {
     | '/happiest-places'
     | '/home'
     | '/licensing'
+    | '/llms.txt'
     | '/london'
     | '/maps'
     | '/move-compare'
@@ -1773,8 +1808,10 @@ export interface FileRouteTypes {
     | '/racing/people/'
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
+    | '/api/public/v1/catalogue'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
+    | '/api/public/v1/openapi.json'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -1818,6 +1855,7 @@ export interface RootRouteChildren {
   HappiestPlacesRoute: typeof HappiestPlacesRoute
   HomeRoute: typeof HomeRoute
   LicensingRoute: typeof LicensingRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   LondonRoute: typeof LondonRoute
   MapsRoute: typeof MapsRoute
   MoveCompareRoute: typeof MoveCompareRoute
@@ -2153,6 +2191,13 @@ declare module '@tanstack/react-router' {
       path: '/licensing'
       fullPath: '/licensing'
       preLoaderRoute: typeof LicensingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/london': {
@@ -2883,6 +2928,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof ApiRoute
     }
+    '/api/public/v1/catalogue': {
+      id: '/api/public/v1/catalogue'
+      path: '/public/v1/catalogue'
+      fullPath: '/api/public/v1/catalogue'
+      preLoaderRoute: typeof ApiPublicV1CatalogueRouteImport
+      parentRoute: typeof ApiRoute
+    }
     '/api/public/v1/gold': {
       id: '/api/public/v1/gold'
       path: '/public/v1/gold'
@@ -2895,6 +2947,13 @@ declare module '@tanstack/react-router' {
       path: '/public/v1/metrics'
       fullPath: '/api/public/v1/metrics'
       preLoaderRoute: typeof ApiPublicV1MetricsRouteImport
+      parentRoute: typeof ApiRoute
+    }
+    '/api/public/v1/openapi.json': {
+      id: '/api/public/v1/openapi.json'
+      path: '/public/v1/openapi.json'
+      fullPath: '/api/public/v1/openapi.json'
+      preLoaderRoute: typeof ApiPublicV1OpenapiDotjsonRouteImport
       parentRoute: typeof ApiRoute
     }
     '/racing/people/$kind/$id': {
@@ -2957,8 +3016,10 @@ interface ApiRouteChildren {
   ApiVoiceKeyRoute: typeof ApiVoiceKeyRoute
   ApiPublicOgKeyRoute: typeof ApiPublicOgKeyRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiPublicV1CatalogueRoute: typeof ApiPublicV1CatalogueRoute
   ApiPublicV1GoldRoute: typeof ApiPublicV1GoldRoute
   ApiPublicV1MetricsRoute: typeof ApiPublicV1MetricsRoute
+  ApiPublicV1OpenapiDotjsonRoute: typeof ApiPublicV1OpenapiDotjsonRoute
   ApiPublicV1CountriesCodeMetricsRoute: typeof ApiPublicV1CountriesCodeMetricsRoute
   ApiPublicV1CountriesCodeHistoryMetricIdRoute: typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
 }
@@ -2974,8 +3035,10 @@ const ApiRouteChildren: ApiRouteChildren = {
   ApiVoiceKeyRoute: ApiVoiceKeyRoute,
   ApiPublicOgKeyRoute: ApiPublicOgKeyRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiPublicV1CatalogueRoute: ApiPublicV1CatalogueRoute,
   ApiPublicV1GoldRoute: ApiPublicV1GoldRoute,
   ApiPublicV1MetricsRoute: ApiPublicV1MetricsRoute,
+  ApiPublicV1OpenapiDotjsonRoute: ApiPublicV1OpenapiDotjsonRoute,
   ApiPublicV1CountriesCodeMetricsRoute: ApiPublicV1CountriesCodeMetricsRoute,
   ApiPublicV1CountriesCodeHistoryMetricIdRoute:
     ApiPublicV1CountriesCodeHistoryMetricIdRoute,
@@ -3083,6 +3146,7 @@ const rootRouteChildren: RootRouteChildren = {
   HappiestPlacesRoute: HappiestPlacesRoute,
   HomeRoute: HomeRoute,
   LicensingRoute: LicensingRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   LondonRoute: LondonRoute,
   MapsRoute: MapsRoute,
   MoveCompareRoute: MoveCompareRoute,

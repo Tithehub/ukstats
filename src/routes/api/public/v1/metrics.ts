@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getUkStats } from "@/lib/uk-stats.functions";
+import { METRIC_FIELDS } from "@/lib/ai-discovery";
 import { paidSafe } from "@/lib/free-only-sources";
 import type { Metric } from "@/lib/uk-stats";
 
@@ -14,23 +15,7 @@ const CORS = {
   "Cache-Control": "public, max-age=300, s-maxage=300",
 };
 
-const FIELDS = [
-  "id",
-  "category",
-  "subcategory",
-  "title",
-  "value",
-  "sub",
-  "period",
-  "asOf",
-  "nextDue",
-  "cadence",
-  "status",
-  "source",
-  "sourceUrl",
-  "derivedFrom",
-  "note",
-] as const;
+const FIELDS = METRIC_FIELDS;
 
 function pick(m: Metric) {
   const o: Record<string, unknown> = {};

@@ -1,3 +1,4 @@
+import { CATALOGUE_PATH, OPENAPI_PATH } from "@/lib/ai-discovery";
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { QuoteForm, TierGrid } from "@/components/business/QuoteForm";
@@ -49,6 +50,11 @@ const EXAMPLES = [
     url: "https://ukstats.co.uk/api/public/v1/countries/fr/history/hicp?format=csv",
   },
 ];
+const MACHINE_FILES = [
+  { label: "Guide for AI assistants", url: "https://ukstats.co.uk/llms.txt" },
+  { label: "Price list (JSON)", url: `https://ukstats.co.uk${CATALOGUE_PATH}` },
+  { label: "Feed description (OpenAPI)", url: `https://ukstats.co.uk${OPENAPI_PATH}` },
+];
 
 function ApiDocs() {
   return (
@@ -77,6 +83,32 @@ function ApiDocs() {
                   rel="noreferrer"
                 >
                   GET {e.url}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="space-y-3">
+          <h2 id="ai" className="text-xl font-semibold">
+            For AI assistants and software
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Three plain files describe UKStats to software: a short guide, the full price list and a
+            description of every feed address above. Nothing can be bought through them — card
+            payments are made by a person on the page, and everything else starts with a request
+            form.
+          </p>
+          <ul className="space-y-2">
+            {MACHINE_FILES.map((e) => (
+              <li key={e.url} className="rounded-lg border border-border bg-card p-3">
+                <div className="text-sm text-muted-foreground">{e.label}</div>
+                <a
+                  href={e.url}
+                  className="font-mono text-sm break-all text-primary underline"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {e.url}
                 </a>
               </li>
             ))}
@@ -121,13 +153,12 @@ function ApiDocs() {
             Commercial use requires a licence
           </h2>
           <p className="text-sm text-muted-foreground">
-            The free feed is for personal, educational and non-commercial use, with attribution.
-            The Personal tier is non-commercial too. Using the feed in paid work, inside a paid
-            product, reselling it or redistributing it in bulk requires a Professional or Team
-            licence, or an institutional licence, from UKStats. A UKStats licence covers UKStats' own
-            collection and delivery; the original publisher's terms still apply to the figures
-            themselves, and sources whose terms do not allow commercial use are left out of paid
-            feeds.
+            The free feed is for personal, educational and non-commercial use, with attribution. The
+            Personal tier is non-commercial too. Using the feed in paid work, inside a paid product,
+            reselling it or redistributing it in bulk requires a Professional or Team licence, or an
+            institutional licence, from UKStats. A UKStats licence covers UKStats' own collection
+            and delivery; the original publisher's terms still apply to the figures themselves, and
+            sources whose terms do not allow commercial use are left out of paid feeds.
           </p>
           <p className="text-sm">
             <Link to="/licensing" className="underline">
