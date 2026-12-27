@@ -3,7 +3,16 @@ import { QUALITIES, type Quality } from "./quality";
 import { DEFAULT_VIEW, VIEWS } from "./views";
 
 export const LONDON_SETTINGS_ROW = "london-settings";
-export const EFFECTS = ["traffic", "boats", "birds", "aircraft", "clouds", "eye", "precipitation", "lights"] as const;
+export const EFFECTS = [
+  "traffic",
+  "boats",
+  "birds",
+  "aircraft",
+  "clouds",
+  "eye",
+  "precipitation",
+  "lights",
+] as const;
 export type Effect = (typeof EFFECTS)[number];
 export const EFFECT_LABEL: Record<Effect, string> = {
   traffic: "Buses, taxis and cars",
@@ -63,21 +72,37 @@ const text = (v: unknown, max: number, d: string) => {
 export function cleanSettings(raw: unknown): LondonSettings {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_SETTINGS;
-  const lm = (r["landmarks"] && typeof r["landmarks"] === "object" ? r["landmarks"] : {}) as Record<string, unknown>;
-  const fx = (r["effects"] && typeof r["effects"] === "object" ? r["effects"] : {}) as Record<string, unknown>;
+  const lm = (r["landmarks"] && typeof r["landmarks"] === "object" ? r["landmarks"] : {}) as Record<
+    string,
+    unknown
+  >;
+  const fx = (r["effects"] && typeof r["effects"] === "object" ? r["effects"] : {}) as Record<
+    string,
+    unknown
+  >;
   const strip = Array.isArray(r["strip"])
-    ? [...new Set(r["strip"].filter((s): s is string => typeof s === "string" && STRIP_CHOICES.includes(s)))].slice(0, 8)
+    ? [
+        ...new Set(
+          r["strip"].filter((s): s is string => typeof s === "string" && STRIP_CHOICES.includes(s)),
+        ),
+      ].slice(0, 8)
     : [];
   const q = r["quality"];
   return {
     view: VIEWS.some((v) => v.id === r["view"]) ? (r["view"] as string) : d.view,
     cameraSpeed: clamp(r["cameraSpeed"], 0.25, 2, d.cameraSpeed),
-    quality: q === "auto" || QUALITIES.includes(q as Quality) ? (q as LondonSettings["quality"]) : d.quality,
+    quality:
+      q === "auto" || QUALITIES.includes(q as Quality)
+        ? (q as LondonSettings["quality"])
+        : d.quality,
     weatherMinutes: Math.round(clamp(r["weatherMinutes"], 15, 60, d.weatherMinutes)),
     motion: clamp(r["motion"], 0, 1, d.motion),
     idle: typeof r["idle"] === "boolean" ? r["idle"] : d.idle,
     landmarks: Object.fromEntries(LANDMARKS.map((l) => [l.id, lm[l.id] !== false])),
-    effects: Object.fromEntries(EFFECTS.map((e) => [e, fx[e] !== false])) as Record<Effect, boolean>,
+    effects: Object.fromEntries(EFFECTS.map((e) => [e, fx[e] !== false])) as Record<
+      Effect,
+      boolean
+    >,
     heroTitle: text(r["heroTitle"], 60, d.heroTitle),
     heroText: text(r["heroText"], 200, d.heroText),
     strip: strip.length ? strip : [...d.strip],

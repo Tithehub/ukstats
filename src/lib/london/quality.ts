@@ -22,9 +22,33 @@ export interface QualitySpec {
 }
 
 export const QUALITY_SPEC: Record<Exclude<Quality, "lite">, QualitySpec> = {
-  ultra: { dpr: 2, shadow: 4096, reflect: true, bloom: true, reach: 6000, life: 1, rainDrops: 9000 },
-  high: { dpr: 1.5, shadow: 2048, reflect: true, bloom: true, reach: 6000, life: 0.8, rainDrops: 6000 },
-  balanced: { dpr: 1, shadow: 1024, reflect: false, bloom: false, reach: 2200, life: 0.5, rainDrops: 2500 },
+  ultra: {
+    dpr: 2,
+    shadow: 4096,
+    reflect: true,
+    bloom: true,
+    reach: 6000,
+    life: 1,
+    rainDrops: 9000,
+  },
+  high: {
+    dpr: 1.5,
+    shadow: 2048,
+    reflect: true,
+    bloom: true,
+    reach: 6000,
+    life: 0.8,
+    rainDrops: 6000,
+  },
+  balanced: {
+    dpr: 1,
+    shadow: 1024,
+    reflect: false,
+    bloom: false,
+    reach: 2200,
+    life: 0.5,
+    rainDrops: 2500,
+  },
 };
 
 export interface Device {

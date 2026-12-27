@@ -5,10 +5,16 @@ import { speakLine } from "./speech.functions";
 import { readVoiceKey } from "./voice-key";
 import { fetchVoiceLine } from "./voice-clips";
 import { setVoiceGate } from "./voice-channel";
-afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); setVoiceGate(true); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  setVoiceGate(true);
+});
 describe("homepage saved-audio-only policy", () => {
   it("returns an existing saved clip without generation", async () => {
-    const request = vi.fn(async (_url: RequestInfo | URL) => new Response(new Blob(["audio"]), { status: 200 }));
+    const request = vi.fn(
+      async (_url: RequestInfo | URL) => new Response(new Blob(["audio"]), { status: 200 }),
+    );
     vi.stubGlobal("fetch", request);
     const clip = await fetchVoiceLine("Saved homepage line", true);
     expect(clip).toMatch(/^blob:/);
@@ -29,14 +35,23 @@ describe("homepage saved-audio-only policy", () => {
     expect(speakLine).not.toHaveBeenCalled();
   });
   it("makes no clip requests while muted", async () => {
-    const request = vi.fn(); vi.stubGlobal("fetch", request); setVoiceGate(false);
+    const request = vi.fn();
+    vi.stubGlobal("fetch", request);
+    setVoiceGate(false);
     expect(await fetchVoiceLine("Muted homepage line", true)).toBeNull();
-    expect(request).not.toHaveBeenCalled(); expect(speakLine).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalled();
+    expect(speakLine).not.toHaveBeenCalled();
   });
   it("deduplicates simultaneous requests for the same saved line", async () => {
-    const request = vi.fn(async (_url: RequestInfo | URL) => new Response(new Blob(["audio"]))); vi.stubGlobal("fetch", request);
-    const results = await Promise.all([fetchVoiceLine("Shared homepage line", true), fetchVoiceLine("Shared homepage line", true)]);
-    expect(results[0]).toBe(results[1]); expect(request).toHaveBeenCalledTimes(1); expect(speakLine).not.toHaveBeenCalled();
+    const request = vi.fn(async (_url: RequestInfo | URL) => new Response(new Blob(["audio"])));
+    vi.stubGlobal("fetch", request);
+    const results = await Promise.all([
+      fetchVoiceLine("Shared homepage line", true),
+      fetchVoiceLine("Shared homepage line", true),
+    ]);
+    expect(results[0]).toBe(results[1]);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(speakLine).not.toHaveBeenCalled();
     if (results[0]) URL.revokeObjectURL(results[0]);
   });
 });

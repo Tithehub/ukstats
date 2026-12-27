@@ -65,7 +65,8 @@ function Page() {
         the Prime Minister running.
       </p>
       <p className="mt-2 text-sm text-night-muted">
-        Play immediately — no account needed. Signing in is optional for saving verified leaderboard scores.
+        Play immediately — no account needed. Signing in is optional for saving verified leaderboard
+        scores.
       </p>
       <ChristmasPrizeNotice />
       <ClientOnly

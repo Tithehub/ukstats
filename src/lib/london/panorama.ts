@@ -1,5 +1,9 @@
 /** Geometry for the 360° photograph: where the visitor is looking and where a real place lands on screen. Angles in degrees. */
-export interface View { yaw: number; pitch: number; /** Vertical field of view. */ fov: number }
+export interface View {
+  yaw: number;
+  pitch: number;
+  /** Vertical field of view. */ fov: number;
+}
 
 export const FOV_MIN = 28;
 export const FOV_MAX = 95;
@@ -33,14 +37,24 @@ export function zoomFov(fov: number, deltaY: number): number {
 }
 
 /** Where a direction (bearing and elevation) appears in the box, as fractions; null when it is behind the visitor. */
-export interface ScreenRect { left: number; top: number; right: number; bottom: number }
+export interface ScreenRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
 /** Small screen-space boxes let the renderer keep markers out of the briefing and viewing controls. */
 export function rectsOverlap(a: ScreenRect, b: ScreenRect): boolean {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-export function projectDir(yaw: number, pitch: number, view: View, aspect: number): [number, number] | null {
+export function projectDir(
+  yaw: number,
+  pitch: number,
+  view: View,
+  aspect: number,
+): [number, number] | null {
   const cp = Math.cos(rad(pitch));
   const wx = Math.sin(rad(yaw)) * cp;
   const wy = Math.sin(rad(pitch));

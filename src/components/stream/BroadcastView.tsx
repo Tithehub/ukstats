@@ -149,7 +149,10 @@ export function BroadcastView({
     nw: true,
   } as GlobeState);
   const onChange = useCallback((p: Partial<GlobeState>) => setS((o) => ({ ...o, ...p })), []);
-  const { data: stats } = useQuery({ ...statsQuery, refetchInterval: embedded ? false : statsQuery.refetchInterval });
+  const { data: stats } = useQuery({
+    ...statsQuery,
+    refetchInterval: embedded ? false : statsQuery.refetchInterval,
+  });
   const { data: unrest } = useQuery(unrestQuery());
   const { data: news } = useQuery(newsReportsQuery(!embedded));
   const { data: flights } = useQuery(flightsQuery(true));
@@ -216,9 +219,11 @@ export function BroadcastView({
     };
   }, [embedded]);
 
+  // The page passes a new preview object on every render; only its stable tick callback may drive this effect.
+  const onTick = preview?.onTick;
   useEffect(() => {
-    if (preview && now && scale > 0 && stats?.metrics.length) preview.onTick(now.getTime());
-  }, [now, scale, stats, preview?.onTick]);
+    if (onTick && now && scale > 0 && stats?.metrics.length) onTick(now.getTime());
+  }, [now, scale, stats, onTick]);
 
   const { data: boatsData } = useQuery(smallBoatsQuery());
   const { data: sponsorRows } = useQuery({
@@ -396,7 +401,7 @@ export function BroadcastView({
       audio.current?.stop();
       audio.current = null;
     };
-  }, []);
+  }, [embedded]);
   useEffect(() => {
     if (seg?.id) audio.current?.sting();
   }, [seg?.id]);
@@ -449,7 +454,7 @@ export function BroadcastView({
     if (embedded) return;
     const q = new URLSearchParams(window.location.search);
     setVoice(q.get("voice") !== "off" && q.get("segment") !== "energy");
-  }, []);
+  }, [embedded]);
   // Reload when a new version is published, so OBS picks it up without a manual refresh.
   useEffect(() => {
     if (embedded) return;
@@ -470,7 +475,7 @@ export function BroadcastView({
         .catch(() => {});
     }, 5 * 60_000);
     return () => clearInterval(id);
-  }, []);
+  }, [embedded]);
   // Hourly explainer (UKStats own stream only). ?segment=explainer loops it from page load for previews/recording.
   const [exFrom, setExFrom] = useState<number | null>(null);
   useEffect(() => {
@@ -544,7 +549,12 @@ export function BroadcastView({
         name={brand.presentedBy ?? brand.name}
       />
     ) : sbVoice ? (
-      <Presenter line={sbVoice.line} upcoming={sbVoice.upcoming} voice={voice} savedOnly={embedded} />
+      <Presenter
+        line={sbVoice.line}
+        upcoming={sbVoice.upcoming}
+        voice={voice}
+        savedOnly={embedded}
+      />
     ) : promo.active ? (
       <Presenter
         line={promoLines[promoStep]!}
@@ -685,7 +695,11 @@ export function BroadcastView({
   );
 
   return (
-    <div ref={container} data-newsroom-preview={embedded || undefined} className={`${embedded ? "absolute" : "fixed"} inset-0 overflow-hidden bg-night`}>
+    <div
+      ref={container}
+      data-newsroom-preview={embedded || undefined}
+      className={`${embedded ? "absolute" : "fixed"} inset-0 overflow-hidden bg-night`}
+    >
       <div
         data-frame
         data-layout={layout}

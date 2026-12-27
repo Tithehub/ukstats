@@ -29,8 +29,10 @@ const DEG = Math.PI / 180;
 const RAD = Math.PI / 180;
 const OBLIQ = RAD * 23.4397;
 const days = (d: Date) => d.getTime() / 86_400_000 - 10957.5; // days since J2000
-const ra = (l: number, b: number) => Math.atan2(Math.sin(l) * Math.cos(OBLIQ) - Math.tan(b) * Math.sin(OBLIQ), Math.cos(l));
-const dec = (l: number, b: number) => Math.asin(Math.sin(b) * Math.cos(OBLIQ) + Math.cos(b) * Math.sin(OBLIQ) * Math.sin(l));
+const ra = (l: number, b: number) =>
+  Math.atan2(Math.sin(l) * Math.cos(OBLIQ) - Math.tan(b) * Math.sin(OBLIQ), Math.cos(l));
+const dec = (l: number, b: number) =>
+  Math.asin(Math.sin(b) * Math.cos(OBLIQ) + Math.cos(b) * Math.sin(OBLIQ) * Math.sin(l));
 function sunCoords(d: number) {
   const M = RAD * (357.5291 + 0.98560028 * d);
   const C = RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
@@ -49,8 +51,13 @@ function moonCoords(d: number) {
 function horizontal(d: number, c: { ra: number; dec: number }) {
   const phi = RAD * ORIGIN.lat;
   const H = RAD * (280.16 + 360.9856235 * d) + RAD * ORIGIN.lon - c.ra;
-  const altitude = Math.asin(Math.sin(phi) * Math.sin(c.dec) + Math.cos(phi) * Math.cos(c.dec) * Math.cos(H));
-  const azimuth = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(c.dec) * Math.cos(phi)); // from south, westward
+  const altitude = Math.asin(
+    Math.sin(phi) * Math.sin(c.dec) + Math.cos(phi) * Math.cos(c.dec) * Math.cos(H),
+  );
+  const azimuth = Math.atan2(
+    Math.sin(H),
+    Math.cos(H) * Math.sin(phi) - Math.tan(c.dec) * Math.cos(phi),
+  ); // from south, westward
   return { altitude, bearing: azimuth + Math.PI, H };
 }
 
@@ -87,16 +94,17 @@ export function sunAt(date: Date): SunState {
   const sc = sunCoords(d);
   const p = horizontal(d, sc);
   // hour angle is zero at solar noon: 15 degrees an hour
-  const hours = (((p.H / RAD + 180) % 360 + 360) % 360 - 180) / 15;
+  const hours = (((((p.H / RAD + 180) % 360) + 360) % 360) - 180) / 15;
   const mc = moonCoords(d);
   const m = horizontal(d, mc);
   const phi = Math.acos(
-    Math.sin(sc.dec) * Math.sin(mc.dec) + Math.cos(sc.dec) * Math.cos(mc.dec) * Math.cos(sc.ra - mc.ra),
+    Math.sin(sc.dec) * Math.sin(mc.dec) +
+      Math.cos(sc.dec) * Math.cos(mc.dec) * Math.cos(sc.ra - mc.ra),
   );
   const altDeg = p.altitude / DEG;
   return {
     altDeg,
-    bearingDeg: ((p.bearing / DEG) % 360 + 360) % 360,
+    bearingDeg: (((p.bearing / DEG) % 360) + 360) % 360,
     dir: skyVector(p.altitude, p.bearing),
     phase: phaseFor(altDeg, hours < 0, hours),
     moonDir: skyVector(m.altitude, m.bearing),
@@ -138,7 +146,13 @@ const PARTS = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** London wall-clock time (GMT or BST decided by the zone database, never by the visitor's device zone). */
-export function londonClock(date: Date): { text: string; h: number; m: number; s: number; zone: string } {
+export function londonClock(date: Date): {
+  text: string;
+  h: number;
+  m: number;
+  s: number;
+  zone: string;
+} {
   const parts = PARTS.formatToParts(date);
   const n = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
   const zone = parts.find((p) => p.type === "timeZoneName")?.value ?? "GMT";

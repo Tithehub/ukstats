@@ -6,14 +6,7 @@ export const MET_URL =
 export const MET_ATTRIBUTION = "Forecast for this hour · MET Norway";
 
 export type WeatherKind =
-  | "clear"
-  | "partly"
-  | "overcast"
-  | "light-rain"
-  | "heavy-rain"
-  | "sleet"
-  | "snow"
-  | "fog";
+  "clear" | "partly" | "overcast" | "light-rain" | "heavy-rain" | "sleet" | "snow" | "fog";
 
 export const WEATHER_KINDS: readonly WeatherKind[] = [
   "clear",
@@ -119,7 +112,9 @@ export interface SceneWeather {
   windFromDeg: number;
 }
 
-export function sceneFor(w: Pick<LondonWeather, "kind" | "cloud" | "fog" | "windMs" | "windFromDeg">): SceneWeather {
+export function sceneFor(
+  w: Pick<LondonWeather, "kind" | "cloud" | "fog" | "windMs" | "windFromDeg">,
+): SceneWeather {
   const k = w.kind;
   const rain = k === "heavy-rain" ? 1 : k === "light-rain" ? 0.45 : k === "sleet" ? 0.5 : 0;
   const snow = k === "snow" ? 0.9 : k === "sleet" ? 0.35 : 0;
@@ -128,7 +123,10 @@ export function sceneFor(w: Pick<LondonWeather, "kind" | "cloud" | "fog" | "wind
     w.cloud,
     k === "overcast" || rain > 0 || snow > 0 ? 0.9 : k === "fog" ? 0.75 : k === "partly" ? 0.4 : 0,
   );
-  const fog = Math.max(w.fog, k === "fog" ? 0.85 : rain >= 1 ? 0.35 : rain > 0 || snow > 0 ? 0.2 : 0);
+  const fog = Math.max(
+    w.fog,
+    k === "fog" ? 0.85 : rain >= 1 ? 0.35 : rain > 0 || snow > 0 ? 0.2 : 0,
+  );
   return {
     cloud: Math.min(1, cloud),
     rain,

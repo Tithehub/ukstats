@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { clampView, FOV_MAX, FOV_MIN, PITCH_MAX, projectDir, rectsOverlap, shortestTurn, startView, zoomFov } from "./panorama";
+import {
+  clampView,
+  FOV_MAX,
+  FOV_MIN,
+  PITCH_MAX,
+  projectDir,
+  rectsOverlap,
+  shortestTurn,
+  startView,
+  zoomFov,
+} from "./panorama";
 
 describe("360° photograph geometry", () => {
   const view = startView(false);
@@ -19,7 +29,11 @@ describe("360° photograph geometry", () => {
   it("turns the short way and keeps the view within its limits", () => {
     expect(shortestTurn(170, -170)).toBe(20);
     expect(shortestTurn(-170, 170)).toBe(-20);
-    expect(clampView({ yaw: 190, pitch: 200, fov: 500 })).toEqual({ yaw: -170, pitch: PITCH_MAX, fov: FOV_MAX });
+    expect(clampView({ yaw: 190, pitch: 200, fov: 500 })).toEqual({
+      yaw: -170,
+      pitch: PITCH_MAX,
+      fov: FOV_MAX,
+    });
   });
   it("zooms a little per notch and never past the limits", () => {
     const one = zoomFov(60, 100);

@@ -4,7 +4,10 @@ import { canSubmitArcadeRun, guestArcadeRun } from "./arcade-access";
 describe("account-optional Aim High play", () => {
   it("provides a playable guest run without an account, preserving the edition", () => {
     expect(guestArcadeRun(123, true)).toEqual({
-      runId: "guest-123", seed: 123, festive: true, guest: true,
+      runId: "guest-123",
+      seed: 123,
+      festive: true,
+      guest: true,
     });
   });
   it("never submits a guest run even if the player later signs in", () => {

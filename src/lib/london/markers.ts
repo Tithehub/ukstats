@@ -10,18 +10,76 @@ export interface Landmark {
   y: number;
   /** Existing UKStats figures, by register id. Nothing here is typed in by hand. */
   metricIds: string[];
-  section: { label: string; to: "/live/$section"; section: string } | { label: string; to: "/live/energy" | "/register" };
+  section:
+    | { label: string; to: "/live/$section"; section: string }
+    | { label: string; to: "/live/energy" | "/register" };
   /** Views in which the marker may appear even if it is far away. */
   far?: boolean;
 }
 
 export const LANDMARKS: readonly Landmark[] = [
-  { id: "westminster", name: "Westminster", topic: "Government and public finances", lat: 51.4994, lon: -0.1248, y: 62, metricIds: ["uk-national-debt", "uk-net-borrowing", "uk-debt-gdp"], section: { label: "Government LIVE", to: "/live/$section", section: "government" } },
-  { id: "big-ben", name: "Big Ben", topic: "National indicators", lat: 51.5007, lon: -0.12457, y: 104, metricIds: ["uk-population", "uk-gdp", "uk-unemployment"], section: { label: "All UK statistics", to: "/register" } },
-  { id: "london-eye", name: "London Eye", topic: "Population and migration", lat: 51.50332, lon: -0.1196, y: 146, metricIds: ["uk-population", "uk-net-migration"], section: { label: "Population LIVE", to: "/live/$section", section: "population" } },
-  { id: "thames", name: "River Thames", topic: "Environment", lat: 51.4992, lon: -0.1222, y: 6, metricIds: ["uk-flood-warnings", "uk-air-quality"], section: { label: "Environment LIVE", to: "/live/$section", section: "environment" } },
-  { id: "bank", name: "Bank of England", topic: "Inflation and the economy", lat: 51.5142, lon: -0.0885, y: 70, metricIds: ["uk-cpi", "uk-cpih", "uk-gdp"], section: { label: "Economy LIVE", to: "/live/$section", section: "economy" }, far: true },
-  { id: "canary-wharf", name: "Canary Wharf", topic: "Jobs and business", lat: 51.5049, lon: -0.0195, y: 250, metricIds: ["uk-unemployment", "uk-gdp"], section: { label: "Employment LIVE", to: "/live/$section", section: "employment" }, far: true },
+  {
+    id: "westminster",
+    name: "Westminster",
+    topic: "Government and public finances",
+    lat: 51.4994,
+    lon: -0.1248,
+    y: 62,
+    metricIds: ["uk-national-debt", "uk-net-borrowing", "uk-debt-gdp"],
+    section: { label: "Government LIVE", to: "/live/$section", section: "government" },
+  },
+  {
+    id: "big-ben",
+    name: "Big Ben",
+    topic: "National indicators",
+    lat: 51.5007,
+    lon: -0.12457,
+    y: 104,
+    metricIds: ["uk-population", "uk-gdp", "uk-unemployment"],
+    section: { label: "All UK statistics", to: "/register" },
+  },
+  {
+    id: "london-eye",
+    name: "London Eye",
+    topic: "Population and migration",
+    lat: 51.50332,
+    lon: -0.1196,
+    y: 146,
+    metricIds: ["uk-population", "uk-net-migration"],
+    section: { label: "Population LIVE", to: "/live/$section", section: "population" },
+  },
+  {
+    id: "thames",
+    name: "River Thames",
+    topic: "Environment",
+    lat: 51.4992,
+    lon: -0.1222,
+    y: 6,
+    metricIds: ["uk-flood-warnings", "uk-air-quality"],
+    section: { label: "Environment LIVE", to: "/live/$section", section: "environment" },
+  },
+  {
+    id: "bank",
+    name: "Bank of England",
+    topic: "Inflation and the economy",
+    lat: 51.5142,
+    lon: -0.0885,
+    y: 70,
+    metricIds: ["uk-cpi", "uk-cpih", "uk-gdp"],
+    section: { label: "Economy LIVE", to: "/live/$section", section: "economy" },
+    far: true,
+  },
+  {
+    id: "canary-wharf",
+    name: "Canary Wharf",
+    topic: "Jobs and business",
+    lat: 51.5049,
+    lon: -0.0195,
+    y: 250,
+    metricIds: ["uk-unemployment", "uk-gdp"],
+    section: { label: "Employment LIVE", to: "/live/$section", section: "employment" },
+    far: true,
+  },
 ];
 
 /** Indicators offered for the strip; the administrator's choice is filtered against this list. */

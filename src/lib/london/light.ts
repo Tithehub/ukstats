@@ -6,7 +6,11 @@ const sm = (a: number, b: number, x: number) => {
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 type RGB = [number, number, number];
-const mix3 = (a: RGB, b: RGB, t: number): RGB => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const mix3 = (a: RGB, b: RGB, t: number): RGB => [
+  mix(a[0], b[0], t),
+  mix(a[1], b[1], t),
+  mix(a[2], b[2], t),
+];
 
 export interface Lighting {
   /** 0 = full day, 1 = full night: drives windows, lamps and headlights. */
@@ -47,7 +51,8 @@ export function lightingFor(altDeg: number, w: SceneWeather, moonLit = 0.5): Lig
   const warm = 1 - sm(2, 22, altDeg);
   const sunColor: RGB = [1, mix(0.95, 0.58, warm), mix(0.88, 0.3, warm)];
   const direct = sm(-1.5, 8, altDeg) * (1 - cover * 0.88);
-  const fogDensity = mix(0.00006, 0.0032, Math.pow(w.fog, 1.3)) + w.rain * 0.00025 + w.snow * 0.0004;
+  const fogDensity =
+    mix(0.00006, 0.0032, Math.pow(w.fog, 1.3)) + w.rain * 0.00025 + w.snow * 0.0004;
   return {
     night,
     sun: direct * mix(3.0, 3.6, sm(8, 40, altDeg)),

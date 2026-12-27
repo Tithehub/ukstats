@@ -1,10 +1,28 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import panoMedium from "@/assets/westminster-bridge-pano-4096.webp.asset.json";
 import panoLarge from "@/assets/westminster-bridge-pano-8192.webp.asset.json";
-import { clampView, projectDir, rectsOverlap, shortestTurn, startView, zoomFov, type ScreenRect, type View } from "@/lib/london/panorama";
+import {
+  clampView,
+  projectDir,
+  rectsOverlap,
+  shortestTurn,
+  startView,
+  zoomFov,
+  type ScreenRect,
+  type View,
+} from "@/lib/london/panorama";
 
-export interface PanoPin { id: string; label: string; yaw: number; pitch: number }
-export interface PanoHandle { lookAt: (yaw: number, pitch: number) => void; zoomBy: (factor: number) => void; reset: () => void }
+export interface PanoPin {
+  id: string;
+  label: string;
+  yaw: number;
+  pitch: number;
+}
+export interface PanoHandle {
+  lookAt: (yaw: number, pitch: number) => void;
+  zoomBy: (factor: number) => void;
+  reset: () => void;
+}
 
 const VERT = `attribute vec2 aPos; varying vec2 vP; void main(){ vP = aPos; gl_Position = vec4(aPos,0.0,1.0); }`;
 // Every screen pixel is a direction from the spot on the bridge; the photograph is looked up along that direction.
@@ -44,7 +62,21 @@ function fit(img: HTMLImageElement, max: number): TexImageSource {
 }
 
 /** A real 360° photograph you stand inside: drag to turn all the way round, pinch or scroll to zoom. */
-export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: Ref<PanoHandle>; motion: boolean; pins: readonly PanoPin[]; showPins: boolean; active: string | null; onPin: (id: string, element: HTMLButtonElement) => void }) {
+export function Pano360({
+  ref,
+  motion,
+  pins,
+  showPins,
+  active,
+  onPin,
+}: {
+  ref?: Ref<PanoHandle>;
+  motion: boolean;
+  pins: readonly PanoPin[];
+  showPins: boolean;
+  active: string | null;
+  onPin: (id: string, element: HTMLButtonElement) => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pinEls = useRef<Record<string, HTMLButtonElement | null>>({});
   const motionRef = useRef(motion);
@@ -52,16 +84,24 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
   const api = useRef<PanoHandle | null>(null);
   motionRef.current = motion;
   pinsRef.current = pins;
-  useImperativeHandle(ref, () => ({
-    lookAt: (yaw, pitch) => api.current?.lookAt(yaw, pitch),
-    zoomBy: (factor) => api.current?.zoomBy(factor),
-    reset: () => api.current?.reset(),
-  }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      lookAt: (yaw, pitch) => api.current?.lookAt(yaw, pitch),
+      zoomBy: (factor) => api.current?.zoomBy(factor),
+      reset: () => api.current?.reset(),
+    }),
+    [],
+  );
 
   useEffect(() => {
     const cv = canvas.current;
     if (!cv) return;
-    const gl = cv.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" });
+    const gl = cv.getContext("webgl", {
+      antialias: false,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
     if (!gl) return;
     const shader = (type: number, src: string) => {
       const s = gl.createShader(type);
@@ -105,26 +145,49 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
     const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
     const upload = (img: HTMLImageElement) => {
       if (!alive) return;
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fit(img, maxTex >= 8192 ? 8192 : maxTex >= 4096 ? 4096 : 2048));
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        fit(img, maxTex >= 8192 ? 8192 : maxTex >= 4096 ? 4096 : 2048),
+      );
       ready = true;
       dirty = true;
     };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    loadImage(panoMedium.url).then((img) => {
-      upload(img);
-      // The sharper copy only where the screen can show it and the device can hold it.
-      const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-      if (maxTex >= 8192 && !saver && memory >= 4 && window.innerWidth * (window.devicePixelRatio || 1) >= 1000) {
-        return loadImage(panoLarge.url).then((big) => { upload(big); cv.dataset["sharp"] = "true"; });
-      }
-      return undefined;
-    }).catch(() => undefined);
+    const saver =
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
+      true;
+    loadImage(panoMedium.url)
+      .then((img) => {
+        upload(img);
+        // The sharper copy only where the screen can show it and the device can hold it.
+        const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+        if (
+          maxTex >= 8192 &&
+          !saver &&
+          memory >= 4 &&
+          window.innerWidth * (window.devicePixelRatio || 1) >= 1000
+        ) {
+          return loadImage(panoLarge.url).then((big) => {
+            upload(big);
+            cv.dataset["sharp"] = "true";
+          });
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
 
     const draw = () => {
       const w = Math.max(1, Math.round(cv.clientWidth * dpr));
       const h = Math.max(1, Math.round(cv.clientHeight * dpr));
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+        gl.viewport(0, 0, w, h);
+      }
       const aspect = w / h;
       const t = Math.tan((view.fov * Math.PI) / 360);
       const p = (view.pitch * Math.PI) / 180;
@@ -137,23 +200,32 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
       cv.dataset["yaw"] = String(Math.round(view.yaw));
       cv.dataset["fov"] = String(Math.round(view.fov));
       const canvasBox = cv.getBoundingClientRect();
-      const protectedBoxes = Array.from(document.querySelectorAll<HTMLElement>("[data-london-protected]"))
+      const protectedBoxes = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-london-protected]"),
+      )
         .filter((el) => el.offsetParent !== null)
         .map((el) => el.getBoundingClientRect());
       for (const pin of pinsRef.current) {
         const el = pinEls.current[pin.id];
         if (!el) continue;
         const at = projectDir(pin.yaw, pin.pitch, view, aspect);
-        const onScreen = at !== null && at[0] > 0.02 && at[0] < 0.98 && at[1] > 0.02 && at[1] < 0.98;
+        const onScreen =
+          at !== null && at[0] > 0.02 && at[0] < 0.98 && at[1] > 0.02 && at[1] < 0.98;
         let blocked = false;
         if (onScreen && at) {
           const x = canvasBox.left + at[0] * cv.clientWidth;
           const yPos = canvasBox.top + at[1] * cv.clientHeight;
-          const markerBox: ScreenRect = { left: x - 22, top: yPos - 22, right: x + 150, bottom: yPos + 22 };
+          const markerBox: ScreenRect = {
+            left: x - 22,
+            top: yPos - 22,
+            right: x + 150,
+            bottom: yPos + 22,
+          };
           blocked = protectedBoxes.some((box) => rectsOverlap(markerBox, box));
         }
         el.style.visibility = onScreen && !blocked ? "visible" : "hidden";
-        if (onScreen && at) el.style.transform = `translate(${(at[0] * cv.clientWidth).toFixed(1)}px, ${(at[1] * cv.clientHeight).toFixed(1)}px)`;
+        if (onScreen && at)
+          el.style.transform = `translate(${(at[0] * cv.clientWidth).toFixed(1)}px, ${(at[1] * cv.clientHeight).toFixed(1)}px)`;
       }
     };
 
@@ -166,12 +238,25 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
       if (target) {
         const k = 1 - Math.exp(-dt * 4.5);
         const turn = shortestTurn(view.yaw, target.yaw);
-        view = clampView({ yaw: view.yaw + turn * k, pitch: view.pitch + (target.pitch - view.pitch) * k, fov: view.fov + (target.fov - view.fov) * k });
-        if (Math.abs(turn) < 0.05 && Math.abs(target.pitch - view.pitch) < 0.05 && Math.abs(target.fov - view.fov) < 0.05) target = null;
+        view = clampView({
+          yaw: view.yaw + turn * k,
+          pitch: view.pitch + (target.pitch - view.pitch) * k,
+          fov: view.fov + (target.fov - view.fov) * k,
+        });
+        if (
+          Math.abs(turn) < 0.05 &&
+          Math.abs(target.pitch - view.pitch) < 0.05 &&
+          Math.abs(target.fov - view.fov) < 0.05
+        )
+          target = null;
         sway = null;
         dirty = true;
       } else if (held.size === 0 && Math.abs(vel.yaw) + Math.abs(vel.pitch) > 0.5) {
-        view = clampView({ ...view, yaw: view.yaw + vel.yaw * dt, pitch: view.pitch + vel.pitch * dt });
+        view = clampView({
+          ...view,
+          yaw: view.yaw + vel.yaw * dt,
+          pitch: view.pitch + vel.pitch * dt,
+        });
         const decay = Math.exp(-dt * 4);
         vel = { yaw: vel.yaw * decay, pitch: vel.pitch * decay };
         dirty = true;
@@ -179,15 +264,26 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
         // A slow sway so the scene reads as a place, never a spin away from what the visitor chose to look at.
         if (!sway) sway = { base: view, t: 0 };
         sway.t += dt;
-        view = clampView({ ...sway.base, yaw: sway.base.yaw + 6 * Math.sin(sway.t * 0.3), pitch: sway.base.pitch + Math.sin(sway.t * 0.21) });
+        view = clampView({
+          ...sway.base,
+          yaw: sway.base.yaw + 6 * Math.sin(sway.t * 0.3),
+          pitch: sway.base.pitch + Math.sin(sway.t * 0.21),
+        });
         dirty = true;
       }
-      if (ready && dirty) { draw(); dirty = false; }
+      if (ready && dirty) {
+        draw();
+        dirty = false;
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
 
-    const touched = () => { lastTouch = performance.now(); sway = null; target = null; };
+    const touched = () => {
+      lastTouch = performance.now();
+      sway = null;
+      target = null;
+    };
     let pinch: { dist: number; fov: number } | null = null;
     let moved = performance.now();
     const spread = () => {
@@ -209,7 +305,8 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
       touched();
       if (pinch && held.size === 2) {
         const d = spread();
-        if (d > 0 && pinch.dist > 0) view = clampView({ ...view, fov: (pinch.fov * pinch.dist) / d });
+        if (d > 0 && pinch.dist > 0)
+          view = clampView({ ...view, fov: (pinch.fov * pinch.dist) / d });
       } else if (held.size === 1) {
         const perPx = view.fov / Math.max(1, cv.clientHeight);
         const dy = -(e.clientX - was.x) * perPx;
@@ -237,14 +334,26 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
       dirty = true;
     };
     const key = (e: KeyboardEvent) => {
-      const turn: Record<string, [number, number, number]> = { ArrowLeft: [-8, 0, 1], ArrowRight: [8, 0, 1], ArrowUp: [0, 5, 1], ArrowDown: [0, -5, 1], "+": [0, 0, 0.85], "=": [0, 0, 0.85], "-": [0, 0, 1.18] };
+      const turn: Record<string, [number, number, number]> = {
+        ArrowLeft: [-8, 0, 1],
+        ArrowRight: [8, 0, 1],
+        ArrowUp: [0, 5, 1],
+        ArrowDown: [0, -5, 1],
+        "+": [0, 0, 0.85],
+        "=": [0, 0, 0.85],
+        "-": [0, 0, 1.18],
+      };
       const step = turn[e.key];
       if (!step) return;
       e.preventDefault();
       const from = target ?? view;
       lastTouch = performance.now();
       sway = null;
-      target = clampView({ yaw: from.yaw + step[0], pitch: from.pitch + step[1], fov: from.fov * step[2] });
+      target = clampView({
+        yaw: from.yaw + step[0],
+        pitch: from.pitch + step[1],
+        fov: from.fov * step[2],
+      });
     };
     // If the device drops the scene, fall back to the still photograph rather than a blank screen.
     const lost = (e: Event) => {
@@ -255,7 +364,9 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
       delete cv.dataset["sharp"];
     };
     cv.addEventListener("webglcontextlost", lost);
-    const resize = new ResizeObserver(() => { dirty = true; });
+    const resize = new ResizeObserver(() => {
+      dirty = true;
+    });
     resize.observe(cv);
     cv.addEventListener("pointerdown", down);
     cv.addEventListener("pointermove", move);
@@ -264,9 +375,23 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
     cv.addEventListener("wheel", wheel, { passive: false });
     cv.addEventListener("keydown", key);
     api.current = {
-      lookAt: (yaw, pitch) => { lastTouch = performance.now(); sway = null; vel = { yaw: 0, pitch: 0 }; target = clampView({ yaw, pitch, fov: Math.min(view.fov, 70) }); },
-      zoomBy: (factor) => { lastTouch = performance.now(); sway = null; target = clampView({ ...(target ?? view), fov: (target ?? view).fov * factor }); },
-      reset: () => { lastTouch = performance.now(); sway = null; vel = { yaw: 0, pitch: 0 }; target = startView(cv.clientHeight > cv.clientWidth); },
+      lookAt: (yaw, pitch) => {
+        lastTouch = performance.now();
+        sway = null;
+        vel = { yaw: 0, pitch: 0 };
+        target = clampView({ yaw, pitch, fov: Math.min(view.fov, 70) });
+      },
+      zoomBy: (factor) => {
+        lastTouch = performance.now();
+        sway = null;
+        target = clampView({ ...(target ?? view), fov: (target ?? view).fov * factor });
+      },
+      reset: () => {
+        lastTouch = performance.now();
+        sway = null;
+        vel = { yaw: 0, pitch: 0 };
+        target = startView(cv.clientHeight > cv.clientWidth);
+      },
     };
     return () => {
       alive = false;
@@ -290,12 +415,32 @@ export function Pano360({ ref, motion, pins, showPins, active, onPin }: { ref?: 
 
   return (
     <>
-      <canvas ref={canvas} tabIndex={0} aria-label="360 degree photograph from Westminster Bridge. Drag or use the arrow keys to look around; plus and minus zoom." className="london-pano-canvas absolute inset-0 size-full cursor-grab focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric active:cursor-grabbing" data-testid="london-pano" />
-      <div className={`pointer-events-none absolute inset-0 overflow-hidden ${showPins ? "" : "hidden"}`}>
+      <canvas
+        ref={canvas}
+        tabIndex={0}
+        aria-label="360 degree photograph from Westminster Bridge. Drag or use the arrow keys to look around; plus and minus zoom."
+        className="london-pano-canvas absolute inset-0 size-full cursor-grab focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric active:cursor-grabbing"
+        data-testid="london-pano"
+      />
+      <div
+        className={`pointer-events-none absolute inset-0 overflow-hidden ${showPins ? "" : "hidden"}`}
+      >
         {pins.map((p) => (
-          <button key={p.id} type="button" ref={(el) => { pinEls.current[p.id] = el; }} onClick={(event) => onPin(p.id, event.currentTarget)} aria-pressed={active === p.id} style={{ visibility: "hidden" }} className="london-pano-pin group pointer-events-auto absolute left-0 top-0 flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-electric">
+          <button
+            key={p.id}
+            type="button"
+            ref={(el) => {
+              pinEls.current[p.id] = el;
+            }}
+            onClick={(event) => onPin(p.id, event.currentTarget)}
+            aria-pressed={active === p.id}
+            style={{ visibility: "hidden" }}
+            className="london-pano-pin group pointer-events-auto absolute left-0 top-0 flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-electric"
+          >
             <span className="london-pano-dot" aria-hidden="true" />
-            <span className="rounded-md border border-night-line/60 bg-night/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide text-night-fg group-hover:bg-night">{p.label}</span>
+            <span className="rounded-md border border-night-line/60 bg-night/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide text-night-fg group-hover:bg-night">
+              {p.label}
+            </span>
           </button>
         ))}
       </div>

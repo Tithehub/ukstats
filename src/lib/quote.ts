@@ -26,9 +26,12 @@ export interface QuoteRequest {
   /** Hidden field people never see; anything in it marks an automated sender. */
   trap: boolean;
 }
+/** Unseen control characters (below a space) are dropped; tab and line feed are kept so notes keep their layout. */
+const unseen = (code: number) => code <= 0x08 || (code >= 0x0b && code <= 0x1f);
 const text = (v: unknown, max: number) =>
-  (typeof v === "string" ? v : "")
-    .replace(/[\u0000-\u0008\u000b-\u001f]/g, "")
+  Array.from(typeof v === "string" ? v : "")
+    .filter((ch) => !unseen(ch.charCodeAt(0)))
+    .join("")
     .trim()
     .slice(0, max);
 
