@@ -18,6 +18,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { themeBootScript } from "@/components/layout/ThemeToggle";
 import { useRouterState } from "@tanstack/react-router";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -170,6 +171,8 @@ function RootComponent() {
       ) : null}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {/* Shows the short notices pages raise (payment and download errors); draws nothing until one is raised. */}
+      <Toaster />
       <GameMascot />
       <MobileTabBar />
       <FollowXPopup />

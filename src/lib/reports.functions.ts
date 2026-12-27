@@ -125,7 +125,14 @@ export const createReportCheckout = createServerFn({ method: "POST" })
           ? undefined
           : reportCheckoutKey(context.userId, data.environment, data.attemptId);
       if (!plan.interval) {
-        if (date > (await today())) return { error: "That report has not been published yet." };
+        const now = await today();
+        if (date > now) return { error: "That report has not been published yet." };
+        // A past day is sold only when its report exists; today's is built on first download.
+        if (date !== now) {
+          const { dailyReportBuilt } = await import("@/lib/report-availability.server");
+          if (!(await dailyReportBuilt(date)))
+            return { error: "No report was built for that day, so it can't be bought." };
+        }
         const ownedResult = await context.supabase
           .from("report_purchases")
           .select("edition,report_date")

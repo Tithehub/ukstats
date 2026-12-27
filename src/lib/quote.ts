@@ -2,6 +2,10 @@
 export const QUOTE_KINDS = ["Institutional licence", "Data feed licence", "Bespoke work"] as const;
 export type QuoteKind = (typeof QUOTE_KINDS)[number];
 export const QUOTE_HOURLY_LIMIT = 3;
+/** Owner emails sent for requests in any one hour, across every sender. Past this, requests are saved without an email. */
+export const QUOTE_EMAILS_PER_HOUR = 10;
+/** Requests saved in any one hour, across every sender. Past this, nothing more is taken until the hour moves on. */
+export const QUOTE_SAVES_PER_HOUR = 40;
 
 /** Where a request stands, for the owner only; never shown publicly. Saved value first, label second. "new" is a request nobody has answered yet. */
 export const QUOTE_STATES = [
@@ -67,3 +71,62 @@ export const quoteSummary = (q: QuoteRequest) =>
   [`[${q.kind}]`, `Interested in: ${q.option || "not stated"}`, q.message && `Notes: ${q.message}`]
     .filter(Boolean)
     .join("\n");
+
+export type QuoteGate = "send" | "duplicate" | "sender_limit" | "save_quietly" | "closed";
+/** Decides what happens to one request from what the last hour already holds. */
+export function quoteGate(hour: {
+  fromSender: number;
+  sameRequest: number;
+  all: number;
+}): QuoteGate {
+  if (hour.sameRequest > 0) return "duplicate";
+  if (hour.fromSender >= QUOTE_HOURLY_LIMIT) return "sender_limit";
+  if (hour.all >= QUOTE_SAVES_PER_HOUR) return "closed";
+  return hour.all >= QUOTE_EMAILS_PER_HOUR ? "save_quietly" : "send";
+}
+
+/** What saving a request needs from the outside world; the server supplies the real inbox and email, tests supply stand-ins. */
+export interface QuoteInbox {
+  lastHour(
+    email: string,
+    message: string,
+  ): Promise<{ fromSender: number; sameRequest: number; all: number }>;
+  save(id: string, q: QuoteRequest, message: string): Promise<boolean>;
+  notify(id: string, q: QuoteRequest, message: string): Promise<void>;
+}
+export type QuoteSaved = { ok: true } | { ok: false; error: string; busy?: true };
+
+/** One request, start to finish: spam trap, hourly limits, duplicates, save, then at most one email to the owner. */
+export async function processQuote(
+  q: QuoteRequest,
+  inbox: QuoteInbox,
+  opts: { via?: string; contact: string; newId: () => string },
+): Promise<QuoteSaved> {
+  // An automated sender is told it worked; nothing is saved or emailed.
+  if (q.trap) return { ok: true };
+  const message = [quoteSummary(q), opts.via && `Sent by: ${opts.via}`].filter(Boolean).join("\n");
+  const gate = quoteGate(await inbox.lastHour(q.email, message));
+  // The same request sent twice is answered as received once; no second row and no second email.
+  if (gate === "duplicate") return { ok: true };
+  if (gate === "sender_limit")
+    return {
+      ok: false,
+      busy: true,
+      error: "We already have your recent requests. Please wait a while before sending another.",
+    };
+  if (gate === "closed")
+    return {
+      ok: false,
+      busy: true,
+      error: `We are receiving a lot of requests right now. Please email ${opts.contact} instead.`,
+    };
+  const id = opts.newId();
+  if (!(await inbox.save(id, q, message)))
+    return { ok: false, error: "We couldn't send that just now. Please try again." };
+  if (gate !== "send") return { ok: true };
+  // Counted again after saving: requests arriving together each see the others, so a burst cannot all email.
+  // If the recount fails the request stays saved and no email is sent.
+  const after = await inbox.lastHour(q.email, message).catch(() => null);
+  if (after && after.all <= QUOTE_EMAILS_PER_HOUR) await inbox.notify(id, q, message);
+  return { ok: true };
+}

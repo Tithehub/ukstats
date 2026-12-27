@@ -80,8 +80,12 @@ const SPONSOR_CONDITIONS = [
   "Every sponsor line is reviewed by UKStats before it is shown; payment does not guarantee acceptance.",
   "Political parties, campaign groups, gambling and payday lenders are not accepted.",
 ];
-const validDate = (d: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+/** A real calendar date written YYYY-MM-DD. Never throws: an impossible month or day is simply not valid. */
+export function validDate(d: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const parsed = new Date(`${d}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === d;
+}
 
 /** The quote heading a price-list product is filed under, or null when it is bought by card. */
 export function quoteKindFor(productId: string): QuoteKind | null {
@@ -102,7 +106,7 @@ export const checkoutOptionsFor = (productId: string) =>
 
 export type Prepared =
   | { status: 200; body: Record<string, unknown> & { ok: true; checkout_url: string } }
-  | { status: 400 | 404 | 409; body: Record<string, unknown> & { ok: false; error: string } };
+  | { status: 400 | 404 | 409 | 503; body: Record<string, unknown> & { ok: false; error: string } };
 
 /** Turns "this buyer wants this option" into the link they pay on. `today` is the London date. */
 export function prepareCheckout(
@@ -202,6 +206,44 @@ export function prepareCheckout(
       },
     },
   };
+}
+
+/**
+ * prepareCheckout plus the availability check: a dated one-day report gets a link only when that day's report
+ * exists. `isBuilt` reads the report archive; if it cannot be read, no link is given.
+ */
+export async function prepareAvailableCheckout(
+  input: { option?: unknown; date?: unknown },
+  today: string,
+  isBuilt: (date: string) => Promise<boolean>,
+  origin: string = SITES.uk.origin,
+): Promise<Prepared> {
+  const prepared = prepareCheckout(input, today, origin);
+  if (prepared.status !== 200 || typeof input.date !== "string" || !input.date) return prepared;
+  if (input.date === today) return prepared;
+  let built: boolean;
+  try {
+    built = await isBuilt(input.date);
+  } catch {
+    return {
+      status: 503,
+      body: {
+        ok: false,
+        error: "unavailable",
+        message: "The report archive could not be checked just now. Please try again.",
+      },
+    };
+  }
+  return built
+    ? prepared
+    : {
+        status: 409,
+        body: {
+          ok: false,
+          error: "no_report",
+          message: "No report was built for that day, so it cannot be bought.",
+        },
+      };
 }
 
 /** Where a signed-in buyer uses what they bought. */
