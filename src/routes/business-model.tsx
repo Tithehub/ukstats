@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ProductGrid } from "@/components/business/ProductGrid";
 import { COUNTRIES } from "@/lib/countries";
 import { SPONSOR_POUNDS } from "@/lib/products";
-import { sponsorCeiling } from "@/lib/institutional";
+import { CEILING_LABEL, NETWORK_PLACES, sponsorCeiling } from "@/lib/institutional";
 
 const URL = "https://ukstats.co.uk/business-model";
 const TITLE = "How UKStats is funded — business model and its limits";
@@ -61,8 +61,14 @@ function BusinessModelPage() {
           </h2>
           <p className="mt-2 max-w-3xl leading-relaxed">
             Three things are sold today: sponsorship, the statistics under a customer's own brand,
-            and PDF reports. Donations are paused and there is no advertising network. UKStats does
-            not yet publish income figures; when it does they will appear here, dated.
+            and PDF reports. Donations are paused and there is no advertising network.
+          </p>
+          <p className="mt-4 w-fit rounded-xl border border-border bg-card px-4 py-3 text-lg font-semibold">
+            Revenue to date: £0
+          </p>
+          <p className="mt-4 max-w-3xl leading-relaxed">
+            No sponsor or licensee has any role in editorial selection, figure inclusion, or
+            corrections.
           </p>
           <div className="mt-6">
             <ProductGrid from="/business-model" />
@@ -71,39 +77,39 @@ function BusinessModelPage() {
 
         <section aria-labelledby="ceiling" className="mt-12">
           <h2 id="ceiling" className="text-2xl font-semibold">
-            The limit of small payments — a theoretical ceiling, not income
+            The limit of small payments
           </h2>
           <p className="mt-2 max-w-3xl leading-relaxed">
-            Sponsorship places are deliberately few, so sponsors stay away from the figures. At
-            today's prices, the fixed places would bring in this much a month if every one were
-            sold. This is not income and has not been earned:
+            Sponsorship places are deliberately few, so sponsors stay away from the figures. The sum
+            below is the number of places of each kind multiplied by its list price. {CEILING_LABEL}
           </p>
           <div className="mt-4 overflow-x-auto rounded-xl border border-border">
             <table className="w-full min-w-[480px] text-left text-sm">
               <tbody>
                 <tr className="border-b border-border">
                   <th scope="row" className="px-3 py-2 font-medium">
-                    Network title sponsor — 1 place at £
+                    Network title sponsor — 1 place × £
                     {SPONSOR_POUNDS.sponsor_network_title_monthly}
                   </th>
                   <td className="px-3 py-2 text-right font-mono">{pounds(c.title)}</td>
                 </tr>
                 <tr className="border-b border-border">
                   <th scope="row" className="px-3 py-2 font-medium">
-                    Network sponsors — 10 places at £{SPONSOR_POUNDS.sponsor_network_monthly}
+                    Network sponsors — {NETWORK_PLACES} places × £
+                    {SPONSOR_POUNDS.sponsor_network_monthly}
                   </th>
                   <td className="px-3 py-2 text-right font-mono">{pounds(c.network)}</td>
                 </tr>
                 <tr className="border-b border-border">
                   <th scope="row" className="px-3 py-2 font-medium">
-                    Country sponsors — {places} countries, 1 place each at £
+                    Country sponsors — {places} places (one per country) × £
                     {SPONSOR_POUNDS.sponsor_country_monthly}
                   </th>
                   <td className="px-3 py-2 text-right font-mono">{pounds(c.country)}</td>
                 </tr>
                 <tr className="bg-muted/50">
                   <th scope="row" className="px-3 py-2 font-semibold">
-                    Theoretical ceiling — every fixed place sold (not income)
+                    {CEILING_LABEL}
                   </th>
                   <td className="px-3 py-2 text-right font-mono font-semibold">
                     {pounds(c.total)} a month
@@ -113,10 +119,10 @@ function BusinessModelPage() {
             </table>
           </div>
           <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
-            That is a theoretical ceiling worked out from the price list. It is not income received.
             Supporter lines from £{SPONSOR_POUNDS.supporter_monthly} a month and single reports add
-            to it, but only in proportion to the number of visitors. Small payments alone will not
-            fund a full editorial team — which is why the offers below exist.
+            to it, but only in proportion to the number of visitors and are not counted above. Small
+            payments alone will not fund a full editorial team — which is why the offers below
+            exist.
           </p>
         </section>
 
@@ -130,17 +136,17 @@ function BusinessModelPage() {
                 [
                   "/licensing",
                   "Institutional licensing",
-                  "A branded, sourced, auditable stream, page or widgets, quoted on request.",
+                  "Guide prices from £1,800 a year, quoted in writing.",
                 ],
                 [
                   "/api-docs",
                   "Data feed",
-                  "Free for non-commercial use; a licence is required for commercial use.",
+                  "Free and Personal are non-commercial; Professional is the first commercial tier.",
                 ],
                 [
-                  "/advertise",
-                  "Institutional sponsorship",
-                  "Price on application, clearly labelled, never beside a figure.",
+                  "/bespoke",
+                  "Bespoke work",
+                  "A day rate, a monthly retainer or a six-month paid pilot.",
                 ],
               ] as const
             ).map(([to, t, d]) => (

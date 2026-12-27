@@ -344,7 +344,7 @@ function Dashboard() {
               return order[freshnessOf(a)] - order[freshnessOf(b)];
             })
             .map((m) => (
-              <MetricCard key={m.id} metric={m} origin={origin} />
+              <MetricCard key={m.id} metric={m} origin={origin} checkedAt={data.fetchedAt} />
             ))}
         </div>
 
@@ -363,7 +363,12 @@ function Dashboard() {
                   </div>
                   <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {g.metrics.map((m) => (
-                      <MetricCard key={m.id} metric={m} origin={origin} />
+                      <MetricCard
+                        key={m.id}
+                        metric={m}
+                        origin={origin}
+                        checkedAt={data.fetchedAt}
+                      />
                     ))}
                   </div>
                 </div>
@@ -386,7 +391,12 @@ function Dashboard() {
                   </div>
                   <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {g.metrics.map((m, i) => (
-                      <MetricCard key={`${m.id}-${i}`} metric={m} origin={origin} />
+                      <MetricCard
+                        key={`${m.id}-${i}`}
+                        metric={m}
+                        origin={origin}
+                        checkedAt={data.fetchedAt}
+                      />
                     ))}
                   </div>
                 </div>
@@ -409,7 +419,12 @@ function Dashboard() {
                   </div>
                   <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {g.metrics.map((m, i) => (
-                      <MetricCard key={`${m.id}-${i}`} metric={m} origin={origin} />
+                      <MetricCard
+                        key={`${m.id}-${i}`}
+                        metric={m}
+                        origin={origin}
+                        checkedAt={data.fetchedAt}
+                      />
                     ))}
                   </div>
                 </div>

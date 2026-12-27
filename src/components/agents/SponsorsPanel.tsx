@@ -1,7 +1,8 @@
 import { placeName, rowRegions } from "@/lib/sponsor-regions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listSponsorsAdmin, setSponsorApproval } from "@/lib/sponsor.functions";
+import { listSponsorsAdmin, setEnquiryStatus, setSponsorApproval } from "@/lib/sponsor.functions";
+import { QUOTE_STATES } from "@/lib/quote";
 import { listReviewLinksAdmin, setReviewLinkStatus } from "@/lib/review-links.functions";
 import { REVIEW_LABELS, type ReviewPlatform } from "@/lib/review-links";
 import { useState } from "react";
@@ -9,6 +10,7 @@ import { useState } from "react";
 export function SponsorsPanel() {
   const list = useServerFn(listSponsorsAdmin);
   const approve = useServerFn(setSponsorApproval);
+  const setStatus = useServerFn(setEnquiryStatus);
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["sponsors-admin"], queryFn: () => list() });
   const sponsors = q.data?.sponsors ?? [];
@@ -141,7 +143,10 @@ export function SponsorsPanel() {
           </li>
         ))}
       </ul>
-      <h3 className="mt-6 font-semibold">Sponsor enquiries ({enquiries.length})</h3>
+      <h3 className="mt-6 font-semibold">Enquiries and quote requests ({enquiries.length})</h3>
+      <p className="mt-1 text-sm text-night-muted">
+        The status is for you only. Customer names are never shown on the site.
+      </p>
       <ul className="mt-2 divide-y divide-night-line rounded-xl border border-night-line text-sm">
         {enquiries.length === 0 ? <li className="px-4 py-3 text-night-muted">None yet.</li> : null}
         {enquiries.map((e) => (
@@ -152,7 +157,28 @@ export function SponsorsPanel() {
                 {e.email}
               </a>
             </p>
-            {e.message ? <p className="mt-1 text-night-muted">{e.message}</p> : null}
+            {e.message ? (
+              <p className="mt-1 whitespace-pre-line text-night-muted">{e.message}</p>
+            ) : null}
+            <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-night-muted">
+              Status
+              <select
+                value={QUOTE_STATES.some(([k]) => k === e.status) ? e.status : "new"}
+                onChange={(ev) => {
+                  setApprovalError(null);
+                  setStatus({ data: { id: e.id, status: ev.target.value } })
+                    .then(() => qc.invalidateQueries({ queryKey: ["sponsors-admin"] }))
+                    .catch(() => setApprovalError("The status could not be saved."));
+                }}
+                className="min-h-11 rounded-md border border-night-line bg-night px-2 text-sm text-night-fg"
+              >
+                {QUOTE_STATES.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </li>
         ))}
       </ul>

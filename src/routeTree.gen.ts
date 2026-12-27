@@ -18,6 +18,7 @@ import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as ApiRouteImport } from './routes/api'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BespokeRouteImport } from './routes/bespoke'
 import { Route as BroadcastRouteImport } from './routes/broadcast'
 import { Route as BusinessDirectoryRouteImport } from './routes/business-directory'
 import { Route as BusinessModelRouteImport } from './routes/business-model'
@@ -198,6 +199,11 @@ const ApiDocsRoute = ApiDocsRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BespokeRoute = BespokeRouteImport.update({
+  id: '/bespoke',
+  path: '/bespoke',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BroadcastRoute = BroadcastRouteImport.update({
@@ -898,6 +904,7 @@ export interface FileRoutesByFullPath {
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/bespoke': typeof BespokeRoute
   '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/business-model': typeof BusinessModelRoute
@@ -1044,6 +1051,7 @@ export interface FileRoutesByTo {
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/bespoke': typeof BespokeRoute
   '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/business-model': typeof BusinessModelRoute
@@ -1190,6 +1198,7 @@ export interface FileRoutesById {
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/bespoke': typeof BespokeRoute
   '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
   '/business-model': typeof BusinessModelRoute
@@ -1339,6 +1348,7 @@ export interface FileRouteTypes {
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/bespoke'
     | '/broadcast'
     | '/business-directory'
     | '/business-model'
@@ -1485,6 +1495,7 @@ export interface FileRouteTypes {
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/bespoke'
     | '/broadcast'
     | '/business-directory'
     | '/business-model'
@@ -1630,6 +1641,7 @@ export interface FileRouteTypes {
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/bespoke'
     | '/broadcast'
     | '/business-directory'
     | '/business-model'
@@ -1778,6 +1790,7 @@ export interface RootRouteChildren {
   ApiRoute: typeof ApiRouteWithChildren
   ApiDocsRoute: typeof ApiDocsRoute
   AuthRoute: typeof AuthRoute
+  BespokeRoute: typeof BespokeRoute
   BroadcastRoute: typeof BroadcastRoute
   BusinessDirectoryRoute: typeof BusinessDirectoryRoute
   BusinessModelRoute: typeof BusinessModelRoute
@@ -1944,6 +1957,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bespoke': {
+      id: '/bespoke'
+      path: '/bespoke'
+      fullPath: '/bespoke'
+      preLoaderRoute: typeof BespokeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/broadcast': {
@@ -3035,6 +3055,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiRoute: ApiRouteWithChildren,
   ApiDocsRoute: ApiDocsRoute,
   AuthRoute: AuthRoute,
+  BespokeRoute: BespokeRoute,
   BroadcastRoute: BroadcastRoute,
   BusinessDirectoryRoute: BusinessDirectoryRoute,
   BusinessModelRoute: BusinessModelRoute,

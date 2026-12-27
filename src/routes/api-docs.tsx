@@ -103,12 +103,13 @@ function ApiDocs() {
         </section>
         <section aria-labelledby="tiers" className="space-y-4">
           <h2 id="tiers" className="text-xl font-semibold">
-            Free, Developer and Commercial
+            Free, Personal, Professional and Team
           </h2>
           <p className="text-sm text-muted-foreground">
-            The open feed above stays free and needs no key. Paid tiers are set up by hand after a
-            request: we agree your allowance and terms in writing and send your access details by
-            email.
+            The open feed above stays free and needs no key. Personal is for one person's
+            non-commercial use only. Professional is the first commercial tier. Paid tiers are set
+            up by hand after a request: we agree your terms in writing and send your access details
+            by email.
           </p>
           <TierGrid tiers={API_TIERS} />
         </section>
@@ -121,8 +122,9 @@ function ApiDocs() {
           </h2>
           <p className="text-sm text-muted-foreground">
             The free feed is for personal, educational and non-commercial use, with attribution.
-            Using it inside a paid product, reselling it or redistributing it in bulk requires a
-            Developer or Commercial licence from UKStats. A UKStats licence covers UKStats' own
+            The Personal tier is non-commercial too. Using the feed in paid work, inside a paid
+            product, reselling it or redistributing it in bulk requires a Professional or Team
+            licence, or an institutional licence, from UKStats. A UKStats licence covers UKStats' own
             collection and delivery; the original publisher's terms still apply to the figures
             themselves, and sources whose terms do not allow commercial use are left out of paid
             feeds.
@@ -138,7 +140,7 @@ function ApiDocs() {
           </p>
         </section>
         <section id="request" aria-label="Request a licence" className="scroll-mt-20 space-y-4">
-          <h2 className="text-xl font-semibold">Request a Developer or Commercial licence</h2>
+          <h2 className="text-xl font-semibold">Request Personal, Professional or Team access</h2>
           <div className="rounded-xl border border-border bg-card p-5">
             <QuoteForm
               kind="Data feed licence"

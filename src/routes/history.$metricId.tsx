@@ -8,6 +8,7 @@ import { HistoryChart } from "@/components/HistoryChart";
 import { ShareRow } from "@/components/ShareRow";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { designationOf, figureStatusOf, NOT_RECORDED } from "@/lib/data-status";
 
 export const Route = createFileRoute("/history/$metricId")({
   loader: async ({ params }) => {
@@ -187,7 +188,30 @@ function HistoryPage() {
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt>Pulled</dt>
+                <dt>Classification</dt>
+                <dd className="text-right text-night-fg">
+                  {designationOf(data)?.classification ?? NOT_RECORDED}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>Status</dt>
+                <dd className="text-right text-night-fg">{figureStatusOf(data) ?? NOT_RECORDED}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>Revision log</dt>
+                <dd className="text-right">
+                  <Link
+                    to="/explained/$metricId"
+                    params={{ metricId: data.id }}
+                    hash="revisions"
+                    className="text-electric-soft underline"
+                  >
+                    Changes to published values
+                  </Link>
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>Last verified against source</dt>
                 <dd className="text-right text-night-fg">
                   {new Date(data.fetchedAt).toLocaleString("en-GB")}
                 </dd>

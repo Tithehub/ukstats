@@ -2,12 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { QuoteForm, TierGrid } from "@/components/business/QuoteForm";
-import { LICENCE_TIERS } from "@/lib/institutional";
+import { LEGACY_LABEL, LEGACY_OPTIONS, LICENCE_TIERS } from "@/lib/institutional";
 
 const URL = "https://ukstats.co.uk/licensing";
 const TITLE = "Licensing for organisations — branded, sourced, auditable statistics | UKStats";
 const DESC =
-  "Licence a branded, sourced and auditable stream, dashboard, widgets or data feed of official statistics for your newsroom, council or organisation. Quoted on request.";
+  "Licence sourced, auditable official statistics for your newsroom, council or organisation. Guide prices from £1,800 a year; every licence is quoted in writing.";
 
 export const Route = createFileRoute("/licensing")({
   head: () => ({
@@ -65,8 +65,8 @@ function LicensingPage() {
         </h1>
         <p className="mt-4 max-w-3xl text-lg text-muted-foreground">
           Official statistics under your own name, with the source and dates attached to every
-          figure. Tell us what you need and we will send a written quote — there is no online
-          checkout on this page.
+          figure. Guide prices are below; tell us what you need and we will send a written quote —
+          there is no online checkout on this page.
         </p>
         <a
           href="#quote"
@@ -77,11 +77,12 @@ function LicensingPage() {
 
         <section aria-labelledby="tiers" className="mt-12">
           <h2 id="tiers" className="text-2xl font-semibold">
-            Three levels
+            Guide prices
           </h2>
           <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-            Prices shown are the published prices of the parts each level is built from. Your quote
-            depends on the outputs and countries you choose.
+            These are “from” guide prices for a year. Your written quote depends on users, outputs
+            and countries. Enterprise and institutional sponsorship are always quoted on
+            application.
           </p>
           <div className="mt-5">
             <TierGrid tiers={LICENCE_TIERS} />
@@ -107,6 +108,11 @@ function LicensingPage() {
                 className="inline-flex min-h-11 items-center underline"
               >
                 Editorial standards and corrections
+              </Link>
+            </li>
+            <li>
+              <Link to="/bespoke" className="inline-flex min-h-11 items-center underline">
+                Bespoke work: day rate, retainer and paid pilot
               </Link>
             </li>
             <li>
@@ -142,20 +148,32 @@ function LicensingPage() {
             <QuoteForm
               kind="Institutional licence"
               form="licensing"
-              options={[
-                ...LICENCE_TIERS.map((t) => `${t.name} — ${t.price}`),
-                "Institutional sponsorship",
-                "Not sure yet",
-              ]}
+              options={[...LICENCE_TIERS.map((t) => `${t.name} — ${t.price}`), "Not sure yet"]}
             />
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            A streamer or small venue wanting one branded screen can{" "}
-            <Link to="/rent" className="underline">
-              price it and set it up online
-            </Link>
-            .
+            Customer names and logos are never shown publicly unless the customer has agreed.
           </p>
+        </section>
+
+        <section aria-labelledby="legacy" className="mt-12">
+          <h2 id="legacy" className="text-lg font-semibold">
+            {LEGACY_LABEL}
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+            These older small payments stay on sale for individuals, streamers and local businesses.
+            They are bought online and are separate from an institutional licence.
+          </p>
+          <ul className="mt-4 divide-y divide-border rounded-xl border border-border text-sm">
+            {LEGACY_OPTIONS.map((o) => (
+              <li key={o.name} className="flex flex-wrap items-center justify-between gap-x-4 px-4">
+                <Link to={o.to} className="inline-flex min-h-11 items-center underline">
+                  {o.name}
+                </Link>
+                <span className="py-2 text-muted-foreground">{o.price}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
       <SiteFooter />

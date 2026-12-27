@@ -4,6 +4,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { createServerFn } from "@tanstack/react-start";
 import type Stripe from "stripe";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isQuoteState } from "@/lib/quote";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { SPONSOR_PRICE_IDS, SPONSOR_SLOT_CAPS, slotFull } from "@/lib/sponsor-plans";
 import { BANNER_BUCKET, BANNER_URL_SECONDS, isOwnBannerPath } from "@/lib/banner-paths";
@@ -270,7 +271,7 @@ export const listSponsorsAdmin = createServerFn({ method: "POST" })
       .limit(100);
     const { data: enquiries } = await supabaseAdmin
       .from("sponsor_enquiries")
-      .select("id,name,email,company,website,message,created_at")
+      .select("id,name,email,company,website,message,status,created_at")
       .order("created_at", { ascending: false })
       .limit(50);
     const rows = sponsors ?? [];
@@ -290,6 +291,25 @@ export const listSponsorsAdmin = createServerFn({ method: "POST" })
       })),
       enquiries: enquiries ?? [],
     };
+  });
+
+/** Owner only: move a quote request along (requested → quote sent → pilot active → licence active → licence expired). */
+export const setEnquiryStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string; status: string }) => {
+    if (!/^[0-9a-f-]{36}$/.test(d.id)) throw new Error("Invalid id");
+    if (!isQuoteState(d.status)) throw new Error("Unknown status");
+    return { id: d.id, status: d.status };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data: rows, error } = await context.supabase
+      .from("sponsor_enquiries")
+      .update({ status: data.status })
+      .eq("id", data.id)
+      .select("id");
+    if (error || !rows?.length) throw new Error("Could not save the status");
+    return { ok: true as const };
   });
 
 export const setSponsorApproval = createServerFn({ method: "POST" })

@@ -17,7 +17,9 @@ describe("product list", () => {
     expect(price("widgets")).toBe("£29/month");
     expect(price("dashboard")).toBe("£99/month");
     expect(price("api_small")).toBe("£149/month");
-    expect(price("api_large")).toBe("£249/month");
+    expect(price("api_personal")).toBe("£49/month");
+    expect(price("api_large")).toBe("£349/month");
+    expect(price("institutional")).toBe("from £5,000/year, on application");
     expect(price("reports")).toBe("£0.75 a day, £2.49 a week, £9.99 a month or £99 a year");
   });
   it("covers every sponsorship plan the checkout accepts, at the price the plan cards show", () => {
@@ -37,6 +39,7 @@ describe("product list", () => {
       "institutional",
       "widgets",
       "dashboard",
+      "api_personal",
       "api_small",
       "api_large",
     ]);

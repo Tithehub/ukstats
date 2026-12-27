@@ -1,7 +1,13 @@
 // One list of everything UKStats sells, built from the prices the checkout itself uses — nothing is typed twice.
 // Verified against the card-payment catalogue (test and live) on 13 Dec 2026: every "checkout" product below has a matching price there.
 import { REPORT_PRICES } from "@/lib/reports";
-import { AI_PRESENTER_PENCE, gbp, NO_SPONSOR_BOX_PENCE, PRODUCT_PRICES } from "@/lib/rent-pricing";
+import {
+  AI_PRESENTER_PENCE,
+  gbp,
+  NO_SPONSOR_BOX_PENCE,
+  PERSONAL_FEED_PENCE,
+  PRODUCT_PRICES,
+} from "@/lib/rent-pricing";
 
 export type HowToBuy = "checkout" | "enquiry";
 export interface Product {
@@ -14,7 +20,7 @@ export interface Product {
   /** checkout: bought online after signing in. enquiry: quoted and set up by hand after a request. */
   buy: HowToBuy;
   /** Existing page where it is bought or requested. */
-  to: "/advertise" | "/rent" | "/reports" | "/licensing";
+  to: "/advertise" | "/rent" | "/reports" | "/licensing" | "/api-docs";
   group: "Sponsorship" | "Your own brand" | "Reports";
 }
 
@@ -28,6 +34,8 @@ export const SPONSOR_POUNDS = {
   sponsor_network_monthly: 99,
   sponsor_network_title_monthly: 299,
 } as const;
+/** Guide price for a year of institutional sponsorship; agreed in writing, never bought online. */
+export const INSTITUTIONAL_SPONSOR_POUNDS = 5000;
 const per = (pence: number) => `${gbp(pence)}/month`;
 
 export const PRODUCTS: Product[] = [
@@ -85,7 +93,7 @@ export const PRODUCTS: Product[] = [
     id: "institutional",
     group: "Sponsorship",
     name: "Institutional sponsor",
-    price: "Price on application",
+    price: `from £${INSTITUTIONAL_SPONSOR_POUNDS.toLocaleString("en-GB")}/year, on application`,
     for: "Universities, foundations, trade bodies and larger companies",
     what: "A named, clearly labelled sponsorship agreed in writing. Never placed beside a figure; the same exclusions apply as every other sponsor.",
     buy: "enquiry",
@@ -122,24 +130,34 @@ export const PRODUCTS: Product[] = [
     to: "/rent",
   },
   {
+    id: "api_personal",
+    group: "Your own brand",
+    name: "Data feed — Personal (non-commercial, one user)",
+    price: per(PERSONAL_FEED_PENCE),
+    for: "One person, non-commercial use only",
+    what: "The data feed for your own non-commercial use. Not a commercial licence.",
+    buy: "enquiry",
+    to: "/api-docs",
+  },
+  {
     id: "api_small",
     group: "Your own brand",
     name: PRODUCT_PRICES.api_small.label,
     price: per(PRODUCT_PRICES.api_small.pence),
-    for: "Developers",
-    what: "A commercial data feed with a request allowance. The open data page stays free.",
+    for: "Independent journalists, researchers and freelancers",
+    what: "The first commercial tier: commercial use for one user, higher limits and priority email support.",
     buy: "enquiry",
-    to: "/rent",
+    to: "/api-docs",
   },
   {
     id: "api_large",
     group: "Your own brand",
     name: PRODUCT_PRICES.api_large.label,
     price: per(PRODUCT_PRICES.api_large.pence),
-    for: "Apps and larger sites",
-    what: "The same feed with a larger request allowance.",
+    for: "Small teams of up to 5 users",
+    what: "Commercial use, higher limits, shared invoicing and a named contact.",
     buy: "enquiry",
-    to: "/rent",
+    to: "/api-docs",
   },
   {
     id: "reports",

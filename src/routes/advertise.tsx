@@ -171,7 +171,7 @@ function AdvertisePage() {
         </Button>
         <SponsorPlans />
         <div className="mt-6 rounded-xl border border-night-line bg-night-panel/50 p-4">
-          <p className="font-semibold">Institutional sponsor — price on application</p>
+          <p className="font-semibold">Institutional sponsor — from £5,000 a year, on application</p>
           <p className="mt-1 text-sm text-night-muted">
             For universities, foundations, trade bodies and larger companies. Agreed in writing,
             clearly labelled and never placed beside a figure; the same exclusions apply.

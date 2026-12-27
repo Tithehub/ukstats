@@ -160,3 +160,8 @@
 - [x] /not-published: figures not published, with official source, who to ask and request wording
 - [ ] Per-head rates stay off until an official compatible dataset exists — waits on the publisher
 - [x] Email each quote request (licensing, data feed) to ukstatsglobal@gmail.com as well as saving it for the admin page.
+
+## Fee model and data status (brief uploaded 2026-12-27)
+- [x] Four data feed tiers, licensing guide prices, Bespoke work page, legacy labels, funding page £0 and ceiling label, quote statuses for the owner, data status on figure cards, overdue releases on the calendar
+- [ ] Classification and provisional/final marking are recorded only for CPI/CPIH, police recorded crime, small boats, the weather model and polling; every other figure says "Not yet recorded" until its publisher's own statement is checked and added
+- [ ] "Funded by" sentence and review panel target date — wait on Marco's wording

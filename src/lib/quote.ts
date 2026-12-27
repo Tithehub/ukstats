@@ -1,7 +1,20 @@
 // One quote request from the licensing or data feed page. Pure, so the same rules are tested and used on the server.
-export const QUOTE_KINDS = ["Institutional licence", "Data feed licence"] as const;
+export const QUOTE_KINDS = ["Institutional licence", "Data feed licence", "Bespoke work"] as const;
 export type QuoteKind = (typeof QUOTE_KINDS)[number];
 export const QUOTE_HOURLY_LIMIT = 3;
+
+/** Where a request stands, for the owner only; never shown publicly. Saved value first, label second. "new" is a request nobody has answered yet. */
+export const QUOTE_STATES = [
+  ["new", "Requested"],
+  ["quote_sent", "Quote sent"],
+  ["pilot_active", "Pilot active"],
+  ["licence_active", "Licence active"],
+  ["licence_expired", "Licence expired"],
+] as const;
+export type QuoteState = (typeof QUOTE_STATES)[number][0];
+export const isQuoteState = (v: unknown): v is QuoteState => QUOTE_STATES.some(([k]) => k === v);
+export const quoteStateLabel = (v: string): string =>
+  QUOTE_STATES.find(([k]) => k === v)?.[1] ?? "Requested";
 export interface QuoteRequest {
   kind: QuoteKind;
   name: string;

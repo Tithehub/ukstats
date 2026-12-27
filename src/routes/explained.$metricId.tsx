@@ -56,6 +56,7 @@ export const Route = createFileRoute("/explained/$metricId")({
   loader: async ({ params }) => {
     const stats = await getUkStats();
     let metric = stats.metrics.find((m) => m.id === params.metricId) ?? null;
+    const checkedAt = metric ? stats.fetchedAt : null;
     const written = explainerById(params.metricId);
     if (!written && !metric) {
       // No longer in the live register: show the last figure recorded for it, said plainly, rather than a dead page.
@@ -108,7 +109,7 @@ export const Route = createFileRoute("/explained/$metricId")({
         /* history unavailable — section hidden */
       }
     }
-    return { explainer, metric, changes, unit, revisions };
+    return { explainer, metric, changes, unit, revisions, checkedAt };
   },
   head: ({ loaderData, params }) => {
     const title = loaderData?.explainer.title ?? "Explained";
@@ -206,7 +207,7 @@ function downloadCardPng(id: string) {
 }
 
 function ExplainedPage() {
-  const { explainer, metric, changes, unit, revisions } = Route.useLoaderData();
+  const { explainer, metric, changes, unit, revisions, checkedAt } = Route.useLoaderData();
   const origin = typeof window === "undefined" ? "https://ukstats.co.uk" : window.location.origin;
   const today = new Date().toLocaleDateString("en-GB", {
     day: "numeric",
@@ -245,7 +246,12 @@ function ExplainedPage() {
               The live figure
             </p>
             <div id="metric-card-capture" className="mt-2 max-w-sm">
-              <MetricCard metric={metric} origin={origin} />
+              <MetricCard
+                metric={metric}
+                origin={origin}
+                checkedAt={checkedAt}
+                revisions={revisions.length}
+              />
             </div>
             <div className="mt-3 flex flex-wrap gap-4">
               {metric.hasHistory ? (
@@ -317,8 +323,8 @@ function ExplainedPage() {
           ))}
         </article>
 
-        {revisions.length ? (
-          <section className="mt-10" aria-labelledby="revisions-h">
+        {metric ? (
+          <section id="revisions" className="mt-10 scroll-mt-20" aria-labelledby="revisions-h">
             <h2
               id="revisions-h"
               className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted"
@@ -329,7 +335,15 @@ function ExplainedPage() {
               Times the publisher changed an already-published value for the same period, as
               detected by our overnight checks.
             </p>
-            <ul className="mt-3 divide-y divide-night-line rounded-lg border border-night-line">
+            {revisions.length === 0 ? (
+              <p className="mt-3 rounded-lg border border-night-line px-4 py-3 text-[14px] text-night-muted">
+                No change to an already-published value has been recorded for this figure. The log
+                only covers what our checks have seen; earlier history is not reconstructed.
+              </p>
+            ) : null}
+            <ul
+              className={`mt-3 divide-y divide-night-line rounded-lg border border-night-line ${revisions.length ? "" : "hidden"}`}
+            >
               {revisions.map((r) => (
                 <li
                   key={r.detected_at + r.period}

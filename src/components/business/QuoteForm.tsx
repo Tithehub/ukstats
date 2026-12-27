@@ -125,20 +125,34 @@ export function QuoteForm({
   );
 }
 
-/** Three priced tiers side by side. */
+/** Priced tiers side by side. */
 export function TierGrid({
   tiers,
 }: {
-  tiers: { id: string; name: string; price: string; for: string; points: string[] }[];
+  tiers: {
+    id: string;
+    name: string;
+    price: string;
+    for: string;
+    points: string[];
+    flag?: string;
+  }[];
 }) {
   return (
-    <ul className="grid gap-4 md:grid-cols-3">
+    <ul
+      className={`grid gap-4 sm:grid-cols-2 ${tiers.length > 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+    >
       {tiers.map((t) => (
         <li key={t.id} className="flex flex-col rounded-xl border border-border bg-card p-5">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             {t.name}
           </p>
           <p className="mt-2 text-xl font-semibold">{t.price}</p>
+          {t.flag ? (
+            <p className="mt-1 w-fit rounded bg-muted px-2 py-0.5 text-xs font-semibold">
+              {t.flag}
+            </p>
+          ) : null}
           <p className="mt-1 text-sm text-muted-foreground">{t.for}</p>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm">
             {t.points.map((p) => (

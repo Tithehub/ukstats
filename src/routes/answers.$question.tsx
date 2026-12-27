@@ -22,6 +22,7 @@ export const Route = createFileRoute("/answers/$question")({
       topic,
       metric: data.metrics.find((metric) => metric.id === topic.metricId) ?? null,
       now: Date.now(),
+      checkedAt: data.fetchedAt,
     };
   },
   pendingComponent: PageLoading,
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/answers/$question")({
   component: AnswerPage,
 });
 function AnswerPage() {
-  const { topic, metric, now } = Route.useLoaderData();
+  const { topic, metric, now, checkedAt } = Route.useLoaderData();
   return (
     <div className="min-h-dvh bg-night text-night-fg">
       <SiteHeader />
@@ -79,7 +80,7 @@ function AnswerPage() {
               {metric.source} — original publication
             </a>
             <div className="mt-8 max-w-sm">
-              <MetricCard metric={metric} origin="https://ukstats.co.uk" />
+              <MetricCard metric={metric} origin="https://ukstats.co.uk" checkedAt={checkedAt} />
             </div>
             {metric.hasHistory ? (
               <Link

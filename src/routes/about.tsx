@@ -30,6 +30,7 @@ const LINKS = [
   { to: "/editorial-standards", label: "Editorial standards and corrections" },
   { to: "/business-model", label: "How UKStats is funded" },
   { to: "/licensing", label: "Licensing for organisations" },
+  { to: "/bespoke", label: "Bespoke work" },
   { to: "/press", label: "Press kit" },
   { to: "/calendar", label: "Release calendar" },
   { to: "/terms", label: "Terms & Conditions" },

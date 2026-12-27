@@ -53,6 +53,7 @@ const COLUMNS = [
       { to: "/business-directory", label: "Business directory", icon: LifeBuoy },
       { to: "/rent", label: "Rent UKStats for your brand", icon: LifeBuoy },
       { to: "/licensing", label: "Licensing for organisations", icon: LifeBuoy },
+      { to: "/bespoke", label: "Bespoke work", icon: LifeBuoy },
       { to: "/editorial-standards", label: "Editorial standards", icon: FileText },
       { to: "/business-model", label: "How UKStats is funded", icon: FileText },
       { to: "/press", label: "Press kit", icon: Newspaper },

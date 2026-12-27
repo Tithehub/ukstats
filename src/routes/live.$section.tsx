@@ -115,7 +115,7 @@ function SectionPage() {
             className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
             {cards.map((m) => (
-              <MetricCard key={m.id} metric={m} origin={origin} />
+              <MetricCard key={m.id} metric={m} origin={origin} checkedAt={data.fetchedAt} />
             ))}
           </section>
         ) : (

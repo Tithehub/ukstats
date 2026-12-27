@@ -21,6 +21,13 @@ import {
   type Metric,
 } from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
+import {
+  designationOf,
+  figureStatusOf,
+  lastVerified,
+  lifecycleOf,
+  NOT_RECORDED,
+} from "@/lib/data-status";
 import { categoryIcon } from "@/lib/ui";
 
 const freshText: Record<Freshness, string> = {
@@ -94,7 +101,23 @@ function Breakdown({ parts }: { parts: NonNullable<Metric["breakdown"]> }) {
   );
 }
 
-export function MetricCard({ metric, origin }: { metric: Metric; origin: string }) {
+export function MetricCard({
+  metric,
+  origin,
+  checkedAt,
+  revisions = 0,
+}: {
+  metric: Metric;
+  origin: string;
+  /** When the register last read its sources; shown as "last verified against source". */
+  checkedAt?: string | null;
+  /** Changed values logged for this figure, where the page has loaded them. */
+  revisions?: number;
+}) {
+  const designation = designationOf(metric);
+  const figureStatus = figureStatusOf(metric, revisions);
+  const life = lifecycleOf(metric);
+  const verified = lastVerified(metric, checkedAt);
   const [panel, setPanel] = useState<"none" | "embed" | "provenance">("none");
   const [copied, setCopied] = useState(false);
   const tone = freshnessOf(metric);
@@ -182,6 +205,47 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
       <p className="mt-1 font-mono text-[10px] text-muted-foreground">
         <ClockText>{ageLabel(metric.asOf)}</ClockText> · {metric.cadence}
       </p>
+      <dl
+        aria-label="Data status"
+        className="mt-2 space-y-0.5 border-t border-ink/10 pt-2 font-mono text-[10px] leading-relaxed text-muted-foreground"
+      >
+        <div>
+          <dt className="inline">Classification: </dt>
+          <dd className="inline text-steel">
+            {designation ? (
+              <a
+                href={designation.url}
+                target="_blank"
+                rel="noreferrer"
+                title={`${designation.note} Stated by ${designation.statedBy}.`}
+                className="underline decoration-brand/60 underline-offset-2"
+              >
+                {designation.classification}
+              </a>
+            ) : (
+              NOT_RECORDED
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt className="inline">Status: </dt>
+          <dd className="inline text-steel">{figureStatus ?? NOT_RECORDED}</dd>
+        </div>
+        <div>
+          <dt className="inline">Release: </dt>
+          <dd className={`inline ${life.state === "Overdue" ? "text-overdue" : "text-steel"}`}>
+            <ClockText>
+              {life.state} · {life.text}
+            </ClockText>
+          </dd>
+        </div>
+        {verified ? (
+          <div>
+            <dt className="inline">Last verified against source: </dt>
+            <dd className="inline text-steel">{fmtDate(verified)}</dd>
+          </div>
+        ) : null}
+      </dl>
       {metric.covers || metric.unknownFrom ? (
         <div className="mt-2 rounded-md bg-ink/[0.04] px-2 py-1.5 font-mono text-[10px] leading-relaxed text-muted-foreground">
           {metric.covers ? <p>Covers: {metric.covers}</p> : null}
@@ -229,6 +293,14 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
         >
           <CircleHelp className="size-4" aria-hidden="true" />
           Explained
+        </Link>
+        <Link
+          to="/explained/$metricId"
+          params={{ metricId: metric.id }}
+          hash="revisions"
+          className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-[12px] font-medium text-steel transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          Revisions
         </Link>
         <Link
           to="/editorial-standards"

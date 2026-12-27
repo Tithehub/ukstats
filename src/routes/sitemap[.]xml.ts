@@ -40,6 +40,7 @@ const entries: SitemapEntry[] = [
   { path: "/business-directory", changefreq: "weekly", priority: "0.5" },
   { path: "/about", changefreq: "monthly", priority: "0.6" },
   { path: "/licensing", changefreq: "monthly", priority: "0.6" },
+  { path: "/bespoke", changefreq: "monthly", priority: "0.5" },
   { path: "/editorial-standards", changefreq: "monthly", priority: "0.6" },
   { path: "/business-model", changefreq: "monthly", priority: "0.5" },
   { path: "/press", changefreq: "monthly", priority: "0.5" },
