@@ -178,6 +178,13 @@ function RentPage() {
           stay exactly as published — you can brand the stats, never change them. Everything on
           ukstats.co.uk stays free.
         </p>
+        <p className="mt-3 max-w-3xl rounded-lg border border-border bg-card px-4 py-3 text-sm">
+          Newsroom, council or larger organisation?{" "}
+          <Link to="/licensing" className="font-semibold underline">
+            See licensing for organisations and request a written quote
+          </Link>
+          .
+        </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             to="/rent/dashboard"

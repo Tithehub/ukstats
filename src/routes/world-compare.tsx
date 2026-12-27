@@ -64,6 +64,35 @@ function WorldComparison() {
           Published values, not an overall country score. Different reporting years and missing
           figures are marked separately.
         </p>
+        <nav aria-label="Compare the UK with" className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-night-muted">UK vs</span>
+          {(
+            [
+              ["FRA", "France"],
+              ["DEU", "Germany"],
+              ["USA", "United States"],
+              ["ITA", "Italy"],
+              ["ESP", "Spain"],
+              ["JPN", "Japan"],
+            ] as const
+          ).map(([code, name]) => (
+            <Link
+              key={code}
+              to="/world-compare"
+              search={{ countries: `GBR,${code}` }}
+              className="inline-flex min-h-11 items-center rounded-md border border-night-line px-3 text-sm hover:border-electric"
+            >
+              {name}
+            </Link>
+          ))}
+        </nav>
+        <p className="mt-4 rounded-md border border-night-line bg-night-panel/60 px-4 py-3 text-sm text-night-muted">
+          For newsrooms and analysts: this comparison is available under your own brand or as a data
+          feed, with each country's reporting year and source attached.{" "}
+          <Link to="/licensing" className="text-electric-soft underline">
+            Licensing for organisations
+          </Link>
+        </p>
         {data ? (
           <>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">

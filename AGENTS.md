@@ -68,3 +68,4 @@
 - The Aim High mascot and Christmas game popup render in __root but show only on /restore-britain (DEDICATION_PATH in game-popup-policy.ts) — the parody game is promoted nowhere else.
 - Site popups never stack: see game-popup-policy.ts.
 - Sitemap lists UK explainer/history pages from fixed series ids, not only the live payload — outages must not drop pages.
+- Institutional offers (licence tiers, data feed tiers, sold-out ceiling) live in src/lib/institutional.ts and read every price from rent-pricing.ts/products.ts; quote requests go through the shared QuoteForm into sponsor_enquiries — no price is typed on a page and no new checkout exists.

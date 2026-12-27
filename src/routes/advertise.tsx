@@ -170,6 +170,20 @@ function AdvertisePage() {
           <Link to="/sponsor-dashboard">Manage my sponsorship</Link>
         </Button>
         <SponsorPlans />
+        <div className="mt-6 rounded-xl border border-night-line bg-night-panel/50 p-4">
+          <p className="font-semibold">Institutional sponsor — price on application</p>
+          <p className="mt-1 text-sm text-night-muted">
+            For universities, foundations, trade bodies and larger companies. Agreed in writing,
+            clearly labelled and never placed beside a figure; the same exclusions apply.
+          </p>
+          <Link
+            to="/licensing"
+            hash="quote"
+            className="mt-2 inline-flex min-h-11 items-center text-sm text-electric-soft underline"
+          >
+            Ask about institutional sponsorship
+          </Link>
+        </div>
         <SponsorPreview />
 
         <AudienceFigures />

@@ -27,7 +27,10 @@ export const Route = createFileRoute("/about")({
 
 const LINKS = [
   { to: "/sources", label: "Sources we use" },
-  { to: "/press", label: "Press kit and editorial standards" },
+  { to: "/editorial-standards", label: "Editorial standards and corrections" },
+  { to: "/business-model", label: "How UKStats is funded" },
+  { to: "/licensing", label: "Licensing for organisations" },
+  { to: "/press", label: "Press kit" },
   { to: "/calendar", label: "Release calendar" },
   { to: "/terms", label: "Terms & Conditions" },
 ] as const;
@@ -58,6 +61,16 @@ function AboutPage() {
             UKStats reports official statistics independently. The founder's other businesses are
             shown on the site as founder's ventures, never as independent paying sponsors, and none
             of them sees or influences any figure.
+          </p>
+        </section>
+        <section aria-labelledby="independence" className="mt-10 border-t border-border pt-8">
+          <h2 id="independence" className="text-2xl font-semibold">
+            Independence
+          </h2>
+          <p className="mt-3 leading-relaxed">
+            UKStats is not affiliated with, and is not endorsed by, any political party, campaign
+            group or government body. The founder's personal views are his own and play no part in
+            which figures are shown or how. The same editorial standards apply to every subject.
           </p>
         </section>
         <FounderPortfolio />

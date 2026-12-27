@@ -14,7 +14,7 @@ export interface Product {
   /** checkout: bought online after signing in. enquiry: quoted and set up by hand after a request. */
   buy: HowToBuy;
   /** Existing page where it is bought or requested. */
-  to: "/advertise" | "/rent" | "/reports";
+  to: "/advertise" | "/rent" | "/reports" | "/licensing";
   group: "Sponsorship" | "Your own brand" | "Reports";
 }
 
@@ -80,6 +80,16 @@ export const PRODUCTS: Product[] = [
     what: "Named in the stream's regular breaks, with logo and QR code on the stream and rented backdrops. One place.",
     buy: "checkout",
     to: "/advertise",
+  },
+  {
+    id: "institutional",
+    group: "Sponsorship",
+    name: "Institutional sponsor",
+    price: "Price on application",
+    for: "Universities, foundations, trade bodies and larger companies",
+    what: "A named, clearly labelled sponsorship agreed in writing. Never placed beside a figure; the same exclusions apply as every other sponsor.",
+    buy: "enquiry",
+    to: "/licensing",
   },
   {
     id: "stream",

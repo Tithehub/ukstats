@@ -39,6 +39,7 @@ describe("control centre menu", () => {
       "/widget",
       "/api-docs",
       "/sponsors",
+      "/licensing",
     ])
       expect(business.items.find((i) => i.to === to)?.commercial, to).toBe(true);
     expect(all.filter((i) => i.commercial).every((i) => business.items.includes(i))).toBe(true);
@@ -51,7 +52,6 @@ describe("control centre menu", () => {
       "favourite",
       "latest news",
       "methodology",
-      "licensing",
     ])
       expect(text).not.toContain(w);
   });

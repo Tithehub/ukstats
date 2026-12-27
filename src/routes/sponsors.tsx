@@ -172,6 +172,14 @@ function SponsorsPage() {
           </Link>{" "}
           — from £5/month.
         </p>
+        <p className="mt-3 max-w-2xl text-sm text-night-muted">
+          Institutional sponsorship for universities, foundations, trade bodies and larger companies
+          is priced on application, clearly labelled and never placed beside a figure.{" "}
+          <Link to="/licensing" hash="quote" className="text-electric-soft underline">
+            Ask about institutional sponsorship
+          </Link>
+          .
+        </p>
       </main>
       <SiteFooter />
     </>

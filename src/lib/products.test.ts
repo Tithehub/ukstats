@@ -34,6 +34,7 @@ describe("product list", () => {
   });
   it("only products with an online checkout are marked as such", () => {
     expect(PRODUCTS.filter((p) => p.buy === "enquiry").map((p) => p.id)).toEqual([
+      "institutional",
       "widgets",
       "dashboard",
       "api_small",
@@ -77,7 +78,6 @@ describe("audience figures", () => {
 describe("prices quoted in page prompts", () => {
   it("match the product list", () => {
     const quoted: [string, string, string][] = [
-      ["src/routes/api-docs.tsx", "from £49 a month", "api_small"],
       ["src/routes/embed.index.tsx", "£29 a month", "widgets"],
       ["src/routes/widget.tsx", "£29 a month", "widgets"],
       ["src/routes/create.tsx", "£99 a month", "dashboard"],

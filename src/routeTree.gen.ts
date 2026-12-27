@@ -20,6 +20,7 @@ import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BroadcastRouteImport } from './routes/broadcast'
 import { Route as BusinessDirectoryRouteImport } from './routes/business-directory'
+import { Route as BusinessModelRouteImport } from './routes/business-model'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CitizenJournalistsRouteImport } from './routes/citizen-journalists'
@@ -32,6 +33,7 @@ import { Route as CountriesRouteImport } from './routes/countries'
 import { Route as CoverageRouteImport } from './routes/coverage'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as DailyRouteImport } from './routes/daily'
+import { Route as EditorialStandardsRouteImport } from './routes/editorial-standards'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as ForeignAidRouteImport } from './routes/foreign-aid'
 import { Route as FoundingDocumentsRouteImport } from './routes/founding-documents'
@@ -42,6 +44,7 @@ import { Route as GovernmentsRouteImport } from './routes/governments'
 import { Route as GroomingGangsInquiryRouteImport } from './routes/grooming-gangs-inquiry'
 import { Route as HappiestPlacesRouteImport } from './routes/happiest-places'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as LicensingRouteImport } from './routes/licensing'
 import { Route as LondonRouteImport } from './routes/london'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as MoveCompareRouteImport } from './routes/move-compare'
@@ -207,6 +210,11 @@ const BusinessDirectoryRoute = BusinessDirectoryRouteImport.update({
   path: '/business-directory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessModelRoute = BusinessModelRouteImport.update({
+  id: '/business-model',
+  path: '/business-model',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
@@ -267,6 +275,11 @@ const DailyRoute = DailyRouteImport.update({
   path: '/daily',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorialStandardsRoute = EditorialStandardsRouteImport.update({
+  id: '/editorial-standards',
+  path: '/editorial-standards',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
   id: '/feed.xml',
   path: '/feed.xml',
@@ -315,6 +328,11 @@ const HappiestPlacesRoute = HappiestPlacesRouteImport.update({
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LicensingRoute = LicensingRouteImport.update({
+  id: '/licensing',
+  path: '/licensing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LondonRoute = LondonRouteImport.update({
@@ -882,6 +900,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
+  '/business-model': typeof BusinessModelRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/citizen-journalists': typeof CitizenJournalistsRoute
@@ -894,6 +913,7 @@ export interface FileRoutesByFullPath {
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
   '/daily': typeof DailyRouteWithChildren
+  '/editorial-standards': typeof EditorialStandardsRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/foreign-aid': typeof ForeignAidRoute
   '/founding-documents': typeof FoundingDocumentsRoute
@@ -904,6 +924,7 @@ export interface FileRoutesByFullPath {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/licensing': typeof LicensingRoute
   '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
@@ -1025,6 +1046,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
+  '/business-model': typeof BusinessModelRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/citizen-journalists': typeof CitizenJournalistsRoute
@@ -1037,6 +1059,7 @@ export interface FileRoutesByTo {
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
   '/daily': typeof DailyRouteWithChildren
+  '/editorial-standards': typeof EditorialStandardsRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/foreign-aid': typeof ForeignAidRoute
   '/founding-documents': typeof FoundingDocumentsRoute
@@ -1047,6 +1070,7 @@ export interface FileRoutesByTo {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/licensing': typeof LicensingRoute
   '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
@@ -1168,6 +1192,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
+  '/business-model': typeof BusinessModelRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/citizen-journalists': typeof CitizenJournalistsRoute
@@ -1180,6 +1205,7 @@ export interface FileRoutesById {
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
   '/daily': typeof DailyRouteWithChildren
+  '/editorial-standards': typeof EditorialStandardsRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/foreign-aid': typeof ForeignAidRoute
   '/founding-documents': typeof FoundingDocumentsRoute
@@ -1190,6 +1216,7 @@ export interface FileRoutesById {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/licensing': typeof LicensingRoute
   '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
@@ -1314,6 +1341,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/broadcast'
     | '/business-directory'
+    | '/business-model'
     | '/calendar'
     | '/chat'
     | '/citizen-journalists'
@@ -1326,6 +1354,7 @@ export interface FileRouteTypes {
     | '/coverage'
     | '/create'
     | '/daily'
+    | '/editorial-standards'
     | '/feed.xml'
     | '/foreign-aid'
     | '/founding-documents'
@@ -1336,6 +1365,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/licensing'
     | '/london'
     | '/maps'
     | '/move-compare'
@@ -1457,6 +1487,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/broadcast'
     | '/business-directory'
+    | '/business-model'
     | '/calendar'
     | '/chat'
     | '/citizen-journalists'
@@ -1469,6 +1500,7 @@ export interface FileRouteTypes {
     | '/coverage'
     | '/create'
     | '/daily'
+    | '/editorial-standards'
     | '/feed.xml'
     | '/foreign-aid'
     | '/founding-documents'
@@ -1479,6 +1511,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/licensing'
     | '/london'
     | '/maps'
     | '/move-compare'
@@ -1599,6 +1632,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/broadcast'
     | '/business-directory'
+    | '/business-model'
     | '/calendar'
     | '/chat'
     | '/citizen-journalists'
@@ -1611,6 +1645,7 @@ export interface FileRouteTypes {
     | '/coverage'
     | '/create'
     | '/daily'
+    | '/editorial-standards'
     | '/feed.xml'
     | '/foreign-aid'
     | '/founding-documents'
@@ -1621,6 +1656,7 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/licensing'
     | '/london'
     | '/maps'
     | '/move-compare'
@@ -1744,6 +1780,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BroadcastRoute: typeof BroadcastRoute
   BusinessDirectoryRoute: typeof BusinessDirectoryRoute
+  BusinessModelRoute: typeof BusinessModelRoute
   CalendarRoute: typeof CalendarRoute
   ChatRoute: typeof ChatRoute
   CitizenJournalistsRoute: typeof CitizenJournalistsRoute
@@ -1756,6 +1793,7 @@ export interface RootRouteChildren {
   CoverageRoute: typeof CoverageRoute
   CreateRoute: typeof CreateRoute
   DailyRoute: typeof DailyRouteWithChildren
+  EditorialStandardsRoute: typeof EditorialStandardsRoute
   FeedDotxmlRoute: typeof FeedDotxmlRoute
   ForeignAidRoute: typeof ForeignAidRoute
   FoundingDocumentsRoute: typeof FoundingDocumentsRoute
@@ -1766,6 +1804,7 @@ export interface RootRouteChildren {
   GroomingGangsInquiryRoute: typeof GroomingGangsInquiryRoute
   HappiestPlacesRoute: typeof HappiestPlacesRoute
   HomeRoute: typeof HomeRoute
+  LicensingRoute: typeof LicensingRoute
   LondonRoute: typeof LondonRoute
   MapsRoute: typeof MapsRoute
   MoveCompareRoute: typeof MoveCompareRoute
@@ -1921,6 +1960,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessDirectoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business-model': {
+      id: '/business-model'
+      path: '/business-model'
+      fullPath: '/business-model'
+      preLoaderRoute: typeof BusinessModelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/calendar': {
       id: '/calendar'
       path: '/calendar'
@@ -2005,6 +2051,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DailyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editorial-standards': {
+      id: '/editorial-standards'
+      path: '/editorial-standards'
+      fullPath: '/editorial-standards'
+      preLoaderRoute: typeof EditorialStandardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feed.xml': {
       id: '/feed.xml'
       path: '/feed.xml'
@@ -2073,6 +2126,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/licensing': {
+      id: '/licensing'
+      path: '/licensing'
+      fullPath: '/licensing'
+      preLoaderRoute: typeof LicensingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/london': {
@@ -2977,6 +3037,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BroadcastRoute: BroadcastRoute,
   BusinessDirectoryRoute: BusinessDirectoryRoute,
+  BusinessModelRoute: BusinessModelRoute,
   CalendarRoute: CalendarRoute,
   ChatRoute: ChatRoute,
   CitizenJournalistsRoute: CitizenJournalistsRoute,
@@ -2989,6 +3050,7 @@ const rootRouteChildren: RootRouteChildren = {
   CoverageRoute: CoverageRoute,
   CreateRoute: CreateRoute,
   DailyRoute: DailyRouteWithChildren,
+  EditorialStandardsRoute: EditorialStandardsRoute,
   FeedDotxmlRoute: FeedDotxmlRoute,
   ForeignAidRoute: ForeignAidRoute,
   FoundingDocumentsRoute: FoundingDocumentsRoute,
@@ -2999,6 +3061,7 @@ const rootRouteChildren: RootRouteChildren = {
   GroomingGangsInquiryRoute: GroomingGangsInquiryRoute,
   HappiestPlacesRoute: HappiestPlacesRoute,
   HomeRoute: HomeRoute,
+  LicensingRoute: LicensingRoute,
   LondonRoute: LondonRoute,
   MapsRoute: MapsRoute,
   MoveCompareRoute: MoveCompareRoute,

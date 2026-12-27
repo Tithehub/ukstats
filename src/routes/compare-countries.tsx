@@ -56,6 +56,19 @@ function Compare() {
         <p className="mt-2 text-night-muted">
           {D} The UK left Eurostat's series in 2020, so its own figures stay on the UK register.
         </p>
+        <p className="mt-3 text-sm">
+          <Link
+            to="/world-compare"
+            search={{ countries: "GBR,FRA,USA" }}
+            className="text-electric-soft underline"
+          >
+            Compare the UK with any country →
+          </Link>
+          <span className="text-night-muted"> · </span>
+          <Link to="/licensing" className="text-electric-soft underline">
+            Licence this comparison for your newsroom
+          </Link>
+        </p>
         <div className="mt-6 flex flex-wrap gap-2">
           {ES_DEFS.map((d) => (
             <Link

@@ -230,6 +230,12 @@ export function MetricCard({ metric, origin }: { metric: Metric; origin: string 
           <CircleHelp className="size-4" aria-hidden="true" />
           Explained
         </Link>
+        <Link
+          to="/editorial-standards"
+          className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-[12px] font-medium text-steel transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          Standards
+        </Link>
         <code className="ml-auto hidden font-mono text-[10px] text-muted-foreground lg:block">
           {metric.id}
         </code>
