@@ -49,7 +49,8 @@ describe("price list for AI assistants", () => {
     expect(tiers["team"]).toMatchObject({ price: "£349/month", commercial_use: true });
   });
   it("says plainly that nothing can be bought automatically, and keeps licensing quote-only", () => {
-    expect(list.buying).toEqual({ automated_purchase: false, note: BUYING_NOTE });
+    expect(list.buying).toMatchObject({ automated_purchase: false, note: BUYING_NOTE });
+    expect(BUYING_NOTE).toContain("No payment is ever taken through this feed");
     for (const row of [...list.licensing, ...list.bespoke_work])
       expect(row.how_to_buy).toBe("quote_request");
     expect(JSON.stringify(list)).not.toMatch(/api[_ ]?key|token|secret/i);

@@ -152,9 +152,12 @@ import { Route as SpendingTypeCategoryRouteImport } from './routes/spending.type
 import { Route as ApiPublicOgKeyRouteImport } from './routes/api/public/og.$key'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicV1CatalogueRouteImport } from './routes/api/public/v1/catalogue'
+import { Route as ApiPublicV1CheckoutRouteImport } from './routes/api/public/v1/checkout'
 import { Route as ApiPublicV1GoldRouteImport } from './routes/api/public/v1/gold'
 import { Route as ApiPublicV1MetricsRouteImport } from './routes/api/public/v1/metrics'
 import { Route as ApiPublicV1OpenapiDotjsonRouteImport } from './routes/api/public/v1/openapi[.]json'
+import { Route as ApiPublicV1PurchasesRouteImport } from './routes/api/public/v1/purchases'
+import { Route as ApiPublicV1QuoteRouteImport } from './routes/api/public/v1/quote'
 import { Route as RacingPeopleKindIdRouteImport } from './routes/racing.people.$kind.$id'
 import { Route as ApiPublicV1CountriesCodeMetricsRouteImport } from './routes/api/public/v1/countries/$code.metrics'
 import { Route as ApiPublicV1CountriesCodeHistoryMetricIdRouteImport } from './routes/api/public/v1/countries/$code.history.$metricId'
@@ -879,6 +882,11 @@ const ApiPublicV1CatalogueRoute = ApiPublicV1CatalogueRouteImport.update({
   path: '/public/v1/catalogue',
   getParentRoute: () => ApiRoute,
 } as any)
+const ApiPublicV1CheckoutRoute = ApiPublicV1CheckoutRouteImport.update({
+  id: '/public/v1/checkout',
+  path: '/public/v1/checkout',
+  getParentRoute: () => ApiRoute,
+} as any)
 const ApiPublicV1GoldRoute = ApiPublicV1GoldRouteImport.update({
   id: '/public/v1/gold',
   path: '/public/v1/gold',
@@ -895,6 +903,16 @@ const ApiPublicV1OpenapiDotjsonRoute =
     path: '/public/v1/openapi.json',
     getParentRoute: () => ApiRoute,
   } as any)
+const ApiPublicV1PurchasesRoute = ApiPublicV1PurchasesRouteImport.update({
+  id: '/public/v1/purchases',
+  path: '/public/v1/purchases',
+  getParentRoute: () => ApiRoute,
+} as any)
+const ApiPublicV1QuoteRoute = ApiPublicV1QuoteRouteImport.update({
+  id: '/public/v1/quote',
+  path: '/public/v1/quote',
+  getParentRoute: () => ApiRoute,
+} as any)
 const RacingPeopleKindIdRoute = RacingPeopleKindIdRouteImport.update({
   id: '/people/$kind/$id',
   path: '/people/$kind/$id',
@@ -1057,9 +1075,12 @@ export interface FileRoutesByFullPath {
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
+  '/api/public/v1/checkout': typeof ApiPublicV1CheckoutRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
   '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
+  '/api/public/v1/purchases': typeof ApiPublicV1PurchasesRoute
+  '/api/public/v1/quote': typeof ApiPublicV1QuoteRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -1205,9 +1226,12 @@ export interface FileRoutesByTo {
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
+  '/api/public/v1/checkout': typeof ApiPublicV1CheckoutRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
   '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
+  '/api/public/v1/purchases': typeof ApiPublicV1PurchasesRoute
+  '/api/public/v1/quote': typeof ApiPublicV1QuoteRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -1357,9 +1381,12 @@ export interface FileRoutesById {
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
+  '/api/public/v1/checkout': typeof ApiPublicV1CheckoutRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
   '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
+  '/api/public/v1/purchases': typeof ApiPublicV1PurchasesRoute
+  '/api/public/v1/quote': typeof ApiPublicV1QuoteRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -1510,9 +1537,12 @@ export interface FileRouteTypes {
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
     | '/api/public/v1/catalogue'
+    | '/api/public/v1/checkout'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
     | '/api/public/v1/openapi.json'
+    | '/api/public/v1/purchases'
+    | '/api/public/v1/quote'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -1658,9 +1688,12 @@ export interface FileRouteTypes {
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
     | '/api/public/v1/catalogue'
+    | '/api/public/v1/checkout'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
     | '/api/public/v1/openapi.json'
+    | '/api/public/v1/purchases'
+    | '/api/public/v1/quote'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -1809,9 +1842,12 @@ export interface FileRouteTypes {
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
     | '/api/public/v1/catalogue'
+    | '/api/public/v1/checkout'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
     | '/api/public/v1/openapi.json'
+    | '/api/public/v1/purchases'
+    | '/api/public/v1/quote'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -2935,6 +2971,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1CatalogueRouteImport
       parentRoute: typeof ApiRoute
     }
+    '/api/public/v1/checkout': {
+      id: '/api/public/v1/checkout'
+      path: '/public/v1/checkout'
+      fullPath: '/api/public/v1/checkout'
+      preLoaderRoute: typeof ApiPublicV1CheckoutRouteImport
+      parentRoute: typeof ApiRoute
+    }
     '/api/public/v1/gold': {
       id: '/api/public/v1/gold'
       path: '/public/v1/gold'
@@ -2954,6 +2997,20 @@ declare module '@tanstack/react-router' {
       path: '/public/v1/openapi.json'
       fullPath: '/api/public/v1/openapi.json'
       preLoaderRoute: typeof ApiPublicV1OpenapiDotjsonRouteImport
+      parentRoute: typeof ApiRoute
+    }
+    '/api/public/v1/purchases': {
+      id: '/api/public/v1/purchases'
+      path: '/public/v1/purchases'
+      fullPath: '/api/public/v1/purchases'
+      preLoaderRoute: typeof ApiPublicV1PurchasesRouteImport
+      parentRoute: typeof ApiRoute
+    }
+    '/api/public/v1/quote': {
+      id: '/api/public/v1/quote'
+      path: '/public/v1/quote'
+      fullPath: '/api/public/v1/quote'
+      preLoaderRoute: typeof ApiPublicV1QuoteRouteImport
       parentRoute: typeof ApiRoute
     }
     '/racing/people/$kind/$id': {
@@ -3017,9 +3074,12 @@ interface ApiRouteChildren {
   ApiPublicOgKeyRoute: typeof ApiPublicOgKeyRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicV1CatalogueRoute: typeof ApiPublicV1CatalogueRoute
+  ApiPublicV1CheckoutRoute: typeof ApiPublicV1CheckoutRoute
   ApiPublicV1GoldRoute: typeof ApiPublicV1GoldRoute
   ApiPublicV1MetricsRoute: typeof ApiPublicV1MetricsRoute
   ApiPublicV1OpenapiDotjsonRoute: typeof ApiPublicV1OpenapiDotjsonRoute
+  ApiPublicV1PurchasesRoute: typeof ApiPublicV1PurchasesRoute
+  ApiPublicV1QuoteRoute: typeof ApiPublicV1QuoteRoute
   ApiPublicV1CountriesCodeMetricsRoute: typeof ApiPublicV1CountriesCodeMetricsRoute
   ApiPublicV1CountriesCodeHistoryMetricIdRoute: typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
 }
@@ -3036,9 +3096,12 @@ const ApiRouteChildren: ApiRouteChildren = {
   ApiPublicOgKeyRoute: ApiPublicOgKeyRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicV1CatalogueRoute: ApiPublicV1CatalogueRoute,
+  ApiPublicV1CheckoutRoute: ApiPublicV1CheckoutRoute,
   ApiPublicV1GoldRoute: ApiPublicV1GoldRoute,
   ApiPublicV1MetricsRoute: ApiPublicV1MetricsRoute,
   ApiPublicV1OpenapiDotjsonRoute: ApiPublicV1OpenapiDotjsonRoute,
+  ApiPublicV1PurchasesRoute: ApiPublicV1PurchasesRoute,
+  ApiPublicV1QuoteRoute: ApiPublicV1QuoteRoute,
   ApiPublicV1CountriesCodeMetricsRoute: ApiPublicV1CountriesCodeMetricsRoute,
   ApiPublicV1CountriesCodeHistoryMetricIdRoute:
     ApiPublicV1CountriesCodeHistoryMetricIdRoute,

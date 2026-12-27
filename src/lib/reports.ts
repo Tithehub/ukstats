@@ -104,6 +104,15 @@ export function hasDailyReportPurchase(
   );
 }
 
+/** A dated one-day report can be bought only for today (built on first download) or a day whose report exists. */
+export function dailyReportOnSale(
+  date: string,
+  today: string,
+  editions: readonly { kind: string; report_date: string }[],
+): boolean {
+  return date === today || editions.some((e) => e.kind === "daily" && e.report_date === date);
+}
+
 export interface ReportSub {
   edition: ReportEdition;
   status: string;

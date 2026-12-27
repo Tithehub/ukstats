@@ -149,3 +149,17 @@ describe("UK debt change wording", () => {
     expect(d.change).toBe("Up £23.8bn vs previous");
   });
 });
+
+describe("one-day reports on sale", () => {
+  it("sells today's report and built days only, never a day with no report", async () => {
+    const { dailyReportOnSale } = await import("./reports");
+    const built = [
+      { kind: "daily", report_date: "2026-12-22" },
+      { kind: "weekly", report_date: "2026-12-21" },
+    ];
+    expect(dailyReportOnSale("2026-12-27", "2026-12-27", built)).toBe(true);
+    expect(dailyReportOnSale("2026-12-22", "2026-12-27", built)).toBe(true);
+    expect(dailyReportOnSale("2026-12-24", "2026-12-27", built)).toBe(false);
+    expect(dailyReportOnSale("2026-12-21", "2026-12-27", built)).toBe(false);
+  });
+});

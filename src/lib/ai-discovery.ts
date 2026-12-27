@@ -6,10 +6,19 @@ import { INSTITUTIONAL_SPONSOR_POUNDS, PRODUCTS, SPONSOR_POUNDS } from "@/lib/pr
 import { REPORT_PRICES } from "@/lib/reports";
 import { PERSONAL_FEED_PENCE, PRODUCT_PRICES } from "@/lib/rent-pricing";
 import { SITES } from "@/lib/site-host";
+import {
+  CHECKOUT_OPTIONS,
+  CHECKOUT_PATH,
+  checkoutOptionsFor,
+  FEED,
+  PURCHASES_PATH,
+  QUOTE_KINDS,
+  QUOTE_PATH,
+} from "@/lib/agent-buying";
 import { CATEGORIES } from "@/lib/uk-stats";
 
 const O = SITES.uk.origin;
-export const FEED = "/api/public/v1";
+export { FEED };
 export const CATALOGUE_PATH = `${FEED}/catalogue`;
 export const OPENAPI_PATH = `${FEED}/openapi.json`;
 
@@ -77,17 +86,18 @@ export const AMOUNTS: Record<string, Amount[]> = {
 const HOW = {
   checkout: {
     how_to_buy: "online_checkout",
-    steps: "A person opens the page, signs in and pays by card there.",
+    steps:
+      "Ask the checkout address for a link with one of the product's options. The buyer opens it, signs in and pays by card there.",
   },
   enquiry: {
     how_to_buy: "quote_request",
     steps:
-      "Send the request form on the page; UKStats replies with a written quote and sets it up by hand.",
+      "Send the quote address the buyer's details, or use the request form on the page; UKStats replies with a written quote and sets it up by hand.",
   },
 } as const;
 
 export const BUYING_NOTE =
-  "No purchase can be completed through this feed or any other automated address today. Card payments are made by a signed-in person on the page listed for each product; everything else starts with the request form on its page.";
+  "Software can prepare a purchase but cannot pay. For a card product, the checkout address returns a link; the buyer opens it, signs in and pays by card themselves. Everything else starts with a quote request, which commits nobody to a price. No payment is ever taken through this feed.";
 
 export const RULES = [
   "The statistics, the UK register and the open data feed are free. Paid products cover branding, convenience, licensing and support, never access to a figure.",
@@ -104,7 +114,13 @@ export function catalogue(origin = O) {
     publisher: "UKStats",
     currency: "GBP",
     prices_in: "pence",
-    buying: { automated_purchase: false, note: BUYING_NOTE },
+    buying: {
+      automated_purchase: false,
+      note: BUYING_NOTE,
+      prepare_checkout: at(CHECKOUT_PATH),
+      request_quote: at(QUOTE_PATH),
+      purchase_status: at(PURCHASES_PATH),
+    },
     products: PRODUCTS.map((p) => ({
       id: p.id,
       group: p.group,
@@ -114,6 +130,7 @@ export function catalogue(origin = O) {
       for: p.for,
       what: p.what,
       ...HOW[p.buy],
+      ...(p.buy === "checkout" && { checkout_options: checkoutOptionsFor(p.id) }),
       url: at(p.to),
     })),
     data_feed_tiers: API_TIERS.map((t) => ({
@@ -234,6 +251,10 @@ export function llmsTxt(origin = O): string {
     ),
     ...section("Buying for someone", [
       `- [Price list (JSON)](${at(CATALOGUE_PATH)}): every product with its price, who it is for and how it is bought`,
+      "",
+      `- [Prepare a card purchase](${at(CHECKOUT_PATH)}?option=report_combined_daily): returns the link the buyer pays on; options are listed in the price list`,
+      `- Request a quote: send JSON to ${at(QUOTE_PATH)} with kind, name, email, company and message`,
+      `- Check a purchase: ${at(PURCHASES_PATH)}, with the buyer's own UKStats sign-in`,
       "",
       BUYING_NOTE,
       "",
@@ -395,6 +416,94 @@ export function openApi(origin = O) {
           },
         },
       },
+      [CHECKOUT_PATH]: {
+        get: {
+          operationId: "prepareCheckout",
+          summary: "Get the link a buyer pays on, for one card product",
+          description:
+            "Takes no payment and stores nothing. The buyer opens the link, signs in and pays by card. Also accepts POST with the same fields as JSON.",
+          parameters: [
+            {
+              name: "option",
+              in: "query",
+              required: true,
+              description: "An option from checkout_options in the price list.",
+              schema: { type: "string", enum: CHECKOUT_OPTIONS.map((o) => o.id) },
+            },
+            {
+              name: "date",
+              in: "query",
+              description: "For report_combined_daily only: the report's date, today or earlier.",
+              schema: { type: "string", format: "date" },
+            },
+          ],
+          responses: {
+            "200": answer("The link, the price and what the buyer does next.", {
+              type: "object",
+              properties: {
+                ok: { type: "boolean" },
+                checkout_url: { type: "string", format: "uri" },
+                opens: { type: "string", enum: ["card_payment", "plan_choice"] },
+                amount: { type: "object" },
+                payment_taken_here: { type: "boolean", const: false },
+              },
+            }),
+            "400": answer("The option needs choosing, or the date is not usable."),
+            "404": answer("No such option; the answer lists the ones that exist."),
+            "409": answer("Quote only, or payments for it are paused."),
+          },
+        },
+      },
+      [QUOTE_PATH]: {
+        post: {
+          operationId: "requestQuote",
+          summary: "Ask for a written quote on someone's behalf",
+          description:
+            "Goes to the same inbox as the request form. Commits nobody to a price. At most three requests an hour per email address.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["name", "email", "company"],
+                  properties: {
+                    kind: { type: "string", enum: [...QUOTE_KINDS] },
+                    product: {
+                      type: "string",
+                      description: "A quote-only product id from the price list, instead of kind.",
+                    },
+                    name: { type: "string", maxLength: 120 },
+                    email: { type: "string", format: "email" },
+                    company: { type: "string", maxLength: 160 },
+                    website: { type: "string", maxLength: 300 },
+                    option: { type: "string", description: "The tier or rate of interest." },
+                    message: { type: "string", maxLength: 2000 },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": answer("Received; UKStats replies by email."),
+            "400": answer("A required detail is missing or not valid."),
+            "429": answer("Too many recent requests from this email address."),
+          },
+        },
+      },
+      [PURCHASES_PATH]: {
+        get: {
+          operationId: "getPurchases",
+          summary: "What the signed-in buyer has bought",
+          description:
+            "Needs the buyer's own UKStats sign-in as a bearer credential. Returns only that buyer's reports, sponsorship and rented stream, and the pages where each is used.",
+          security: [{ buyerSignIn: [] }],
+          responses: {
+            "200": answer("The buyer's purchases."),
+            "401": answer("No valid sign-in was sent."),
+          },
+        },
+      },
       [CATALOGUE_PATH]: {
         get: {
           operationId: "getPriceList",
@@ -404,6 +513,13 @@ export function openApi(origin = O) {
       },
     },
     components: {
+      securitySchemes: {
+        buyerSignIn: {
+          type: "http",
+          scheme: "bearer",
+          description: "The buyer's own UKStats sign-in session. UKStats issues no separate keys.",
+        },
+      },
       schemas: {
         Figure: {
           type: "object",

@@ -94,9 +94,9 @@ function ApiDocs() {
           </h2>
           <p className="text-sm text-muted-foreground">
             Three plain files describe UKStats to software: a short guide, the full price list and a
-            description of every feed address above. Nothing can be bought through them — card
-            payments are made by a person on the page, and everything else starts with a request
-            form.
+            description of every feed address above. An assistant can also prepare a purchase for
+            you: it gets the link for a report, sponsorship or rented stream, or sends a quote
+            request. It can never pay — you open the link, sign in and pay by card yourself.
           </p>
           <ul className="space-y-2">
             {MACHINE_FILES.map((e) => (

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
@@ -14,6 +14,7 @@ import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import {
   canDownload,
   dailyEquivalent,
+  dailyReportOnSale,
   gbp,
   REPORT_PRICES,
   reportPlanLabel,
@@ -21,6 +22,7 @@ import {
   subActive,
   type ReportEdition,
   type ReportKind,
+  isReportPriceId,
   type ReportPriceId,
 } from "@/lib/reports";
 import {
@@ -41,8 +43,14 @@ const editionsQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/reports")({
-  validateSearch: (s: Record<string, unknown>): { checkout?: "done" } =>
-    s["checkout"] === "done" ? { checkout: "done" } : {},
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { checkout?: "done"; buy?: ReportPriceId; date?: string } => ({
+    ...(s["checkout"] === "done" && { checkout: "done" as const }),
+    ...(isReportPriceId(s["buy"]) && { buy: s["buy"] }),
+    ...(typeof s["date"] === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(s["date"]) && { date: s["date"] }),
+  }),
   loader: ({ context }) => context.queryClient.ensureQueryData(editionsQuery),
   head: () => ({
     meta: [
@@ -81,6 +89,23 @@ const kindLabel: Record<ReportKind, string> = {
   monthly: "Monthly",
 };
 
+const PENDING_BUY = "ukstats-report-buy";
+/** A report chosen before signing in, kept for half an hour. */
+function pendingBuy(raw: string | null): { priceId: ReportPriceId; date?: string } | null {
+  try {
+    const v = JSON.parse(raw ?? "null") as {
+      priceId?: unknown;
+      date?: unknown;
+      at?: unknown;
+    } | null;
+    if (!v || !isReportPriceId(v.priceId) || typeof v.at !== "number") return null;
+    if (Date.now() - v.at > 30 * 60_000) return null;
+    return { priceId: v.priceId, ...(typeof v.date === "string" && { date: v.date }) };
+  } catch {
+    return null;
+  }
+}
+
 function envOrNull() {
   try {
     return getStripeEnvironment();
@@ -94,7 +119,8 @@ function ReportsPage() {
   const { signedIn, loading } = useAuth();
   const env = envOrNull();
   const qc = useQueryClient();
-  const justPaid = Route.useSearch().checkout === "done";
+  const search = Route.useSearch();
+  const justPaid = search.checkout === "done";
   const access = useServerFn(getMyReportAccess);
   const mine = useQuery({
     queryKey: ["my-reports", env],
@@ -120,6 +146,8 @@ function ReportsPage() {
 
   const buy = (priceId: ReportPriceId, date?: string) => {
     if (!signedIn) {
+      // Sign-in returns to this page without its options, so the chosen report waits here for the return.
+      sessionStorage.setItem(PENDING_BUY, JSON.stringify({ priceId, date, at: Date.now() }));
       window.location.href = "/auth?next=/reports";
       return;
     }
@@ -135,6 +163,36 @@ function ReportsPage() {
       50,
     );
   };
+  // A prepared link (?buy=…) opens the card form for that report once the visitor is signed in.
+  const resumed = useRef(false);
+  const wantedBuy = search.buy;
+  const wantedDate = search.buy === "report_combined_daily" ? search.date : undefined;
+  useEffect(() => {
+    if (loading || resumed.current || !env) return;
+    resumed.current = true;
+    const waiting = wantedBuy
+      ? { priceId: wantedBuy, ...(wantedDate && { date: wantedDate }) }
+      : signedIn
+        ? pendingBuy(sessionStorage.getItem(PENDING_BUY))
+        : null;
+    if (!waiting) return;
+    if (!signedIn) {
+      sessionStorage.setItem(PENDING_BUY, JSON.stringify({ ...waiting, at: Date.now() }));
+      window.location.href = "/auth?next=/reports";
+      return;
+    }
+    sessionStorage.removeItem(PENDING_BUY);
+    if (waiting.date && !dailyReportOnSale(waiting.date, arch.today, arch.editions)) {
+      toast.error("No report was built for that day. Choose a day from the list below.");
+      return;
+    }
+    setBuying({ ...waiting, attemptId: crypto.randomUUID() });
+    setTimeout(
+      () =>
+        document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      50,
+    );
+  }, [loading, env, signedIn, wantedBuy, wantedDate, arch]);
   const fetchClientSecret = async () => {
     const r = await checkoutFn({
       data: {
