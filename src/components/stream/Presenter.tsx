@@ -12,11 +12,13 @@ export function Presenter({
   line,
   upcoming = [],
   voice,
+  savedOnly = false,
   onBusy,
 }: {
   line: string;
   upcoming?: string[];
   voice: boolean;
+  savedOnly?: boolean;
   onBusy?: (speaking: boolean) => void;
 }) {
   const [status, setStatus] = useState<Status>("idle");
@@ -34,8 +36,8 @@ export function Presenter({
 
   const upcomingKey = JSON.stringify(upcoming);
   useEffect(() => {
-    if (voice) queue.current.forEach((t) => t && fetchLine(t));
-  }, [voice, upcomingKey]);
+    if (voice && !savedOnly) queue.current.forEach((t) => t && fetchLine(t));
+  }, [voice, upcomingKey, savedOnly]);
 
   useEffect(() => {
     if (!line) return;
@@ -54,7 +56,7 @@ export function Presenter({
       lastSpoken.current = text;
       recent.current = [text, ...recent.current].slice(0, 8);
       setStatus("preparing");
-      const b64 = await fetchLine(text);
+      const b64 = await fetchLine(text, savedOnly);
       if (!isTurn(t)) return;
       if (!b64) {
         setStatus(voiceUnauthorised() ? "unauthorised" : "idle");
@@ -76,7 +78,7 @@ export function Presenter({
         busy.current = false;
         setStatus("idle");
         // Only fill silence with the bridge line; never read ahead of the screen.
-        if (latest.current === text && !recent.current.slice(0, 3).includes(BRIDGE))
+        if (!savedOnly && latest.current === text && !recent.current.slice(0, 3).includes(BRIDGE))
           void speak(BRIDGE);
       };
       guard = window.setTimeout(
@@ -125,7 +127,7 @@ export function Presenter({
       lastSpoken.current = line;
       mime(line);
     }
-  }, [line, voice]);
+  }, [line, voice, savedOnly]);
   useEffect(
     () => () => {
       cur.current?.();

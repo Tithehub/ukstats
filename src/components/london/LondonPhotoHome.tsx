@@ -29,6 +29,8 @@ import { fmtDate } from "@/lib/uk-stats";
 import { InlineDataError } from "@/components/layout/PageFeedback";
 import { V2Menu } from "@/components/v2/V2Menu";
 import { useFullscreen } from "@/components/v2/view-hooks";
+import { HomeNewsRibbon } from "./HomeNewsRibbon";
+import { HomeBroadcastPreview } from "./HomeBroadcastPreview";
 import { Pano360, type PanoHandle, type PanoPin } from "./Pano360";
 
 const control = "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-night-line/60 bg-night/85 px-3 text-xs font-medium text-night-fg transition-colors hover:bg-night focus-visible:outline-2 focus-visible:outline-electric disabled:opacity-40";
@@ -143,8 +145,8 @@ export function LondonPhotoHome() {
   };
 
   return (
-    <main ref={root} id="main-content" className="london-photo-home relative isolate flex h-dvh min-h-[640px] flex-col overflow-hidden bg-night text-night-fg" data-london="panorama">
-      <div className="absolute inset-0 -z-20">
+    <main ref={root} id="main-content" className="london-photo-home relative isolate flex h-dvh min-h-[640px] flex-col overflow-x-hidden overflow-y-auto bg-night text-night-fg" data-london="panorama">
+      <div className="fixed inset-0 -z-20">
         <picture>
           <source media="(orientation: portrait)" srcSet={stillTall.url} />
           <img src={stillWide.url} alt="Photograph from Westminster Bridge of the Palace of Westminster and Big Ben across the River Thames at sunset" width={2560} height={1440} fetchPriority="high" className="absolute size-full object-cover" />
@@ -153,7 +155,7 @@ export function LondonPhotoHome() {
         <div className="london-photo-fade pointer-events-none absolute inset-0" aria-hidden="true" />
       </div>
 
-      <header data-london-protected className={`london-photo-ui relative z-20 flex min-h-16 items-center justify-between gap-3 px-4 sm:min-h-20 sm:px-8 ${hidden ? "invisible" : ""}`}>
+      <header data-london-protected className={`london-photo-ui relative z-20 flex min-h-16 shrink-0 items-center justify-between gap-3 px-4 sm:min-h-20 sm:px-8 ${hidden ? "invisible" : ""}`}>
         <Link to="/" className="london-photo-brand text-xl font-bold tracking-tight" aria-label="UKStats home">UK<span className="text-electric-soft">Stats</span></Link>
         <nav aria-label="Primary" className="flex items-center gap-1 text-sm sm:gap-2">
           <Link to="/register" className="hidden min-h-11 items-center rounded-md px-3 hover:bg-night/60 sm:inline-flex">Statistics</Link>
@@ -163,8 +165,10 @@ export function LondonPhotoHome() {
         </nav>
       </header>
 
-      <section className={`london-photo-ui london-photo-intro relative z-10 flex min-h-0 flex-1 flex-col justify-center px-4 py-3 sm:px-8 ${hidden ? "invisible" : ""}`} aria-labelledby="london-title">
-        <div className="flex items-start justify-between gap-6">
+      <div className={hidden ? "hidden" : "contents"}><HomeNewsRibbon active={!hidden} /></div>
+
+      <section className={`london-photo-ui london-photo-intro relative z-10 flex min-h-max shrink-0 flex-1 flex-col justify-center px-4 py-3 sm:px-8 ${hidden ? "invisible" : ""}`} aria-labelledby="london-title">
+        <div className="london-news-layout flex flex-col items-start justify-between gap-6">
           <div data-london-protected className="max-w-2xl">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-electric-soft">Official UK statistics · sourced, dated, scheduled</p>
             <h1 id="london-title" className="mt-3 max-w-xl text-balance text-4xl font-bold leading-[0.98] tracking-[-0.04em] sm:text-5xl xl:text-6xl">{settings.heroTitle}</h1>
@@ -174,17 +178,20 @@ export function LondonPhotoHome() {
               <Link to="/broadcast" className={`${control} min-h-11 px-4 text-sm`}><span className="size-2 rounded-full bg-onair" aria-hidden="true" /> Watch the live stream</Link>
             </div>
           </div>
-          <aside data-london-protected aria-label="London time and weather" className="london-photo-status hidden w-56 shrink-0 border-l border-night-line/60 pl-4 font-mono text-[11px] leading-relaxed md:block">
+          <div className="london-news-side w-full shrink-0">
+            <HomeBroadcastPreview active={!hidden} />
+          <aside data-london-protected aria-label="London time and weather" className="london-photo-status mt-3 hidden font-mono text-[11px] leading-relaxed md:block">
             <p><span className="text-fresh">●</span> London · <span data-london-clock>{clock?.text ?? "--:--"}</span> {clock?.zone ?? ""}</p>
             <p className="mt-1">{w ? `${Math.round(w.tempC)}°C · ${KIND_LABEL[w.kind]}` : "Weather unavailable"}</p>
             <p className="mt-2 text-[9px] text-night-fg/75">{weather?.state === "held" && w ? `Last reading ${fmtDate(w.fetchedAt)}` : "Weather: MET Norway"}<br />Photograph is not live.</p>
             {(londonError || weather?.state === "unavailable") ? <button type="button" className="mt-2 min-h-11 text-[10px] text-electric-soft underline" disabled={londonFetching} onClick={() => void refetchLondon()}>{londonFetching ? "Checking weather…" : "Retry weather"}</button> : null}
           </aside>
+          </div>
         </div>
         <p className="mt-3 font-mono text-[10px] text-night-fg/80 md:hidden"><span className="text-fresh">●</span> London · {clock?.text ?? "--:--"} {clock?.zone ?? ""} · {w ? `${Math.round(w.tempC)}°C · ${KIND_LABEL[w.kind]}` : "Weather unavailable"}</p>
       </section>
 
-      <div data-london-protected className={`london-photo-ui relative z-30 px-4 pb-2 sm:px-8 ${hidden ? "invisible" : ""}`}>
+      <div data-london-protected className={`london-photo-ui relative z-30 shrink-0 px-4 pb-2 sm:px-8 ${hidden ? "invisible" : ""}`}>
         <div className="london-view-toolbar relative flex items-center justify-end gap-1 pb-1" aria-label="Panorama viewing controls">
           <div ref={placesRoot} className="relative shrink-0">
             <button ref={placesButton} type="button" className={control} aria-label="Places" aria-expanded={placesOpen} aria-controls="london-places" disabled={!availablePins.length} onClick={() => setPlacesOpen(!placesOpen)}><MapPin className="size-4" aria-hidden="true" /> <span className="hidden sm:inline">Places</span></button>
@@ -201,7 +208,7 @@ export function LondonPhotoHome() {
         </div>
       </div>
 
-      <section data-london-protected aria-labelledby="national-briefing" className={`london-photo-ui london-briefing relative z-20 px-4 pb-3 sm:px-8 ${hidden ? "invisible" : ""}`}>
+      <section data-london-protected aria-labelledby="national-briefing" className={`london-photo-ui london-briefing relative z-20 shrink-0 px-4 pb-3 sm:px-8 ${hidden ? "invisible" : ""}`}>
         <div className="mb-2 flex min-h-11 items-center justify-between gap-3 border-t border-night-line/60 pt-2">
           <div className="min-w-0">
             <h2 id="national-briefing" className="font-mono text-[11px] font-semibold uppercase tracking-[0.17em]">National briefing</h2>

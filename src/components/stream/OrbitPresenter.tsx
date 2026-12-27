@@ -14,12 +14,14 @@ export function OrbitPresenter({
   line,
   upcoming = [],
   voice,
+  savedOnly = false,
   onSpeak,
   onBusy,
 }: {
   line: string;
   upcoming?: string[];
   voice: boolean;
+  savedOnly?: boolean;
   onSpeak?: (text: string) => void;
   onBusy?: (speaking: boolean) => void;
 }) {
@@ -46,8 +48,8 @@ export function OrbitPresenter({
 
   const upcomingKey = JSON.stringify(upcoming);
   useEffect(() => {
-    if (voice) queue.current.forEach((t) => t && fetchLine(t));
-  }, [voice, upcomingKey]);
+    if (voice && !savedOnly) queue.current.forEach((t) => t && fetchLine(t));
+  }, [voice, upcomingKey, savedOnly]);
 
   // Drive the mouth every frame from the analyser (voice) or a speech-like rhythm (no voice).
   useEffect(() => {
@@ -112,7 +114,7 @@ export function OrbitPresenter({
       lastSpoken.current = text;
       recent.current = [text, ...recent.current].slice(0, 8);
       setStatus("preparing");
-      const b64 = await fetchLine(text);
+      const b64 = await fetchLine(text, savedOnly);
       if (!isTurn(t)) return;
       if (!b64) {
         setStatus(voiceUnauthorised() ? "unauthorised" : "idle");
@@ -129,7 +131,7 @@ export function OrbitPresenter({
         analyser.current = null;
         setStatus("idle");
         // Only fill silence with the bridge line; never read ahead of the screen.
-        if (latest.current === text && !recent.current.slice(0, 3).includes(BRIDGE))
+        if (!savedOnly && latest.current === text && !recent.current.slice(0, 3).includes(BRIDGE))
           void speak(BRIDGE);
       };
       guard = window.setTimeout(
@@ -167,7 +169,7 @@ export function OrbitPresenter({
       lastSpoken.current = line;
       mime(line);
     }
-  }, [line, voice]);
+  }, [line, voice, savedOnly]);
   useEffect(
     () => () => {
       cur.current?.();

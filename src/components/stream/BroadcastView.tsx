@@ -120,12 +120,17 @@ export function BroadcastView({
   brand,
   variant = "classic",
   watermark,
+  preview,
 }: {
   layout: Layout;
   brand?: StreamBrand;
   variant?: Variant;
   watermark?: string | undefined;
+  /** Homepage-only container sizing and saved-audio playback; clean outputs keep defaults. */
+  preview?: { sound: boolean; onTick: (time: number) => void };
 }) {
+  const embedded = !!preview;
+  const container = useRef<HTMLDivElement>(null);
   const V = variant === "classic" ? { globe: 1240 } : VARIANTS[variant];
   const WORLD = useMemo(
     () => (brand ? ALL_WORLD.filter((w) => brand.countries.includes(w.code)) : ALL_WORLD),
@@ -144,9 +149,9 @@ export function BroadcastView({
     nw: true,
   } as GlobeState);
   const onChange = useCallback((p: Partial<GlobeState>) => setS((o) => ({ ...o, ...p })), []);
-  const { data: stats } = useQuery(statsQuery);
+  const { data: stats } = useQuery({ ...statsQuery, refetchInterval: embedded ? false : statsQuery.refetchInterval });
   const { data: unrest } = useQuery(unrestQuery());
-  const { data: news } = useQuery(newsReportsQuery(true));
+  const { data: news } = useQuery(newsReportsQuery(!embedded));
   const { data: flights } = useQuery(flightsQuery(true));
   const [now, setNow] = useState<Date | null>(null);
   const latestClock = useRef<Date | null>(null);
@@ -154,14 +159,16 @@ export function BroadcastView({
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   useEffect(() => {
     const fit = () => {
-      const k = Math.min(innerWidth / W, innerHeight / H);
+      const width = embedded ? (container.current?.clientWidth ?? 0) : innerWidth;
+      const height = embedded ? (container.current?.clientHeight ?? 0) : innerHeight;
+      const k = Math.min(width / W, height / H);
       setScale(k);
-      setOffset({ x: (innerWidth - W * k) / 2, y: (innerHeight - H * k) / 2 });
+      setOffset({ x: (width - W * k) / 2, y: (height - H * k) / 2 });
     };
     fit();
     addEventListener("resize", fit);
     const ro = new ResizeObserver(fit);
-    ro.observe(document.documentElement);
+    ro.observe(embedded && container.current ? container.current : document.documentElement);
     const late = setTimeout(fit, 1500);
     // Report any text running past its box to the studio preview.
     const chk = setInterval(() => {
@@ -177,7 +184,7 @@ export function BroadcastView({
       clearTimeout(late);
       clearInterval(chk);
     };
-  }, [W, H]);
+  }, [W, H, embedded]);
 
   useEffect(() => {
     // Dev-only: a recorder can shift the stream clock (window.__streamOffset ms) to step through segments.
@@ -195,6 +202,7 @@ export function BroadcastView({
     };
     tickClock();
     const c = setInterval(tickClock, import.meta.env.DEV ? 250 : 1000);
+    if (embedded) return () => clearInterval(c);
     // Watchdog: reload every few hours, and soon after any uncaught error, so the stream never freezes.
     const r = setTimeout(() => location.reload(), RELOAD_MS);
     const onErr = () => setTimeout(() => location.reload(), 60_000);
@@ -206,7 +214,11 @@ export function BroadcastView({
       window.removeEventListener("error", onErr);
       window.removeEventListener("unhandledrejection", onErr);
     };
-  }, []);
+  }, [embedded]);
+
+  useEffect(() => {
+    if (preview && now && scale > 0 && stats?.metrics.length) preview.onTick(now.getTime());
+  }, [now, scale, stats, preview?.onTick]);
 
   const { data: boatsData } = useQuery(smallBoatsQuery());
   const { data: sponsorRows } = useQuery({
@@ -378,7 +390,7 @@ export function BroadcastView({
 
   const audio = useRef<StreamAudio | null>(null);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("sound") !== "on") return;
+    if (embedded || new URLSearchParams(window.location.search).get("sound") !== "on") return;
     audio.current = startStreamAudio();
     return () => {
       audio.current?.stop();
@@ -431,13 +443,16 @@ export function BroadcastView({
   const clip = (
     <ClipBox topic={seg?.topic ?? ""} country={seg?.country} title={card?.title ?? ""} />
   );
-  const [voice, setVoice] = useState(false);
+  const [normalVoice, setVoice] = useState(false);
+  const voice = preview ? preview.sound : normalVoice;
   useEffect(() => {
+    if (embedded) return;
     const q = new URLSearchParams(window.location.search);
     setVoice(q.get("voice") !== "off" && q.get("segment") !== "energy");
   }, []);
   // Reload when a new version is published, so OBS picks it up without a manual refresh.
   useEffect(() => {
+    if (embedded) return;
     const pick = (html: string) =>
       html
         .match(/\/assets\/[\w.-]+\.js/g)
@@ -529,19 +544,21 @@ export function BroadcastView({
         name={brand.presentedBy ?? brand.name}
       />
     ) : sbVoice ? (
-      <Presenter line={sbVoice.line} upcoming={sbVoice.upcoming} voice={voice} />
+      <Presenter line={sbVoice.line} upcoming={sbVoice.upcoming} voice={voice} savedOnly={embedded} />
     ) : promo.active ? (
       <Presenter
         line={promoLines[promoStep]!}
         upcoming={promoLines.slice(promoStep + 1, promoStep + 4)}
         voice={voice}
+        savedOnly={embedded}
       />
     ) : (
       <Presenter
         line={reads.length ? reads[step % reads.length]! : scriptForCard(card)}
         upcoming={reads.length ? lineQueue : [reads[0] ?? ""].filter(Boolean)}
         voice={voice}
-        onBusy={setBusySpeaking}
+        savedOnly={embedded}
+        {...(!embedded ? { onBusy: setBusySpeaking } : {})}
       />
     );
   const walk = ex?.chapter.id === "walkthrough" ? ex : null;
@@ -572,8 +589,9 @@ export function BroadcastView({
         line={orbitLine}
         upcoming={orbitUp}
         voice={voice}
+        savedOnly={embedded}
         onSpeak={onSpeak}
-        onBusy={setBusySpeaking}
+        {...(!embedded ? { onBusy: setBusySpeaking } : {})}
       />
     );
   const orbitItem = itemForSpoken(seg, reads, spoken.text, step);
@@ -667,7 +685,7 @@ export function BroadcastView({
   );
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-night">
+    <div ref={container} data-newsroom-preview={embedded || undefined} className={`${embedded ? "absolute" : "fixed"} inset-0 overflow-hidden bg-night`}>
       <div
         data-frame
         data-layout={layout}

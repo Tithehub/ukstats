@@ -151,3 +151,6 @@
 - [ ] Admin "Living London" settings panel on Agents with labelled preview conditions
 - [ ] AI readiness: /llms.txt, data-feed description, robots for AI crawlers, figure markup, in-page tools; AI connector open to anyone without sign-in (owner chose Public, 17 Dec), public statistics only
 - [ ] Reports in Files: asset and licence register, dependencies, running cost, quality and performance, incomplete items
+
+## London homepage live news (27 Dec 2026)
+- [x] Linked red headline ribbon and compact existing Orbit newsroom preview, muted with saved audio only; London/statistics and clean broadcasts preserved. Checked at 743×771, 390×844, 768×1024 and 1280×1800; sound, fullscreen, expand, reduced motion, hidden tabs, outages and retries pass; 981 tests pass. Real-device playback and a signed-in browser session not checked; no new AI audio generated. Not published.

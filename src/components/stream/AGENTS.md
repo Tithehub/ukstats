@@ -10,3 +10,5 @@
 - Energy LIVE segment (src/lib/live/energy/broadcast-segment.ts) is built from one snapshot taken when it starts and shows only with ?segment=energy on UKStats' own stream, silent and without breaks; it is not in UK_HOUR until the owner approves — a new segment never airs by default.
 - Ticker items and label come from src/lib/stream-ticker.ts: travel advice, police notices and news are tagged as such, repeats are dropped, and "Breaking news" shows only while a non-official headline is under two hours old — routine official updates are not breaking news.
 - The Orbit sponsor card (OrbitSponsor, sponsorSlide, taggedSlide, CornerSlide) lives in OrbitSponsor.tsx and is shared with the section broadcasts; sponsorSlide keeps the home broadcast's wording and the card is a link only when a caller passes onGo — the home, globe and rented outputs stay link-free.
+
+- The London homepage preview opts into BroadcastView container sizing and savedOnly presenter audio, with no read-ahead or generation fallback; full-page and clean outputs retain their defaults — a preview cannot spend on new lines, even for administrators.
