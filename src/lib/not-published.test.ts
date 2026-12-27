@@ -27,7 +27,7 @@ describe("figures not published", () => {
     for (const g of CURATED_GAPS) {
       expect(g.holder).toBeTruthy();
       expect(g.ask.length).toBeGreaterThan(20);
-      expect(g.evidence.url).toMatch(/^https:\/\/(www\.)?gov\.uk\//);
+      expect(g.evidence.url).toMatch(/^https:\/\/(www\.)?(gov\.uk|ons\.gov\.uk)\//);
       expect(`${g.title} ${g.what} ${g.ask}`).not.toMatch(
         /\d{2,}[,\d]*\s*(people|offenders|convictions)/i,
       );

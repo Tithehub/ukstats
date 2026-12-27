@@ -9,6 +9,8 @@ import { InlineDataError, PageLoadError, PageNotFound } from "@/components/layou
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PncTrendChart, type TrendSeries } from "@/components/crime/PncTrendChart";
+import { PerCapitaSection } from "@/components/crime/PerCapitaSection";
+import { PER_CAPITA_ID } from "@/lib/per-capita";
 import { fmtDate } from "@/lib/uk-stats";
 import { ogImageMeta } from "@/lib/og-card";
 import { downloadCsv } from "@/lib/download";
@@ -255,7 +257,7 @@ function Page() {
             ["trend", "2020 to 2025"],
             ["numbers", "Every nationality"],
             ["offences", "Offence types"],
-            ["rates", "Per-head rates"],
+            [PER_CAPITA_ID, "Per capita"],
             ["method", "Method and sources"],
           ].map(([id, l]) => (
             <a key={id} href={`#${id}`} className="underline">
@@ -573,27 +575,7 @@ function Page() {
           )}
         </div>
 
-        <H id="rates">Per-head rates: not published</H>
-        <div className="mt-4 rounded-md border border-dashed border-night-line p-4 text-sm">
-          <p className="font-mono text-xl">Not published</p>
-          <p className="mt-2 max-w-3xl text-night-muted">
-            UKStats shows no rate per head of population, no “times more likely” multiplier and no
-            ranking of nationalities by rate. The Ministry of Justice states that these figures
-            “should not … be used to calculate population-based conviction rates for UK and foreign
-            nationals”: they count occasions rather than people, nationality is unverified,
-            population estimates for small groups are uncertain, and age and sex differ between
-            populations.
-          </p>
-          <p className="mt-2 max-w-3xl text-night-muted">
-            A rate will only be added here if an official dataset is published in which the
-            convictions and the population cover exactly the same group, measured the same way
-            (nationality with nationality — never country of birth, ethnicity or immigration
-            status), and the method has been independently checked.
-          </p>
-          <Button asChild variant="outline" size="sm" className="mt-3">
-            <Link to={NOT_PUBLISHED_PATH}>See what is not published and who to ask</Link>
-          </Button>
-        </div>
+        <PerCapitaSection />
 
         <H id="method">Method and sources</H>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">

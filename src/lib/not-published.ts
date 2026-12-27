@@ -1,6 +1,7 @@
 import type { Metric } from "./uk-stats";
 import { NOT_PUBLISHED as GROOMING_NOT_PUBLISHED } from "./grooming-inquiry.data";
 import { PNC_PATH, PNC_PUBLISHED, PNC_SOURCE } from "./pnc-nationality";
+import { FOI_DRAFT_ID, PER_CAPITA_ID, PER_CAPITA_SOURCES } from "./per-capita";
 
 export const NOT_PUBLISHED_PATH = "/not-published";
 /** Date the curated entries below were last checked against their official source. */
@@ -63,6 +64,16 @@ const BODIES: { match: RegExp; name: string; routes: AskRoute[] }[] = [
       },
     ],
   },
+  {
+    match: /national statistics|\bons\b/i,
+    name: "Office for National Statistics",
+    routes: [
+      {
+        label: "Office for National Statistics — making a freedom of information request",
+        url: "https://www.ons.gov.uk/aboutus/transparencyandgovernance/freedomofinformationfoi/makingarequest",
+      },
+    ],
+  },
   { match: /nhs england/i, name: "NHS England", routes: [] },
   { match: /general medical council|gmc/i, name: "General Medical Council", routes: [] },
   {
@@ -109,7 +120,7 @@ export interface Gap {
   ask: string;
   evidence: { label: string; url: string; published: string | null };
   /** A UKStats page with the surrounding published figures. */
-  page?: { label: string; to: string };
+  page?: { label: string; to: string; hash?: string };
 }
 
 const PNC_EVIDENCE = {
@@ -118,6 +129,12 @@ const PNC_EVIDENCE = {
   published: PNC_PUBLISHED,
 };
 const PNC_PAGE = { label: "Sexual offence convictions by recorded nationality", to: PNC_PATH };
+const PER_CAPITA_PAGE = {
+  label: "Per capita comparison: what is missing and why",
+  to: PNC_PATH,
+  hash: PER_CAPITA_ID,
+};
+const FOI_DRAFT_PAGE = { label: "Full draft request to copy", to: PNC_PATH, hash: FOI_DRAFT_ID };
 const GROOMING_PAGE = { label: "Grooming gangs inquiry", to: "/grooming-gangs-inquiry" };
 
 /** Dated, hand-checked entries. Each states only what its official source says. */
@@ -131,7 +148,22 @@ export const CURATED_GAPS: readonly Gap[] = [
     what: "The Ministry of Justice says its nationality tables count conviction occasions and should not be used to calculate population-based conviction rates or to compare rates between nationalities. No official rate is published, and UKStats does not calculate one.",
     ask: "A conviction measure by nationality that counts individual people and is matched to a population estimate for the same group, with its method published.",
     evidence: PNC_EVIDENCE,
-    page: PNC_PAGE,
+    page: PER_CAPITA_PAGE,
+  },
+  {
+    id: "pnc-population",
+    kind: "not-published",
+    topic: "Population",
+    title: "Resident population by individual nationality, age and sex, each year",
+    holder: "Office for National Statistics",
+    what: "The annual series on population by country of birth and nationality was discontinued in 2022. The Office for National Statistics says a replacement method for nationality is still being explored, with estimates planned during 2027, and that it has not assessed such estimates for use as a denominator for crime rates. Without this there is nothing to divide conviction figures by.",
+    ask: "The estimated usually resident population of England and Wales by individual nationality, sex and age band for each year from 2020, with quality measures, and the planned publication date of the replacement series.",
+    evidence: {
+      label: `${PER_CAPITA_SOURCES.onsFoi.publisher} — ${PER_CAPITA_SOURCES.onsFoi.label}`,
+      url: PER_CAPITA_SOURCES.onsFoi.url,
+      published: PER_CAPITA_SOURCES.onsFoi.published,
+    },
+    page: FOI_DRAFT_PAGE,
   },
   {
     id: "pnc-individuals",

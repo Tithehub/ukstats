@@ -160,7 +160,11 @@ function GapCard({ gap }: { gap: Gap }) {
       )}
       {gap.page ? (
         <p className="mt-3 text-sm">
-          <Link to={gap.page.to} className="underline">
+          <Link
+            to={gap.page.to}
+            {...(gap.page.hash ? { hash: gap.page.hash } : {})}
+            className="underline"
+          >
             {gap.page.label} →
           </Link>
         </p>
