@@ -11,15 +11,16 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  BarChart3,
   Briefcase,
   ChevronRight,
   Compass,
+  FileSearch,
+  Globe2,
   Info,
   Menu,
-  Newspaper,
   Radio,
   Search,
-  User,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -31,10 +32,10 @@ import { V2_NAV, type V2NavItem } from "@/lib/v2-nav";
 import { addRecent, MIN_QUERY, searchAll } from "@/lib/v2-search";
 
 const ICONS: Record<string, LucideIcon> = {
-  explore: Compass,
+  uk: BarChart3,
   live: Radio,
-  news: Newspaper,
-  my: User,
+  world: Globe2,
+  investigations: FileSearch,
   business: Briefcase,
   about: Info,
 };

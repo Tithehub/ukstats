@@ -22,8 +22,8 @@ describe("section broadcasts", () => {
     expect(sectionSlot(36_000, 3)).toBe(0);
     expect(sectionSlot(12_000, 0)).toBe(0);
   });
-  it("offers a broadcast for each of the nine section pages", () => {
-    const entries = V2_NAV.flatMap((g) => g.items).filter((i) => i.to === "/live/$section/watch");
+  it("lists each of the nine section pages, where its full-screen broadcast is opened", () => {
+    const entries = V2_NAV.flatMap((g) => g.items).filter((i) => i.to === "/live/$section");
     expect(entries.map((e) => e.section)).toEqual(LIVE_SECTIONS.map((s) => s.id));
   });
 });

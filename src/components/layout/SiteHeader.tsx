@@ -3,19 +3,17 @@ import { XIcon } from "@/components/layout/XIcon";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { NAV_GROUPS, type NavItem } from "./site-navigation";
+import { GoLink } from "@/components/v2/V2Links";
+import { navBlocks, PUBLIC_NAV, type V2NavItem } from "@/lib/v2-nav";
 import {
-  Bot,
+  Briefcase,
   GitCompareArrows,
-  FileText,
   LayoutGrid,
-  LifeBuoy,
+  type LucideIcon,
   Map as MapIcon,
   Menu,
   LogIn,
   LogOut,
-  Plug,
-  PlusCircle,
   Table2,
   X,
   Globe2,
@@ -29,26 +27,38 @@ import { Button } from "@/components/ui/button";
 import { currentBrand } from "@/lib/brand-host";
 import { SiteSearch } from "./SiteSearch";
 
+interface NavItem {
+  wide?: boolean;
+  to: string;
+  label: string;
+  icon: LucideIcon;
+}
+
 /** Only shown to signed-in visitors — these pages need an account. */
-const ACCOUNT_ITEMS: NavItem[] = [
-  { to: "/profile", label: "My profile", icon: FileText },
-  { to: "/create", label: "Create a live page", icon: PlusCircle },
-  { to: "/my-pages", label: "My pages", icon: FileText },
-  { to: "/rent/dashboard", label: "My branded stream", icon: FileText },
-  { to: "/sponsor-dashboard", label: "My sponsorship", icon: FileText },
-  { to: "/connections", label: "Connect socials", icon: Plug },
-  { to: "/outreach", label: "Outreach", icon: Bot },
+const ACCOUNT_ITEMS: V2NavItem[] = [
+  { to: "/profile", label: "My profile" },
+  { to: "/create", label: "Create a live page" },
+  { to: "/my-pages", label: "My pages" },
+  { to: "/rent/dashboard", label: "My branded stream" },
+  { to: "/sponsor-dashboard", label: "My sponsorship" },
+  { to: "/connections", label: "Connect socials" },
+  { to: "/outreach", label: "Outreach" },
 ];
 
 /** The few links that stay on the desktop bar; everything else lives in the menu. */
 const PRIMARY: NavItem[] = [
-  { to: "/globe", label: "Globe", icon: Globe2 },
-  { to: "/register", label: "UK statistics", icon: Table2 },
+  { to: "/register", label: "UK data", icon: Table2 },
   { to: "/world", label: "World", icon: Globe2 },
+  { to: "/globe", label: "Globe", icon: Globe2 },
   { to: "/maps", label: "Maps", icon: MapIcon },
   { to: "/compare-countries", label: "Compare", icon: GitCompareArrows, wide: true },
-  { to: "/preparedness", label: "Preparedness", icon: LifeBuoy, wide: true },
+  { to: "/licensing", label: "For business", icon: Briefcase, wide: true },
 ];
+
+const menuTitle = "text-[15px] font-semibold text-night-fg";
+const menuSub = "mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted";
+const menuRow =
+  "flex min-h-11 items-center rounded-md px-2 py-1.5 text-[14px] text-night-muted hover:bg-night-panel hover:text-night-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric md:min-h-9";
 
 export function Wordmark() {
   const global = currentBrand() === "global";
@@ -95,16 +105,16 @@ export function SiteHeader({ status }: { status?: ReactNode }) {
           Skip to content
         </a>
         <div className="mx-auto flex max-w-[1280px] items-center gap-3 2xl:max-w-[1536px] px-4 py-2.5 sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-6 overflow-hidden">
+          <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden sm:gap-6">
             <Wordmark />
             {/* Back to the broadcast from anywhere on the UK site. */}
             {currentBrand() === "uk" ? (
               <Link
-                to="/"
+                to="/broadcast"
                 onClick={() =>
                   window.__lovableEvents?.track?.("project.return_to_live", { from: pathname })
                 }
-                aria-label="Return to the live broadcast"
+                aria-label="Watch the live broadcast"
                 className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 font-mono text-[12px] font-semibold uppercase tracking-wide text-night-fg hover:bg-night-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"
               >
                 <span aria-hidden="true" className="size-2 rounded-full bg-red-500" />
@@ -133,18 +143,6 @@ export function SiteHeader({ status }: { status?: ReactNode }) {
           <div className="flex shrink-0 items-center gap-2">
             <SiteSearch extra={signedIn ? ACCOUNT_ITEMS : []} />
             {status ? <span className="hidden">{status}</span> : null}
-            <Link
-              to="/live"
-              className={btn("ghost", "sm", "whitespace-nowrap")}
-              aria-label="Watch the UKStats live stream"
-            >
-              <span
-                className="size-2 animate-pulse rounded-full bg-destructive"
-                aria-hidden="true"
-              />
-              <span className="sm:hidden">Live</span>
-              <span className="max-sm:hidden">Watch live</span>
-            </Link>
             <ThemeToggle />
             {signedIn ? (
               <Button
@@ -166,7 +164,7 @@ export function SiteHeader({ status }: { status?: ReactNode }) {
               href="https://x.com/ukstatsglobal"
               target="_blank"
               rel="noopener noreferrer"
-              className={btn("ghost", "sm", "whitespace-nowrap")}
+              className={btn("ghost", "sm", "max-sm:hidden whitespace-nowrap")}
               aria-label="Follow us on X @ukstatsglobal"
               title="Follow @ukstatsglobal on X"
             >
@@ -225,56 +223,33 @@ export function SiteHeader({ status }: { status?: ReactNode }) {
               aria-label="All pages"
               className="px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-5 sm:px-6"
             >
-              <div className="mx-auto grid max-w-[1280px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mx-auto max-w-[1280px] gap-x-8 sm:columns-2 lg:columns-3 xl:columns-4">
                 {[
-                  ...NAV_GROUPS,
-                  ...(signedIn ? [{ name: "Your account", items: ACCOUNT_ITEMS }] : []),
-                ].map((g) => (
-                  <div key={g.name}>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-electric">
-                      {g.name}
-                    </p>
-                    <ul className="mt-2 grid gap-0.5">
-                      {g.items.map((n) => (
-                        <li key={n.to}>
-                          <Link
-                            to={n.to}
-                            onClick={() => setOpen(false)}
-                            activeOptions={{ exact: n.to === "/" }}
-                            activeProps={{ className: "text-night-fg bg-night-panel" }}
-                            className="flex min-h-11 items-center gap-2.5 rounded-md px-2 py-2 text-[14px] text-night-muted hover:bg-night-panel hover:text-night-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"
-                          >
-                            <n.icon
-                              className="size-4 shrink-0 text-electric-soft"
-                              aria-hidden="true"
-                            />
-                            {n.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-                {isAdmin ? (
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-electric">
-                      Admin
-                    </p>
-                    <ul className="mt-2 grid gap-0.5">
-                      <li>
-                        <Link
-                          to="/agents"
-                          onClick={() => setOpen(false)}
-                          activeProps={{ className: "text-night-fg bg-night-panel" }}
-                          className="flex min-h-11 items-center gap-2.5 rounded-md px-2 py-2 text-[14px] text-night-muted hover:bg-night-panel hover:text-night-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"
-                        >
-                          <Bot className="size-4 shrink-0 text-electric-soft" aria-hidden="true" />
-                          Agents
-                        </Link>
-                      </li>
-                    </ul>
-                  </div>
-                ) : null}
+                  ...PUBLIC_NAV,
+                  ...(signedIn
+                    ? [{ id: "account", name: "Your account", items: ACCOUNT_ITEMS }]
+                    : []),
+                  ...(isAdmin
+                    ? [{ id: "admin", name: "Admin", items: [{ to: "/agents", label: "Agents" }] }]
+                    : []),
+                ].map((g) =>
+                  navBlocks(g.items).map((b, i) => (
+                    <div
+                      key={`${g.id}-${b.sub ?? ""}`}
+                      className={`mb-3 break-inside-avoid ${i === 0 ? "border-t border-night-line/60 pt-3" : ""}`}
+                    >
+                      {i === 0 ? <p className={menuTitle}>{g.name}</p> : null}
+                      {b.sub ? <p className={menuSub}>{b.sub}</p> : null}
+                      <ul className="mt-1 grid">
+                        {b.items.map((n) => (
+                          <li key={n.label}>
+                            <GoLink item={n} onGo={() => setOpen(false)} className={menuRow} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )),
+                )}
               </div>
               {signedIn ? (
                 <Button

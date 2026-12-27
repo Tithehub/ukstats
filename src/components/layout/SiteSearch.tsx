@@ -1,35 +1,34 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Search, X, type LucideIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { NAV_GROUPS } from "./site-navigation";
-
-interface Item {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-}
+import { GoLink } from "@/components/v2/V2Links";
+import { PUBLIC_NAV, type V2NavItem } from "@/lib/v2-nav";
 
 /** Site-wide page finder (Ctrl/⌘K). Lists pages only — figures live in the register search. */
-export function SiteSearch({ extra = [] }: { extra?: Item[] }) {
+export function SiteSearch({ extra = [] }: { extra?: V2NavItem[] }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const navigate = useNavigate();
+  const list = useRef<HTMLUListElement>(null);
 
   const all = useMemo(
     () => [
-      ...NAV_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, group: g.name }))),
-      ...extra.map((i) => ({ ...i, group: "Your account" })),
+      ...PUBLIC_NAV.flatMap((g) => g.items.map((item) => ({ item, group: g.name }))),
+      ...extra.map((item) => ({ item, group: "Your account" })),
     ],
     [extra],
   );
   const results = useMemo(() => {
     const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return all
-      .filter((i) => words.every((w) => `${i.label} ${i.group} ${i.to}`.toLowerCase().includes(w)))
+      .filter((i) =>
+        words.every((w) =>
+          `${i.item.label} ${i.item.sub ?? ""} ${i.group} ${i.item.to}`.toLowerCase().includes(w),
+        ),
+      )
       .slice(0, 12);
   }, [q, all]);
 
@@ -53,10 +52,8 @@ export function SiteSearch({ extra = [] }: { extra?: Item[] }) {
   }, [open]);
   useEffect(() => setActive(0), [q]);
 
-  const go = (to: string) => {
-    setOpen(false);
-    void navigate({ to });
-  };
+  // Enter opens the highlighted result exactly as a click on it would.
+  const go = (i: number) => list.current?.querySelectorAll<HTMLElement>("a")[i]?.click();
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -98,7 +95,7 @@ export function SiteSearch({ extra = [] }: { extra?: Item[] }) {
                   e.preventDefault();
                   setActive((a) => Math.max(a - 1, 0));
                 }
-                if (e.key === "Enter" && results[active]) go(results[active].to);
+                if (e.key === "Enter" && results[active]) go(active);
               }}
               placeholder="Search pages — boats, schools, scandals…"
               aria-label="Search pages"
@@ -116,21 +113,19 @@ export function SiteSearch({ extra = [] }: { extra?: Item[] }) {
               </Button>
             </DialogPrimitive.Close>
           </div>
-          <ul className="max-h-[60vh] overflow-y-auto p-1.5">
+          <ul ref={list} className="max-h-[60vh] overflow-y-auto p-1.5">
             {results.map((r, i) => (
-              <li key={r.to}>
-                <Link
-                  to={r.to}
-                  onClick={() => setOpen(false)}
-                  onMouseEnter={() => setActive(i)}
+              <li key={`${r.group}-${r.item.label}`} onMouseEnter={() => setActive(i)}>
+                <GoLink
+                  item={r.item}
+                  onGo={() => setOpen(false)}
                   className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-[14px] ${i === active ? "bg-muted" : ""}`}
                 >
-                  <r.icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate">{r.label}</span>
+                  <span className="min-w-0 flex-1 truncate">{r.item.label}</span>
                   <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground sm:inline">
                     {r.group}
                   </span>
-                </Link>
+                </GoLink>
               </li>
             ))}
             {results.length === 0 ? (
