@@ -159,3 +159,4 @@
 - [x] /sexual-offence-convictions-by-nationality from the Ministry of Justice PNC release (18 Dec 2026): headline cards, 2020–2025 chart, searchable table, comparison, offence types, CSV, limits beside figures; four register cards; homepage ribbon lines
 - [x] /not-published: figures not published, with official source, who to ask and request wording
 - [ ] Per-head rates stay off until an official compatible dataset exists — waits on the publisher
+- [x] Email each quote request (licensing, data feed) to ukstatsglobal@gmail.com as well as saving it for the admin page.

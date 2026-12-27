@@ -16,7 +16,7 @@ describe("product list", () => {
     expect(price("stream")).toBe("from £9/month");
     expect(price("widgets")).toBe("£29/month");
     expect(price("dashboard")).toBe("£99/month");
-    expect(price("api_small")).toBe("£49/month");
+    expect(price("api_small")).toBe("£149/month");
     expect(price("api_large")).toBe("£249/month");
     expect(price("reports")).toBe("£0.75 a day, £2.49 a week, £9.99 a month or £99 a year");
   });

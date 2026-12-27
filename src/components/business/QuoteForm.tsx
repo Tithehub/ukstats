@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { sendQuoteRequest } from "@/lib/quote.functions";
+import type { QuoteKind } from "@/lib/quote";
 import { Button } from "@/components/ui/button";
 
 /** A request for a quote. Nothing is charged; it lands with the other business enquiries for the owner to answer. */
@@ -10,36 +12,41 @@ export function QuoteForm({
   submit = "Request a quote",
 }: {
   /** Shown to the owner at the top of the enquiry, e.g. "Institutional licence". */
-  kind: string;
+  kind: QuoteKind;
   options: string[];
   /** Short name used when counting sent forms. */
   form: string;
   submit?: string;
 }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [problem, setProblem] = useState("");
+  const sendQuote = useServerFn(sendQuoteRequest);
 
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const v = (k: string) => String(f.get(k) ?? "").trim();
+    const v = (k: string) => String(f.get(k) ?? "");
     setState("sending");
-    const message = [
-      `[${kind}]`,
-      `Interested in: ${v("option")}`,
-      v("message") && `Notes: ${v("message")}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-    const { error } = await supabase.from("sponsor_enquiries").insert({
-      name: v("name").slice(0, 120),
-      email: v("email").slice(0, 200),
-      company: v("company").slice(0, 160),
-      website: v("website").slice(0, 300) || null,
-      message: message.slice(0, 4000),
-      status: "new",
-    });
-    if (!error) window.__lovableEvents?.track?.("project.enquiry_sent", { form });
-    setState(error ? "error" : "sent");
+    try {
+      const r = await sendQuote({
+        data: {
+          kind,
+          name: v("name"),
+          email: v("email"),
+          company: v("company"),
+          website: v("website"),
+          option: v("option"),
+          message: v("message"),
+          fax: v("fax"),
+        },
+      });
+      if (r.ok) window.__lovableEvents?.track?.("project.enquiry_sent", { form });
+      setProblem(r.ok ? "" : r.error);
+      setState(r.ok ? "sent" : "error");
+    } catch {
+      setProblem("");
+      setState("error");
+    }
   }
 
   const field =
@@ -52,7 +59,7 @@ export function QuoteForm({
       </p>
     );
   return (
-    <form onSubmit={send} className="grid gap-3 sm:grid-cols-2">
+    <form onSubmit={send} className="relative grid gap-3 sm:grid-cols-2">
       <label className="text-sm">
         Your name
         <input name="name" required maxLength={120} autoComplete="name" className={field} />
@@ -94,13 +101,19 @@ export function QuoteForm({
         What do you need? (optional)
         <textarea name="message" rows={4} maxLength={2000} className={field} />
       </label>
+      <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+        <label>
+          Leave this empty
+          <input name="fax" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <div className="sm:col-span-2">
         <Button type="submit" disabled={state === "sending"} className="min-h-11">
           {state === "sending" ? "Sending…" : submit}
         </Button>
         {state === "error" ? (
           <p role="alert" className="mt-2 text-sm text-destructive">
-            Couldn't send — please try again.
+            {problem || "Couldn't send — please try again."}
           </p>
         ) : null}
         <p className="mt-2 text-xs text-muted-foreground">

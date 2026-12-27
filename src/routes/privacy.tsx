@@ -7,7 +7,7 @@ const TITLE = "Privacy policy — UKStats";
 const DESC =
   "What UKStats stores about visitors and account holders, why, who else is involved, and how to ask for your details to be corrected or removed.";
 /** Shown on the page; change it whenever the wording below changes. */
-const UPDATED = "13 December 2026";
+const UPDATED = "27 December 2026";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -54,6 +54,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     p: [
       '"Email me when this figure updates" stores your email address, the page and the date you asked.',
       "The contact form stores your name (if given), email address, the topic and your message so we can reply.",
+      "A quote request for licensing or the data feed stores your name, work email address, organisation, website (if given) and what you asked for, and sends the same details by email to the owner of UKStats so we can reply.",
     ],
   },
   {

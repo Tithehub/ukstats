@@ -87,10 +87,44 @@ function StandardsPage() {
               Independent review panel
             </dt>
             <dd className="mt-2">
-              Not yet appointed. Members will be named here, with their affiliations, when they are.
+              Not yet appointed — appointments in progress. Members will be named here, with their
+              declared interests, when they are.
             </dd>
           </div>
         </dl>
+        <p className="mt-4 leading-relaxed">
+          UKStats is currently a single-editor publication. It is recruiting a small independent
+          review panel; until members are appointed, no one is named and no review is claimed.
+        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <h3 className="font-semibold">What the panel will do</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              <li>Check a sample of figures each quarter against the publisher's release</li>
+              <li>Check how revisions were handled</li>
+              <li>Read the corrections log</li>
+              <li>It has no role in editorial direction and no veto over content</li>
+            </ul>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <h3 className="font-semibold">Who can be appointed</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              <li>Experience in official statistics, data journalism or statistical audit</li>
+              <li>No current affiliation with a political party or campaign</li>
+              <li>Declared interests published beside the member's name</li>
+            </ul>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <h3 className="font-semibold">How to apply</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Email{" "}
+              <a href={`mailto:${CONTACT_EMAIL}?subject=Review%20panel`} className="underline">
+                {CONTACT_EMAIL}
+              </a>{" "}
+              with a short note of your background and any interests to declare.
+            </p>
+          </div>
+        </div>
         <p className="mt-4 leading-relaxed text-muted-foreground">
           UKStats is independent. It is not affiliated with, funded by or endorsed by any government
           body, political party or campaign.

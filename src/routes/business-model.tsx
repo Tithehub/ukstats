@@ -71,11 +71,12 @@ function BusinessModelPage() {
 
         <section aria-labelledby="ceiling" className="mt-12">
           <h2 id="ceiling" className="text-2xl font-semibold">
-            The limit of small payments
+            The limit of small payments — a theoretical ceiling, not income
           </h2>
           <p className="mt-2 max-w-3xl leading-relaxed">
             Sponsorship places are deliberately few, so sponsors stay away from the figures. At
-            today's prices, the fixed places bring in this much a month if every one is sold:
+            today's prices, the fixed places would bring in this much a month if every one were
+            sold. This is not income and has not been earned:
           </p>
           <div className="mt-4 overflow-x-auto rounded-xl border border-border">
             <table className="w-full min-w-[480px] text-left text-sm">
@@ -102,7 +103,7 @@ function BusinessModelPage() {
                 </tr>
                 <tr className="bg-muted/50">
                   <th scope="row" className="px-3 py-2 font-semibold">
-                    All fixed places sold
+                    Theoretical ceiling — every fixed place sold (not income)
                   </th>
                   <td className="px-3 py-2 text-right font-mono font-semibold">
                     {pounds(c.total)} a month
@@ -112,10 +113,10 @@ function BusinessModelPage() {
             </table>
           </div>
           <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
-            That is a ceiling worked out from the price list, not income received. Supporter lines
-            from £{SPONSOR_POUNDS.supporter_monthly} a month and single reports add to it, but only
-            in proportion to the number of visitors. Small payments alone will not fund a full
-            editorial team — which is why the offers below exist.
+            That is a theoretical ceiling worked out from the price list. It is not income received.
+            Supporter lines from £{SPONSOR_POUNDS.supporter_monthly} a month and single reports add
+            to it, but only in proportion to the number of visitors. Small payments alone will not
+            fund a full editorial team — which is why the offers below exist.
           </p>
         </section>
 

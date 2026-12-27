@@ -3,10 +3,10 @@ import { API_TIERS, LICENCE_TIERS, ON_APPLICATION, sponsorCeiling } from "@/lib/
 import { PRODUCTS } from "@/lib/products";
 
 describe("institutional offers", () => {
-  it("prices the Developer data feed at the existing £49 a month and keeps the open feed free", () => {
+  it("prices the Developer data feed at £149 a month and keeps the open feed free", () => {
     expect(API_TIERS.map((t) => t.id)).toEqual(["free", "developer", "commercial"]);
     expect(API_TIERS[0]?.price).toBe("£0");
-    expect(API_TIERS[1]?.price).toBe("£49/month");
+    expect(API_TIERS[1]?.price).toBe("£149/month");
     expect(API_TIERS[1]?.price).toBe(PRODUCTS.find((p) => p.id === "api_small")?.price);
   });
   it("offers Starter, Organisation and Enterprise, with Enterprise priced on application", () => {
