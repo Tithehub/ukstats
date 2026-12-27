@@ -123,7 +123,7 @@ const csvValue = (c: PncCell | undefined) =>
   c === "c" ? "[c] suppressed" : c === null || c === undefined ? "not listed" : c;
 const CSV_NOTE = [
   `# ${PNC_SOURCE.publisher}: ${PNC_SOURCE.title}, published ${PNC_PUBLISHED}. ${PNC_SOURCE.licence}.`,
-  `# ${PNC_COVERAGE}. ${PNC_MEASURE}. Not suitable for population-based rates.`,
+  `# ${PNC_COVERAGE}. ${PNC_MEASURE}. The Ministry of Justice says not suitable for population-based rates.`,
   `# Source: ${PNC_SOURCE.url}`,
 ];
 /** Every nationality and year for the sexual offences group, as published. */

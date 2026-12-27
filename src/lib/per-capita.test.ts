@@ -22,9 +22,8 @@ const everything = JSON.stringify({
 });
 
 describe("per capita comparison", () => {
-  it("states that no rate can be calculated and publishes none", () => {
-    expect(PER_CAPITA_STATUS).toBe("Cannot be calculated from published data");
-    // No "12.3 per 100,000", no "3 times", no percentage and no population count anywhere.
+  it("keeps the explanatory wording free of rates, multipliers and population counts", () => {
+    expect(PER_CAPITA_STATUS).toBe("Calculated for 2020, 2021 and 2022 only");
     expect(everything).not.toMatch(/\d[\d,.]*\s*(per|in every)\s+100,000/i);
     expect(everything).not.toMatch(/\d[\d.]*\s*(times|x)\s+(more|as|higher|less|lower)/i);
     expect(everything).not.toMatch(/\d\s*%/);

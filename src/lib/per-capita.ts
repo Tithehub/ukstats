@@ -1,14 +1,14 @@
 /**
  * Population-adjusted ("per capita") comparison for the nationality conviction page.
- * A dated, hand-checked statement of what official data exists and why no rate can be
- * calculated. Holds wording and sources only — never a rate, a population or a ranking.
+ * A dated, hand-checked statement of what official data exists and what is still missing.
+ * Holds wording and sources only; the figures and the calculation live in per-capita-rates.ts.
  */
 import { PNC_COVERAGE, PNC_PUBLISHED, PNC_SOURCE } from "./pnc-nationality";
 import { PNC_YEARS } from "./pnc-nationality.data";
 
 export const PER_CAPITA_ID = "per-capita";
 export const PER_CAPITA_TITLE = "PER CAPITA — Population-Adjusted Comparison";
-export const PER_CAPITA_STATUS = "Cannot be calculated from published data";
+export const PER_CAPITA_STATUS = "Calculated for 2020, 2021 and 2022 only";
 export const FOI_DRAFT_ID = "foi-draft";
 /** Date every source below was last opened and read. */
 export const PER_CAPITA_CHECKED = "2026-12-27";
@@ -79,21 +79,23 @@ export const THREE_MEASURES = [
   },
   {
     name: "Population-adjusted rate",
-    plain: "People convicted in a group ÷ people in that group × 100,000.",
-    answers: "How common conviction is within a group of a known size.",
+    plain: "A count in a group ÷ people in that group × 100,000.",
+    answers: "How common conviction occasions are relative to the size of a group.",
     cannot:
-      "It needs a count of people and a population for exactly the same group. Neither is published.",
-    onPage: PER_CAPITA_STATUS,
+      "It is only as good as the population figure, and here it counts occasions, not people. It is not adjusted for age or sex.",
+    onPage: "Calculated below where an official population exists",
   },
 ] as const;
 
 export interface Ingredient {
   need: string;
+  /** Short state of play shown beside the heading. */
+  status: string;
   /** What a valid rate requires. */
   required: string;
   /** What official data exists today. */
   published: string;
-  /** Exactly why the published data does not fit. */
+  /** Exactly what is still missing or does not fit. */
   gap: string;
   source: OfficialSource;
 }
@@ -104,47 +106,53 @@ const span = `${PNC_YEARS[0]} to ${PNC_YEARS.at(-1)}`;
 export const INGREDIENTS: readonly Ingredient[] = [
   {
     need: "Conviction numerator",
+    status: "Occasions used — people not published",
     required: "The number of individual people convicted, each counted once.",
     published: `Conviction occasions on the Police National Computer, ${span}.`,
-    gap: "One person can be counted more than once. The Ministry of Justice says the figures are “not suitable for calculating population-based conviction rates”. A count of people is not published.",
+    gap: "One person can be counted more than once, so the rates above are occasions per 100,000 residents, not people convicted. The Ministry of Justice says the figures are “not suitable for calculating population-based conviction rates”.",
     source: PER_CAPITA_SOURCES.mojNotes,
   },
   {
     need: "Population denominator",
+    status: "2020, 2021 and 2022 only",
     required: "The resident population of each nationality.",
     published:
-      "None for individual nationalities. The annual survey series by country of birth and nationality was discontinued in 2022.",
-    gap: "The Office for National Statistics says a replacement method for nationality is still being explored, with estimates planned during 2027. The Ministry of Justice also notes that population estimates for smaller nationality groups are uncertain.",
+      "British and non-British nationals from the Annual Population Survey for 2020 and the year to June 2021; Census 2021 passports held; an experimental non-UK-born estimate for June 2022.",
+    gap: "The survey series was discontinued in 2022. The Office for National Statistics says a replacement method for nationality is still being explored, with estimates planned during 2027. Nothing exists for England and Wales for 2023 to 2025.",
     source: PER_CAPITA_SOURCES.onsFoi,
   },
   {
     need: "Reference year",
+    status: "Three of six years",
     required: "Convictions and population for the same year.",
-    published: `Convictions for each calendar year ${span}. Census population for one day, 21 March 2021.`,
-    gap: "There is no population by nationality for 2022 to 2025, so five of the six conviction years have nothing to be divided by.",
+    published: `Convictions for each calendar year ${span}. Population for 2020, the year to June 2021, census day 21 March 2021 and 30 June 2022.`,
+    gap: "There is no population to divide by for 2023, 2024 or 2025. UKStats does not carry an older population forward.",
     source: PER_CAPITA_SOURCES.onsDiscontinued,
   },
   {
     need: "Geographical coverage",
+    status: "Matches",
     required: "Both figures for the same area.",
-    published: `Convictions cover ${PNC_COVERAGE}. Census 2021 also covers England and Wales; the discontinued survey series covered the UK.`,
-    gap: "Coverage would match for the census day only. It does not cure the other gaps.",
+    published: `Convictions cover ${PNC_COVERAGE}. Every population figure used is for England and Wales.`,
+    gap: "The newer non-UK-born estimates for 2023 and 2024 cover the whole UK, so they are not used.",
     source: PER_CAPITA_SOURCES.census,
   },
   {
     need: "Age and sex",
+    status: "Not available",
     required: "Both figures split by sex and age band, so like is compared with like.",
     published:
       "The conviction tables have no age or sex breakdown. Mid-year population estimates have age and sex but no nationality.",
-    gap: "The Ministry of Justice says differences in age and sex between nationality populations “can influence offending and conviction patterns” and that comparisons ignoring them “may be misleading”.",
+    gap: "No rate here is adjusted for age or sex. The Ministry of Justice says differences in age and sex between nationality populations “can influence offending and conviction patterns” and that comparisons ignoring them “may be misleading”.",
     source: PER_CAPITA_SOURCES.guide,
   },
   {
     need: "Matching definition",
+    status: "Close for 2020–2021, different for 2022",
     required: "The same meaning of “nationality” above and below the line.",
     published:
-      "Convictions use the first nationality recorded by police, unverified. The census records passports held, which the Office for National Statistics calls a proxy for nationality.",
-    gap: "The two are different measures. Police categories are also non-standard and “may not align with … classifications used in population statistics”.",
+      "Convictions use the first nationality recorded by police, unverified. The survey uses the nationality a person states; the census records passports held, which the Office for National Statistics calls a proxy for nationality; the 2022 estimate is by country of birth.",
+    gap: "None is the same measure as the police record. Police categories are also non-standard and “may not align with … classifications used in population statistics”.",
     source: PER_CAPITA_SOURCES.definitions,
   },
 ];
@@ -189,7 +197,7 @@ export const DEFINITIONS: readonly Definition[] = [
   },
 ];
 
-/** The method UKStats would apply if, and only if, every ingredient were published. */
+/** The fuller method UKStats will apply if, and only if, every ingredient is published. */
 export const METHOD_IF_PUBLISHED = [
   "Numerator: individual people convicted of a sexual offence in a calendar year, each counted once, by recorded nationality, sex and age band.",
   "Denominator: the official estimate of usual residents of the same nationality, sex and age band, at the middle of the same year.",
