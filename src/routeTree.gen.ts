@@ -47,6 +47,7 @@ import { Route as MapsRouteImport } from './routes/maps'
 import { Route as MoveCompareRouteImport } from './routes/move-compare'
 import { Route as MyPagesRouteImport } from './routes/my-pages'
 import { Route as NewHomeRouteImport } from './routes/new-home'
+import { Route as NotPublishedRouteImport } from './routes/not-published'
 import { Route as OnlineSpeechRouteImport } from './routes/online-speech'
 import { Route as OutreachRouteImport } from './routes/outreach'
 import { Route as PartiesRouteImport } from './routes/parties'
@@ -66,6 +67,7 @@ import { Route as RestoreBritainRouteImport } from './routes/restore-britain'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SafestPlacesRouteImport } from './routes/safest-places'
 import { Route as ScandalsRouteImport } from './routes/scandals'
+import { Route as SexualOffenceConvictionsByNationalityRouteImport } from './routes/sexual-offence-convictions-by-nationality'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SmallBoatsRouteImport } from './routes/small-boats'
 import { Route as SourcesRouteImport } from './routes/sources'
@@ -340,6 +342,11 @@ const NewHomeRoute = NewHomeRouteImport.update({
   path: '/new-home',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotPublishedRoute = NotPublishedRouteImport.update({
+  id: '/not-published',
+  path: '/not-published',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnlineSpeechRoute = OnlineSpeechRouteImport.update({
   id: '/online-speech',
   path: '/online-speech',
@@ -435,6 +442,12 @@ const ScandalsRoute = ScandalsRouteImport.update({
   path: '/scandals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SexualOffenceConvictionsByNationalityRoute =
+  SexualOffenceConvictionsByNationalityRouteImport.update({
+    id: '/sexual-offence-convictions-by-nationality',
+    path: '/sexual-offence-convictions-by-nationality',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -896,6 +909,7 @@ export interface FileRoutesByFullPath {
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
   '/new-home': typeof NewHomeRoute
+  '/not-published': typeof NotPublishedRoute
   '/online-speech': typeof OnlineSpeechRoute
   '/outreach': typeof OutreachRoute
   '/parties': typeof PartiesRoute
@@ -915,6 +929,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/safest-places': typeof SafestPlacesRoute
   '/scandals': typeof ScandalsRouteWithChildren
+  '/sexual-offence-convictions-by-nationality': typeof SexualOffenceConvictionsByNationalityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/small-boats': typeof SmallBoatsRoute
   '/sources': typeof SourcesRoute
@@ -1037,6 +1052,7 @@ export interface FileRoutesByTo {
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
   '/new-home': typeof NewHomeRoute
+  '/not-published': typeof NotPublishedRoute
   '/online-speech': typeof OnlineSpeechRoute
   '/outreach': typeof OutreachRoute
   '/parties': typeof PartiesRoute
@@ -1054,6 +1070,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/safest-places': typeof SafestPlacesRoute
   '/scandals': typeof ScandalsRouteWithChildren
+  '/sexual-offence-convictions-by-nationality': typeof SexualOffenceConvictionsByNationalityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/small-boats': typeof SmallBoatsRoute
   '/sources': typeof SourcesRoute
@@ -1178,6 +1195,7 @@ export interface FileRoutesById {
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
   '/new-home': typeof NewHomeRoute
+  '/not-published': typeof NotPublishedRoute
   '/online-speech': typeof OnlineSpeechRoute
   '/outreach': typeof OutreachRoute
   '/parties': typeof PartiesRoute
@@ -1197,6 +1215,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/safest-places': typeof SafestPlacesRoute
   '/scandals': typeof ScandalsRouteWithChildren
+  '/sexual-offence-convictions-by-nationality': typeof SexualOffenceConvictionsByNationalityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/small-boats': typeof SmallBoatsRoute
   '/sources': typeof SourcesRoute
@@ -1322,6 +1341,7 @@ export interface FileRouteTypes {
     | '/move-compare'
     | '/my-pages'
     | '/new-home'
+    | '/not-published'
     | '/online-speech'
     | '/outreach'
     | '/parties'
@@ -1341,6 +1361,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/safest-places'
     | '/scandals'
+    | '/sexual-offence-convictions-by-nationality'
     | '/sitemap.xml'
     | '/small-boats'
     | '/sources'
@@ -1463,6 +1484,7 @@ export interface FileRouteTypes {
     | '/move-compare'
     | '/my-pages'
     | '/new-home'
+    | '/not-published'
     | '/online-speech'
     | '/outreach'
     | '/parties'
@@ -1480,6 +1502,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/safest-places'
     | '/scandals'
+    | '/sexual-offence-convictions-by-nationality'
     | '/sitemap.xml'
     | '/small-boats'
     | '/sources'
@@ -1603,6 +1626,7 @@ export interface FileRouteTypes {
     | '/move-compare'
     | '/my-pages'
     | '/new-home'
+    | '/not-published'
     | '/online-speech'
     | '/outreach'
     | '/parties'
@@ -1622,6 +1646,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/safest-places'
     | '/scandals'
+    | '/sexual-offence-convictions-by-nationality'
     | '/sitemap.xml'
     | '/small-boats'
     | '/sources'
@@ -1746,6 +1771,7 @@ export interface RootRouteChildren {
   MoveCompareRoute: typeof MoveCompareRoute
   MyPagesRoute: typeof MyPagesRoute
   NewHomeRoute: typeof NewHomeRoute
+  NotPublishedRoute: typeof NotPublishedRoute
   OnlineSpeechRoute: typeof OnlineSpeechRoute
   OutreachRoute: typeof OutreachRoute
   PartiesRoute: typeof PartiesRoute
@@ -1765,6 +1791,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SafestPlacesRoute: typeof SafestPlacesRoute
   ScandalsRoute: typeof ScandalsRouteWithChildren
+  SexualOffenceConvictionsByNationalityRoute: typeof SexualOffenceConvictionsByNationalityRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SmallBoatsRoute: typeof SmallBoatsRoute
   SourcesRoute: typeof SourcesRoute
@@ -2083,6 +2110,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewHomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/not-published': {
+      id: '/not-published'
+      path: '/not-published'
+      fullPath: '/not-published'
+      preLoaderRoute: typeof NotPublishedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/online-speech': {
       id: '/online-speech'
       path: '/online-speech'
@@ -2214,6 +2248,13 @@ declare module '@tanstack/react-router' {
       path: '/scandals'
       fullPath: '/scandals'
       preLoaderRoute: typeof ScandalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sexual-offence-convictions-by-nationality': {
+      id: '/sexual-offence-convictions-by-nationality'
+      path: '/sexual-offence-convictions-by-nationality'
+      fullPath: '/sexual-offence-convictions-by-nationality'
+      preLoaderRoute: typeof SexualOffenceConvictionsByNationalityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -2963,6 +3004,7 @@ const rootRouteChildren: RootRouteChildren = {
   MoveCompareRoute: MoveCompareRoute,
   MyPagesRoute: MyPagesRoute,
   NewHomeRoute: NewHomeRoute,
+  NotPublishedRoute: NotPublishedRoute,
   OnlineSpeechRoute: OnlineSpeechRoute,
   OutreachRoute: OutreachRoute,
   PartiesRoute: PartiesRoute,
@@ -2982,6 +3024,8 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SafestPlacesRoute: SafestPlacesRoute,
   ScandalsRoute: ScandalsRouteWithChildren,
+  SexualOffenceConvictionsByNationalityRoute:
+    SexualOffenceConvictionsByNationalityRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SmallBoatsRoute: SmallBoatsRoute,
   SourcesRoute: SourcesRoute,

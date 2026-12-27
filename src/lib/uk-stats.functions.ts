@@ -1,3 +1,4 @@
+import { withPncFigures } from "./pnc-nationality";
 import {
   groupFresh,
   LAYER_GROUPS,
@@ -2767,8 +2768,16 @@ export async function refreshUkStatsNow(): Promise<StatsPayload> {
   throw new Error("No UK statistics snapshot available");
 }
 
-/** The register payload. Server code calls this directly; the browser goes through getUkStats. */
+/**
+ * The register payload. Server code calls this directly; the browser goes through getUkStats.
+ * Dated snapshot figures are added on the way out and never saved, so the stored
+ * snapshot holds only what the publishers' feeds returned.
+ */
 export async function loadUkStats(): Promise<StatsPayload> {
+  return withPncFigures(await loadCollectedStats());
+}
+
+async function loadCollectedStats(): Promise<StatsPayload> {
   const fresh = payloadCache && Date.now() - payloadCache.at < PAYLOAD_TTL;
   if (payloadCache && fresh) return lastGood ?? payloadCache.data;
 

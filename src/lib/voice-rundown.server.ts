@@ -1,3 +1,4 @@
+import { withPncFigures } from "./pnc-nationality";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { clipKey } from "./voice-clip-key";
 import { creditsFor, londonDay, wavSeconds } from "./voice-budget";
@@ -75,7 +76,9 @@ async function plan(
     ]),
   ]);
   const by = new Map((rows ?? []).map((r) => [r.id, r.data]));
-  const stats = by.get("uk-stats") as StatsPayload | undefined,
+  const savedStats = by.get("uk-stats") as StatsPayload | undefined;
+  // Same snapshot cards the broadcast receives through loadUkStats, so both speak the same lines.
+  const stats = savedStats ? withPncFigures(savedStats) : undefined,
     unrest = by.get("unrest-v1") as UnrestPayload | undefined,
     news = by.get("news-reports-v1") as ReportsPayload | undefined;
   const sponsors = sponsorsForRegion(

@@ -82,6 +82,11 @@ export const V2_NAV: V2NavGroup[] = [
         { label: "Founding documents", to: "/founding-documents" },
         { label: "Scandals — official records", to: "/scandals" },
         { label: "Grooming gangs inquiry", to: "/grooming-gangs-inquiry" },
+        {
+          label: "Sexual offence convictions by nationality",
+          to: "/sexual-offence-convictions-by-nationality",
+        },
+        { label: "Figures not published — who to ask", to: "/not-published" },
         { label: "Citizen journalists", to: "/citizen-journalists" },
         { label: "Online speech", to: "/online-speech" },
         { label: "Emergency preparedness", to: "/preparedness" },

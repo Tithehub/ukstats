@@ -21,6 +21,7 @@ export const OG_PAGE_METRIC: Record<string, string> = {
   home: "uk-national-debt",
   "small-boats": "uk-small-boats-week",
   "foreign-aid": "uk-foreign-aid",
+  "sexual-offence-convictions-by-nationality": "uk-pnc-sexual-convictions-total",
 };
 
 /** Pages with no single figure: a title card only. */

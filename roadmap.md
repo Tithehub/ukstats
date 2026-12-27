@@ -154,3 +154,8 @@
 
 ## London homepage live news (27 Dec 2026)
 - [x] Linked red headline ribbon and compact existing Orbit newsroom preview, muted with saved audio only; London/statistics and clean broadcasts preserved. Checked at 743×771, 390×844, 768×1024 and 1280×1800; sound, fullscreen, expand, reduced motion, hidden tabs, outages and retries pass; 981 tests pass. Real-device playback and a signed-in browser session not checked; no new AI audio generated. Not published.
+
+## Convictions by nationality and unpublished figures (brief uploaded 2026-12-27)
+- [x] /sexual-offence-convictions-by-nationality from the Ministry of Justice PNC release (18 Dec 2026): headline cards, 2020–2025 chart, searchable table, comparison, offence types, CSV, limits beside figures; four register cards; homepage ribbon lines
+- [x] /not-published: figures not published, with official source, who to ask and request wording
+- [ ] Per-head rates stay off until an official compatible dataset exists — waits on the publisher

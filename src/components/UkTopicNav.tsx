@@ -31,6 +31,18 @@ export function UkTopicNav() {
           </Link>
         </Button>
         <Button asChild variant="outline" size="sm">
+          <Link to="/sexual-offence-convictions-by-nationality">
+            <Scale />
+            Convictions by nationality
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/not-published">
+            <FileText />
+            Figures not published
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
           <Link to="/scandals">
             <FileText />
             Scandals

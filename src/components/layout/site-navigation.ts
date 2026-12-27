@@ -61,6 +61,12 @@ export const NAV_GROUPS: { name: string; items: NavItem[] }[] = [
     items: [
       { to: "/scandals", label: "Scandals — official records", icon: FileText },
       { to: "/grooming-gangs-inquiry", label: "Grooming gangs inquiry", icon: FileText },
+      {
+        to: "/sexual-offence-convictions-by-nationality",
+        label: "Sexual offence convictions by nationality",
+        icon: FileText,
+      },
+      { to: "/not-published", label: "Figures not published — who to ask", icon: FileText },
       { to: "/citizen-journalists", label: "Citizen journalists", icon: FileText },
     ],
   },

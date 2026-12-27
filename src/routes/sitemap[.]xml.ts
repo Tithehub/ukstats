@@ -61,6 +61,8 @@ const entries: SitemapEntry[] = [
   { path: "/compare-countries", changefreq: "daily", priority: "0.8" },
   { path: "/online-speech", changefreq: "weekly", priority: "0.6" },
   { path: "/grooming-gangs-inquiry", changefreq: "weekly", priority: "0.7" },
+  { path: "/sexual-offence-convictions-by-nationality", changefreq: "monthly", priority: "0.8" },
+  { path: "/not-published", changefreq: "daily", priority: "0.7" },
   { path: "/scandals", changefreq: "weekly", priority: "0.7" },
   ...SCANDALS.map((s) => ({
     path: `/scandals/${s.slug}`,

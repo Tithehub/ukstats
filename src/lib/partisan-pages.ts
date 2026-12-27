@@ -3,6 +3,8 @@ const PARTISAN = ["/restore-britain", "/games/aim-high-vote-lowe", "/games/lowes
 /** Pages about political or contested subjects: neutral records, but a sponsor beside them could be read as endorsing a side, so none is shown. */
 const POLITICAL = [
   "/grooming-gangs-inquiry",
+  "/sexual-offence-convictions-by-nationality",
+  "/not-published",
   "/parties",
   "/polling",
   "/scandals",
