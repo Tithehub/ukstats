@@ -636,6 +636,7 @@ function Plan({
       },
     });
     if ("error" in r) throw new Error(r.error);
+    window.__lovableEvents?.track?.("project.checkout_started", { product: "rent_stream" });
     return r.clientSecret;
   };
   const billing = async () => {

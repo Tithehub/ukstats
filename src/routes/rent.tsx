@@ -156,6 +156,7 @@ function RentPage() {
       message: summary.slice(0, 4000),
       status: "new",
     });
+    if (!error) window.__lovableEvents?.track?.("project.enquiry_sent", { form: "rent" });
     setState(error ? "error" : "sent");
   }
 

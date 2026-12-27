@@ -146,6 +146,7 @@ function ReportsPage() {
       },
     });
     if ("error" in r) throw new Error(r.error);
+    window.__lovableEvents?.track?.("project.checkout_started", { product: buying!.priceId });
     return r.clientSecret;
   };
   const download = async (edition: ReportEdition, kind: ReportKind, date: string) => {
