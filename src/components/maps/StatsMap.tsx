@@ -50,7 +50,6 @@ function boundaries(kind: MapLayer["boundary"]) {
   return p;
 }
 
-
 /** Sequential ramp used for every choropleth, so layers stay comparable. */
 const RAMP = ["#0b2d4a", "#124a72", "#1a6b9c", "#2b8fc4", "#5cb6e2", "#9bd6f2"];
 function shade(value: number, min: number, max: number): string {
@@ -84,10 +83,10 @@ export default function StatsMap({ layer, points, focus }: StatsMapProps) {
       await import("leaflet/dist/leaflet.css");
       if (cancelled || !el.current) return;
       if (!map.current) {
-        map.current = L.map(el.current, { scrollWheelZoom: true, attributionControl: true }).setView(
-          [55.2, -3.6],
-          5,
-        );
+        map.current = L.map(el.current, {
+          scrollWheelZoom: true,
+          attributionControl: true,
+        }).setView([55.2, -3.6], 5);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution:
             '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Boundaries: ONS Open Geography Portal, Crown copyright.',
@@ -113,7 +112,9 @@ export default function StatsMap({ layer, points, focus }: StatsMapProps) {
         shapes.current?.remove();
         shapes.current = L.geoJSON({ type: "FeatureCollection", features: relevant } as never, {
           style: (feature) => {
-            const area = byCode.get(codeOf((feature?.properties ?? {}) as Record<string, unknown>) ?? "");
+            const area = byCode.get(
+              codeOf((feature?.properties ?? {}) as Record<string, unknown>) ?? "",
+            );
             return {
               weight: 0.8,
               color: "#0d1b2a",
@@ -190,7 +191,9 @@ export default function StatsMap({ layer, points, focus }: StatsMapProps) {
         className="h-[60vh] min-h-[340px] w-full sm:h-[70vh] sm:min-h-[420px] rounded-lg border border-night-line/70 bg-night-panel"
       />
       {error ? (
-        <p className="mt-2 font-mono text-[12px] text-overdue">Boundary service unreachable: {error}</p>
+        <p className="mt-2 font-mono text-[12px] text-overdue">
+          Boundary service unreachable: {error}
+        </p>
       ) : null}
     </div>
   );

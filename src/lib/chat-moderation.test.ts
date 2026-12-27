@@ -10,7 +10,10 @@ describe("chat rules", () => {
     expect(checkMessage("a".repeat(281), null, 0).ok).toBe(false);
   });
   it("removes links", () => {
-    expect(checkMessage("see https://x.com/a now", null, 0)).toEqual({ ok: true, text: "see [link removed] now" });
+    expect(checkMessage("see https://x.com/a now", null, 0)).toEqual({
+      ok: true,
+      text: "see [link removed] now",
+    });
   });
   it("blocks abusive words", () => {
     expect(checkMessage("you fucking idiot", null, 0).ok).toBe(false);

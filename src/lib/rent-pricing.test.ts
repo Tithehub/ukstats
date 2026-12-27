@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { monthlyPence, type RentConfig } from "./rent-pricing";
 import { slotFull } from "./sponsor-plans";
 
-const base: RentConfig = { products: [], countries: 1, wholePackage: false, presenter: "none", subdomain: false, founding: false };
+const base: RentConfig = {
+  products: [],
+  countries: 1,
+  wholePackage: false,
+  presenter: "none",
+  subdomain: false,
+  founding: false,
+};
 
 describe("rent pricing", () => {
   it("stream backdrop is £9 with one country included", () => {
@@ -12,7 +19,9 @@ describe("rent pricing", () => {
     expect(monthlyPence({ ...base, products: ["stream"], countries: 3 })).toBe(900 + 600);
   });
   it("every country adds £19 regardless of count", () => {
-    expect(monthlyPence({ ...base, products: ["stream"], countries: 40, wholePackage: true })).toBe(900 + 1900);
+    expect(monthlyPence({ ...base, products: ["stream"], countries: 40, wholePackage: true })).toBe(
+      900 + 1900,
+    );
   });
   it("AI presenter adds £10; presenting yourself is included", () => {
     expect(monthlyPence({ ...base, products: ["stream"], presenter: "ai" })).toBe(1900);

@@ -140,3 +140,28 @@
 - [ ] Release for approval: accessibility pass on commercial pages; list of anything that must be held back
 - [ ] Show Me the Numbers on the ten pilot figures; search synonyms and questions; Explore control on the home broadcast (preview first)
 - [ ] Checkout for widgets, dashboard and data feed in test mode — after data rights are confirmed
+
+## Living London homepage + AI readiness (plan approved 17 Dec 2026; homepage approved 18 Dec)
+- [x] Approved London panorama is the UK homepage; visitor broadcast at /broadcast; /london and /v2 redirect permanently; old viewing links keep their settings; clean OBS and rented broadcast addresses unchanged. Desktop/phone journeys and redirects checked; 91 focused tests pass. Not published.
+- [x] Cinematic statistics-first /london overhaul: figures visible immediately, saved London settings applied, compact viewing controls, all landmarks, touch/keyboard/full-screen, outage and no-WebGL checks; verified at 743×771, 390×844, 1920×1080 and 1280×1800; current home and published site unchanged.
+- [x] London candidate is now a real 360° photograph from Westminster Bridge (Domob, 2025, CC BY-SA 4.0): drag to turn all the way round, zoom, place markers with register figures. Awaits owner review before it replaces the home page.
+- [x] London candidate now uses a sharp 8,195px photograph of Westminster (Domob, 2025, CC BY-SA 4.0), no wash, blur or enlargement; words sit over the water. Checked at 743x771@2x, phone and 1920x1080. Current home and broadcasts unchanged; /london awaits owner review.
+- [x] (dropped by owner, replaced by the photograph) Private page /london: real street layout from OpenStreetMap, hand-built landmarks, London time and lighting, MET Norway weather (shared reading), living-city motion, camera views, markers, indicator strip, quality levels, still-picture fallback
+- [x] London candidate is now interactive: the same real photograph with measured depth (look around by moving or dragging, zoom, moving water, three place markers opening register figures); old drawn city removed. No Google tiles or map service. Checked on desktop 1440x820 and phone 390x844.
+- [ ] Admin "Living London" settings panel on Agents with labelled preview conditions
+- [ ] AI readiness: /llms.txt, data-feed description, robots for AI crawlers, figure markup, in-page tools; AI connector open to anyone without sign-in (owner chose Public, 17 Dec), public statistics only
+- [ ] Reports in Files: asset and licence register, dependencies, running cost, quality and performance, incomplete items
+
+## London homepage live news (27 Dec 2026)
+- [x] Linked red headline ribbon and compact existing Orbit newsroom preview, muted with saved audio only; London/statistics and clean broadcasts preserved. Checked at 743×771, 390×844, 768×1024 and 1280×1800; sound, fullscreen, expand, reduced motion, hidden tabs, outages and retries pass; 981 tests pass. Real-device playback and a signed-in browser session not checked; no new AI audio generated. Not published.
+
+## Convictions by nationality and unpublished figures (brief uploaded 2026-12-27)
+- [x] /sexual-offence-convictions-by-nationality from the Ministry of Justice PNC release (18 Dec 2026): headline cards, 2020–2025 chart, searchable table, comparison, offence types, CSV, limits beside figures; four register cards; homepage ribbon lines
+- [x] /not-published: figures not published, with official source, who to ask and request wording
+- [ ] Per-head rates stay off until an official compatible dataset exists — waits on the publisher
+- [x] Email each quote request (licensing, data feed) to ukstatsglobal@gmail.com as well as saving it for the admin page.
+
+## Fee model and data status (brief uploaded 2026-12-27)
+- [x] Four data feed tiers, licensing guide prices, Bespoke work page, legacy labels, funding page £0 and ceiling label, quote statuses for the owner, data status on figure cards, overdue releases on the calendar
+- [ ] Classification and provisional/final marking are recorded only for CPI/CPIH, police recorded crime, small boats, the weather model and polling; every other figure says "Not yet recorded" until its publisher's own statement is checked and added
+- [ ] "Funded by" sentence and review panel target date — wait on Marco's wording

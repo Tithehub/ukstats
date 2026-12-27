@@ -10,7 +10,11 @@ import { getOutreachQueue } from "@/lib/outreach.functions";
 import { PLATFORMS, type Draft, type PlatformKey } from "@/lib/outreach";
 import { btn, btnToggle, categoryIcon } from "@/lib/ui";
 import { Link } from "@tanstack/react-router";
-import { listSocialAccounts, postToSocialAccounts, type SocialAccount } from "@/lib/social.functions";
+import {
+  listSocialAccounts,
+  postToSocialAccounts,
+  type SocialAccount,
+} from "@/lib/social.functions";
 import { useAuth } from "@/lib/useAuth";
 
 export const Route = createFileRoute("/outreach")({
@@ -25,7 +29,8 @@ export const Route = createFileRoute("/outreach")({
       { property: "og:title", content: "UKStats outreach queue" },
       {
         property: "og:description",
-        content: "Platform-ready posts built from official UK figures, each linking back to the publisher's own release.",
+        content:
+          "Platform-ready posts built from official UK figures, each linking back to the publisher's own release.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/outreach" },
@@ -37,13 +42,23 @@ export const Route = createFileRoute("/outreach")({
   component: OutreachPage,
 });
 
-function DraftCard({ draft, accounts, signedIn }: { draft: Draft; accounts: SocialAccount[]; signedIn: boolean }) {
+function DraftCard({
+  draft,
+  accounts,
+  signedIn,
+}: {
+  draft: Draft;
+  accounts: SocialAccount[];
+  signedIn: boolean;
+}) {
   const [platform, setPlatform] = useState<PlatformKey>("x");
   const [copied, setCopied] = useState(false);
   const post = useServerFn(postToSocialAccounts);
   const [targets, setTargets] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState<{ label: string; ok: boolean; url: string | null; error: string | null }[] | null>(null);
+  const [sent, setSent] = useState<
+    { label: string; ok: boolean; url: string | null; error: string | null }[] | null
+  >(null);
   const p = PLATFORMS.find((x) => x.key === platform)!;
   const body = draft.bodies[platform];
   const over = p.limit ? body.length - p.limit : 0;
@@ -55,9 +70,16 @@ function DraftCard({ draft, accounts, signedIn }: { draft: Draft; accounts: Soci
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-electric">
             {draft.kind === "digest" ? "Daily digest" : "New figure"}
           </p>
-          <h2 className="mt-1 text-[15px] font-semibold leading-snug text-balance">{draft.headline}</h2>
+          <h2 className="mt-1 text-[15px] font-semibold leading-snug text-balance">
+            {draft.headline}
+          </h2>
         </div>
-        <a href={draft.sourceUrl} target="_blank" rel="noreferrer" className={btn("secondary", "sm")}>
+        <a
+          href={draft.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={btn("secondary", "sm")}
+        >
           <ExternalLink className="size-4" aria-hidden="true" />
           Source
         </a>
@@ -102,7 +124,11 @@ function DraftCard({ draft, accounts, signedIn }: { draft: Draft; accounts: Soci
           }}
           className={btn("secondary", "sm")}
         >
-          {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+          {copied ? (
+            <Check className="size-4" aria-hidden="true" />
+          ) : (
+            <Copy className="size-4" aria-hidden="true" />
+          )}
           {copied ? "Copied" : "Copy post"}
         </button>
         <a
@@ -135,14 +161,18 @@ function DraftCard({ draft, accounts, signedIn }: { draft: Draft; accounts: Soci
           </Link>
         ) : (
           <>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-night-muted">Post directly to</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-night-muted">
+              Post directly to
+            </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {accounts.map((a) => (
                 <button
                   key={a.id}
                   type="button"
                   onClick={() =>
-                    setTargets((t) => (t.includes(a.id) ? t.filter((x) => x !== a.id) : [...t, a.id]))
+                    setTargets((t) =>
+                      t.includes(a.id) ? t.filter((x) => x !== a.id) : [...t, a.id],
+                    )
                   }
                   aria-pressed={targets.includes(a.id)}
                   className={btnToggle(targets.includes(a.id), "sm")}
@@ -158,10 +188,26 @@ function DraftCard({ draft, accounts, signedIn }: { draft: Draft; accounts: Soci
                 setSending(true);
                 setSent(null);
                 try {
-                  const res = await post({ data: { accountIds: targets, text: body, link: draft.url } });
-                  setSent(res.results.map((r) => ({ label: r.label, ok: r.ok, url: r.url, error: r.error })));
+                  const res = await post({
+                    data: { accountIds: targets, text: body, link: draft.url },
+                  });
+                  setSent(
+                    res.results.map((r) => ({
+                      label: r.label,
+                      ok: r.ok,
+                      url: r.url,
+                      error: r.error,
+                    })),
+                  );
                 } catch (e) {
-                  setSent([{ label: "Posting", ok: false, url: null, error: e instanceof Error ? e.message : "Failed." }]);
+                  setSent([
+                    {
+                      label: "Posting",
+                      ok: false,
+                      url: null,
+                      error: e instanceof Error ? e.message : "Failed.",
+                    },
+                  ]);
                 } finally {
                   setSending(false);
                 }
@@ -174,7 +220,10 @@ function DraftCard({ draft, accounts, signedIn }: { draft: Draft; accounts: Soci
             {sent ? (
               <ul className="mt-2 space-y-1">
                 {sent.map((r, i) => (
-                  <li key={i} className={`font-mono text-[11px] ${r.ok ? "text-fresh" : "text-overdue"}`}>
+                  <li
+                    key={i}
+                    className={`font-mono text-[11px] ${r.ok ? "text-fresh" : "text-overdue"}`}
+                  >
                     {r.label}: {r.ok ? "posted" : r.error}
                     {r.url ? (
                       <>
@@ -224,10 +273,13 @@ function OutreachPage() {
           <Bot className="size-4" aria-hidden="true" />
           Outreach
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Share newly published figures</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          Share newly published figures
+        </h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-night-muted text-pretty">
-          Every draft below is built from a figure an official body actually published, with its reference period and a
-          link back to the issuing release. Pick a platform, copy the post, open the composer prefilled — or{" "}
+          Every draft below is built from a figure an official body actually published, with its
+          reference period and a link back to the issuing release. Pick a platform, copy the post,
+          open the composer prefilled — or{" "}
           <Link to="/connections" className="text-electric-soft underline underline-offset-2">
             attach your own socials
           </Link>{" "}
@@ -237,14 +289,21 @@ function OutreachPage() {
         <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-ageing/40 bg-ageing/5 px-3 py-2.5 text-[13px] leading-relaxed text-night-muted">
           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-ageing" aria-hidden="true" />
           <span>
-            Post to accounts you control, and read each community's rules first. Mass-posting the same link everywhere
-            is spam — it gets the domain blocked and does more harm than no posting at all.
+            Post to accounts you control, and read each community's rules first. Mass-posting the
+            same link everywhere is spam — it gets the domain blocked and does more harm than no
+            posting at all.
           </span>
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
           {(["all", "release", "digest"] as const).map((k) => (
-            <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={btnToggle(kind === k, "sm")}>
+            <button
+              key={k}
+              type="button"
+              onClick={() => setKind(k)}
+              aria-pressed={kind === k}
+              className={btnToggle(kind === k, "sm")}
+            >
               {k === "all" ? "Everything" : k === "release" ? "New figures" : "Daily digest"}
             </button>
           ))}
@@ -255,15 +314,20 @@ function OutreachPage() {
         </div>
 
         {isLoading ? (
-          <p className="mt-8 font-mono text-[13px] text-night-muted">Loading the latest published figures…</p>
+          <p className="mt-8 font-mono text-[13px] text-night-muted">
+            Loading the latest published figures…
+          </p>
         ) : error ? (
-          <p className="mt-8 font-mono text-[13px] text-overdue">The register could not be reached. Try again shortly.</p>
+          <p className="mt-8 font-mono text-[13px] text-overdue">
+            The register could not be reached. Try again shortly.
+          </p>
         ) : (
           <>
             {!data?.tracking ? (
               <p className="mt-6 font-mono text-[11px] text-night-muted">
-                Change tracking has not recorded a movement yet, so the queue is seeded with the most recently published
-                figures. Once a scheduled sweep sees a figure move, that release leads the queue.
+                Change tracking has not recorded a movement yet, so the queue is seeded with the
+                most recently published figures. Once a scheduled sweep sees a figure move, that
+                release leads the queue.
               </p>
             ) : null}
             <div className="mt-6 grid gap-4">
@@ -279,12 +343,17 @@ function OutreachPage() {
                   {data.changes.slice(0, 20).map((c) => {
                     const Icon = categoryIcon(c.category);
                     return (
-                      <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-[13px]">
+                      <li
+                        key={c.id}
+                        className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-[13px]"
+                      >
                         <Icon className="size-4 shrink-0 text-electric-soft" aria-hidden="true" />
                         <span className="min-w-0 flex-1">{c.title}</span>
                         <span className="font-mono tabular-nums">{c.value}</span>
                         {c.previous_value ? (
-                          <span className="font-mono text-[11px] text-night-muted">was {c.previous_value}</span>
+                          <span className="font-mono text-[11px] text-night-muted">
+                            was {c.previous_value}
+                          </span>
                         ) : null}
                         <a
                           href={c.source_url}
@@ -303,7 +372,11 @@ function OutreachPage() {
           </>
         )}
 
-        <ShareRow className="mt-10" path="/" title="UKStats — live UK official statistics, every figure sourced" />
+        <ShareRow
+          className="mt-10"
+          path="/"
+          title="UKStats — live UK official statistics, every figure sourced"
+        />
       </main>
       <SiteFooter fetchedAt={data?.fetchedAt ?? null} />
     </div>

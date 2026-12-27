@@ -5,7 +5,11 @@
 export type StreamAudio = { sting: () => void; stop: () => void };
 
 export function startStreamAudio(volume = 0.18): StreamAudio | null {
-  const AC = typeof window !== "undefined" ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) : undefined;
+  const AC =
+    typeof window !== "undefined"
+      ? (window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+      : undefined;
   if (!AC) return null;
   const ctx = new AC();
   const master = ctx.createGain();
@@ -25,13 +29,22 @@ export function startStreamAudio(volume = 0.18): StreamAudio | null {
     o.stop(at + dur + 0.05);
   }
 
-  const resume = () => { if (ctx.state === "suspended") void ctx.resume(); };
+  const resume = () => {
+    if (ctx.state === "suspended") void ctx.resume();
+  };
   resume();
   window.addEventListener("pointerdown", resume, { once: true });
 
   return {
     /** Two-note news chime when a segment changes. */
-    sting: () => { resume(); const t = ctx.currentTime; tone(659.3, 0.35, 0.9, t); tone(987.8, 0.3, 1.2, t + 0.18); },
-    stop: () => { void ctx.close(); },
+    sting: () => {
+      resume();
+      const t = ctx.currentTime;
+      tone(659.3, 0.35, 0.9, t);
+      tone(987.8, 0.3, 1.2, t + 0.18);
+    },
+    stop: () => {
+      void ctx.close();
+    },
   };
 }

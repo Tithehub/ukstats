@@ -12,7 +12,8 @@ export const checkEmbeddable = createServerFn({ method: "POST" })
     const { configuredStream, checkConfiguredEmbed } = await import("./embed-check.server");
     const configured = await configuredStream();
     if (data.id !== configured) return { ok: false };
-    if (cached && cached.id === configured && Date.now() - cached.at < 300_000) return { ok: cached.ok };
+    if (cached && cached.id === configured && Date.now() - cached.at < 300_000)
+      return { ok: cached.ok };
     const result = await checkConfiguredEmbed(data.id, configured);
     cached = { id: configured, ok: result.ok, at: Date.now() };
     return result;

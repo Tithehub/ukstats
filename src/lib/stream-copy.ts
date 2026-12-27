@@ -1,5 +1,6 @@
 /** Ready-to-paste YouTube text for the live globe stream. Wording only — no figures. */
-export const STREAM_TITLE = "UKStats Live Globe — official warnings, flights, small boats & news 24/7";
+export const STREAM_TITLE =
+  "UKStats Live Globe — official warnings, flights, small boats & news 24/7";
 
 export const STREAM_DESCRIPTION = `A live, always-on view of the UKStats globe at ukstats.co.uk.
 
@@ -20,7 +21,7 @@ export const STUDIO_CHECKLIST = [
   "Channel verified and 24-hour wait finished",
   "Stream key pasted on the streaming computer (never on the site)",
   "Streaming computer running the stream script",
-  "YouTube Studio shows \"Excellent\" connection",
+  'YouTube Studio shows "Excellent" connection',
   "Title and description pasted into YouTube Studio",
-  "Press \"Go live\" in YouTube Studio",
+  'Press "Go live" in YouTube Studio',
 ] as const;

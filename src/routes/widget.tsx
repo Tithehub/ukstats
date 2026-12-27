@@ -3,12 +3,11 @@ import { BusinessPrompt } from "@/components/business/ProductGrid";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { getUkStats } from "@/lib/uk-stats.functions";
-import { CATEGORIES, type StatsPayload } from "@/lib/uk-stats";
+import { CATEGORIES, isStatusMetric, type StatsPayload } from "@/lib/uk-stats";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { Button } from '@/components/ui/button';
-import { Eye, Copy, Check } from 'lucide-react';
-import { PageLoadError, PageNotFound } from '@/components/layout/PageFeedback';
-import { isStatusMetric } from "@/components/ThreatBoard";
+import { Button } from "@/components/ui/button";
+import { Eye, Copy, Check } from "lucide-react";
+import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";
 
 const statsQuery = queryOptions<StatsPayload>({
   queryKey: ["uk-stats"],
@@ -47,11 +46,16 @@ type Mode = "board" | "metrics";
 function WidgetBuilder() {
   const { data } = useSuspenseQuery(statsQuery);
   const [origin, setOrigin] = useState("https://ukstats.co.uk");
-  useEffect(() => { setOrigin(window.location.origin); }, []);
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
   const [mode, setMode] = useState<Mode>("board");
   const [selected, setSelected] = useState<string[]>(() =>
-    data.metrics.filter((m) => !isStatusMetric(m)).slice(0, 2).map((m) => m.id),
+    data.metrics
+      .filter((m) => !isStatusMetric(m))
+      .slice(0, 2)
+      .map((m) => m.id),
   );
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [density, setDensity] = useState<"full" | "compact">("full");
@@ -74,7 +78,12 @@ function WidgetBuilder() {
     return `${origin}/embed/board?${params.toString()}`;
   }, [mode, selected, theme, density, provenance, origin]);
 
-  const height = mode === "board" ? 780 : density === "compact" ? 190 + 150 * Math.max(0, selected.length - 1) : 260 + 200 * Math.max(0, selected.length - 1);
+  const height =
+    mode === "board"
+      ? 780
+      : density === "compact"
+        ? 190 + 150 * Math.max(0, selected.length - 1)
+        : 260 + 200 * Math.max(0, selected.length - 1);
   const snippet = `<iframe src="${src}" width="100%" height="${height}" style="border:0;max-width:760px" title="UK National Data Register live widget" loading="lazy"></iframe>`;
 
   const toggle = (id: string) =>
@@ -87,20 +96,35 @@ function WidgetBuilder() {
       <SiteHeader />
       <div className="border-b border-night-line/60 bg-night-panel/40">
         <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-night-muted">Widget builder</p>
-          <h1 className="mt-1 text-lg font-semibold tracking-tight">Embed live UK statistics anywhere</h1>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-night-muted">
+            Widget builder
+          </p>
+          <h1 className="mt-1 text-lg font-semibold tracking-tight">
+            Embed live UK statistics anywhere
+          </h1>
         </div>
       </div>
 
-
-      <main id="main-content" tabIndex={-1} className="mx-auto grid max-w-[1200px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,380px)_1fr]">
-        <a href="#widget-preview" className="inline-flex min-h-11 items-center gap-2 text-sm text-electric-soft lg:hidden"><Eye className="size-4" />View preview</a>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto grid max-w-[1200px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,380px)_1fr]"
+      >
+        <a
+          href="#widget-preview"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-electric-soft lg:hidden"
+        >
+          <Eye className="size-4" />
+          View preview
+        </a>
         <section className="space-y-5" aria-labelledby="widget-options-heading">
           <h2 id="widget-options-heading" className="sr-only">
             Widget options
           </h2>
           <div className="rounded-lg bg-card/60 p-4 ring-1 ring-ink/10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel/60">1 · What to show</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel/60">
+              1 · What to show
+            </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {(
                 [
@@ -122,8 +146,9 @@ function WidgetBuilder() {
             </div>
             {mode === "board" ? (
               <p className="mt-3 font-mono text-[11px] leading-relaxed text-steel/70">
-                Terrorism threat levels, Met Office warnings, Environment Agency flood warnings, UKHSA weather-health
-                alerts and Defra air quality — each on the issuing body's own scale.
+                Terrorism threat levels, Met Office warnings, Environment Agency flood warnings,
+                UKHSA weather-health alerts and Defra air quality — each on the issuing body's own
+                scale.
               </p>
             ) : (
               <div className="mt-3 max-h-[320px] space-y-3 overflow-y-auto pr-1">
@@ -132,10 +157,15 @@ function WidgetBuilder() {
                   if (!items.length) return null;
                   return (
                     <div key={c}>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-steel/50">{c}</p>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-steel/50">
+                        {c}
+                      </p>
                       <div className="mt-1 space-y-1">
                         {items.map((m) => (
-                          <label key={m.id} className="flex cursor-pointer items-start gap-2 text-[12px]">
+                          <label
+                            key={m.id}
+                            className="flex cursor-pointer items-start gap-2 text-[12px]"
+                          >
                             <input
                               type="checkbox"
                               checked={selected.includes(m.id)}
@@ -159,7 +189,9 @@ function WidgetBuilder() {
           </div>
 
           <div className="rounded-lg bg-card/60 p-4 ring-1 ring-ink/10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel/60">2 · Appearance</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steel/60">
+              2 · Appearance
+            </p>
             <div className="mt-3 grid gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-[12px]">Theme</span>
@@ -197,13 +229,19 @@ function WidgetBuilder() {
               </div>
               <label className="flex items-center justify-between text-[12px]">
                 <span>Show source, age and next release</span>
-                <input type="checkbox" checked={provenance} onChange={(e) => setProvenance(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={provenance}
+                  onChange={(e) => setProvenance(e.target.checked)}
+                />
               </label>
             </div>
           </div>
 
           <div className="rounded-lg bg-ink p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand">3 · Paste anywhere</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand">
+              3 · Paste anywhere
+            </p>
             <code className="mt-2 block break-all font-mono text-[10px] leading-relaxed text-ground/80">
               {valid ? snippet : "Select at least one figure."}
             </code>
@@ -212,15 +250,23 @@ function WidgetBuilder() {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(snippet);
-                  setCopied(true); setCopyError(false);
+                  setCopied(true);
+                  setCopyError(false);
                   setTimeout(() => setCopied(false), 2000);
-                } catch { setCopyError(true); }
+                } catch {
+                  setCopyError(true);
+                }
               }}
               className="mt-3 rounded-md bg-ground px-3 py-2 text-[12px] font-medium text-ink disabled:opacity-40"
             >
-              {copied ? <Check /> : <Copy />}{copied ? "Copied" : "Copy embed code"}
+              {copied ? <Check /> : <Copy />}
+              {copied ? "Copied" : "Copy embed code"}
             </Button>
-            {copyError ? <p role="alert" className="mt-3 text-sm text-ground">Copying wasn’t available. Select and copy the code above.</p> : null}
+            {copyError ? (
+              <p role="alert" className="mt-3 text-sm text-ground">
+                Copying wasn’t available. Select and copy the code above.
+              </p>
+            ) : null}
           </div>
         </section>
 
@@ -255,7 +301,13 @@ function WidgetBuilder() {
             </div>
           )}
         </section>
-        <BusinessPrompt text="This widget is free. Widgets in your own branding are £29 a month." label="See branded widgets" to="/rent" product="widgets" from="/widget" />
+        <BusinessPrompt
+          text="This widget is free. Widgets in your own branding are £29 a month."
+          label="See branded widgets"
+          to="/rent"
+          product="widgets"
+          from="/widget"
+        />
       </main>
     </div>
   );

@@ -11,7 +11,7 @@ import { SponsorBanner } from "@/components/sponsor/SponsorBanner";
 import { getSponsorBannerBoard } from "@/lib/banner.functions";
 import { readPaymentsEnvironment } from "@/lib/payments-env";
 import type { SponsorBannerRow } from "@/lib/sponsor-visibility";
-import { PageLoadError, PageNotFound } from '@/components/layout/PageFeedback';
+import { PageLoadError, PageNotFound } from "@/components/layout/PageFeedback";
 import heroNetwork from "@/assets/hero-network.jpg";
 import { SLOGAN } from "@/lib/brand";
 import { PreparednessBanner } from "@/components/PreparednessBanner";
@@ -22,7 +22,8 @@ import { WORLD_INDICATORS } from "@/lib/world";
 import { UkLanding } from "@/components/home/UkLanding";
 
 const GT = "Stats Solutions — official statistics from around the world";
-const GD = "Live official figures for over 30 countries from Eurostat and national publishers, each with its source, data age and next release. Nothing estimated.";
+const GD =
+  "Live official figures for over 30 countries from Eurostat and national publishers, each with its source, data age and next release. Nothing estimated.";
 const GLOBAL_HEAD = {
   meta: [
     { title: GT },
@@ -49,7 +50,11 @@ const sponsorBoardQuery = queryOptions<SponsorBannerRow[]>({
   queryKey: ["sponsor-banner-board"],
   queryFn: async () => {
     try {
-      return (await getSponsorBannerBoard({ data: { environment: readPaymentsEnvironment() ?? "sandbox" } })).sponsors;
+      return (
+        await getSponsorBannerBoard({
+          data: { environment: readPaymentsEnvironment() ?? "sandbox" },
+        })
+      ).sponsors;
     } catch {
       return []; // a failed lookup must never take the page down — the labelled example shows instead
     }
@@ -60,7 +65,9 @@ const sponsorBoardQuery = queryOptions<SponsorBannerRow[]>({
 export const Route = createFileRoute("/home")({
   // The statistics dashboard that used to be the home page; "/" is now the live broadcast.
   // Optional globe settings, so a dashboard globe view is shareable.
-  validateSearch: (s: Record<string, unknown>): { c?: string | undefined; ind?: string | undefined } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { c?: string | undefined; ind?: string | undefined } => ({
     c: typeof s["c"] === "string" ? s["c"].slice(0, 80) : undefined,
     ind: WORLD_INDICATORS.some((i) => i.slug === s["ind"]) ? String(s["ind"]) : undefined,
   }),
@@ -73,24 +80,37 @@ export const Route = createFileRoute("/home")({
     ]);
     return { stats, sponsors };
   },
-  head: () => (currentBrand() === "global" ? GLOBAL_HEAD : {
-    meta: [
-      { title: "UKStats dashboard — live UK official statistics, sourced and dated" },
-      {
-        name: "description",
-        content: `Live UK official statistics in one place: national debt, inflation, crime, immigration, house prices and national alert levels — each with its source, data age and next release date.`,
-      },
-      { property: "og:title", content: "UKStats dashboard — live UK official statistics, sourced and dated" },
-      {
-        property: "og:description",
-        content: `${SLOGAN}. Every figure timestamped, sourced and embeddable. Nothing estimated.`,
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ukstats.co.uk/home" },
-      ...ogImageMeta("https://ukstats.co.uk", "home", "UK public sector net debt — latest official figure"),
-    ],
-    links: [{ rel: "canonical", href: "https://ukstats.co.uk/home" }, { rel: "preload", as: "image", href: heroNetwork, fetchPriority: "high" }],
-  }),
+  head: () =>
+    currentBrand() === "global"
+      ? GLOBAL_HEAD
+      : {
+          meta: [
+            { title: "UKStats dashboard — live UK official statistics, sourced and dated" },
+            {
+              name: "description",
+              content: `Live UK official statistics in one place: national debt, inflation, crime, immigration, house prices and national alert levels — each with its source, data age and next release date.`,
+            },
+            {
+              property: "og:title",
+              content: "UKStats dashboard — live UK official statistics, sourced and dated",
+            },
+            {
+              property: "og:description",
+              content: `${SLOGAN}. Every figure timestamped, sourced and embeddable. Nothing estimated.`,
+            },
+            { property: "og:type", content: "website" },
+            { property: "og:url", content: "https://ukstats.co.uk/home" },
+            ...ogImageMeta(
+              "https://ukstats.co.uk",
+              "home",
+              "UK public sector net debt — latest official figure",
+            ),
+          ],
+          links: [
+            { rel: "canonical", href: "https://ukstats.co.uk/home" },
+            { rel: "preload", as: "image", href: heroNetwork, fetchPriority: "high" },
+          ],
+        },
   errorComponent: PageLoadError,
   notFoundComponent: PageNotFound,
   component: Home,
@@ -109,17 +129,22 @@ const PANELS: { category: Category; blurb: string }[] = [
   { category: "Finance", blurb: "Public finances and the wider economy, as published by the ONS." },
   {
     category: "Crime",
-    blurb: "Police recorded crime for England and Wales, with the published rates per head of population.",
+    blurb:
+      "Police recorded crime for England and Wales, with the published rates per head of population.",
   },
   {
     category: "Population & migration",
     blurb:
       "Resident population and long-term international migration, including British nationals leaving and returning.",
   },
-  { category: "Immigration", blurb: "Lawful migration routes and visa grants published by the Home Office." },
+  {
+    category: "Immigration",
+    blurb: "Lawful migration routes and visa grants published by the Home Office.",
+  },
   {
     category: "Irregular immigration & cost",
-    blurb: "Detected irregular arrivals and the published asylum support outturn behind the cost figures.",
+    blurb:
+      "Detected irregular arrivals and the published asylum support outturn behind the cost figures.",
   },
   {
     category: "NHS & doctors",
@@ -134,7 +159,10 @@ const PANELS: { category: Category; blurb: string }[] = [
   { category: "Housing", blurb: "HM Land Registry house price data as published." },
 
   { category: "Weather", blurb: "Observed conditions and environmental readings." },
-  { category: "Defence & security", blurb: "Defence spending and security indicators from official releases." },
+  {
+    category: "Defence & security",
+    blurb: "Defence spending and security indicators from official releases.",
+  },
 ];
 
 function Home() {
@@ -149,86 +177,161 @@ function UkHome() {
   const byId = useMemo(() => new Map(metrics.map((m) => [m.id, m])), [metrics]);
   const keyMetrics = KEY_IDS.map((id) => byId.get(id)).filter(Boolean) as Metric[];
   const dials = metrics.filter((m) => m.scale);
-  return <UkLanding data={data} search={search}
-    onSearchChange={(next) => { void navigate({ search: next, replace: true, resetScroll: false }); }}
-    additionalContent={<div className="bg-night px-4 py-8 text-night-fg sm:px-6">
-        {/* Sponsor banner — sits under the hero for visibility, always labelled, never beside individual figures. */}
-        <div className="mt-4">
-          <SponsorBanner variant="hero" initialRows={sponsors} />
-        </div>
+  return (
+    <UkLanding
+      data={data}
+      search={search}
+      onSearchChange={(next) => {
+        void navigate({ search: next, replace: true, resetScroll: false });
+      }}
+      additionalContent={
+        <div className="bg-night px-4 py-8 text-night-fg sm:px-6">
+          {/* Sponsor banner — sits under the hero for visibility, always labelled, never beside individual figures. */}
+          <div className="mt-4">
+            <SponsorBanner variant="hero" initialRows={sponsors} />
+          </div>
 
+          <PreparednessBanner className="mt-5" />
 
-        <PreparednessBanner className="mt-5" />
+          <div className="mt-5">
+            <UkTopicNav />
+          </div>
 
-        <div className="mt-5"><UkTopicNav /></div>
-
-        <div id="home-figures" className="mt-6 scroll-mt-20"><VitalSigns metrics={metrics} /></div>
-        <nav aria-label="More ways to explore" className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-night-line py-3 text-sm text-electric-soft">
-          <Link to="/daily" className="inline-flex min-h-11 items-center">Latest releases →</Link>
-          <Link to="/safest-places" search={{ country: 'uk' }} className="inline-flex min-h-11 items-center">Safest places →</Link>
-          <Link to="/happiest-places" search={{}} className="inline-flex min-h-11 items-center">Happiest places →</Link>
-          <Link to="/happiest-places" search={{ view: "countries" }} className="inline-flex min-h-11 items-center">Happiest countries →</Link>
-          <Link to="/move-compare" search={{}} className="inline-flex min-h-11 items-center">Thinking of moving? →</Link>
-          <Link to="/politics-explained" search={{}} className="inline-flex min-h-11 items-center">Politics explained →</Link>
-          <Link to="/citizen-journalists" search={{}} className="inline-flex min-h-11 items-center">Citizen journalists →</Link>
-          <Link to="/small-boats" className="inline-flex min-h-11 items-center">Small boats since 2018 →</Link>
-          <Link to="/world" search={{ figure: undefined }} className="inline-flex min-h-11 items-center">World rankings →</Link>
-          <Link to="/parties" search={{ view: "election" }} className="inline-flex min-h-11 items-center">Political parties →</Link>
-          <Link to="/compare-countries" search={{ metric: 'hicp' }} className="inline-flex min-h-11 items-center">Compare countries →</Link>
-          <Link to="/widget" className="inline-flex min-h-11 items-center">Embed a figure →</Link>
-        </nav>
-
-        {/* Key indicators */}
-        <section className="mt-10">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="text-lg font-semibold tracking-tight">Key indicators at a glance</h2>
-            <Link to="/register" className="font-mono text-[11px] text-electric hover:underline">
-              View all data →
+          <div id="home-figures" className="mt-6 scroll-mt-20">
+            <VitalSigns metrics={metrics} />
+          </div>
+          <nav
+            aria-label="More ways to explore"
+            className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-night-line py-3 text-sm text-electric-soft"
+          >
+            <Link to="/daily" className="inline-flex min-h-11 items-center">
+              Latest releases →
             </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {keyMetrics.map((m) => (
-              <IndicatorCard key={m.id} metric={m} />
-            ))}
-          </div>
-        </section>
+            <Link
+              to="/safest-places"
+              search={{ country: "uk" }}
+              className="inline-flex min-h-11 items-center"
+            >
+              Safest places →
+            </Link>
+            <Link to="/happiest-places" search={{}} className="inline-flex min-h-11 items-center">
+              Happiest places →
+            </Link>
+            <Link
+              to="/happiest-places"
+              search={{ view: "countries" }}
+              className="inline-flex min-h-11 items-center"
+            >
+              Happiest countries →
+            </Link>
+            <Link to="/move-compare" search={{}} className="inline-flex min-h-11 items-center">
+              Thinking of moving? →
+            </Link>
+            <Link
+              to="/politics-explained"
+              search={{}}
+              className="inline-flex min-h-11 items-center"
+            >
+              Politics explained →
+            </Link>
+            <Link
+              to="/citizen-journalists"
+              search={{}}
+              className="inline-flex min-h-11 items-center"
+            >
+              Citizen journalists →
+            </Link>
+            <Link to="/small-boats" className="inline-flex min-h-11 items-center">
+              Small boats since 2018 →
+            </Link>
+            <Link
+              to="/world"
+              search={{ figure: undefined }}
+              className="inline-flex min-h-11 items-center"
+            >
+              World rankings →
+            </Link>
+            <Link
+              to="/parties"
+              search={{ view: "election" }}
+              className="inline-flex min-h-11 items-center"
+            >
+              Political parties →
+            </Link>
+            <Link
+              to="/compare-countries"
+              search={{ metric: "hicp" }}
+              className="inline-flex min-h-11 items-center"
+            >
+              Compare countries →
+            </Link>
+            <Link to="/widget" className="inline-flex min-h-11 items-center">
+              Embed a figure →
+            </Link>
+          </nav>
 
-        {/* Official alert levels */}
-        {dials.length ? (
+          {/* Key indicators */}
           <section className="mt-10">
-            <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="text-lg font-semibold tracking-tight">National alert levels</h2>
-              <p className="font-mono text-[11px] text-night-muted">
-                Each shown on the issuing body's own published scale — no composite score.
-              </p>
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="text-lg font-semibold tracking-tight">Key indicators at a glance</h2>
+              <Link to="/register" className="font-mono text-[11px] text-electric hover:underline">
+                View all data →
+              </Link>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {dials.map((m) => (
-                <AlertDial key={m.id} metric={m} />
+              {keyMetrics.map((m) => (
+                <IndicatorCard key={m.id} metric={m} />
               ))}
             </div>
           </section>
-        ) : null}
 
-        {/* Categories */}
-        <section className="mt-10">
-          <h2 className="mb-4 text-lg font-semibold tracking-tight">Browse by category</h2>
-          <div className="space-y-3">
-            {[{ category: "Cost of living" as Category, blurb: "Published prices, household costs and earnings." }, ...PANELS].filter((p) => CATEGORIES.includes(p.category)).map((p) => (
-              <CategoryPanel
-                key={p.category}
-                title={p.category}
-                blurb={p.blurb}
-                defaultOpen={false}
-                metrics={metrics.filter((m) => m.category === p.category && !m.scale)}
-              />
-            ))}
-          </div>
-        </section>
-        <ShareRow
-          className="mt-10"
-          path="/home"
-          title="UKStats — live UK official statistics, every figure sourced and timestamped"
-        />
-    </div>} />;
+          {/* Official alert levels */}
+          {dials.length ? (
+            <section className="mt-10">
+              <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 className="text-lg font-semibold tracking-tight">National alert levels</h2>
+                <p className="font-mono text-[11px] text-night-muted">
+                  Each shown on the issuing body's own published scale — no composite score.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {dials.map((m) => (
+                  <AlertDial key={m.id} metric={m} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {/* Categories */}
+          <section className="mt-10">
+            <h2 className="mb-4 text-lg font-semibold tracking-tight">Browse by category</h2>
+            <div className="space-y-3">
+              {[
+                {
+                  category: "Cost of living" as Category,
+                  blurb: "Published prices, household costs and earnings.",
+                },
+                ...PANELS,
+              ]
+                .filter((p) => CATEGORIES.includes(p.category))
+                .map((p) => (
+                  <CategoryPanel
+                    key={p.category}
+                    title={p.category}
+                    blurb={p.blurb}
+                    defaultOpen={false}
+                    metrics={metrics.filter((m) => m.category === p.category && !m.scale)}
+                  />
+                ))}
+            </div>
+          </section>
+          <ShareRow
+            className="mt-10"
+            path="/home"
+            title="UKStats — live UK official statistics, every figure sourced and timestamped"
+          />
+        </div>
+      }
+    />
+  );
 }

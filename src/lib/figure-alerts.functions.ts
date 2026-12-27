@@ -13,7 +13,10 @@ export const signUpForFigureUpdates = createServerFn({ method: "POST" })
     // A repeat sign-up for the same page is kept as the original entry and date.
     const { error } = await supabaseAdmin
       .from("figure_update_signups")
-      .upsert({ email: data.email, page: data.page, figure_id: data.figureId }, { onConflict: "email,page", ignoreDuplicates: true });
+      .upsert(
+        { email: data.email, page: data.page, figure_id: data.figureId },
+        { onConflict: "email,page", ignoreDuplicates: true },
+      );
     if (error) {
       console.error("figure sign-up failed", error.message);
       return { ok: false as const, error: "We couldn't save that just now. Please try again." };

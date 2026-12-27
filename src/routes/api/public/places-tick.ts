@@ -10,7 +10,11 @@ export const Route = createFileRoute("/api/public/places-tick")({
         if (denied) return denied;
         const { refreshPlaces } = await import("@/lib/places.server");
         const p = await refreshPlaces();
-        return Response.json({ ok: p.errors.length === 0, places: p.places.length, errors: p.errors });
+        return Response.json({
+          ok: p.errors.length === 0,
+          places: p.places.length,
+          errors: p.errors,
+        });
       },
     },
   },

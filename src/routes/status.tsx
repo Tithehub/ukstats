@@ -55,29 +55,36 @@ function StatusPage() {
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Feed health</h1>
         </div>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-night-muted text-pretty">
-          Every figure on UKStats comes from an official publisher's feed. This page shows, for each one, when it was
-          last checked and how often it has answered over the last 30 days. When a publisher has no machine-readable
-          feed, that is stated plainly rather than filled in.
+          Every figure on UKStats comes from an official publisher's feed. This page shows, for each
+          one, when it was last checked and how often it has answered over the last 30 days. When a
+          publisher has no machine-readable feed, that is stated plainly rather than filled in.
         </p>
 
         <div className="mt-6 grid grid-cols-3 gap-3">
           <div className="rounded-xl border border-night-line bg-night-panel p-4">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-night-muted">Live feeds</p>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-night-muted">
+              Live feeds
+            </p>
             <p className="mt-1 text-2xl font-semibold text-fresh">{live}</p>
           </div>
           <div className="rounded-xl border border-night-line bg-night-panel p-4">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-night-muted">No live feed</p>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-night-muted">
+              No live feed
+            </p>
             <p className="mt-1 text-2xl font-semibold text-ageing">{noFeed}</p>
           </div>
           <div className="rounded-xl border border-night-line bg-night-panel p-4">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-night-muted">Unreachable</p>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-night-muted">
+              Unreachable
+            </p>
             <p className="mt-1 text-2xl font-semibold text-overdue">{down}</p>
           </div>
         </div>
 
         {rows.length === 0 ? (
           <p className="mt-8 rounded-xl border border-night-line bg-night-panel p-6 text-[14px] text-night-muted">
-            No checks recorded yet. The daily sweep logs its first set of results the next time it runs.
+            No checks recorded yet. The daily sweep logs its first set of results the next time it
+            runs.
           </p>
         ) : (
           <div className="mt-8 overflow-x-auto rounded-xl border border-night-line">
@@ -115,7 +122,9 @@ function StatusPage() {
                         {statusLabel(r.status)}
                       </span>
                       {r.note && r.status !== "ok" && (
-                        <p className="mt-0.5 max-w-[220px] font-mono text-[10px] text-night-muted">{r.note}</p>
+                        <p className="mt-0.5 max-w-[220px] font-mono text-[10px] text-night-muted">
+                          {r.note}
+                        </p>
                       )}
                     </td>
                     <td className="px-4 py-3 font-mono text-[12px] text-night-muted">
@@ -127,7 +136,9 @@ function StatusPage() {
                       })}
                     </td>
                     <td className="px-4 py-3 font-mono text-[12px]">
-                      {r.total30 > 0 ? `${Math.round((r.ok30 / r.total30) * 100)}% (${r.ok30}/${r.total30})` : "—"}
+                      {r.total30 > 0
+                        ? `${Math.round((r.ok30 / r.total30) * 100)}% (${r.ok30}/${r.total30})`
+                        : "—"}
                     </td>
                   </tr>
                 ))}
@@ -137,7 +148,8 @@ function StatusPage() {
         )}
 
         <p className="mt-4 font-mono text-[11px] text-night-muted">
-          Checked by the daily sweep · page generated {new Date(fetchedAt).toLocaleString("en-GB")} ·{" "}
+          Checked by the daily sweep · page generated {new Date(fetchedAt).toLocaleString("en-GB")}{" "}
+          ·{" "}
           <Link to="/register" className="text-electric hover:underline">
             Full register
           </Link>

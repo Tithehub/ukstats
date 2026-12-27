@@ -3,8 +3,20 @@ import type { DemandRow, FuelSeries } from "./parse";
 
 export type FuelGroup = "renewable" | "nuclear" | "fossil" | "storage" | "imports" | "other";
 
-export interface MixItem { key: string; label: string; mw: number; share: number; group: FuelGroup; estimated?: boolean }
-export interface Flow { code: string; name: string; country: string; /** Positive = import into Great Britain, negative = export. */ mw: number }
+export interface MixItem {
+  key: string;
+  label: string;
+  mw: number;
+  share: number;
+  group: FuelGroup;
+  estimated?: boolean;
+}
+export interface Flow {
+  code: string;
+  name: string;
+  country: string;
+  /** Positive = import into Great Britain, negative = export. */ mw: number;
+}
 export interface Mix {
   at: string;
   items: MixItem[];
@@ -58,10 +70,13 @@ export function mixAt(series: FuelSeries, i: number, solarMw: number | null): Mi
   if (!at) return null;
   const val = (code: string) => series.fuels[code]?.[i] ?? null;
   const items: MixItem[] = [];
-  let transmission = 0, pumping = 0, any = false;
+  let transmission = 0,
+    pumping = 0,
+    any = false;
   const add = (key: string, label: string, mw: number, group: FuelGroup, estimated = false) => {
     const found = items.find((x) => x.key === key);
-    if (found) found.mw += mw; else items.push({ key, label, mw, share: 0, group, ...(estimated ? { estimated } : {}) });
+    if (found) found.mw += mw;
+    else items.push({ key, label, mw, share: 0, group, ...(estimated ? { estimated } : {}) });
   };
   for (const d of DOMESTIC) {
     const vals = d.codes.map(val).filter((v): v is number => v !== null);
@@ -74,17 +89,21 @@ export function mixAt(series: FuelSeries, i: number, solarMw: number | null): Mi
     add(d.key, d.label, mw, d.group);
   }
   const flows: Flow[] = [];
-  let imports = 0, exports = 0;
+  let imports = 0,
+    exports = 0;
   for (const code of Object.keys(series.fuels).sort()) {
     const v = val(code);
     if (v === null) continue;
     if (code.startsWith("INT")) {
       const meta = INTERCONNECTORS[code];
       flows.push({ code, name: meta?.name ?? code, country: meta?.country ?? "Not stated", mw: v });
-      if (v > 0) imports += v; else exports += -v;
+      if (v > 0) imports += v;
+      else exports += -v;
     } else if (!KNOWN.has(code) && v > 0) {
       // A fuel code the publisher adds later is still generation: keep it under Other rather than drop it.
-      any = true; transmission += v; add("other", "Other", v, "other");
+      any = true;
+      transmission += v;
+      add("other", "Other", v, "other");
     }
   }
   if (!any) return null;
@@ -93,35 +112,76 @@ export function mixAt(series: FuelSeries, i: number, solarMw: number | null): Mi
   const supply = transmission + (solarMw ?? 0) + imports;
   for (const it of items) it.share = supply > 0 ? it.mw / supply : 0;
   const of = (g: FuelGroup) => items.filter((x) => x.group === g).reduce((a, b) => a + b.mw, 0);
-  const shares = supply > 0 ? { renewable: of("renewable") / supply, lowCarbon: (of("renewable") + of("nuclear")) / supply, fossil: of("fossil") / supply } : null;
+  const shares =
+    supply > 0
+      ? {
+          renewable: of("renewable") / supply,
+          lowCarbon: (of("renewable") + of("nuclear")) / supply,
+          fossil: of("fossil") / supply,
+        }
+      : null;
   items.sort((a, b) => b.mw - a.mw);
-  return { at, items, flows, transmissionMw: transmission, solarMw, importsMw: imports, exportsMw: exports, netImportsMw: imports - exports, pumpingMw: pumping, supplyMw: supply, shares };
+  return {
+    at,
+    items,
+    flows,
+    transmissionMw: transmission,
+    solarMw,
+    importsMw: imports,
+    exportsMw: exports,
+    netImportsMw: imports - exports,
+    pumpingMw: pumping,
+    supplyMw: supply,
+    shares,
+  };
 }
 
-export interface Integral { gwh: number; from: string; to: string; /** Minutes inside the window with no reading to integrate. */ gapMin: number }
+export interface Integral {
+  gwh: number;
+  from: string;
+  to: string;
+  /** Minutes inside the window with no reading to integrate. */ gapMin: number;
+}
 
 /**
  * Energy from timestamped power readings: the area under the line between neighbouring readings.
  * A stretch longer than maxGapMs is left out and reported, never bridged; too many gaps give no figure at all.
  */
-export function integrateGWh(points: readonly (readonly [t: string, mw: number])[], maxGapMs: number): Integral | null {
+export function integrateGWh(
+  points: readonly (readonly [t: string, mw: number])[],
+  maxGapMs: number,
+): Integral | null {
   if (points.length < 2) return null;
-  let mwh = 0, gap = 0;
+  let mwh = 0,
+    gap = 0;
   for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1]!, b = points[i]!;
+    const a = points[i - 1]!,
+      b = points[i]!;
     const ms = Date.parse(b[0]) - Date.parse(a[0]);
     if (!(ms > 0)) continue;
-    if (ms > maxGapMs) { gap += ms; continue; }
+    if (ms > maxGapMs) {
+      gap += ms;
+      continue;
+    }
     mwh += ((a[1] + b[1]) / 2) * (ms / 3_600_000);
   }
   const span = Date.parse(points[points.length - 1]![0]) - Date.parse(points[0]![0]);
   // With more than a tenth of the window missing the total would mislead: give no figure.
   if (!(span > 0) || gap > span * 0.1) return null;
-  return { gwh: mwh / 1000, from: points[0]![0], to: points[points.length - 1]![0], gapMin: Math.round(gap / 60_000) };
+  return {
+    gwh: mwh / 1000,
+    from: points[0]![0],
+    to: points[points.length - 1]![0],
+    gapMin: Math.round(gap / 60_000),
+  };
 }
 
 /** Transmission-metered generation at each reading, for one London day. */
-export function generationPoints(series: FuelSeries, day: string, dayOf: (t: string) => string): [string, number][] {
+export function generationPoints(
+  series: FuelSeries,
+  day: string,
+  dayOf: (t: string) => string,
+): [string, number][] {
   const out: [string, number][] = [];
   series.times.forEach((t, i) => {
     if (dayOf(t) !== day) return;
@@ -142,7 +202,12 @@ export function supplyPoints(series: FuelSeries, sinceMs: number): [string, numb
   return out;
 }
 
-export interface DemandToday { peak: { mw: number; at: string }; min: { mw: number; at: string }; gwh: number; periods: number }
+export interface DemandToday {
+  peak: { mw: number; at: string };
+  min: { mw: number; at: string };
+  gwh: number;
+  periods: number;
+}
 
 /**
  * Today's demand so far from the settlement periods the publisher has dated today (a London day has
@@ -151,11 +216,18 @@ export interface DemandToday { peak: { mw: number; at: string }; min: { mw: numb
 export function demandToday(rows: readonly DemandRow[], day: string): DemandToday | null {
   const today = rows.filter((r) => r[1] === day);
   if (!today.length) return null;
-  let peak = today[0]!, min = today[0]!, mwh = 0;
+  let peak = today[0]!,
+    min = today[0]!,
+    mwh = 0;
   for (const r of today) {
     if (r[3] > peak[3]) peak = r;
     if (r[3] < min[3]) min = r;
     mwh += r[3] * 0.5;
   }
-  return { peak: { mw: peak[3], at: peak[0] }, min: { mw: min[3], at: min[0] }, gwh: mwh / 1000, periods: today.length };
+  return {
+    peak: { mw: peak[3], at: peak[0] },
+    min: { mw: min[3], at: min[0] },
+    gwh: mwh / 1000,
+    periods: today.length,
+  };
 }

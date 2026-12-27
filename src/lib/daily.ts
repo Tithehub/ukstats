@@ -110,10 +110,7 @@ export function composeBriefing(dateIso: string, figures: DailyFigure[]): DailyB
     : "";
 
   const vitalBlock = vitals.length
-    ? [
-        `Where things stand`,
-        ...vitals.map((f) => `• ${vitalLine(f)}`),
-      ].join("\n")
+    ? [`Where things stand`, ...vitals.map((f) => `• ${vitalLine(f)}`)].join("\n")
     : "";
 
   const closing =
@@ -157,7 +154,10 @@ export function briefingCsv(b: { date: string; figures: DailyFigure[] }): string
 }
 
 /** Plain-text version for copying, with the sources appended. */
-export function briefingText(b: { headline: string; body: string; figures: DailyFigure[] }, url: string): string {
+export function briefingText(
+  b: { headline: string; body: string; figures: DailyFigure[] },
+  url: string,
+): string {
   const sources = Array.from(new Map(b.figures.map((f) => [f.sourceUrl, f.source])).entries()).map(
     ([u, s]) => `${s}: ${u}`,
   );

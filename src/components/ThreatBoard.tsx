@@ -1,4 +1,4 @@
-import { ageLabel, fmtDate, type AlertTone, type Metric } from "@/lib/uk-stats";
+import { ageLabel, fmtDate, isStatusMetric, type AlertTone, type Metric } from "@/lib/uk-stats";
 import { ClockText } from "@/components/ClockText";
 
 const toneBg: Record<AlertTone, string> = {
@@ -18,11 +18,6 @@ const toneText: Record<AlertTone, string> = {
   crimson: "text-alert-crimson",
 };
 
-/** True for metrics that publish a status on an official scale. */
-export function isStatusMetric(m: Metric): boolean {
-  return Boolean(m.scale);
-}
-
 export function ThreatTile({ metric, compact = false }: { metric: Metric; compact?: boolean }) {
   const scale = metric.scale;
   if (!scale) return null;
@@ -35,13 +30,17 @@ export function ThreatTile({ metric, compact = false }: { metric: Metric; compac
       <span className={`pointer-events-none absolute inset-y-0 left-0 w-1 ${toneBg[tone]}`} />
       <div className="pl-2">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-[13px] font-semibold leading-tight tracking-tight text-balance">{metric.title}</h3>
+          <h3 className="text-[13px] font-semibold leading-tight tracking-tight text-balance">
+            {metric.title}
+          </h3>
           <span className="shrink-0 rounded-md bg-ink/5 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-steel">
             {metric.source.split(" · ")[0]}
           </span>
         </div>
 
-        <p className={`mt-2 font-mono text-[1.35rem] font-semibold leading-none tracking-tight ${toneText[tone]}`}>
+        <p
+          className={`mt-2 font-mono text-[1.35rem] font-semibold leading-none tracking-tight ${toneText[tone]}`}
+        >
           {known ? metric.value : "Not published"}
         </p>
 
@@ -70,7 +69,15 @@ export function ThreatTile({ metric, compact = false }: { metric: Metric; compac
 
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink/10 pt-2 font-mono text-[9px] text-steel/60">
           <span>{scale.authority}</span>
-          <span>{metric.asOf ? <>set {fmtDate(metric.asOf)} · <ClockText>{ageLabel(metric.asOf)}</ClockText></> : "no date published"}</span>
+          <span>
+            {metric.asOf ? (
+              <>
+                set {fmtDate(metric.asOf)} · <ClockText>{ageLabel(metric.asOf)}</ClockText>
+              </>
+            ) : (
+              "no date published"
+            )}
+          </span>
           <a
             href={metric.sourceUrl}
             target="_blank"
@@ -85,7 +92,13 @@ export function ThreatTile({ metric, compact = false }: { metric: Metric; compac
   );
 }
 
-export function ThreatBoard({ metrics, compact = false }: { metrics: Metric[]; compact?: boolean }) {
+export function ThreatBoard({
+  metrics,
+  compact = false,
+}: {
+  metrics: Metric[];
+  compact?: boolean;
+}) {
   const tiles = metrics.filter(isStatusMetric);
   if (!tiles.length) return null;
   return (
@@ -93,7 +106,8 @@ export function ThreatBoard({ metrics, compact = false }: { metrics: Metric[]; c
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-sm font-semibold tracking-tight">National alert and threat levels</h2>
         <p className="font-mono text-[10px] text-steel/60">
-          Each level is shown on the issuing body's own published scale — no composite score, no assumed default.
+          Each level is shown on the issuing body's own published scale — no composite score, no
+          assumed default.
         </p>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">

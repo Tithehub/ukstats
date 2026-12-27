@@ -1,6 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { BANNER_BUCKET, BANNER_URL_SECONDS } from "@/lib/banner-paths";
-import { visibleSponsors, withBannerLinks, type SponsorBannerRow, type SponsorVisibilityRow } from "@/lib/sponsor-visibility";
+import {
+  visibleSponsors,
+  withBannerLinks,
+  type SponsorBannerRow,
+  type SponsorVisibilityRow,
+} from "@/lib/sponsor-visibility";
 
 /**
  * Short-lived web addresses for the banner pictures of sponsors who are
@@ -10,7 +15,8 @@ import { visibleSponsors, withBannerLinks, type SponsorBannerRow, type SponsorVi
  */
 export const getSponsorBannerLinks = createServerFn({ method: "POST" })
   .inputValidator((d: { environment: unknown }) => {
-    if (d.environment !== "live" && d.environment !== "sandbox") throw new Error("Invalid environment");
+    if (d.environment !== "live" && d.environment !== "sandbox")
+      throw new Error("Invalid environment");
     return { environment: d.environment };
   })
   .handler(async ({ data }): Promise<{ links: { id: string; url: string }[] }> => {
@@ -18,14 +24,18 @@ export const getSponsorBannerLinks = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows } = await supabaseAdmin
       .from("sponsors")
-      .select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,banner_path")
+      .select(
+        "id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,banner_path",
+      )
       .not("banner_path", "is", null)
       .limit(200);
     const visible = visibleSponsors((rows ?? []) as Row[], data.environment);
     if (!visible.length) return { links: [] };
 
     const paths = visible.map((r) => r.banner_path).filter((p): p is string => Boolean(p));
-    const signed = await supabaseAdmin.storage.from(BANNER_BUCKET).createSignedUrls(paths, BANNER_URL_SECONDS);
+    const signed = await supabaseAdmin.storage
+      .from(BANNER_BUCKET)
+      .createSignedUrls(paths, BANNER_URL_SECONDS);
     const urlByPath = new Map<string, string>();
     const issued = signed.data ?? [];
     for (const entry of issued) {
@@ -47,7 +57,8 @@ export const getSponsorBannerLinks = createServerFn({ method: "POST" })
  */
 export const getSponsorBannerBoard = createServerFn({ method: "POST" })
   .inputValidator((d: { environment: unknown }) => {
-    if (d.environment !== "live" && d.environment !== "sandbox") throw new Error("Invalid environment");
+    if (d.environment !== "live" && d.environment !== "sandbox")
+      throw new Error("Invalid environment");
     return { environment: d.environment };
   })
   .handler(async ({ data }): Promise<{ sponsors: SponsorBannerRow[] }> => {
@@ -55,23 +66,30 @@ export const getSponsorBannerBoard = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows } = await supabaseAdmin
       .from("sponsors")
-      .select("id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,plan,banner_url,banner_path,logo_path,stream_path,qr_url")
+      .select(
+        "id,name,url,tagline,approved,active,paid,environment,starts_at,ends_at,kind,region,regions,plan,banner_url,banner_path,logo_path,stream_path,qr_url",
+      )
       .limit(200);
     const visible = visibleSponsors((rows ?? []) as BoardRow[], data.environment);
     if (!visible.length) return { sponsors: [] };
 
-    const paths = visible.flatMap((r) => [r.banner_path, r.logo_path, r.stream_path]).filter((p): p is string => Boolean(p));
+    const paths = visible
+      .flatMap((r) => [r.banner_path, r.logo_path, r.stream_path])
+      .filter((p): p is string => Boolean(p));
     const urlByPath = new Map<string, string>();
     if (paths.length) {
-      const signed = await supabaseAdmin.storage.from(BANNER_BUCKET).createSignedUrls(paths, BANNER_URL_SECONDS);
+      const signed = await supabaseAdmin.storage
+        .from(BANNER_BUCKET)
+        .createSignedUrls(paths, BANNER_URL_SECONDS);
       for (const entry of signed.data ?? []) {
         if (entry.path && entry.signedUrl) urlByPath.set(entry.path, entry.signedUrl);
       }
     }
-    return { sponsors: withBannerLinks(visible, urlByPath).map((r) => ({
-      ...r,
-      logo_link: r.logo_path ? urlByPath.get(r.logo_path) ?? null : null,
-      stream_link: r.stream_path ? urlByPath.get(r.stream_path) ?? null : null,
-    })) };
+    return {
+      sponsors: withBannerLinks(visible, urlByPath).map((r) => ({
+        ...r,
+        logo_link: r.logo_path ? (urlByPath.get(r.logo_path) ?? null) : null,
+        stream_link: r.stream_path ? (urlByPath.get(r.stream_path) ?? null) : null,
+      })),
+    };
   });
-

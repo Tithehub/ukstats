@@ -55,21 +55,55 @@ export function dataAuditor(metrics: Metric[], now = Date.now()): Finding[] {
   const out: Finding[] = [];
   const seen = new Set<string>();
   for (const m of metrics) {
-    if (seen.has(m.id)) out.push({ agent: "Data Auditor", severity: "warning", metric_id: m.id, title: `Duplicate figure id ${m.id}` });
+    if (seen.has(m.id))
+      out.push({
+        agent: "Data Auditor",
+        severity: "warning",
+        metric_id: m.id,
+        title: `Duplicate figure id ${m.id}`,
+      });
     seen.add(m.id);
     if (!/^https:\/\//.test(m.sourceUrl ?? ""))
-      out.push({ agent: "Data Auditor", severity: "critical", metric_id: m.id, title: `${m.title}: missing or insecure source link` });
+      out.push({
+        agent: "Data Auditor",
+        severity: "critical",
+        metric_id: m.id,
+        title: `${m.title}: missing or insecure source link`,
+      });
     if (m.status === "ok" && !m.value)
-      out.push({ agent: "Data Auditor", severity: "warning", metric_id: m.id, title: `${m.title}: marked live but has no value` });
+      out.push({
+        agent: "Data Auditor",
+        severity: "warning",
+        metric_id: m.id,
+        title: `${m.title}: marked live but has no value`,
+      });
     if (m.status === "ok" && !m.period)
-      out.push({ agent: "Data Auditor", severity: "info", metric_id: m.id, title: `${m.title}: no reference period shown` });
+      out.push({
+        agent: "Data Auditor",
+        severity: "info",
+        metric_id: m.id,
+        title: `${m.title}: no reference period shown`,
+      });
     if (m.asOf && Date.parse(m.asOf) > now + 86400_000)
-      out.push({ agent: "Data Auditor", severity: "warning", metric_id: m.id, title: `${m.title}: publication date is in the future`, detail: m.asOf });
+      out.push({
+        agent: "Data Auditor",
+        severity: "warning",
+        metric_id: m.id,
+        title: `${m.title}: publication date is in the future`,
+        detail: m.asOf,
+      });
     const s = m.spark.filter((v) => Number.isFinite(v));
     if (s.length >= 3) {
-      const last = s[s.length - 1] ?? 0, prev = s[s.length - 2] ?? 0;
+      const last = s[s.length - 1] ?? 0,
+        prev = s[s.length - 2] ?? 0;
       if (prev !== 0 && Math.abs(last / prev) > 10)
-        out.push({ agent: "Data Auditor", severity: "warning", metric_id: m.id, title: `${m.title}: tenfold jump in latest point — check units`, detail: `${prev} → ${last}` });
+        out.push({
+          agent: "Data Auditor",
+          severity: "warning",
+          metric_id: m.id,
+          title: `${m.title}: tenfold jump in latest point — check units`,
+          detail: `${prev} → ${last}`,
+        });
     }
   }
   return out;

@@ -6,11 +6,13 @@
  * network (where a cloud machine keeps its keys and metadata).
  */
 
-export const UPLOAD_ONLY_MESSAGE = "Please upload your banner picture instead of linking to another website.";
+export const UPLOAD_ONLY_MESSAGE =
+  "Please upload your banner picture instead of linking to another website.";
 
 const PRIVATE_SUFFIXES = [".localhost", ".local", ".internal", ".home", ".lan"];
 
-export const PRIVATE_HOST_MESSAGE = "That address points inside a private network, so we won't open it.";
+export const PRIVATE_HOST_MESSAGE =
+  "That address points inside a private network, so we won't open it.";
 export const NOT_A_LINK_MESSAGE = "That isn't a web address we can open.";
 export const HTTPS_ONLY_MESSAGE = "Banner image links must start with https://";
 export const NO_CREDENTIALS_MESSAGE = "Banner image links can't carry a password.";

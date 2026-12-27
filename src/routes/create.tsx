@@ -31,7 +31,8 @@ export const Route = createFileRoute("/create")({
       { property: "og:title", content: "Create a live UK statistics page" },
       {
         property: "og:description",
-        content: "Pick your official UK figures, choose how long the page stays live, then share or download it as a PDF.",
+        content:
+          "Pick your official UK figures, choose how long the page stays live, then share or download it as a PDF.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/create" },
@@ -74,21 +75,25 @@ function CreatePage() {
     }
   }
 
-
   return (
     <div className="min-h-screen bg-night font-sans text-night-fg">
       <SiteHeader />
 
-
       <main className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Create a live, shareable stats page</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+          Create a live, shareable stats page
+        </h1>
         <p className="mt-2 max-w-2xl text-pretty text-sm text-steel">
-          Your page always re-reads the official sources when someone opens it — the figures are never frozen. Download it
-          as a PDF at any time, post the link to socials, or keep it for yourself.
+          Your page always re-reads the official sources when someone opens it — the figures are
+          never frozen. Download it as a PDF at any time, post the link to socials, or keep it for
+          yourself.
         </p>
 
         <section className="mt-8">
-          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-steel/60" htmlFor="title">
+          <label
+            className="font-mono text-[10px] uppercase tracking-[0.18em] text-steel/60"
+            htmlFor="title"
+          >
             Page headline
           </label>
           <input
@@ -124,7 +129,9 @@ function CreatePage() {
               if (items.length === 0) return null;
               return (
                 <div key={cat}>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-steel/50">{cat}</p>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-steel/50">
+                    {cat}
+                  </p>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((m) => {
                       const on = selected.includes(m.id);
@@ -133,11 +140,15 @@ function CreatePage() {
                           key={m.id}
                           onClick={() => toggle(m.id)}
                           className={`rounded-lg px-3 py-2.5 text-left text-[13px] ring-1 transition-colors ${
-                            on ? "bg-ink text-ground ring-ink" : "bg-card/50 text-ink ring-ink/10 hover:bg-card"
+                            on
+                              ? "bg-ink text-ground ring-ink"
+                              : "bg-card/50 text-ink ring-ink/10 hover:bg-card"
                           }`}
                         >
                           <span className="block font-medium leading-snug">{m.title}</span>
-                          <span className={`mt-0.5 block font-mono text-[10px] ${on ? "text-ground/60" : "text-steel/60"}`}>
+                          <span
+                            className={`mt-0.5 block font-mono text-[10px] ${on ? "text-ground/60" : "text-steel/60"}`}
+                          >
                             {m.value ?? "no live value"} · {m.source.split(" · ")[0]}
                           </span>
                         </button>
@@ -151,11 +162,13 @@ function CreatePage() {
         </section>
 
         <section className="mt-10 rounded-xl border border-night-line/60 bg-night-panel/40 p-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-electric">Free, for as long as you need</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-electric">
+            Free, for as long as you need
+          </p>
           <p className="mt-2 text-[13px] leading-relaxed text-night-muted text-pretty">
-            There is no charge and no payment step. Your page stays live for a year and you can keep it live with one
-            tap from <span className="text-night-fg">My pages</span> — sign in and it follows you to any device. If the
-            site is useful, a voluntary crypto donation on the{" "}
+            There is no charge and no payment step. Your page stays live for a year and you can keep
+            it live with one tap from <span className="text-night-fg">My pages</span> — sign in and
+            it follows you to any device. If the site is useful, a voluntary crypto donation on the{" "}
             <Link to="/support" className="text-electric-soft underline underline-offset-2">
               support page
             </Link>{" "}
@@ -176,10 +189,15 @@ function CreatePage() {
             Back to the register
           </Link>
         </div>
-        <BusinessPrompt text="Live pages are free. A hosted dashboard under your own brand is £99 a month." label="See branded dashboards" to="/rent" product="dashboard" from="/create" />
+        <BusinessPrompt
+          text="Live pages are free. A hosted dashboard under your own brand is £99 a month."
+          label="See branded dashboards"
+          to="/rent"
+          product="dashboard"
+          from="/create"
+        />
       </main>
       <SiteFooter />
     </div>
   );
 }
-

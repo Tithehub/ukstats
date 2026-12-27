@@ -5,7 +5,8 @@
  * offered for direct posting — only Reddit (whose script apps accept nothing else) takes a
  * password, and no credential is ever sent back to the browser once saved.
  */
-export type SocialPlatform = "x" | "reddit" | "bluesky" | "mastodon" | "telegram" | "discord" | "slack";
+export type SocialPlatform =
+  "x" | "reddit" | "bluesky" | "mastodon" | "telegram" | "discord" | "slack";
 
 export interface SocialField {
   key: string;
@@ -30,30 +31,59 @@ export const SOCIAL_PLATFORMS: SocialPlatformSpec[] = [
   {
     key: "x",
     name: "X",
-    blurb: "Posts to your X account using keys from your own X developer app (set to Read and write).",
+    blurb:
+      "Posts to your X account using keys from your own X developer app (set to Read and write).",
     docsUrl: "https://developer.x.com/en/portal/dashboard",
     docsLabel: "Open the X developer portal",
     limit: 280,
     fields: [
       { key: "apiKey", label: "API key", placeholder: "Consumer key", secret: true },
       { key: "apiSecret", label: "API key secret", placeholder: "Consumer secret", secret: true },
-      { key: "accessToken", label: "Access token", placeholder: "123456-…", secret: true, help: "Generate this after setting app permissions to Read and write, or it will be read-only." },
-      { key: "accessSecret", label: "Access token secret", placeholder: "Access secret", secret: true },
+      {
+        key: "accessToken",
+        label: "Access token",
+        placeholder: "123456-…",
+        secret: true,
+        help: "Generate this after setting app permissions to Read and write, or it will be read-only.",
+      },
+      {
+        key: "accessSecret",
+        label: "Access token secret",
+        placeholder: "Access secret",
+        secret: true,
+      },
     ],
   },
   {
     key: "reddit",
     name: "Reddit",
-    blurb: "Posts the link to your own Reddit profile (or a subreddit you name) using a personal \"script\" app you create on Reddit.",
+    blurb:
+      'Posts the link to your own Reddit profile (or a subreddit you name) using a personal "script" app you create on Reddit.',
     docsUrl: "https://www.reddit.com/prefs/apps",
     docsLabel: "Create a script app on Reddit",
     limit: 300,
     fields: [
-      { key: "clientId", label: "App ID", placeholder: "The code under \"personal use script\"", secret: true },
+      {
+        key: "clientId",
+        label: "App ID",
+        placeholder: 'The code under "personal use script"',
+        secret: true,
+      },
       { key: "clientSecret", label: "App secret", placeholder: "secret", secret: true },
       { key: "username", label: "Reddit username", placeholder: "ukstats" },
-      { key: "password", label: "Reddit password", placeholder: "Account password", secret: true, help: "Reddit's script apps only accept the account password. It is stored server-side and never shown again. Turn off two-factor login for this account or posting will fail." },
-      { key: "subreddit", label: "Post to (optional)", placeholder: "Leave blank for your own profile", help: "Only name a subreddit whose rules allow links — self-promotion gets new accounts banned." },
+      {
+        key: "password",
+        label: "Reddit password",
+        placeholder: "Account password",
+        secret: true,
+        help: "Reddit's script apps only accept the account password. It is stored server-side and never shown again. Turn off two-factor login for this account or posting will fail.",
+      },
+      {
+        key: "subreddit",
+        label: "Post to (optional)",
+        placeholder: "Leave blank for your own profile",
+        help: "Only name a subreddit whose rules allow links — self-promotion gets new accounts banned.",
+      },
     ],
   },
   {
@@ -83,7 +113,12 @@ export const SOCIAL_PLATFORMS: SocialPlatformSpec[] = [
     limit: 500,
     fields: [
       { key: "instance", label: "Server", placeholder: "https://mastodon.social" },
-      { key: "accessToken", label: "Access token", placeholder: "Your application access token", secret: true },
+      {
+        key: "accessToken",
+        label: "Access token",
+        placeholder: "Your application access token",
+        secret: true,
+      },
     ],
   },
   {
@@ -106,7 +141,12 @@ export const SOCIAL_PLATFORMS: SocialPlatformSpec[] = [
     docsLabel: "Create a channel webhook",
     limit: 2000,
     fields: [
-      { key: "webhookUrl", label: "Webhook URL", placeholder: "https://discord.com/api/webhooks/…", secret: true },
+      {
+        key: "webhookUrl",
+        label: "Webhook URL",
+        placeholder: "https://discord.com/api/webhooks/…",
+        secret: true,
+      },
     ],
   },
   {
@@ -117,7 +157,12 @@ export const SOCIAL_PLATFORMS: SocialPlatformSpec[] = [
     docsLabel: "Create an incoming webhook",
     limit: 3000,
     fields: [
-      { key: "webhookUrl", label: "Webhook URL", placeholder: "https://hooks.slack.com/services/…", secret: true },
+      {
+        key: "webhookUrl",
+        label: "Webhook URL",
+        placeholder: "https://hooks.slack.com/services/…",
+        secret: true,
+      },
     ],
   },
 ];
@@ -125,7 +170,10 @@ export const SOCIAL_PLATFORMS: SocialPlatformSpec[] = [
 /** Platforms that require a reviewed developer app, so posting stays manual. */
 export const MANUAL_ONLY = [
   { name: "LinkedIn", why: "LinkedIn only issues posting access to reviewed partner apps." },
-  { name: "Facebook / Threads", why: "Meta requires an app review before an account can post through the API." },
+  {
+    name: "Facebook / Threads",
+    why: "Meta requires an app review before an account can post through the API.",
+  },
 ];
 
 export const platformSpec = (key: string) => SOCIAL_PLATFORMS.find((p) => p.key === key) ?? null;

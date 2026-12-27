@@ -18,8 +18,8 @@ export function RestoreSignupCta({ className = "mt-8" }: { className?: string })
           Join Restore Britain
         </h2>
         <p className="mt-1 max-w-xl text-sm leading-relaxed text-dedication-muted">
-          Joining is handled entirely on Restore Britain's own website — nothing on this page collects
-          your details.
+          Joining is handled entirely on Restore Britain's own website — nothing on this page
+          collects your details.
         </p>
       </div>
       <div className="mt-4 lg:mt-0 lg:w-96 lg:shrink-0">
@@ -32,7 +32,11 @@ export function RestoreSignupCta({ className = "mt-8" }: { className?: string })
         <p className="mt-2 font-mono text-[11px] text-dedication-muted">
           Opens restorebritain.org.uk in a new tab
         </p>
-        <ShareOnXButtons item={JOIN_RESTORE_SHARE} label="Share the join link" className="mt-4 border-dedication-foreground/20 [&>span]:text-dedication-muted" />
+        <ShareOnXButtons
+          item={JOIN_RESTORE_SHARE}
+          label="Share the join link"
+          className="mt-4 border-dedication-foreground/20 [&>span]:text-dedication-muted"
+        />
       </div>
     </section>
   );

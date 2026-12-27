@@ -14,7 +14,13 @@ describe("repeat page reads", () => {
     client.clear();
   });
   it("reuses the tax response on repeat visits", async () => {
-    vi.mocked(getTaxVsWelfare).mockResolvedValue({ points: [], asOf: null, nextDue: null, lastCompleteYear: null, incomeTaxFrom: null });
+    vi.mocked(getTaxVsWelfare).mockResolvedValue({
+      points: [],
+      asOf: null,
+      nextDue: null,
+      lastCompleteYear: null,
+      incomeTaxFrom: null,
+    });
     const client = new QueryClient();
     await client.ensureQueryData(taxWelfareQuery());
     await client.ensureQueryData(taxWelfareQuery());

@@ -22,7 +22,8 @@ export const Route = createFileRoute("/maps")({
       { property: "og:title", content: "UK crime and house price maps by area" },
       {
         property: "og:description",
-        content: "Recorded crime by police force area, regional house prices and street-level Police.uk crime.",
+        content:
+          "Recorded crime by police force area, regional house prices and street-level Police.uk crime.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ukstats.co.uk/maps" },
@@ -55,10 +56,14 @@ function MapsPage() {
         setStatus("That postcode was not found by the Ordnance Survey postcode lookup.");
         return;
       }
-      const body = (await res.json()) as { result: { latitude: number; longitude: number; admin_district: string } };
+      const body = (await res.json()) as {
+        result: { latitude: number; longitude: number; admin_district: string };
+      };
       const { latitude, longitude, admin_district } = body.result;
       setFocus({ lat: latitude, lng: longitude });
-      setStatus(`Loading Police.uk street-level crime around ${q.toUpperCase()}, ${admin_district}…`);
+      setStatus(
+        `Loading Police.uk street-level crime around ${q.toUpperCase()}, ${admin_district}…`,
+      );
       const crime = await getStreetCrime({ data: { lat: latitude, lng: longitude } });
       setPoints(crime.points);
       setStatus(
@@ -77,16 +82,21 @@ function MapsPage() {
     <div className="min-h-dvh bg-night text-night-fg">
       <SiteHeader />
       <main className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6">
-        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">Geography</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">UK crime and house price maps by area</h1>
+        <p className="font-mono text-[12px] uppercase tracking-[0.18em] text-night-muted">
+          Geography
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          UK crime and house price maps by area
+        </h1>
         <p className="mt-3 max-w-2xl text-night-muted">
-          Every shaded area shows a figure exactly as its publisher released it. Search a postcode to overlay
-          street-level crimes published by Police.uk.
+          Every shaded area shows a figure exactly as its publisher released it. Search a postcode
+          to overlay street-level crimes published by Police.uk.
         </p>
 
         {layers.length === 0 ? (
           <p className="mt-8 rounded-lg border border-night-line/70 bg-night-panel p-6 font-mono text-[13px] text-overdue">
-            No live feed. The publishers' data files could not be read for this request — reload to try again.
+            No live feed. The publishers' data files could not be read for this request — reload to
+            try again.
           </p>
         ) : (
           <>
@@ -138,7 +148,9 @@ function MapsPage() {
                 </button>
               ) : null}
             </form>
-            {status ? <p className="mt-2 font-mono text-[12px] text-night-muted">{status}</p> : null}
+            {status ? (
+              <p className="mt-2 font-mono text-[12px] text-night-muted">{status}</p>
+            ) : null}
 
             {layer ? (
               <>
@@ -165,16 +177,21 @@ function MapsPage() {
                   </p>
                   <p>
                     Source:{" "}
-                    <a href={layer.sourceUrl} className="text-electric-soft underline" rel="noreferrer" target="_blank">
+                    <a
+                      href={layer.sourceUrl}
+                      className="text-electric-soft underline"
+                      rel="noreferrer"
+                      target="_blank"
+                    >
                       {layer.source}
                     </a>
                     {layer.asOf ? ` · published ${fmtDate(layer.asOf)}` : ""}
                   </p>
                   <p className="sm:col-span-2 text-night-fg">Coverage: {layer.coverage}</p>
                   <p className="sm:col-span-2">
-                    Areas with no published figure from this source stay unshaded and are labelled “Not published by
-                    this source”. Scotland records crime under the Scottish Crime Recording Standard and is published
-                    separately by the{" "}
+                    Areas with no published figure from this source stay unshaded and are labelled
+                    “Not published by this source”. Scotland records crime under the Scottish Crime
+                    Recording Standard and is published separately by the{" "}
                     <a
                       href="https://www.gov.scot/collections/recorded-crime-in-scotland/"
                       className="text-electric-soft underline"
@@ -201,10 +218,10 @@ function MapsPage() {
                     >
                       Police.uk street-level crime API
                     </a>
-                    , which covers England, Wales and Northern Ireland only — it carries no Police Scotland data.
+                    , which covers England, Wales and Northern Ireland only — it carries no Police
+                    Scotland data.
                   </p>
                 </div>
-
 
                 <h2 className="mt-10 text-lg font-semibold">{layer.title} by area</h2>
                 <div className="mt-3 overflow-x-auto rounded-lg border border-night-line/70">

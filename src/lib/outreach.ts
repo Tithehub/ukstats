@@ -3,7 +3,8 @@
 
 import { SITE_ORIGIN } from "@/lib/share";
 
-export type PlatformKey = "x" | "bluesky" | "linkedin" | "facebook" | "threads" | "reddit" | "mastodon";
+export type PlatformKey =
+  "x" | "bluesky" | "linkedin" | "facebook" | "threads" | "reddit" | "mastodon";
 
 export interface Platform {
   key: PlatformKey;

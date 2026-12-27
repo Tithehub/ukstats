@@ -2,7 +2,11 @@
 export const EXAMPLE_WIDGETS = [
   { id: "uk-cpi", name: "Inflation", blurb: "The ONS consumer prices index, annual rate." },
   { id: "uk-unemployment", name: "Unemployment", blurb: "The ONS unemployment rate." },
-  { id: "uk-house-prices", name: "Average house price", blurb: "The UK House Price Index average price." },
+  {
+    id: "uk-house-prices",
+    name: "Average house price",
+    blurb: "The UK House Price Index average price.",
+  },
 ] as const;
 
 export const WIDGET_SITE = "https://ukstats.co.uk";

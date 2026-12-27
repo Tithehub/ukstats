@@ -18,10 +18,27 @@ export function GameMascot() {
   if (!path.startsWith(DEDICATION_PATH)) return null;
   return (
     <div className="pointer-events-none fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-1 z-30 w-[clamp(96px,22vw,170px)] md:bottom-3 md:left-3">
-      <Link to="/games/aim-high-vote-lowe" aria-label="Play Aim High, Vote Lowe — free parody arcade game" title="Play Aim High, Vote Lowe" className="game-mascot pointer-events-auto block rounded-xl focus-visible:outline-2 focus-visible:outline-electric">
-        <img src={festive ? homeChristmas.url : classic} alt="" width={640} height={festive ? 713 : 593} loading="lazy" className="game-mascot-img h-auto w-full object-contain drop-shadow-xl" />
+      <Link
+        to="/games/aim-high-vote-lowe"
+        aria-label="Play Aim High, Vote Lowe — free parody arcade game"
+        title="Play Aim High, Vote Lowe"
+        className="game-mascot pointer-events-auto block rounded-xl focus-visible:outline-2 focus-visible:outline-electric"
+      >
+        <img
+          src={festive ? homeChristmas.url : classic}
+          alt=""
+          width={640}
+          height={festive ? 713 : 593}
+          loading="lazy"
+          className="game-mascot-img h-auto w-full object-contain drop-shadow-xl"
+        />
       </Link>
-      <button type="button" onClick={() => setHidden(true)} aria-label="Hide the Aim High, Vote Lowe character" className="pointer-events-auto absolute right-1 top-1 grid size-8 place-items-center rounded-full border border-border bg-background/90 text-foreground shadow-sm hover:bg-muted">
+      <button
+        type="button"
+        onClick={() => setHidden(true)}
+        aria-label="Hide the Aim High, Vote Lowe character"
+        className="pointer-events-auto absolute right-1 top-1 grid size-8 place-items-center rounded-full border border-border bg-background/90 text-foreground shadow-sm hover:bg-muted"
+      >
         <X className="size-4" aria-hidden="true" />
       </button>
     </div>

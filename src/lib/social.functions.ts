@@ -6,7 +6,12 @@ import { oauthHeader, type XCreds } from "@/lib/x-oauth";
 import { youtubeIdFromLink, youtubeThumbnailUrls } from "@/lib/stream-launch";
 import { fetchNoRedirect } from "@/lib/fetch-no-redirect";
 
-interface Thumb { url: string; bytes: Uint8Array<ArrayBuffer>; type: string; title: string }
+interface Thumb {
+  url: string;
+  bytes: Uint8Array<ArrayBuffer>;
+  type: string;
+  title: string;
+}
 
 /** Fetch the stream's thumbnail from YouTube's fixed image host (never arbitrary URLs). */
 async function loadThumb(link: string): Promise<Thumb | null> {
@@ -14,36 +19,58 @@ async function loadThumb(link: string): Promise<Thumb | null> {
   if (!id) return null;
   let title = "UKStats live";
   try {
-    const o = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`);
+    const o = await fetch(
+      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`,
+    );
     if (o.ok) title = String(((await o.json()) as { title?: string }).title ?? title).slice(0, 300);
-  } catch { /* keep default title */ }
+  } catch {
+    /* keep default title */
+  }
   for (const url of youtubeThumbnailUrls(id)) {
     try {
       const r = await fetchNoRedirect(url);
-      if (!r.ok) { await r.body?.cancel(); continue; }
+      if (!r.ok) {
+        await r.body?.cancel();
+        continue;
+      }
       const bytes = new Uint8Array(await r.arrayBuffer());
       if (bytes.length < 2000 || bytes.length > 950_000) continue; // placeholder or too big for Bluesky
       return { url, bytes, type: r.headers.get("content-type") ?? "image/jpeg", title };
-    } catch { /* try next */ }
+    } catch {
+      /* try next */
+    }
   }
   return null;
 }
 
 function mastodonBase(c: Creds): string {
-  const u = publicHttpsUrl((c["instance"] ?? "").startsWith("http") ? c["instance"]! : `https://${c["instance"] ?? ""}`);
+  const u = publicHttpsUrl(
+    (c["instance"] ?? "").startsWith("http") ? c["instance"]! : `https://${c["instance"] ?? ""}`,
+  );
   if (!u) throw new Error("Enter a public Mastodon server address, e.g. https://mastodon.social");
   return u.origin;
 }
 
 function xCreds(c: Creds): XCreds {
-  const v = { apiKey: c["apiKey"] ?? "", apiSecret: c["apiSecret"] ?? "", accessToken: c["accessToken"] ?? "", accessSecret: c["accessSecret"] ?? "" };
-  if (!v.apiKey || !v.apiSecret || !v.accessToken || !v.accessSecret) throw new Error("Enter all four X keys.");
+  const v = {
+    apiKey: c["apiKey"] ?? "",
+    apiSecret: c["apiSecret"] ?? "",
+    accessToken: c["accessToken"] ?? "",
+    accessSecret: c["accessSecret"] ?? "",
+  };
+  if (!v.apiKey || !v.apiSecret || !v.accessToken || !v.accessSecret)
+    throw new Error("Enter all four X keys.");
   return v;
 }
 
 function discordWebhook(c: Creds): string {
   const url = c["webhookUrl"] ?? "";
-  if (!/^https:\/\/(?:canary\.|ptb\.)?(?:discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+$/.test(url)) throw new Error("That is not a Discord webhook URL.");
+  if (
+    !/^https:\/\/(?:canary\.|ptb\.)?(?:discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+$/.test(
+      url,
+    )
+  )
+    throw new Error("That is not a Discord webhook URL.");
   return url;
 }
 
@@ -73,11 +100,22 @@ const REDDIT_UA = "web:ukstats.co.uk:v1.0 (by /u/ukstats)";
 async function redditToken(c: Creds): Promise<string> {
   const res = await fetch("https://www.reddit.com/api/v1/access_token", {
     method: "POST",
-    headers: { authorization: `Basic ${btoa(`${c["clientId"] ?? ""}:${c["clientSecret"] ?? ""}`)}`, "content-type": "application/x-www-form-urlencoded", "user-agent": REDDIT_UA },
-    body: new URLSearchParams({ grant_type: "password", username: c["username"] ?? "", password: c["password"] ?? "" }),
+    headers: {
+      authorization: `Basic ${btoa(`${c["clientId"] ?? ""}:${c["clientSecret"] ?? ""}`)}`,
+      "content-type": "application/x-www-form-urlencoded",
+      "user-agent": REDDIT_UA,
+    },
+    body: new URLSearchParams({
+      grant_type: "password",
+      username: c["username"] ?? "",
+      password: c["password"] ?? "",
+    }),
   });
   const j = (await res.json().catch(() => ({}))) as { access_token?: string; error?: string };
-  if (!res.ok || !j.access_token) throw new Error(`Reddit rejected those details (${res.status}${j.error ? `: ${j.error}` : ""}). Check the app ID, secret, username and password.`);
+  if (!res.ok || !j.access_token)
+    throw new Error(
+      `Reddit rejected those details (${res.status}${j.error ? `: ${j.error}` : ""}). Check the app ID, secret, username and password.`,
+    );
   return j.access_token;
 }
 function redditTarget(c: Creds): string {
@@ -101,15 +139,20 @@ async function verify(platform: SocialPlatform, c: Creds): Promise<string> {
   switch (platform) {
     case "x": {
       const url = "https://api.x.com/2/users/me";
-      const res = await fetch(url, { headers: { authorization: await oauthHeader("GET", url, xCreds(c)) } });
+      const res = await fetch(url, {
+        headers: { authorization: await oauthHeader("GET", url, xCreds(c)) },
+      });
       if (!res.ok) throw new Error(`X rejected those keys (${res.status}): ${await res.text()}`);
       const j = (await res.json()) as { data?: { username?: string } };
       return `@${j.data?.username ?? "account"}`;
     }
     case "reddit": {
       const tok = await redditToken(c);
-      const res = await fetch("https://oauth.reddit.com/api/v1/me", { headers: { authorization: `Bearer ${tok}`, "user-agent": REDDIT_UA } });
-      if (!res.ok) throw new Error(`Reddit sign-in worked but the account could not be read (${res.status}).`);
+      const res = await fetch("https://oauth.reddit.com/api/v1/me", {
+        headers: { authorization: `Bearer ${tok}`, "user-agent": REDDIT_UA },
+      });
+      if (!res.ok)
+        throw new Error(`Reddit sign-in worked but the account could not be read (${res.status}).`);
       const j = (await res.json()) as { name?: string };
       return `u/${j.name ?? c["username"]} → ${redditTarget(c).startsWith("u_") ? "own profile" : `r/${redditTarget(c)}`}`;
     }
@@ -119,7 +162,10 @@ async function verify(platform: SocialPlatform, c: Creds): Promise<string> {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ identifier: c["handle"], password: c["appPassword"] }),
       });
-      if (!res.ok) throw new Error(`Bluesky rejected those details (${res.status}). Check the handle and app password.`);
+      if (!res.ok)
+        throw new Error(
+          `Bluesky rejected those details (${res.status}). Check the handle and app password.`,
+        );
       const j = (await res.json()) as { handle?: string };
       return `@${j.handle ?? c["handle"]}`;
     }
@@ -146,13 +192,20 @@ async function verify(platform: SocialPlatform, c: Creds): Promise<string> {
     }
     case "slack": {
       const url = c["webhookUrl"] ?? "";
-      if (!/^https:\/\/hooks\.slack\.com\//.test(url)) throw new Error("That is not a Slack incoming webhook URL.");
+      if (!/^https:\/\/hooks\.slack\.com\//.test(url))
+        throw new Error("That is not a Slack incoming webhook URL.");
       return "Slack channel webhook";
     }
   }
 }
 
-async function send(platform: SocialPlatform, c: Creds, text: string, link: string, thumb: Thumb | null = null): Promise<string | null> {
+async function send(
+  platform: SocialPlatform,
+  c: Creds,
+  text: string,
+  link: string,
+  thumb: Thumb | null = null,
+): Promise<string | null> {
   switch (platform) {
     case "x": {
       const xc = xCreds(c);
@@ -164,7 +217,11 @@ async function send(platform: SocialPlatform, c: Creds, text: string, link: stri
           const fd = new FormData();
           fd.append("media", new Blob([thumb.bytes], { type: thumb.type }), "livestream.jpg");
           fd.append("media_category", "tweet_image");
-          const m = await fetch(mu, { method: "POST", headers: { authorization: await oauthHeader("POST", mu, xc) }, body: fd });
+          const m = await fetch(mu, {
+            method: "POST",
+            headers: { authorization: await oauthHeader("POST", mu, xc) },
+            body: fd,
+          });
           if (!m.ok) throw new Error(`${m.status}: ${await m.text()}`);
           const mj = (await m.json()) as { data?: { id?: string }; media_id_string?: string };
           const id = mj.data?.id ?? mj.media_id_string;
@@ -177,8 +234,14 @@ async function send(platform: SocialPlatform, c: Creds, text: string, link: stri
       const tu = "https://api.x.com/2/tweets";
       const res = await fetch(tu, {
         method: "POST",
-        headers: { "content-type": "application/json", authorization: await oauthHeader("POST", tu, xc) },
-        body: JSON.stringify({ text: text.includes(link) ? text : `${text}\n${link}`, ...(mediaIds.length ? { media: { media_ids: mediaIds } } : {}) }),
+        headers: {
+          "content-type": "application/json",
+          authorization: await oauthHeader("POST", tu, xc),
+        },
+        body: JSON.stringify({
+          text: text.includes(link) ? text : `${text}\n${link}`,
+          ...(mediaIds.length ? { media: { media_ids: mediaIds } } : {}),
+        }),
       });
       if (!res.ok) throw new Error(`X refused the post (${res.status}): ${await res.text()}`);
       const j = (await res.json()) as { data?: { id?: string } };
@@ -187,16 +250,30 @@ async function send(platform: SocialPlatform, c: Creds, text: string, link: stri
     }
     case "reddit": {
       const tok = await redditToken(c);
-      const title = (thumb?.title || text.replace(link, "")).replace(/\s+/g, " ").trim().slice(0, 300) || "UKStats live";
+      const title =
+        (thumb?.title || text.replace(link, "")).replace(/\s+/g, " ").trim().slice(0, 300) ||
+        "UKStats live";
       const res = await fetch("https://oauth.reddit.com/api/submit", {
         method: "POST",
-        headers: { authorization: `Bearer ${tok}`, "content-type": "application/x-www-form-urlencoded", "user-agent": REDDIT_UA },
-        body: new URLSearchParams({ api_type: "json", kind: "link", sr: redditTarget(c), title, url: link, resubmit: "true" }),
+        headers: {
+          authorization: `Bearer ${tok}`,
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": REDDIT_UA,
+        },
+        body: new URLSearchParams({
+          api_type: "json",
+          kind: "link",
+          sr: redditTarget(c),
+          title,
+          url: link,
+          resubmit: "true",
+        }),
       });
       const body = await res.text();
       if (!res.ok) throw new Error(`Reddit refused the post (${res.status}): ${body}`);
       const j = JSON.parse(body) as { json?: { errors?: unknown[][]; data?: { url?: string } } };
-      if (j.json?.errors?.length) throw new Error(`Reddit refused the post: ${JSON.stringify(j.json.errors)}`);
+      if (j.json?.errors?.length)
+        throw new Error(`Reddit refused the post: ${JSON.stringify(j.json.errors)}`);
       return j.json?.data?.url ?? null;
     }
     case "bluesky": {
@@ -221,7 +298,15 @@ async function send(platform: SocialPlatform, c: Creds, text: string, link: stri
         });
         if (!up.ok) throw new Error(`Bluesky refused the picture (${up.status}).`);
         const blob = ((await up.json()) as { blob: unknown }).blob;
-        embed = { $type: "app.bsky.embed.external", external: { uri: link, title: thumb.title, description: "Watch live on YouTube", thumb: blob } };
+        embed = {
+          $type: "app.bsky.embed.external",
+          external: {
+            uri: link,
+            title: thumb.title,
+            description: "Watch live on YouTube",
+            thumb: blob,
+          },
+        };
       }
       const res = await fetch("https://bsky.social/xrpc/com.atproto.repo.createRecord", {
         method: "POST",
@@ -259,48 +344,86 @@ async function send(platform: SocialPlatform, c: Creds, text: string, link: stri
         const fd = new FormData();
         fd.append("file", new Blob([thumb.bytes], { type: thumb.type }), "livestream.jpg");
         fd.append("description", "Livestream thumbnail");
-        const m = await fetchNoRedirect(`${base}/api/v2/media`, { method: "POST", headers: { authorization: `Bearer ${c["accessToken"]}` }, body: fd });
+        const m = await fetchNoRedirect(`${base}/api/v2/media`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${c["accessToken"]}` },
+          body: fd,
+        });
         if (!m.ok) throw new Error(`Mastodon refused the picture (${m.status}).`);
         mediaIds.push(String(((await m.json()) as { id: string }).id));
       }
       const res = await fetchNoRedirect(`${base}/api/v1/statuses`, {
         method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${c["accessToken"]}` },
-        body: JSON.stringify({ status: text.includes(link) ? text : `${text}\n${link}`, ...(mediaIds.length ? { media_ids: mediaIds } : {}) }),
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${c["accessToken"]}`,
+        },
+        body: JSON.stringify({
+          status: text.includes(link) ? text : `${text}\n${link}`,
+          ...(mediaIds.length ? { media_ids: mediaIds } : {}),
+        }),
       });
-      if (!res.ok) throw new Error(`Mastodon refused the post (${res.status}): ${await res.text()}`);
+      if (!res.ok)
+        throw new Error(`Mastodon refused the post (${res.status}): ${await res.text()}`);
       const j = (await res.json()) as { url?: string };
       return j.url ?? null;
     }
     case "telegram": {
       const msg = text.includes(link) ? text : `${text}\n${link}`;
       const usePhoto = thumb && msg.length <= 1024;
-      const res = await fetch(`https://api.telegram.org/bot${c["botToken"]}/${usePhoto ? "sendPhoto" : "sendMessage"}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(usePhoto
-          ? { chat_id: c["chatId"], photo: thumb.url, caption: msg }
-          : { chat_id: c["chatId"], text: msg, disable_web_page_preview: false }),
-      });
-      if (!res.ok) throw new Error(`Telegram refused the post (${res.status}): ${await res.text()}`);
+      const res = await fetch(
+        `https://api.telegram.org/bot${c["botToken"]}/${usePhoto ? "sendPhoto" : "sendMessage"}`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(
+            usePhoto
+              ? { chat_id: c["chatId"], photo: thumb.url, caption: msg }
+              : { chat_id: c["chatId"], text: msg, disable_web_page_preview: false },
+          ),
+        },
+      );
+      if (!res.ok)
+        throw new Error(`Telegram refused the post (${res.status}): ${await res.text()}`);
       return null;
     }
     case "discord":
     case "slack": {
       const body = text.includes(link) ? text : `${text}\n${link}`;
       const hook = platform === "discord" ? discordWebhook(c) : (c["webhookUrl"] ?? "");
-      if (platform === "slack" && !/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) throw new Error("That is not a Slack incoming webhook URL.");
+      if (platform === "slack" && !/^https:\/\/hooks\.slack\.com\/services\//.test(hook))
+        throw new Error("That is not a Slack incoming webhook URL.");
       const res = await fetchNoRedirect(hook, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(platform === "discord"
-          ? { content: body, ...(thumb ? { embeds: [{ title: thumb.title, url: link, image: { url: thumb.url } }] } : {}) }
-          : { text: body, ...(thumb ? { blocks: [
-              { type: "section", text: { type: "mrkdwn", text: body } },
-              { type: "image", image_url: thumb.url, alt_text: "Livestream thumbnail", title: { type: "plain_text", text: thumb.title.slice(0, 150) } },
-            ] } : {}) }),
+        body: JSON.stringify(
+          platform === "discord"
+            ? {
+                content: body,
+                ...(thumb
+                  ? { embeds: [{ title: thumb.title, url: link, image: { url: thumb.url } }] }
+                  : {}),
+              }
+            : {
+                text: body,
+                ...(thumb
+                  ? {
+                      blocks: [
+                        { type: "section", text: { type: "mrkdwn", text: body } },
+                        {
+                          type: "image",
+                          image_url: thumb.url,
+                          alt_text: "Livestream thumbnail",
+                          title: { type: "plain_text", text: thumb.title.slice(0, 150) },
+                        },
+                      ],
+                    }
+                  : {}),
+              },
+        ),
       });
-      if (!res.ok) throw new Error(`The webhook refused the post (${res.status}): ${await res.text()}`);
+      if (!res.ok)
+        throw new Error(`The webhook refused the post (${res.status}): ${await res.text()}`);
       return null;
     }
   }
@@ -341,10 +464,19 @@ export const checkSocialAccount = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { data: row } = await db.from("social_accounts").select("platform, credentials").eq("id", data.id).eq("user_id", context.userId).maybeSingle();
+    const { data: row } = await db
+      .from("social_accounts")
+      .select("platform, credentials")
+      .eq("id", data.id)
+      .eq("user_id", context.userId)
+      .maybeSingle();
     if (!row) throw new Error("Account not found.");
     try {
-      return { ok: true, label: await verify(row.platform as SocialPlatform, clean(row.credentials)), error: null as string | null };
+      return {
+        ok: true,
+        label: await verify(row.platform as SocialPlatform, clean(row.credentials)),
+        error: null as string | null,
+      };
     } catch (e) {
       return { ok: false, label: null, error: e instanceof Error ? e.message : "Check failed." };
     }
@@ -407,15 +539,42 @@ export const postToSocialAccounts = createServerFn({ method: "POST" })
 
     const thumb = await loadThumb(link);
     const picture = Boolean(thumb);
-    const results: { id: string; label: string; ok: boolean; url: string | null; error: string | null; picture: boolean }[] = [];
+    const results: {
+      id: string;
+      label: string;
+      ok: boolean;
+      url: string | null;
+      error: string | null;
+      picture: boolean;
+    }[] = [];
     for (const row of rows ?? []) {
       const platform = row.platform as SocialPlatform;
       try {
         const url = await send(platform, clean(row.credentials), text, link, thumb);
-        await db.from("social_accounts").update({ last_posted_at: new Date().toISOString(), last_error: null, last_error_at: null }).eq("id", row.id);
-        results.push({ id: row.id as string, label: row.label as string, ok: true, url, error: null, picture });
+        await db
+          .from("social_accounts")
+          .update({
+            last_posted_at: new Date().toISOString(),
+            last_error: null,
+            last_error_at: null,
+          })
+          .eq("id", row.id);
+        results.push({
+          id: row.id as string,
+          label: row.label as string,
+          ok: true,
+          url,
+          error: null,
+          picture,
+        });
       } catch (e) {
-        await db.from("social_accounts").update({ last_error: (e instanceof Error ? e.message : "Posting failed.").slice(0, 1000), last_error_at: new Date().toISOString() }).eq("id", row.id);
+        await db
+          .from("social_accounts")
+          .update({
+            last_error: (e instanceof Error ? e.message : "Posting failed.").slice(0, 1000),
+            last_error_at: new Date().toISOString(),
+          })
+          .eq("id", row.id);
         results.push({
           id: row.id as string,
           label: row.label as string,

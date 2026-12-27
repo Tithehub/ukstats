@@ -5,13 +5,24 @@ export type RaceDay = "today" | "tomorrow" | "upcoming";
 /** London calendar date (YYYY-MM-DD) for a given instant plus a day offset. */
 export function londonDate(now: Date, addDays = 0): string {
   const d = new Date(now.getTime() + addDays * 86_400_000);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
 }
 
 /** Date window [from, to] (inclusive) for each racecard view. Upcoming = the 12 days after tomorrow. */
 export function dayWindow(day: RaceDay, now: Date): { from: string; to: string } {
-  if (day === "today") { const t = londonDate(now); return { from: t, to: t }; }
-  if (day === "tomorrow") { const t = londonDate(now, 1); return { from: t, to: t }; }
+  if (day === "today") {
+    const t = londonDate(now);
+    return { from: t, to: t };
+  }
+  if (day === "tomorrow") {
+    const t = londonDate(now, 1);
+    return { from: t, to: t };
+  }
   return { from: londonDate(now, 2), to: londonDate(now, 14) };
 }
 
@@ -25,8 +36,10 @@ export function winRate(wins: number, runs: number): { pct: number | null; label
 /** 1760 yards to a mile, 220 to a furlong — British racing notation, e.g. 2m4f, 7f, 1m110y. */
 export function distanceLabel(yards: number | null | undefined): string {
   if (!yards || yards <= 0) return "Not published";
-  const m = Math.floor(yards / 1760), rem = yards - m * 1760;
-  const f = Math.floor(rem / 220), y = rem - f * 220;
+  const m = Math.floor(yards / 1760),
+    rem = yards - m * 1760;
+  const f = Math.floor(rem / 220),
+    y = rem - f * 220;
   return [m ? `${m}m` : "", f ? `${f}f` : "", y ? `${y}y` : ""].join("") || "0f";
 }
 
@@ -50,7 +63,11 @@ export function spBonus(startingPriceDecimal: number): number {
   if (!Number.isFinite(startingPriceDecimal)) return 0;
   return Math.min(10, Math.max(0, Math.round(2 * (startingPriceDecimal - 2))));
 }
-export function competitionPoints(correct: boolean, sp: number | null, status: "ran" | "non_runner" | "cancelled"): number | null {
+export function competitionPoints(
+  correct: boolean,
+  sp: number | null,
+  status: "ran" | "non_runner" | "cancelled",
+): number | null {
   if (status === "cancelled") return null;
   if (status === "non_runner" || !correct) return 0;
   return 10 + (sp == null ? 0 : spBonus(sp));

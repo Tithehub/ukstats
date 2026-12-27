@@ -26,6 +26,7 @@ export function audioType(bytes: Uint8Array): string {
   const tag = String.fromCharCode(...bytes.subarray(0, 4));
   if (tag === "RIFF") return "audio/wav";
   if (tag === "OggS") return "audio/ogg";
-  if (tag.startsWith("ID3") || (bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xe0) === 0xe0)) return "audio/mpeg";
+  if (tag.startsWith("ID3") || (bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xe0) === 0xe0))
+    return "audio/mpeg";
   return "audio/wav";
 }

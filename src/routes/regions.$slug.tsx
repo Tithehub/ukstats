@@ -11,13 +11,21 @@ import { PageLoadError, PageLoading } from "@/components/layout/PageFeedback";
 import { fmtDate } from "@/lib/uk-stats";
 
 /** Repeat visits reuse the saved answer for five minutes instead of asking again. */
-const regionQuery = (slug: string) => queryOptions({
-  queryKey: ["region-dashboard", slug], queryFn: () => getRegionDashboard({ data: { slug } }), staleTime: 5 * 60_000, retry: 1,
-});
+const regionQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["region-dashboard", slug],
+    queryFn: () => getRegionDashboard({ data: { slug } }),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
 
 /** Shown when a publisher did not answer and the figures are the last ones saved. */
 function SavedNote({ at }: { at: string | null }) {
-  return at ? <p className="mt-2 font-mono text-[12px] text-ageing">Last saved figures, saved {fmtDate(at)} — the publisher did not answer just now.</p> : null;
+  return at ? (
+    <p className="mt-2 font-mono text-[12px] text-ageing">
+      Last saved figures, saved {fmtDate(at)} — the publisher did not answer just now.
+    </p>
+  ) : null;
 }
 
 export const Route = createFileRoute("/regions/$slug")({
@@ -54,7 +62,11 @@ export const Route = createFileRoute("/regions/$slug")({
       <main className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6">
         <h1 className="text-2xl font-semibold">Region not found</h1>
         <p className="mt-2 text-night-muted">
-          There is no dashboard at this address. <Link to="/regions" className="text-electric-soft underline">See all regions</Link>.
+          There is no dashboard at this address.{" "}
+          <Link to="/regions" className="text-electric-soft underline">
+            See all regions
+          </Link>
+          .
         </p>
       </main>
       <SiteFooter />
@@ -92,7 +104,9 @@ function RegionPage() {
           </h2>
           {dash.housePrice ? (
             <div className="mt-3 rounded-lg border border-night-line/70 bg-night-panel p-5">
-              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">Average house price</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-night-muted">
+                Average house price
+              </p>
               <p className="mt-1 text-3xl font-semibold">{dash.housePrice.formatted}</p>
               <p className="mt-2 font-mono text-[12px] text-night-muted">
                 {dash.housePrice.period ? `${dash.housePrice.period} · ` : ""}
@@ -109,7 +123,8 @@ function RegionPage() {
             </div>
           ) : (
             <p className="mt-3 rounded-lg border border-night-line/70 bg-night-panel p-5 font-mono text-[13px] text-overdue">
-              No live feed. The UK HPI region series could not be read for this request — reload to try again.
+              No live feed. The UK HPI region series could not be read for this request — reload to
+              try again.
             </p>
           )}
         </section>
@@ -130,8 +145,8 @@ function RegionPage() {
               >
                 PSNI <ExternalLink className="inline h-3 w-3" aria-hidden />
               </a>{" "}
-              in its own series; no machine-readable feed is available to this site, so no figure is shown rather
-              than an estimate.
+              in its own series; no machine-readable feed is available to this site, so no figure is
+              shown rather than an estimate.
             </p>
           ) : dash.crimeLayers.length ? (
             <div className="mt-4 space-y-8">
@@ -167,7 +182,12 @@ function RegionPage() {
                   </div>
                   <p className="mt-2 font-mono text-[12px] text-night-muted">
                     Source:{" "}
-                    <a href={layer.sourceUrl} className="text-electric-soft underline" rel="noreferrer" target="_blank">
+                    <a
+                      href={layer.sourceUrl}
+                      className="text-electric-soft underline"
+                      rel="noreferrer"
+                      target="_blank"
+                    >
                       {layer.source}
                     </a>{" "}
                     · {layer.coverage}
@@ -178,7 +198,8 @@ function RegionPage() {
             </div>
           ) : (
             <p className="mt-3 rounded-lg border border-night-line/70 bg-night-panel p-5 font-mono text-[13px] text-overdue">
-              No live feed. The publisher's data file could not be read for this request — reload to try again.
+              No live feed. The publisher's data file could not be read for this request — reload to
+              try again.
             </p>
           )}
         </section>
@@ -186,7 +207,9 @@ function RegionPage() {
         {/* NHS (Scotland) */}
         {dash.nhs.length ? (
           <section className="mt-10" aria-labelledby="region-nhs">
-            <h2 id="region-nhs" className="text-lg font-semibold">NHS performance</h2>
+            <h2 id="region-nhs" className="text-lg font-semibold">
+              NHS performance
+            </h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {dash.nhs.map((m) => (
                 <MetricCard key={m.id} metric={m} origin={origin} />
@@ -197,7 +220,9 @@ function RegionPage() {
 
         {dash.gaps.length ? (
           <section className="mt-10" aria-labelledby="region-gaps">
-            <h2 id="region-gaps" className="text-lg font-semibold">Not published for this area</h2>
+            <h2 id="region-gaps" className="text-lg font-semibold">
+              Not published for this area
+            </h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-[13px] text-night-muted">
               {dash.gaps.map((g) => (
                 <li key={g}>{g}</li>
@@ -207,7 +232,10 @@ function RegionPage() {
         ) : null}
 
         <div className="mt-10">
-          <ShareRow title={`${region.name} statistics — UKStats`} path={`/regions/${region.slug}`} />
+          <ShareRow
+            title={`${region.name} statistics — UKStats`}
+            path={`/regions/${region.slug}`}
+          />
         </div>
       </main>
       <SiteFooter />

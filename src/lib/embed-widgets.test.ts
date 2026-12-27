@@ -3,7 +3,11 @@ import { embedCode, EXAMPLE_WIDGETS } from "./embed-widgets";
 
 describe("free widgets", () => {
   it("offers inflation, unemployment and average house price", () => {
-    expect(EXAMPLE_WIDGETS.map((w) => w.name)).toEqual(["Inflation", "Unemployment", "Average house price"]);
+    expect(EXAMPLE_WIDGETS.map((w) => w.name)).toEqual([
+      "Inflation",
+      "Unemployment",
+      "Average house price",
+    ]);
   });
   it("every embed code carries the live widget and a link back to UKStats", () => {
     for (const w of EXAMPLE_WIDGETS) {

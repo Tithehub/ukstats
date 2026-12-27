@@ -13,7 +13,10 @@ export const Route = createFileRoute("/reset-password")({
       { title: "Set a new password — UKStats" },
       { name: "description", content: "Choose a new password for your free UKStats account." },
       { property: "og:title", content: "Set a new password — UKStats" },
-      { property: "og:description", content: "Choose a new password for your free UKStats account." },
+      {
+        property: "og:description",
+        content: "Choose a new password for your free UKStats account.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -57,7 +60,10 @@ function ResetPassword() {
 
         <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="new-password" className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted">
+            <label
+              htmlFor="new-password"
+              className="font-mono text-[10px] uppercase tracking-[0.18em] text-night-muted"
+            >
               New password
             </label>
             <PasswordInput
@@ -70,7 +76,11 @@ function ResetPassword() {
             />
           </div>
           {error ? <p className="font-mono text-[12px] text-overdue">{error}</p> : null}
-          {done ? <p className="font-mono text-[12px] text-fresh">Password updated — taking you to your pages…</p> : null}
+          {done ? (
+            <p className="font-mono text-[12px] text-fresh">
+              Password updated — taking you to your pages…
+            </p>
+          ) : null}
           <button type="submit" disabled={busy} className={btn("primary", "md", "w-full")}>
             {busy ? "Saving…" : "Save new password"}
           </button>

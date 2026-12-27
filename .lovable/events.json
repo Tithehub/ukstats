@@ -3,7 +3,7 @@
   "events": {
     "project.checkout_started": {
       "event_schema_version": 1,
-      "description": "A signed-in visitor chose a sponsorship plan and opened its card checkout.",
+      "description": "A signed-in visitor opened a card checkout for a sponsorship plan, a PDF report or a rented stream.",
       "privacy": {
         "contains_pii": false,
         "purpose": "product_analytics"

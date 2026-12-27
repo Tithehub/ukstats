@@ -36,11 +36,20 @@ type PublishedPoll = {
 };
 
 /** A poll remains its own comparison: no invented pooled or modelled figure. */
-export function recentPartyPolls<T extends PublishedPoll>(polls: T[], now: number, windowDays: number): T[] {
-  return polls.filter(poll => {
+export function recentPartyPolls<T extends PublishedPoll>(
+  polls: T[],
+  now: number,
+  windowDays: number,
+): T[] {
+  return polls.filter((poll) => {
     const end = poll.fieldworkEnd ? Date.parse(poll.fieldworkEnd) : NaN;
-    return !poll.error && Number.isFinite(end) && end <= now &&
-      end >= now - windowDays * 86_400_000 && Object.values(poll.shares).some(Number.isFinite);
+    return (
+      !poll.error &&
+      Number.isFinite(end) &&
+      end <= now &&
+      end >= now - windowDays * 86_400_000 &&
+      Object.values(poll.shares).some(Number.isFinite)
+    );
   });
 }
 
@@ -48,8 +57,9 @@ export function recentPartyPolls<T extends PublishedPoll>(polls: T[], now: numbe
 export function rankHeadlinePoll(shares: Record<string, number>) {
   const comparable = ["Labour", "Conservative", "Reform UK", "Liberal Democrats", "Green Party"];
   return rankParties(
-    Object.entries(shares).filter(([party, share]) => comparable.includes(party) && Number.isFinite(share))
+    Object.entries(shares)
+      .filter(([party, share]) => comparable.includes(party) && Number.isFinite(share))
       .map(([name, share]) => ({ name, share })),
-    row => row.share,
+    (row) => row.share,
   );
 }

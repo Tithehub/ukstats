@@ -11,4 +11,8 @@ export const getSmallBoats = createServerFn({ method: "POST" }).handler(async ()
 });
 
 export const smallBoatsQuery = () =>
-  queryOptions({ queryKey: ["small-boats"], queryFn: () => getSmallBoats(), staleTime: 30 * 60_000 });
+  queryOptions({
+    queryKey: ["small-boats"],
+    queryFn: () => getSmallBoats(),
+    staleTime: 30 * 60_000,
+  });

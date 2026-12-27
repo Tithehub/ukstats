@@ -5,7 +5,11 @@ import type { Database } from "@/integrations/supabase/types";
 const BASE_URL = "https://ukstats.co.uk";
 
 function esc(v: string) {
-  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return v
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 /** RSS of every official UK figure that changed, newest first. */
@@ -19,7 +23,8 @@ export const Route = createFileRoute("/feed.xml")({
           global: {
             fetch: (input, init) => {
               const h = new Headers(init?.headers);
-              if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+              if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
+                h.delete("Authorization");
               h.set("apikey", key);
               return fetch(input, { ...init, headers: h });
             },
@@ -77,7 +82,10 @@ export const Route = createFileRoute("/feed.xml")({
         ].join("\n");
 
         return new Response(xml, {
-          headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=900" },
+          headers: {
+            "Content-Type": "application/rss+xml; charset=utf-8",
+            "Cache-Control": "public, max-age=900",
+          },
         });
       },
     },

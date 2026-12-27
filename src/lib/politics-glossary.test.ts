@@ -26,6 +26,8 @@ describe("citizen journalist links", () => {
     expect(() => cleanLink("website", "http://example.com")).toThrow();
   });
   it("reads the channel id from a channel URL", () => {
-    expect(channelIdFrom("https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv")).toBe("UCabcdefghijklmnopqrstuv");
+    expect(channelIdFrom("https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv")).toBe(
+      "UCabcdefghijklmnopqrstuv",
+    );
   });
 });

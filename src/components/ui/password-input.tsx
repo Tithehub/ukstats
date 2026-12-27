@@ -28,7 +28,11 @@ export const PasswordInput = forwardRef<
         title={shown ? "Hide password" : "Show password"}
         className="absolute right-1.5 top-1/2 grid min-h-11 w-9 -translate-y-1/2 place-items-center rounded-md text-night-muted transition-colors hover:text-night-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"
       >
-        {shown ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+        {shown ? (
+          <EyeOff className="size-4" aria-hidden="true" />
+        ) : (
+          <Eye className="size-4" aria-hidden="true" />
+        )}
       </button>
     </div>
   );

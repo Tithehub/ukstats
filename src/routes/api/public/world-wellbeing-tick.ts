@@ -10,7 +10,11 @@ export const Route = createFileRoute("/api/public/world-wellbeing-tick")({
         if (denied) return denied;
         const { refreshWorldWellbeing } = await import("@/lib/world-wellbeing.server");
         const p = await refreshWorldWellbeing();
-        return Response.json({ ok: p.errors.length === 0, official: p.official?.rows.length ?? 0, errors: p.errors });
+        return Response.json({
+          ok: p.errors.length === 0,
+          official: p.official?.rows.length ?? 0,
+          errors: p.errors,
+        });
       },
     },
   },

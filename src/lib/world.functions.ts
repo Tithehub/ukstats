@@ -10,4 +10,5 @@ export const getWorld = createServerFn({ method: "POST" }).handler(async () => {
   }
 });
 
-export const worldQuery = () => queryOptions({ queryKey: ["world-bank"], queryFn: () => getWorld(), staleTime: 60 * 60_000 });
+export const worldQuery = () =>
+  queryOptions({ queryKey: ["world-bank"], queryFn: () => getWorld(), staleTime: 60 * 60_000 });

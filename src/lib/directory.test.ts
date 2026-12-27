@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { directoryEntries, filterDirectory } from "@/lib/directory";
 
-const base = { tagline: null, approved: true, active: true, paid: true, environment: "live", starts_at: null, ends_at: null, region: "all", regions: ["all"] };
+const base = {
+  tagline: null,
+  approved: true,
+  active: true,
+  paid: true,
+  environment: "live",
+  starts_at: null,
+  ends_at: null,
+  region: "all",
+  regions: ["all"],
+};
 const now = new Date("2026-11-08T00:00:00Z");
 
 describe("business directory", () => {
@@ -20,7 +30,14 @@ describe("business directory", () => {
   });
 
   it("worldwide listings match every region filter", () => {
-    const list = directoryEntries([{ ...base, id: "1", name: "World", url: "https://w.com" }, { ...base, id: "2", name: "France", url: "https://f.com", regions: ["fr"] }], "live", now);
+    const list = directoryEntries(
+      [
+        { ...base, id: "1", name: "World", url: "https://w.com" },
+        { ...base, id: "2", name: "France", url: "https://f.com", regions: ["fr"] },
+      ],
+      "live",
+      now,
+    );
     expect(filterDirectory(list, "", "de").map((e) => e.name)).toEqual(["World"]);
     expect(filterDirectory(list, "", "fr").map((e) => e.name)).toEqual(["France", "World"]);
   });

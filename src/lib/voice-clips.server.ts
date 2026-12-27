@@ -11,7 +11,9 @@ export async function readClip(key: string): Promise<Blob | null> {
 
 /** Save a freshly voiced line so it is never made twice. False when it could not be saved. */
 export async function saveClip(key: string, bytes: Uint8Array): Promise<boolean> {
-  const { error } = await supabaseAdmin.storage.from(BUCKET).upload(key, bytes, { contentType: audioType(bytes), upsert: true, cacheControl: "31536000" });
+  const { error } = await supabaseAdmin.storage
+    .from(BUCKET)
+    .upload(key, bytes, { contentType: audioType(bytes), upsert: true, cacheControl: "31536000" });
   if (error) console.error("voice clip not saved", error.message);
   return !error;
 }

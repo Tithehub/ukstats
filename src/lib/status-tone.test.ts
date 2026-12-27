@@ -3,8 +3,21 @@ import { statusTone } from "./status-tone";
 import type { Metric } from "./uk-stats";
 
 const scaled = (tone: "green" | "yellow" | "amber" | "red" | "crimson" | "neutral"): Metric => ({
-  id: "x", category: "National alerts", title: "t", source: "s", sourceUrl: "u", value: "v", sub: null, period: null,
-  asOf: "2026-11-07T00:00:00Z", nextDue: null, cadence: "", change: null, spark: [], status: "ok", note: null,
+  id: "x",
+  category: "National alerts",
+  title: "t",
+  source: "s",
+  sourceUrl: "u",
+  value: "v",
+  sub: null,
+  period: null,
+  asOf: "2026-11-07T00:00:00Z",
+  nextDue: null,
+  cadence: "",
+  change: null,
+  spark: [],
+  status: "ok",
+  note: null,
   scale: { kind: "terror", authority: "a", steps: [{ label: "L", tone }], current: 0 },
 });
 

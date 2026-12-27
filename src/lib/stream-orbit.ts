@@ -2,7 +2,8 @@
 // for an existing segment and animates the formatting of an already-published value.
 import type { Segment } from "./stream-rundown";
 
-export type OrbitScene = "stats" | "headlines" | "weather" | "warnings" | "migration" | "flights" | "world";
+export type OrbitScene =
+  "stats" | "headlines" | "weather" | "warnings" | "migration" | "flights" | "world";
 
 export function sceneFor(seg: Segment | undefined): OrbitScene {
   if (!seg) return "stats";
@@ -31,7 +32,10 @@ export function countUp(value: string, p: number): string {
   const eased = 1 - Math.pow(1 - Math.max(0, p), 3);
   const n = target * eased;
   const s = raw.includes(",")
-    ? n.toLocaleString("en-GB", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    ? n.toLocaleString("en-GB", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })
     : n.toFixed(decimals);
   return value.slice(0, m.index) + s + value.slice(m.index! + raw.length);
 }
@@ -40,8 +44,15 @@ export function countUp(value: string, p: number): string {
 export function sparkPath(values: number[], w: number, h: number): string | null {
   const v = values.filter((x) => Number.isFinite(x));
   if (v.length < 2) return null;
-  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
-  return v.map((x, i) => `${i ? "L" : "M"}${((i / (v.length - 1)) * w).toFixed(1)},${(h - ((x - lo) / span) * h).toFixed(1)}`).join(" ");
+  const lo = Math.min(...v),
+    hi = Math.max(...v),
+    span = hi - lo || 1;
+  return v
+    .map(
+      (x, i) =>
+        `${i ? "L" : "M"}${((i / (v.length - 1)) * w).toFixed(1)},${(h - ((x - lo) / span) * h).toFixed(1)}`,
+    )
+    .join(" ");
 }
 
 /** Tile page holding the active card: pages of `per`, so the card being read is always on screen. */

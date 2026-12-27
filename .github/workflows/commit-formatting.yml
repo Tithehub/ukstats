@@ -1,0 +1,34 @@
+name: Commit validated formatting
+on:
+  push:
+    branches: [feature/formatting-cleanup]
+    paths: ['.github/workflows/commit-formatting.yml']
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.ref == 'refs/heads/feature/formatting-cleanup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - run: bun install --frozen-lockfile
+      - name: Stage tracked formatting only
+        run: |
+          git ls-files -z -- src | xargs -0 bunx --no-install prettier --write --ignore-unknown
+          git restore -- src/routeTree.gen.ts
+          git add -u -- src
+          git diff --cached --check
+      - run: bun run build
+      - run: bun run typecheck
+      - run: bun run test
+      - name: Commit validated staged changes
+        run: |
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Apply validated source formatting"
+          git push origin HEAD:refs/heads/feature/formatting-cleanup

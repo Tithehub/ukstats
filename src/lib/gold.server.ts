@@ -15,7 +15,10 @@ async function load(): Promise<GoldTable | null> {
   try {
     const res = await fetch(
       `https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IRFCL/.IRFCLDT1_IRFCL56V_FTO..M?startPeriod=${startPeriod()}&detail=dataonly`,
-      { signal: ctrl.signal, headers: { accept: "application/vnd.sdmx.data+csv", "user-agent": "ukstats-register/1.0" } },
+      {
+        signal: ctrl.signal,
+        headers: { accept: "application/vnd.sdmx.data+csv", "user-agent": "ukstats-register/1.0" },
+      },
     );
     if (!res.ok) throw new Error(String(res.status));
     const table = parseImfGold(await res.text());
@@ -26,11 +29,17 @@ async function load(): Promise<GoldTable | null> {
   }
 }
 
-export async function goldReserves(): Promise<{ table: GoldTable | null; fetchedAt: string | null; error: string | null }> {
+export async function goldReserves(): Promise<{
+  table: GoldTable | null;
+  fetchedAt: string | null;
+  error: string | null;
+}> {
   if (!hit || Date.now() - hit.at > TTL) {
     const p = load();
     hit = { at: Date.now(), p };
-    p.catch(() => { hit = null; });
+    p.catch(() => {
+      hit = null;
+    });
   }
   try {
     const table = await hit.p;

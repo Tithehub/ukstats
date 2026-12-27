@@ -12,12 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CountryRouteImport } from './routes/$country'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as ApiRouteImport } from './routes/api'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BespokeRouteImport } from './routes/bespoke'
+import { Route as BroadcastRouteImport } from './routes/broadcast'
 import { Route as BusinessDirectoryRouteImport } from './routes/business-directory'
+import { Route as BusinessModelRouteImport } from './routes/business-model'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CitizenJournalistsRouteImport } from './routes/citizen-journalists'
@@ -30,6 +34,7 @@ import { Route as CountriesRouteImport } from './routes/countries'
 import { Route as CoverageRouteImport } from './routes/coverage'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as DailyRouteImport } from './routes/daily'
+import { Route as EditorialStandardsRouteImport } from './routes/editorial-standards'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as ForeignAidRouteImport } from './routes/foreign-aid'
 import { Route as FoundingDocumentsRouteImport } from './routes/founding-documents'
@@ -40,10 +45,14 @@ import { Route as GovernmentsRouteImport } from './routes/governments'
 import { Route as GroomingGangsInquiryRouteImport } from './routes/grooming-gangs-inquiry'
 import { Route as HappiestPlacesRouteImport } from './routes/happiest-places'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as LicensingRouteImport } from './routes/licensing'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as LondonRouteImport } from './routes/london'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as MoveCompareRouteImport } from './routes/move-compare'
 import { Route as MyPagesRouteImport } from './routes/my-pages'
 import { Route as NewHomeRouteImport } from './routes/new-home'
+import { Route as NotPublishedRouteImport } from './routes/not-published'
 import { Route as OnlineSpeechRouteImport } from './routes/online-speech'
 import { Route as OutreachRouteImport } from './routes/outreach'
 import { Route as PartiesRouteImport } from './routes/parties'
@@ -63,6 +72,7 @@ import { Route as RestoreBritainRouteImport } from './routes/restore-britain'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SafestPlacesRouteImport } from './routes/safest-places'
 import { Route as ScandalsRouteImport } from './routes/scandals'
+import { Route as SexualOffenceConvictionsByNationalityRouteImport } from './routes/sexual-offence-convictions-by-nationality'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SmallBoatsRouteImport } from './routes/small-boats'
 import { Route as SourcesRouteImport } from './routes/sources'
@@ -141,8 +151,13 @@ import { Route as SSlugBroadcastRouteImport } from './routes/s.$slug_.broadcast'
 import { Route as SpendingTypeCategoryRouteImport } from './routes/spending.type.$category'
 import { Route as ApiPublicOgKeyRouteImport } from './routes/api/public/og.$key'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicV1CatalogueRouteImport } from './routes/api/public/v1/catalogue'
+import { Route as ApiPublicV1CheckoutRouteImport } from './routes/api/public/v1/checkout'
 import { Route as ApiPublicV1GoldRouteImport } from './routes/api/public/v1/gold'
 import { Route as ApiPublicV1MetricsRouteImport } from './routes/api/public/v1/metrics'
+import { Route as ApiPublicV1OpenapiDotjsonRouteImport } from './routes/api/public/v1/openapi[.]json'
+import { Route as ApiPublicV1PurchasesRouteImport } from './routes/api/public/v1/purchases'
+import { Route as ApiPublicV1QuoteRouteImport } from './routes/api/public/v1/quote'
 import { Route as RacingPeopleKindIdRouteImport } from './routes/racing.people.$kind.$id'
 import { Route as ApiPublicV1CountriesCodeMetricsRouteImport } from './routes/api/public/v1/countries/$code.metrics'
 import { Route as ApiPublicV1CountriesCodeHistoryMetricIdRouteImport } from './routes/api/public/v1/countries/$code.history.$metricId'
@@ -160,6 +175,11 @@ const CountryRoute = CountryRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdvertiseRoute = AdvertiseRouteImport.update({
@@ -187,9 +207,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BespokeRoute = BespokeRouteImport.update({
+  id: '/bespoke',
+  path: '/bespoke',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BroadcastRoute = BroadcastRouteImport.update({
+  id: '/broadcast',
+  path: '/broadcast',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BusinessDirectoryRoute = BusinessDirectoryRouteImport.update({
   id: '/business-directory',
   path: '/business-directory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BusinessModelRoute = BusinessModelRouteImport.update({
+  id: '/business-model',
+  path: '/business-model',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalendarRoute = CalendarRouteImport.update({
@@ -252,6 +287,11 @@ const DailyRoute = DailyRouteImport.update({
   path: '/daily',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorialStandardsRoute = EditorialStandardsRouteImport.update({
+  id: '/editorial-standards',
+  path: '/editorial-standards',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
   id: '/feed.xml',
   path: '/feed.xml',
@@ -302,6 +342,21 @@ const HomeRoute = HomeRouteImport.update({
   path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LicensingRoute = LicensingRouteImport.update({
+  id: '/licensing',
+  path: '/licensing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LondonRoute = LondonRouteImport.update({
+  id: '/london',
+  path: '/london',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MapsRoute = MapsRouteImport.update({
   id: '/maps',
   path: '/maps',
@@ -320,6 +375,11 @@ const MyPagesRoute = MyPagesRouteImport.update({
 const NewHomeRoute = NewHomeRouteImport.update({
   id: '/new-home',
   path: '/new-home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotPublishedRoute = NotPublishedRouteImport.update({
+  id: '/not-published',
+  path: '/not-published',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnlineSpeechRoute = OnlineSpeechRouteImport.update({
@@ -417,6 +477,12 @@ const ScandalsRoute = ScandalsRouteImport.update({
   path: '/scandals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SexualOffenceConvictionsByNationalityRoute =
+  SexualOffenceConvictionsByNationalityRouteImport.update({
+    id: '/sexual-offence-convictions-by-nationality',
+    path: '/sexual-offence-convictions-by-nationality',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -811,6 +877,16 @@ const ApiPublicPaymentsWebhookRoute =
     path: '/public/payments/webhook',
     getParentRoute: () => ApiRoute,
   } as any)
+const ApiPublicV1CatalogueRoute = ApiPublicV1CatalogueRouteImport.update({
+  id: '/public/v1/catalogue',
+  path: '/public/v1/catalogue',
+  getParentRoute: () => ApiRoute,
+} as any)
+const ApiPublicV1CheckoutRoute = ApiPublicV1CheckoutRouteImport.update({
+  id: '/public/v1/checkout',
+  path: '/public/v1/checkout',
+  getParentRoute: () => ApiRoute,
+} as any)
 const ApiPublicV1GoldRoute = ApiPublicV1GoldRouteImport.update({
   id: '/public/v1/gold',
   path: '/public/v1/gold',
@@ -819,6 +895,22 @@ const ApiPublicV1GoldRoute = ApiPublicV1GoldRouteImport.update({
 const ApiPublicV1MetricsRoute = ApiPublicV1MetricsRouteImport.update({
   id: '/public/v1/metrics',
   path: '/public/v1/metrics',
+  getParentRoute: () => ApiRoute,
+} as any)
+const ApiPublicV1OpenapiDotjsonRoute =
+  ApiPublicV1OpenapiDotjsonRouteImport.update({
+    id: '/public/v1/openapi.json',
+    path: '/public/v1/openapi.json',
+    getParentRoute: () => ApiRoute,
+  } as any)
+const ApiPublicV1PurchasesRoute = ApiPublicV1PurchasesRouteImport.update({
+  id: '/public/v1/purchases',
+  path: '/public/v1/purchases',
+  getParentRoute: () => ApiRoute,
+} as any)
+const ApiPublicV1QuoteRoute = ApiPublicV1QuoteRouteImport.update({
+  id: '/public/v1/quote',
+  path: '/public/v1/quote',
   getParentRoute: () => ApiRoute,
 } as any)
 const RacingPeopleKindIdRoute = RacingPeopleKindIdRouteImport.update({
@@ -843,12 +935,16 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$country': typeof CountryRouteWithChildren
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/bespoke': typeof BespokeRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
+  '/business-model': typeof BusinessModelRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/citizen-journalists': typeof CitizenJournalistsRoute
@@ -861,6 +957,7 @@ export interface FileRoutesByFullPath {
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
   '/daily': typeof DailyRouteWithChildren
+  '/editorial-standards': typeof EditorialStandardsRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/foreign-aid': typeof ForeignAidRoute
   '/founding-documents': typeof FoundingDocumentsRoute
@@ -871,10 +968,14 @@ export interface FileRoutesByFullPath {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/licensing': typeof LicensingRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
   '/new-home': typeof NewHomeRoute
+  '/not-published': typeof NotPublishedRoute
   '/online-speech': typeof OnlineSpeechRoute
   '/outreach': typeof OutreachRoute
   '/parties': typeof PartiesRoute
@@ -894,6 +995,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/safest-places': typeof SafestPlacesRoute
   '/scandals': typeof ScandalsRouteWithChildren
+  '/sexual-offence-convictions-by-nationality': typeof SexualOffenceConvictionsByNationalityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/small-boats': typeof SmallBoatsRoute
   '/sources': typeof SourcesRoute
@@ -972,8 +1074,13 @@ export interface FileRoutesByFullPath {
   '/racing/people/': typeof RacingPeopleIndexRoute
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
+  '/api/public/v1/checkout': typeof ApiPublicV1CheckoutRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
+  '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
+  '/api/public/v1/purchases': typeof ApiPublicV1PurchasesRoute
+  '/api/public/v1/quote': typeof ApiPublicV1QuoteRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -981,12 +1088,16 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/bespoke': typeof BespokeRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
+  '/business-model': typeof BusinessModelRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/citizen-journalists': typeof CitizenJournalistsRoute
@@ -999,6 +1110,7 @@ export interface FileRoutesByTo {
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
   '/daily': typeof DailyRouteWithChildren
+  '/editorial-standards': typeof EditorialStandardsRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/foreign-aid': typeof ForeignAidRoute
   '/founding-documents': typeof FoundingDocumentsRoute
@@ -1009,10 +1121,14 @@ export interface FileRoutesByTo {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/licensing': typeof LicensingRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
   '/new-home': typeof NewHomeRoute
+  '/not-published': typeof NotPublishedRoute
   '/online-speech': typeof OnlineSpeechRoute
   '/outreach': typeof OutreachRoute
   '/parties': typeof PartiesRoute
@@ -1030,6 +1146,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/safest-places': typeof SafestPlacesRoute
   '/scandals': typeof ScandalsRouteWithChildren
+  '/sexual-offence-convictions-by-nationality': typeof SexualOffenceConvictionsByNationalityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/small-boats': typeof SmallBoatsRoute
   '/sources': typeof SourcesRoute
@@ -1108,8 +1225,13 @@ export interface FileRoutesByTo {
   '/racing/people': typeof RacingPeopleIndexRoute
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
+  '/api/public/v1/checkout': typeof ApiPublicV1CheckoutRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
+  '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
+  '/api/public/v1/purchases': typeof ApiPublicV1PurchasesRoute
+  '/api/public/v1/quote': typeof ApiPublicV1QuoteRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -1119,12 +1241,16 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$country': typeof CountryRouteWithChildren
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRoute
   '/agents': typeof AgentsRoute
   '/api': typeof ApiRouteWithChildren
   '/api-docs': typeof ApiDocsRoute
   '/auth': typeof AuthRoute
+  '/bespoke': typeof BespokeRoute
+  '/broadcast': typeof BroadcastRoute
   '/business-directory': typeof BusinessDirectoryRoute
+  '/business-model': typeof BusinessModelRoute
   '/calendar': typeof CalendarRoute
   '/chat': typeof ChatRoute
   '/citizen-journalists': typeof CitizenJournalistsRoute
@@ -1137,6 +1263,7 @@ export interface FileRoutesById {
   '/coverage': typeof CoverageRoute
   '/create': typeof CreateRoute
   '/daily': typeof DailyRouteWithChildren
+  '/editorial-standards': typeof EditorialStandardsRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/foreign-aid': typeof ForeignAidRoute
   '/founding-documents': typeof FoundingDocumentsRoute
@@ -1147,10 +1274,14 @@ export interface FileRoutesById {
   '/grooming-gangs-inquiry': typeof GroomingGangsInquiryRoute
   '/happiest-places': typeof HappiestPlacesRoute
   '/home': typeof HomeRoute
+  '/licensing': typeof LicensingRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/london': typeof LondonRoute
   '/maps': typeof MapsRoute
   '/move-compare': typeof MoveCompareRoute
   '/my-pages': typeof MyPagesRoute
   '/new-home': typeof NewHomeRoute
+  '/not-published': typeof NotPublishedRoute
   '/online-speech': typeof OnlineSpeechRoute
   '/outreach': typeof OutreachRoute
   '/parties': typeof PartiesRoute
@@ -1170,6 +1301,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/safest-places': typeof SafestPlacesRoute
   '/scandals': typeof ScandalsRouteWithChildren
+  '/sexual-offence-convictions-by-nationality': typeof SexualOffenceConvictionsByNationalityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/small-boats': typeof SmallBoatsRoute
   '/sources': typeof SourcesRoute
@@ -1248,8 +1380,13 @@ export interface FileRoutesById {
   '/racing/people/': typeof RacingPeopleIndexRoute
   '/api/public/og/$key': typeof ApiPublicOgKeyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/v1/catalogue': typeof ApiPublicV1CatalogueRoute
+  '/api/public/v1/checkout': typeof ApiPublicV1CheckoutRoute
   '/api/public/v1/gold': typeof ApiPublicV1GoldRoute
   '/api/public/v1/metrics': typeof ApiPublicV1MetricsRoute
+  '/api/public/v1/openapi.json': typeof ApiPublicV1OpenapiDotjsonRoute
+  '/api/public/v1/purchases': typeof ApiPublicV1PurchasesRoute
+  '/api/public/v1/quote': typeof ApiPublicV1QuoteRoute
   '/racing/people/$kind/$id': typeof RacingPeopleKindIdRoute
   '/api/public/v1/countries/$code/metrics': typeof ApiPublicV1CountriesCodeMetricsRoute
   '/api/public/v1/countries/$code/history/$metricId': typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
@@ -1260,12 +1397,16 @@ export interface FileRouteTypes {
     | '/'
     | '/$country'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/bespoke'
+    | '/broadcast'
     | '/business-directory'
+    | '/business-model'
     | '/calendar'
     | '/chat'
     | '/citizen-journalists'
@@ -1278,6 +1419,7 @@ export interface FileRouteTypes {
     | '/coverage'
     | '/create'
     | '/daily'
+    | '/editorial-standards'
     | '/feed.xml'
     | '/foreign-aid'
     | '/founding-documents'
@@ -1288,10 +1430,14 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/licensing'
+    | '/llms.txt'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
     | '/new-home'
+    | '/not-published'
     | '/online-speech'
     | '/outreach'
     | '/parties'
@@ -1311,6 +1457,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/safest-places'
     | '/scandals'
+    | '/sexual-offence-convictions-by-nationality'
     | '/sitemap.xml'
     | '/small-boats'
     | '/sources'
@@ -1389,8 +1536,13 @@ export interface FileRouteTypes {
     | '/racing/people/'
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
+    | '/api/public/v1/catalogue'
+    | '/api/public/v1/checkout'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
+    | '/api/public/v1/openapi.json'
+    | '/api/public/v1/purchases'
+    | '/api/public/v1/quote'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -1398,12 +1550,16 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/bespoke'
+    | '/broadcast'
     | '/business-directory'
+    | '/business-model'
     | '/calendar'
     | '/chat'
     | '/citizen-journalists'
@@ -1416,6 +1572,7 @@ export interface FileRouteTypes {
     | '/coverage'
     | '/create'
     | '/daily'
+    | '/editorial-standards'
     | '/feed.xml'
     | '/foreign-aid'
     | '/founding-documents'
@@ -1426,10 +1583,14 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/licensing'
+    | '/llms.txt'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
     | '/new-home'
+    | '/not-published'
     | '/online-speech'
     | '/outreach'
     | '/parties'
@@ -1447,6 +1608,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/safest-places'
     | '/scandals'
+    | '/sexual-offence-convictions-by-nationality'
     | '/sitemap.xml'
     | '/small-boats'
     | '/sources'
@@ -1525,8 +1687,13 @@ export interface FileRouteTypes {
     | '/racing/people'
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
+    | '/api/public/v1/catalogue'
+    | '/api/public/v1/checkout'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
+    | '/api/public/v1/openapi.json'
+    | '/api/public/v1/purchases'
+    | '/api/public/v1/quote'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -1535,12 +1702,16 @@ export interface FileRouteTypes {
     | '/'
     | '/$country'
     | '/about'
+    | '/admin'
     | '/advertise'
     | '/agents'
     | '/api'
     | '/api-docs'
     | '/auth'
+    | '/bespoke'
+    | '/broadcast'
     | '/business-directory'
+    | '/business-model'
     | '/calendar'
     | '/chat'
     | '/citizen-journalists'
@@ -1553,6 +1724,7 @@ export interface FileRouteTypes {
     | '/coverage'
     | '/create'
     | '/daily'
+    | '/editorial-standards'
     | '/feed.xml'
     | '/foreign-aid'
     | '/founding-documents'
@@ -1563,10 +1735,14 @@ export interface FileRouteTypes {
     | '/grooming-gangs-inquiry'
     | '/happiest-places'
     | '/home'
+    | '/licensing'
+    | '/llms.txt'
+    | '/london'
     | '/maps'
     | '/move-compare'
     | '/my-pages'
     | '/new-home'
+    | '/not-published'
     | '/online-speech'
     | '/outreach'
     | '/parties'
@@ -1586,6 +1762,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/safest-places'
     | '/scandals'
+    | '/sexual-offence-convictions-by-nationality'
     | '/sitemap.xml'
     | '/small-boats'
     | '/sources'
@@ -1664,8 +1841,13 @@ export interface FileRouteTypes {
     | '/racing/people/'
     | '/api/public/og/$key'
     | '/api/public/payments/webhook'
+    | '/api/public/v1/catalogue'
+    | '/api/public/v1/checkout'
     | '/api/public/v1/gold'
     | '/api/public/v1/metrics'
+    | '/api/public/v1/openapi.json'
+    | '/api/public/v1/purchases'
+    | '/api/public/v1/quote'
     | '/racing/people/$kind/$id'
     | '/api/public/v1/countries/$code/metrics'
     | '/api/public/v1/countries/$code/history/$metricId'
@@ -1675,12 +1857,16 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CountryRoute: typeof CountryRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
   AdvertiseRoute: typeof AdvertiseRoute
   AgentsRoute: typeof AgentsRoute
   ApiRoute: typeof ApiRouteWithChildren
   ApiDocsRoute: typeof ApiDocsRoute
   AuthRoute: typeof AuthRoute
+  BespokeRoute: typeof BespokeRoute
+  BroadcastRoute: typeof BroadcastRoute
   BusinessDirectoryRoute: typeof BusinessDirectoryRoute
+  BusinessModelRoute: typeof BusinessModelRoute
   CalendarRoute: typeof CalendarRoute
   ChatRoute: typeof ChatRoute
   CitizenJournalistsRoute: typeof CitizenJournalistsRoute
@@ -1693,6 +1879,7 @@ export interface RootRouteChildren {
   CoverageRoute: typeof CoverageRoute
   CreateRoute: typeof CreateRoute
   DailyRoute: typeof DailyRouteWithChildren
+  EditorialStandardsRoute: typeof EditorialStandardsRoute
   FeedDotxmlRoute: typeof FeedDotxmlRoute
   ForeignAidRoute: typeof ForeignAidRoute
   FoundingDocumentsRoute: typeof FoundingDocumentsRoute
@@ -1703,10 +1890,14 @@ export interface RootRouteChildren {
   GroomingGangsInquiryRoute: typeof GroomingGangsInquiryRoute
   HappiestPlacesRoute: typeof HappiestPlacesRoute
   HomeRoute: typeof HomeRoute
+  LicensingRoute: typeof LicensingRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
+  LondonRoute: typeof LondonRoute
   MapsRoute: typeof MapsRoute
   MoveCompareRoute: typeof MoveCompareRoute
   MyPagesRoute: typeof MyPagesRoute
   NewHomeRoute: typeof NewHomeRoute
+  NotPublishedRoute: typeof NotPublishedRoute
   OnlineSpeechRoute: typeof OnlineSpeechRoute
   OutreachRoute: typeof OutreachRoute
   PartiesRoute: typeof PartiesRoute
@@ -1726,6 +1917,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SafestPlacesRoute: typeof SafestPlacesRoute
   ScandalsRoute: typeof ScandalsRouteWithChildren
+  SexualOffenceConvictionsByNationalityRoute: typeof SexualOffenceConvictionsByNationalityRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SmallBoatsRoute: typeof SmallBoatsRoute
   SourcesRoute: typeof SourcesRoute
@@ -1799,6 +1991,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/advertise': {
       id: '/advertise'
       path: '/advertise'
@@ -1834,11 +2033,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bespoke': {
+      id: '/bespoke'
+      path: '/bespoke'
+      fullPath: '/bespoke'
+      preLoaderRoute: typeof BespokeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/broadcast': {
+      id: '/broadcast'
+      path: '/broadcast'
+      fullPath: '/broadcast'
+      preLoaderRoute: typeof BroadcastRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/business-directory': {
       id: '/business-directory'
       path: '/business-directory'
       fullPath: '/business-directory'
       preLoaderRoute: typeof BusinessDirectoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/business-model': {
+      id: '/business-model'
+      path: '/business-model'
+      fullPath: '/business-model'
+      preLoaderRoute: typeof BusinessModelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/calendar': {
@@ -1925,6 +2145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DailyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editorial-standards': {
+      id: '/editorial-standards'
+      path: '/editorial-standards'
+      fullPath: '/editorial-standards'
+      preLoaderRoute: typeof EditorialStandardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feed.xml': {
       id: '/feed.xml'
       path: '/feed.xml'
@@ -1995,6 +2222,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/licensing': {
+      id: '/licensing'
+      path: '/licensing'
+      fullPath: '/licensing'
+      preLoaderRoute: typeof LicensingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/london': {
+      id: '/london'
+      path: '/london'
+      fullPath: '/london'
+      preLoaderRoute: typeof LondonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/maps': {
       id: '/maps'
       path: '/maps'
@@ -2021,6 +2269,13 @@ declare module '@tanstack/react-router' {
       path: '/new-home'
       fullPath: '/new-home'
       preLoaderRoute: typeof NewHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/not-published': {
+      id: '/not-published'
+      path: '/not-published'
+      fullPath: '/not-published'
+      preLoaderRoute: typeof NotPublishedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/online-speech': {
@@ -2154,6 +2409,13 @@ declare module '@tanstack/react-router' {
       path: '/scandals'
       fullPath: '/scandals'
       preLoaderRoute: typeof ScandalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sexual-offence-convictions-by-nationality': {
+      id: '/sexual-offence-convictions-by-nationality'
+      path: '/sexual-offence-convictions-by-nationality'
+      fullPath: '/sexual-offence-convictions-by-nationality'
+      preLoaderRoute: typeof SexualOffenceConvictionsByNationalityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -2702,6 +2964,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof ApiRoute
     }
+    '/api/public/v1/catalogue': {
+      id: '/api/public/v1/catalogue'
+      path: '/public/v1/catalogue'
+      fullPath: '/api/public/v1/catalogue'
+      preLoaderRoute: typeof ApiPublicV1CatalogueRouteImport
+      parentRoute: typeof ApiRoute
+    }
+    '/api/public/v1/checkout': {
+      id: '/api/public/v1/checkout'
+      path: '/public/v1/checkout'
+      fullPath: '/api/public/v1/checkout'
+      preLoaderRoute: typeof ApiPublicV1CheckoutRouteImport
+      parentRoute: typeof ApiRoute
+    }
     '/api/public/v1/gold': {
       id: '/api/public/v1/gold'
       path: '/public/v1/gold'
@@ -2714,6 +2990,27 @@ declare module '@tanstack/react-router' {
       path: '/public/v1/metrics'
       fullPath: '/api/public/v1/metrics'
       preLoaderRoute: typeof ApiPublicV1MetricsRouteImport
+      parentRoute: typeof ApiRoute
+    }
+    '/api/public/v1/openapi.json': {
+      id: '/api/public/v1/openapi.json'
+      path: '/public/v1/openapi.json'
+      fullPath: '/api/public/v1/openapi.json'
+      preLoaderRoute: typeof ApiPublicV1OpenapiDotjsonRouteImport
+      parentRoute: typeof ApiRoute
+    }
+    '/api/public/v1/purchases': {
+      id: '/api/public/v1/purchases'
+      path: '/public/v1/purchases'
+      fullPath: '/api/public/v1/purchases'
+      preLoaderRoute: typeof ApiPublicV1PurchasesRouteImport
+      parentRoute: typeof ApiRoute
+    }
+    '/api/public/v1/quote': {
+      id: '/api/public/v1/quote'
+      path: '/public/v1/quote'
+      fullPath: '/api/public/v1/quote'
+      preLoaderRoute: typeof ApiPublicV1QuoteRouteImport
       parentRoute: typeof ApiRoute
     }
     '/racing/people/$kind/$id': {
@@ -2776,8 +3073,13 @@ interface ApiRouteChildren {
   ApiVoiceKeyRoute: typeof ApiVoiceKeyRoute
   ApiPublicOgKeyRoute: typeof ApiPublicOgKeyRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiPublicV1CatalogueRoute: typeof ApiPublicV1CatalogueRoute
+  ApiPublicV1CheckoutRoute: typeof ApiPublicV1CheckoutRoute
   ApiPublicV1GoldRoute: typeof ApiPublicV1GoldRoute
   ApiPublicV1MetricsRoute: typeof ApiPublicV1MetricsRoute
+  ApiPublicV1OpenapiDotjsonRoute: typeof ApiPublicV1OpenapiDotjsonRoute
+  ApiPublicV1PurchasesRoute: typeof ApiPublicV1PurchasesRoute
+  ApiPublicV1QuoteRoute: typeof ApiPublicV1QuoteRoute
   ApiPublicV1CountriesCodeMetricsRoute: typeof ApiPublicV1CountriesCodeMetricsRoute
   ApiPublicV1CountriesCodeHistoryMetricIdRoute: typeof ApiPublicV1CountriesCodeHistoryMetricIdRoute
 }
@@ -2793,8 +3095,13 @@ const ApiRouteChildren: ApiRouteChildren = {
   ApiVoiceKeyRoute: ApiVoiceKeyRoute,
   ApiPublicOgKeyRoute: ApiPublicOgKeyRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiPublicV1CatalogueRoute: ApiPublicV1CatalogueRoute,
+  ApiPublicV1CheckoutRoute: ApiPublicV1CheckoutRoute,
   ApiPublicV1GoldRoute: ApiPublicV1GoldRoute,
   ApiPublicV1MetricsRoute: ApiPublicV1MetricsRoute,
+  ApiPublicV1OpenapiDotjsonRoute: ApiPublicV1OpenapiDotjsonRoute,
+  ApiPublicV1PurchasesRoute: ApiPublicV1PurchasesRoute,
+  ApiPublicV1QuoteRoute: ApiPublicV1QuoteRoute,
   ApiPublicV1CountriesCodeMetricsRoute: ApiPublicV1CountriesCodeMetricsRoute,
   ApiPublicV1CountriesCodeHistoryMetricIdRoute:
     ApiPublicV1CountriesCodeHistoryMetricIdRoute,
@@ -2868,12 +3175,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CountryRoute: CountryRouteWithChildren,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
   AdvertiseRoute: AdvertiseRoute,
   AgentsRoute: AgentsRoute,
   ApiRoute: ApiRouteWithChildren,
   ApiDocsRoute: ApiDocsRoute,
   AuthRoute: AuthRoute,
+  BespokeRoute: BespokeRoute,
+  BroadcastRoute: BroadcastRoute,
   BusinessDirectoryRoute: BusinessDirectoryRoute,
+  BusinessModelRoute: BusinessModelRoute,
   CalendarRoute: CalendarRoute,
   ChatRoute: ChatRoute,
   CitizenJournalistsRoute: CitizenJournalistsRoute,
@@ -2886,6 +3197,7 @@ const rootRouteChildren: RootRouteChildren = {
   CoverageRoute: CoverageRoute,
   CreateRoute: CreateRoute,
   DailyRoute: DailyRouteWithChildren,
+  EditorialStandardsRoute: EditorialStandardsRoute,
   FeedDotxmlRoute: FeedDotxmlRoute,
   ForeignAidRoute: ForeignAidRoute,
   FoundingDocumentsRoute: FoundingDocumentsRoute,
@@ -2896,10 +3208,14 @@ const rootRouteChildren: RootRouteChildren = {
   GroomingGangsInquiryRoute: GroomingGangsInquiryRoute,
   HappiestPlacesRoute: HappiestPlacesRoute,
   HomeRoute: HomeRoute,
+  LicensingRoute: LicensingRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
+  LondonRoute: LondonRoute,
   MapsRoute: MapsRoute,
   MoveCompareRoute: MoveCompareRoute,
   MyPagesRoute: MyPagesRoute,
   NewHomeRoute: NewHomeRoute,
+  NotPublishedRoute: NotPublishedRoute,
   OnlineSpeechRoute: OnlineSpeechRoute,
   OutreachRoute: OutreachRoute,
   PartiesRoute: PartiesRoute,
@@ -2919,6 +3235,8 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SafestPlacesRoute: SafestPlacesRoute,
   ScandalsRoute: ScandalsRouteWithChildren,
+  SexualOffenceConvictionsByNationalityRoute:
+    SexualOffenceConvictionsByNationalityRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SmallBoatsRoute: SmallBoatsRoute,
   SourcesRoute: SourcesRoute,

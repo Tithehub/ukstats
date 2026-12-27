@@ -5,10 +5,12 @@ import { COUNTRIES } from "./countries";
 import { CATEGORIES } from "./uk-stats";
 
 const H = "DATAFLOW,COUNTRY,INDICATOR,SECTOR,FREQUENCY,TIME_PERIOD,OBS_VALUE";
-const row = (c: string, s: string, p: string, v: string) => `IMF.STA:IRFCL(12.0.0),${c},IRFCLDT1_IRFCL56V_FTO,${s},M,${p},${v}`;
+const row = (c: string, s: string, p: string, v: string) =>
+  `IMF.STA:IRFCL(12.0.0),${c},IRFCLDT1_IRFCL56V_FTO,${s},M,${p},${v}`;
 
 describe("parseImfGold", () => {
-  const csv = [H,
+  const csv = [
+    H,
     row("USA", "S1XS1311", "2026-M07", "261499000"),
     row("GBR", "S1X", "2026-M09", "0"),
     row("GBR", "S1XS1311", "2026-M08", "9976041.279"),
@@ -43,9 +45,11 @@ describe("agency directory", () => {
     for (const c of COUNTRIES) expect(AGENCIES[c.code], c.code).toBeDefined();
   });
   it("lists every UK category for every country", () => {
-    for (const c of COUNTRIES) expect(agencyGroups(c.code).map((g) => g.category)).toEqual(CATEGORIES);
+    for (const c of COUNTRIES)
+      expect(agencyGroups(c.code).map((g) => g.category)).toEqual(CATEGORIES);
   });
   it("only links https or http government pages", () => {
-    for (const rows of Object.values(AGENCIES)) for (const r of rows) if (!r.office) expect(r.url).toMatch(/^https?:\/\//);
+    for (const rows of Object.values(AGENCIES))
+      for (const r of rows) if (!r.office) expect(r.url).toMatch(/^https?:\/\//);
   });
 });

@@ -44,7 +44,14 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       className={`grid size-9 shrink-0 place-items-center rounded-md border border-night-line/70 text-night-muted transition-colors hover:border-electric hover:text-night-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric ${className}`}
     >
-      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        className="size-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        aria-hidden="true"
+      >
         {theme === "dark" ? (
           <path
             strokeLinecap="round"

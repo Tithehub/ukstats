@@ -12,12 +12,21 @@ export const SATELLITES = [
   { id: 43013, name: "NOAA 20 (weather)" },
 ] as const;
 export const SAT_SOURCE = { name: "CelesTrak orbit data", url: "https://celestrak.org/" } as const;
-export interface Tle { id: number; name: string; l1: string; l2: string }
+export interface Tle {
+  id: number;
+  name: string;
+  l1: string;
+  l2: string;
+}
 
 /** Parse a 3-line TLE text block for one catalogue number. */
 export function parseTle(text: string, id: number, name: string): Tle | null {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const l1 = lines.find((l) => l.startsWith("1 ")), l2 = lines.find((l) => l.startsWith("2 "));
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const l1 = lines.find((l) => l.startsWith("1 ")),
+    l2 = lines.find((l) => l.startsWith("2 "));
   if (!l1 || !l2 || l1.length < 69 || l2.length < 69) return null;
   if (Number(l2.slice(2, 7)) !== id) return null;
   return { id, name, l1, l2 };

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseScotCrime } from "./scot-crime";
 
-const HEAD = "GeographyCode,GeographyName,GeographyType,DateCode,Measurement,Units,Value,Crime Or Offence";
+const HEAD =
+  "GeographyCode,GeographyName,GeographyType,DateCode,Measurement,Units,Value,Crime Or Offence";
 const csv = [
   HEAD,
   "S12000005,Clackmannanshire,Council Areas,2024/2025,Count,Crimes Or Offences Recorded,2000,All Crimes",
@@ -19,7 +20,12 @@ describe("parseScotCrime", () => {
     expect(out?.period).toBe("2025/2026");
     expect(out?.rows).toEqual([
       { area: "S12000005", name: "Clackmannanshire", label: "All Crimes", count: 2852 },
-      { area: "S12000005", name: "Clackmannanshire", label: "All Group 1: Non-sexual crimes of violence", count: 581 },
+      {
+        area: "S12000005",
+        name: "Clackmannanshire",
+        label: "All Group 1: Non-sexual crimes of violence",
+        count: 581,
+      },
     ]);
   });
   it("never treats a blank cell as zero, the national total as a council, or a rate as a count", () => {

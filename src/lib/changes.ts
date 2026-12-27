@@ -1,7 +1,10 @@
 // Changes between published observations. Pure arithmetic on published
 // values only — returns null when the comparison point was never published.
 
-export interface Point { label: string; value: number }
+export interface Point {
+  label: string;
+  value: number;
+}
 
 export interface Comparison {
   label: string;

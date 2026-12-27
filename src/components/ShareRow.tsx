@@ -60,16 +60,28 @@ export function ShareRow({
           }
         }}
       >
-        {copied ? <Check className="size-4" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
+        {copied ? (
+          <Check className="size-4" aria-hidden="true" />
+        ) : (
+          <Link2 className="size-4" aria-hidden="true" />
+        )}
         {copied ? "Link copied" : "Copy link"}
       </Button>
-      {copyError && <span role="alert" className="break-all text-xs text-night-muted">Couldn’t copy. Page link: {url}</span>}
+      {copyError && (
+        <span role="alert" className="break-all text-xs text-night-muted">
+          Couldn’t copy. Page link: {url}
+        </span>
+      )}
       {sourceUrl ? (
         <a
           href={sourceUrl}
           target="_blank"
           rel="noreferrer"
-          className={btn("secondary", "sm", "border-electric/40 text-electric-soft hover:bg-electric/10")}
+          className={btn(
+            "secondary",
+            "sm",
+            "border-electric/40 text-electric-soft hover:bg-electric/10",
+          )}
         >
           <ExternalLink className="size-4" aria-hidden="true" />
           {sourceLabel ?? "Official source"}

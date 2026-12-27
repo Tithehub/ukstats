@@ -40,12 +40,17 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary:
     "border border-night-line/70 bg-night-panel/50 text-night-fg hover:border-electric hover:text-electric-soft",
   ghost: "text-night-muted hover:bg-night-panel hover:text-night-fg",
-  toggle: "border border-night-line/70 text-night-muted hover:border-electric hover:text-electric-soft",
+  toggle:
+    "border border-night-line/70 text-night-muted hover:border-electric hover:text-electric-soft",
   danger: "border border-overdue/50 text-overdue hover:bg-overdue/10",
 };
 
 /** Class string for a button, link-button or toggle. */
-export function btn(variant: ButtonVariant = "secondary", size: ButtonSize = "md", extra = ""): string {
+export function btn(
+  variant: ButtonVariant = "secondary",
+  size: ButtonSize = "md",
+  extra = "",
+): string {
   return `${BASE} ${SIZES[size]} ${VARIANTS[variant]} ${extra}`.trim();
 }
 

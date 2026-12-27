@@ -21,7 +21,12 @@ const GAMES = [
 
 function Item({ g, hidden }: { g: (typeof GAMES)[number]; hidden?: boolean }) {
   return (
-    <a href={g.href} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined} className="flex shrink-0 items-center gap-2 rounded-md border border-border bg-card px-2 py-1.5 text-sm font-medium text-card-foreground transition hover:border-primary">
+    <a
+      href={g.href}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
+      className="flex shrink-0 items-center gap-2 rounded-md border border-border bg-card px-2 py-1.5 text-sm font-medium text-card-foreground transition hover:border-primary"
+    >
       <img src={g.img} alt="" width={40} height={40} className="h-10 w-10 rounded object-cover" />
       <span className="whitespace-nowrap">{g.title}</span>
     </a>
@@ -30,15 +35,27 @@ function Item({ g, hidden }: { g: (typeof GAMES)[number]; hidden?: boolean }) {
 
 export function GamesRibbon() {
   return (
-    <section aria-label="Free games" className="mt-4 rounded-lg border border-border bg-muted/40 p-2">
+    <section
+      aria-label="Free games"
+      className="mt-4 rounded-lg border border-border bg-muted/40 p-2"
+    >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
-        <p className="text-sm font-semibold">Free games <span className="font-normal text-muted-foreground">· free sign-up to play</span></p>
-        <Link to="/games" className="text-sm text-primary underline">See all games &amp; leaderboards</Link>
+        <p className="text-sm font-semibold">
+          Free games{" "}
+          <span className="font-normal text-muted-foreground">· free sign-up to play</span>
+        </p>
+        <Link to="/games" className="text-sm text-primary underline">
+          See all games &amp; leaderboards
+        </Link>
       </div>
       <div className="games-ribbon overflow-x-auto">
         <div className="games-ribbon-track flex w-max gap-2">
-          {GAMES.map((g) => <Item key={g.href} g={g} />)}
-          {GAMES.map((g) => <Item key={g.href + "-2"} g={g} hidden />)}
+          {GAMES.map((g) => (
+            <Item key={g.href} g={g} />
+          ))}
+          {GAMES.map((g) => (
+            <Item key={g.href + "-2"} g={g} hidden />
+          ))}
         </div>
       </div>
     </section>

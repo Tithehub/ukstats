@@ -1,0 +1,120 @@
+name: Independent development checks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Apply formatting in isolated runner
+        run: |
+          git ls-files -z -- src | xargs -0 bunx --no-install prettier --write --ignore-unknown
+          git restore -- src/routeTree.gen.ts
+          git diff -- src > /tmp/ukstats-formatting.patch
+          git diff --stat -- src
+      - name: Install lossless JPEG tooling
+        run: |
+          if ! command -v jpegtran >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libjpeg-turbo-progs
+          fi
+      - name: Build and generate routes
+        run: bun run build
+      - name: Typecheck
+        if: ${{ !cancelled() }}
+        run: bun run typecheck
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: bun run test
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: bun run lint
+      - name: Audit locked dependencies
+        if: ${{ !cancelled() }}
+        run: bun audit
+      - name: Upload formatting patch for review
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: formatting-review
+          path: /tmp/ukstats-formatting.patch
+          retention-days: 3
+
+  payment-database-candidate:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: payment_candidate
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-ci-only
+        options: >-
+          --health-cmd "pg_isready -U postgres -d payment_candidate"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Install locked dependencies for integration
+        run: bun install --frozen-lockfile
+      - name: Validate isolated payment database candidate
+        env:
+          CANDIDATE_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          bash tests/payment-candidate/run.sh "$CANDIDATE_CONTAINER"
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/application-projection.sql
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/commercial-projection.sql
+          bun tests/payment-candidate/application-integration.ts "$CANDIDATE_CONTAINER"
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/cross-product-regression.sql
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/rls-regression.sql
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/bound-checkout-regression.sql
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/checkout-application.sql
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/capacity-fulfillment.sql
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/founding-allocation.sql
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/repeat-report-regression.sql
+          bun tests/payment-candidate/checkout-integration.ts "$CANDIDATE_CONTAINER"
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/subscription-settlement.sql
+          bun tests/payment-candidate/subscription-settlement-integration.ts "$CANDIDATE_CONTAINER"
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/subscription-ordering-regression.sql
+          bash tests/payment-candidate/capacity-race.sh "$CANDIDATE_CONTAINER"
+          docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d payment_candidate < tests/payment-candidate/legacy-capacity-regression.sql
+          docker exec "$CANDIDATE_CONTAINER" createdb -U postgres legacy_candidate
+          for file in tests/payment-candidate/legacy-prerequisites.sql \
+            drizzle/migrations/0015_rent_channels.sql \
+            drizzle/migrations/0017_rent_status_and_logos.sql \
+            drizzle/migrations/0044_arcade_replay_proof_and_safe_public_logos.sql \
+            tests/payment-candidate/legacy-migration-regression.sql \
+            tests/payment-candidate/scoped-shadow-fixtures.sql \
+            tests/payment-candidate/scoped-shadow-migration.sql \
+            tests/payment-candidate/scoped-shadow-regression.sql \
+            drizzle/migrations/0018_daily_pdf_reports.sql \
+            drizzle/migrations/0019_migration.sql \
+            tests/payment-candidate/legacy-report-regression.sql; do
+            docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d legacy_candidate < "$file"
+          done
+          bash tests/payment-candidate/legacy-report-checkout-integration.sh "$CANDIDATE_CONTAINER"
+          bash tests/payment-candidate/migration-journal-diagnostic.sh "$CANDIDATE_CONTAINER"
+          docker exec "$CANDIDATE_CONTAINER" createdb -U postgres sponsor_security_candidate
+          cat tests/security-candidate/sponsor-acl-fixture.sql \
+            tests/security-candidate/sponsor-read-privileges.sql \
+            tests/security-candidate/sponsor-acl-regression.sql | \
+            docker exec -i "$CANDIDATE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d sponsor_security_candidate

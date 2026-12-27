@@ -27,7 +27,8 @@ export const BANNER_REQUIREMENTS =
 export const STREAM_PICTURE_TIP =
   "For the live stream: 1200×900 (4 wide to 3 tall, at least 800×600). Keep the left side plain or dark — the title and QR code sit there; put your logo and main subject on the right.";
 
-export const CANT_READ_MESSAGE = "We couldn't read that picture. Please send a jpg, png or webp file.";
+export const CANT_READ_MESSAGE =
+  "We couldn't read that picture. Please send a jpg, png or webp file.";
 export const TOO_BIG_MESSAGE = "That picture is too big — please send one under 2MB.";
 
 function at(bytes: Uint8Array, i: number): number {
@@ -54,11 +55,23 @@ function u24le(bytes: Uint8Array, i: number): number {
 }
 
 function u32le(bytes: Uint8Array, i: number): number {
-  return (at(bytes, i) | (at(bytes, i + 1) << 8) | (at(bytes, i + 2) << 16) | (at(bytes, i + 3) << 24)) >>> 0;
+  return (
+    (at(bytes, i) |
+      (at(bytes, i + 1) << 8) |
+      (at(bytes, i + 2) << 16) |
+      (at(bytes, i + 3) << 24)) >>>
+    0
+  );
 }
 
 function u32be(bytes: Uint8Array, i: number): number {
-  return ((at(bytes, i) << 24) | (at(bytes, i + 1) << 16) | (at(bytes, i + 2) << 8) | at(bytes, i + 3)) >>> 0;
+  return (
+    ((at(bytes, i) << 24) |
+      (at(bytes, i + 1) << 16) |
+      (at(bytes, i + 2) << 8) |
+      at(bytes, i + 3)) >>>
+    0
+  );
 }
 
 function png(bytes: Uint8Array): ImageSize | null {
@@ -172,7 +185,11 @@ export function bannerProblem(size: ImageSize | null, byteLength: number): strin
 }
 
 /** Quick browser-side check of a chosen file, before anything is uploaded. */
-export function bannerFileProblem(file: { name: string; size: number; type: string }): string | null {
+export function bannerFileProblem(file: {
+  name: string;
+  size: number;
+  type: string;
+}): string | null {
   if (file.size > BANNER_MAX_BYTES) {
     return "That picture is too big — please send one under 2MB.";
   }
@@ -185,23 +202,61 @@ export function bannerFileProblem(file: { name: string; size: number; type: stri
 
 /** Rules for every sponsor picture kind, shown word-for-word on the dashboard. */
 export type PictureKind = "banner" | "logo" | "stream";
-export type PictureSpec = { ratio: number; tolerance: number; minW: number; minH: number; maxBytes: number; shape: string; requirements: string };
+export type PictureSpec = {
+  ratio: number;
+  tolerance: number;
+  minW: number;
+  minH: number;
+  maxBytes: number;
+  shape: string;
+  requirements: string;
+};
 
 export const PICTURE_SPECS: Record<PictureKind, PictureSpec> = {
-  banner: { ratio: BANNER_RATIO, tolerance: BANNER_RATIO_TOLERANCE, minW: BANNER_MIN_WIDTH, minH: BANNER_MIN_HEIGHT, maxBytes: BANNER_MAX_BYTES, shape: "3 wide to 1 tall",
-    requirements: "Website banner: 3 wide to 1 tall, at least 1536 × 512 pixels. JPG, PNG or WebP, up to 2 MB." },
-  logo: { ratio: 1, tolerance: 0.05, minW: 500, minH: 500, maxBytes: 1024 * 1024, shape: "square",
-    requirements: "Logo: square, at least 500 × 500 pixels (1000 × 1000 recommended). PNG with a transparent background is best; JPG or WebP also work. Up to 1 MB." },
-  stream: { ratio: 4 / 3, tolerance: 0.08 * (4 / 3), minW: 800, minH: 600, maxBytes: BANNER_MAX_BYTES, shape: "4 wide to 3 tall",
-    requirements: "Live stream picture: 4 wide to 3 tall, 1200 × 900 pixels recommended (at least 800 × 600). JPG, PNG or WebP, up to 2 MB. Keep the left third plain or dark — your name and QR code sit there." },
+  banner: {
+    ratio: BANNER_RATIO,
+    tolerance: BANNER_RATIO_TOLERANCE,
+    minW: BANNER_MIN_WIDTH,
+    minH: BANNER_MIN_HEIGHT,
+    maxBytes: BANNER_MAX_BYTES,
+    shape: "3 wide to 1 tall",
+    requirements:
+      "Website banner: 3 wide to 1 tall, at least 1536 × 512 pixels. JPG, PNG or WebP, up to 2 MB.",
+  },
+  logo: {
+    ratio: 1,
+    tolerance: 0.05,
+    minW: 500,
+    minH: 500,
+    maxBytes: 1024 * 1024,
+    shape: "square",
+    requirements:
+      "Logo: square, at least 500 × 500 pixels (1000 × 1000 recommended). PNG with a transparent background is best; JPG or WebP also work. Up to 1 MB.",
+  },
+  stream: {
+    ratio: 4 / 3,
+    tolerance: 0.08 * (4 / 3),
+    minW: 800,
+    minH: 600,
+    maxBytes: BANNER_MAX_BYTES,
+    shape: "4 wide to 3 tall",
+    requirements:
+      "Live stream picture: 4 wide to 3 tall, 1200 × 900 pixels recommended (at least 800 × 600). JPG, PNG or WebP, up to 2 MB. Keep the left third plain or dark — your name and QR code sit there.",
+  },
 };
 
 /** Plain words when a picture doesn't meet its kind's rule; null when it fits. */
-export function pictureProblem(kind: PictureKind, size: ImageSize | null, byteLength: number): string | null {
+export function pictureProblem(
+  kind: PictureKind,
+  size: ImageSize | null,
+  byteLength: number,
+): string | null {
   const s = PICTURE_SPECS[kind];
-  if (byteLength > s.maxBytes) return `That picture is too big — please send one up to ${s.maxBytes / (1024 * 1024)} MB.`;
+  if (byteLength > s.maxBytes)
+    return `That picture is too big — please send one up to ${s.maxBytes / (1024 * 1024)} MB.`;
   if (!size) return CANT_READ_MESSAGE;
-  if (!BANNER_FORMATS.includes(size.format as (typeof BANNER_FORMATS)[number])) return `Only jpg, png or webp pictures work — that one is a ${size.format}.`;
+  if (!BANNER_FORMATS.includes(size.format as (typeof BANNER_FORMATS)[number]))
+    return `Only jpg, png or webp pictures work — that one is a ${size.format}.`;
   const rightShape = Math.abs(size.width / size.height - s.ratio) <= s.tolerance;
   const bigEnough = size.width >= s.minW && size.height >= s.minH;
   if (rightShape && bigEnough) return null;
@@ -209,9 +264,15 @@ export function pictureProblem(kind: PictureKind, size: ImageSize | null, byteLe
 }
 
 /** Quick browser-side check before upload. */
-export function pictureFileProblem(kind: PictureKind, file: { name: string; size: number }): string | null {
+export function pictureFileProblem(
+  kind: PictureKind,
+  file: { name: string; size: number },
+): string | null {
   const s = PICTURE_SPECS[kind];
-  if (file.size > s.maxBytes) return `That picture is too big — please send one up to ${s.maxBytes / (1024 * 1024)} MB.`;
+  if (file.size > s.maxBytes)
+    return `That picture is too big — please send one up to ${s.maxBytes / (1024 * 1024)} MB.`;
   const ext = file.name.toLowerCase().split(".").pop() ?? "";
-  return (BANNER_EXTENSIONS as readonly string[]).includes(ext) ? null : "Only jpg, png or webp pictures work.";
+  return (BANNER_EXTENSIONS as readonly string[]).includes(ext)
+    ? null
+    : "Only jpg, png or webp pictures work.";
 }

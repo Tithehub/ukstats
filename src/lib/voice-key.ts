@@ -16,11 +16,17 @@ export function readVoiceKey(): string | null {
     const url = new URL(window.location.href);
     const k = url.searchParams.get("voicekey");
     if (k) {
-      sessionStorage.setItem(STORE, k);
       url.searchParams.delete("voicekey");
       history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+      try {
+        sessionStorage.setItem(STORE, k);
+      } catch {
+        // Storage can be blocked; still use the key for this read without leaving it in the URL.
+      }
       return k;
     }
     return sessionStorage.getItem(STORE);
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

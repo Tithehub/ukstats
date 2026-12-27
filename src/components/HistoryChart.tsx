@@ -31,7 +31,12 @@ export function HistoryChart({
     return points.slice(-Math.max(2, years * py));
   }, [points, range, py]);
 
-  if (shown.length < 2) return <p className="font-mono text-[11px] text-night-muted">Not enough published observations to draw a chart.</p>;
+  if (shown.length < 2)
+    return (
+      <p className="font-mono text-[11px] text-night-muted">
+        Not enough published observations to draw a chart.
+      </p>
+    );
 
   const w = 720;
   const h = height;
@@ -44,7 +49,9 @@ export function HistoryChart({
   const span = max - min || 1;
   const x = (i: number) => padL + (i / (shown.length - 1)) * (w - padL - 8);
   const y = (v: number) => padT + (1 - (v - min) / span) * (h - padT - padB);
-  const d = shown.map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
+  const d = shown
+    .map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`)
+    .join(" ");
   const area = `${d} L${x(shown.length - 1).toFixed(1)},${h - padB} L${padL},${h - padB} Z`;
   const ticks = [max, min + span / 2, min];
   const active = hover == null ? null : shown[Math.min(hover, shown.length - 1)];
@@ -68,7 +75,8 @@ export function HistoryChart({
           ))}
         </div>
         <p className="font-mono text-[10px] text-night-muted">
-          {shown[0]!.label} – {shown[shown.length - 1]!.label} · {shown.length} published observations
+          {shown[0]!.label} – {shown[shown.length - 1]!.label} · {shown.length} published
+          observations
           {unit ? ` · ${unit}` : ""}
         </p>
       </div>
@@ -88,21 +96,52 @@ export function HistoryChart({
       >
         {ticks.map((t, i) => (
           <g key={i}>
-            <line x1={padL} x2={w - 8} y1={y(t)} y2={y(t)} stroke="var(--night-line)" strokeWidth="1" />
-            <text x={4} y={y(t) + 3} className="fill-night-muted" style={{ fontSize: 10, fontFamily: "monospace" }}>
+            <line
+              x1={padL}
+              x2={w - 8}
+              y1={y(t)}
+              y2={y(t)}
+              stroke="var(--night-line)"
+              strokeWidth="1"
+            />
+            <text
+              x={4}
+              y={y(t) + 3}
+              className="fill-night-muted"
+              style={{ fontSize: 10, fontFamily: "monospace" }}
+            >
               {t.toLocaleString("en-GB", { maximumFractionDigits: 1 })}
             </text>
           </g>
         ))}
         <path d={area} fill="var(--electric)" opacity="0.10" />
-        <path d={d} fill="none" stroke="var(--electric)" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
+        <path
+          d={d}
+          fill="none"
+          stroke="var(--electric)"
+          strokeWidth="1.8"
+          vectorEffect="non-scaling-stroke"
+        />
         {hover != null && active ? (
           <g>
-            <line x1={x(hover)} x2={x(hover)} y1={padT} y2={h - padB} stroke="var(--electric)" strokeWidth="1" opacity="0.5" />
+            <line
+              x1={x(hover)}
+              x2={x(hover)}
+              y1={padT}
+              y2={h - padB}
+              stroke="var(--electric)"
+              strokeWidth="1"
+              opacity="0.5"
+            />
             <circle cx={x(hover)} cy={y(active.value)} r="3.5" fill="var(--electric)" />
           </g>
         ) : null}
-        <text x={padL} y={h - 8} className="fill-night-muted" style={{ fontSize: 10, fontFamily: "monospace" }}>
+        <text
+          x={padL}
+          y={h - 8}
+          className="fill-night-muted"
+          style={{ fontSize: 10, fontFamily: "monospace" }}
+        >
           {shown[0]!.label}
         </text>
         <text

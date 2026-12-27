@@ -27,12 +27,24 @@ describe("hourly explainer", () => {
     expect(sponsorBreakAt(45 * 60_000 + 40_000).active).toBe(true);
   });
   it("says the real report prices", () => {
-    const r = explainerChapters().find((c) => c.id === "reports")!.lines.join(" ");
+    const r = explainerChapters()
+      .find((c) => c.id === "reports")!
+      .lines.join(" ");
     for (const p of ["75p", "£2.49", "£9.99", "£99"]) expect(r).toContain(p);
   });
   it("covers every chapter in order", () => {
-    expect(explainerChapters().map((c) => c.id)).toEqual(["welcome", "globe", "sources", "reports", "rent", "sports", "walkthrough", "close"]);
-    const w = explainerChapters()[0]!.ms, g0 = explainerChapters()[1]!.lineMs[0]!;
+    expect(explainerChapters().map((c) => c.id)).toEqual([
+      "welcome",
+      "globe",
+      "sources",
+      "reports",
+      "rent",
+      "sports",
+      "walkthrough",
+      "close",
+    ]);
+    const w = explainerChapters()[0]!.ms,
+      g0 = explainerChapters()[1]!.lineMs[0]!;
     expect(explainerStep(w).chapter.id).toBe("globe");
     expect(explainerStep(w + g0).line).toBe(1);
   });

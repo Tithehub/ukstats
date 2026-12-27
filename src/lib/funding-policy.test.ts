@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DONATIONS_PAUSED, SPONSORSHIP_PAUSED, fundingPaymentError, legalHoldStatement } from "./funding-policy";
+import {
+  DONATIONS_PAUSED,
+  SPONSORSHIP_PAUSED,
+  fundingPaymentError,
+  legalHoldStatement,
+} from "./funding-policy";
 import { availableDonationAddresses, DONATION_ADDRESSES } from "./donate";
 
 describe("funding policy", () => {

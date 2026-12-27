@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { competitionPoints, dayWindow, distanceLabel, lastForm, spBonus, weightLabel, winRate } from "./racing";
+import {
+  competitionPoints,
+  dayWindow,
+  distanceLabel,
+  lastForm,
+  spBonus,
+  weightLabel,
+  winRate,
+} from "./racing";
 
 describe("racing helpers", () => {
   it("win rate always carries its sample size", () => {
